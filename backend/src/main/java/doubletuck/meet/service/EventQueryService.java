@@ -83,6 +83,15 @@ public class EventQueryService {
                 .toList();
     }
 
+    /** The years an event starts or ends in, newest first: the years {@link #findEvents} has events for. */
+    public List<Integer> findYears() {
+        return eventRepository.findAll().stream()
+                .flatMap(event -> Stream.of(event.getStartDate().getYear(), event.getEndDate().getYear()))
+                .distinct()
+                .sorted(Comparator.reverseOrder())
+                .toList();
+    }
+
     public Optional<EventDetailResponse> findEvent(String slug) {
         return eventRepository.findBySlug(slug).map(this::detail);
     }

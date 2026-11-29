@@ -21,10 +21,18 @@ function orThrow<T>(result: { data?: T; error?: unknown; response: Response }): 
   return result.data;
 }
 
-export const eventsQuery = () =>
+/** The years that have events, newest first. */
+export const eventYearsQuery = () =>
   queryOptions({
-    queryKey: ["events"],
-    queryFn: async () => orThrow(await api.GET("/api/events")),
+    queryKey: ["events", "years"],
+    queryFn: async () => orThrow(await api.GET("/api/events/years")),
+  });
+
+/** The events starting or ending in a year, newest first. */
+export const eventsQuery = (year: number) =>
+  queryOptions({
+    queryKey: ["events", "year", year],
+    queryFn: async () => orThrow(await api.GET("/api/events", { params: { query: { year } } })),
   });
 
 export const eventQuery = (slug: string) =>

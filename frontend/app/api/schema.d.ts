@@ -84,6 +84,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/events/years": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["findYears"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/competitions/{id}/results": {
     parameters: {
       query?: never;
@@ -333,6 +349,7 @@ export interface components {
     EventSummaryResponse: {
       slug: string;
       title: string;
+      shortName: string;
       /** Format: date */
       startDate: string;
       /** Format: date */
@@ -399,6 +416,7 @@ export interface components {
     EventDetailResponse: {
       slug: string;
       title: string;
+      shortName: string;
       /** Format: date */
       startDate: string;
       /** Format: date */
@@ -889,6 +907,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EventHighlightsResponse"];
+        };
+      };
+    };
+  };
+  findYears: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": number[];
         };
       };
     };

@@ -12,6 +12,7 @@ import java.util.List;
 public record EventSummaryResponse(
         String slug,
         String title,
+        String shortName,
         LocalDate startDate,
         LocalDate endDate,
         String city,
@@ -23,7 +24,8 @@ public record EventSummaryResponse(
     }
 
     public static EventSummaryResponse from(Event event, List<Division> divisions) {
-        return new EventSummaryResponse(event.getSlug(), event.getTitle(), event.getStartDate(), event.getEndDate(),
-                event.getCity(), event.getCountryCode(), event.getLevel(), divisions);
+        return new EventSummaryResponse(event.getSlug(), event.getTitle(), event.getShortName(),
+                event.getStartDate(), event.getEndDate(), event.getCity(), event.getCountryCode(), event.getLevel(),
+                divisions);
     }
 }

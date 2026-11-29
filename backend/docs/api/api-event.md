@@ -41,6 +41,19 @@ results for.
 
 ---
 
+### GET /api/events/years
+
+Lists the years that have events, newest first: each year an event starts or
+ends in, the values `GET /api/events?year=` has events for.
+
+**Responses**
+
+| Status | Description |
+|--------|-------------|
+| 200 OK | A list of years, e.g. `[2026, 2025]` |
+
+---
+
 ### GET /api/events/{slug}
 
 Returns an event and its competitions, grouped by discipline and age category,
@@ -167,6 +180,7 @@ Returned by `GET /api/events`.
 |-------|------|-------------|
 | slug | String | The event's name in addresses, e.g. `2026-world-championships` |
 | title | String | Event name |
+| shortName | String | A few words for where the title won't fit, e.g. `Worlds 2026` |
 | startDate | LocalDate | First day of competition (ISO 8601) |
 | endDate | LocalDate | Last day of competition (ISO 8601) |
 | city | String | Host city |

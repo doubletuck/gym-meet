@@ -44,6 +44,11 @@ public class EventController {
         return PublicResponses.ok(eventQueryService.findEvents(year, level, discipline));
     }
 
+    @GetMapping("/years")
+    public ResponseEntity<List<Integer>> findYears() {
+        return PublicResponses.ok(eventQueryService.findYears());
+    }
+
     @GetMapping("/{slug}")
     public ResponseEntity<EventDetailResponse> findEvent(@PathVariable String slug) {
         return eventQueryService.findEvent(slug)

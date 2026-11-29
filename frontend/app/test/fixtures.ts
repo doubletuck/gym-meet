@@ -1,4 +1,4 @@
-import type { CompetitionSummary, DivisionCompetitions, EventDetail, RankingSummary } from "~/api/types";
+import type { CompetitionSummary, DivisionCompetitions, EventDetail, EventSummary, RankingSummary } from "~/api/types";
 
 /** Builders for API responses in tests, with only the fields a test is about given. */
 
@@ -43,6 +43,7 @@ export function event(divisions: DivisionCompetitions[], fields: Partial<EventDe
   return {
     slug: "2026-world-championships",
     title: "2026 World Championships",
+    shortName: "Worlds 2026",
     startDate: "2026-10-17",
     endDate: "2026-10-25",
     city: "Rotterdam",
@@ -52,6 +53,22 @@ export function event(divisions: DivisionCompetitions[], fields: Partial<EventDe
     figEventNumber: null,
     apparatusSuppliers: null,
     divisions,
+    ...fields,
+  };
+}
+
+export function eventSummary(fields: Partial<EventSummary> & Pick<EventSummary, "slug" | "title">): EventSummary {
+  return {
+    shortName: fields.title,
+    startDate: "2026-10-17",
+    endDate: "2026-10-25",
+    city: "Rotterdam",
+    countryCode: "NED",
+    level: "WORLD_CHAMPIONSHIPS",
+    divisions: [
+      { discipline: "MAG", ageCategory: "SR" },
+      { discipline: "WAG", ageCategory: "SR" },
+    ],
     ...fields,
   };
 }

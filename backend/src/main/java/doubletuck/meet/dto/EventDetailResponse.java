@@ -17,6 +17,7 @@ import java.util.List;
 public record EventDetailResponse(
         String slug,
         String title,
+        String shortName,
         LocalDate startDate,
         LocalDate endDate,
         String city,
@@ -80,8 +81,8 @@ public record EventDetailResponse(
     }
 
     public static EventDetailResponse from(Event event, List<DivisionCompetitions> divisions) {
-        return new EventDetailResponse(event.getSlug(), event.getTitle(), event.getStartDate(), event.getEndDate(),
-                event.getCity(), event.getCountryCode(), event.getVenue(), event.getLevel(),
-                event.getFigEventNumber(), event.getApparatusSuppliers(), divisions);
+        return new EventDetailResponse(event.getSlug(), event.getTitle(), event.getShortName(),
+                event.getStartDate(), event.getEndDate(), event.getCity(), event.getCountryCode(), event.getVenue(),
+                event.getLevel(), event.getFigEventNumber(), event.getApparatusSuppliers(), divisions);
     }
 }

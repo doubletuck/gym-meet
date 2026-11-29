@@ -50,6 +50,20 @@ class EventControllerTest {
     }
 
     @Test
+    void testFindEvents_ShortName() throws Exception {
+        mockMvc.perform(get("/api/events"))
+                .andExpect(jsonPath("$[0].shortName").value("Worlds 2026"));
+    }
+
+    @Test
+    void testFindYears_YearsWithEventsNewestFirst() throws Exception {
+        mockMvc.perform(get("/api/events/years"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=300, public"))
+                .andExpect(jsonPath("$", contains(2026)));
+    }
+
+    @Test
     void testFindEvents_Filters() throws Exception {
         mockMvc.perform(get("/api/events").param("year", "2026")).andExpect(jsonPath("$", hasSize(1)));
         mockMvc.perform(get("/api/events").param("year", "2025")).andExpect(jsonPath("$", hasSize(0)));
@@ -62,6 +76,7 @@ class EventControllerTest {
         mockMvc.perform(get("/api/events/2026-world-championships"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("54th Artistic Gymnastics World Championships"))
+                .andExpect(jsonPath("$.shortName").value("Worlds 2026"))
                 .andExpect(jsonPath("$.apparatusSuppliers").value("Spieth"))
                 .andExpect(jsonPath("$.divisions[1].discipline").value("WAG"))
                 .andExpect(jsonPath("$.divisions[1].competitions[*].slug",

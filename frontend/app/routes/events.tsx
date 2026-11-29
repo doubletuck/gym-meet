@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { type ShouldRevalidateFunctionArgs, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/events";
-import { eventsQuery, queryClient } from "~/api/client";
-import { Division } from "~/components/Abbreviation";
-import { countryName } from "~/lib/countries";
-import { formatDateRange } from "~/lib/format";
-import { divisionPath, LEVEL_LABELS } from "~/lib/labels";
+import { eventsQuery, eventYearsQuery, queryClient } from "~/api/client";
+import { EventFilterBar } from "~/components/events/EventFilterBar";
+import { EventList } from "~/components/events/EventList";
+import { type EventFilters, NO_FILTERS, parseFilters, tierCounts, writeFilters } from "~/lib/eventFilters";
 
 export function meta(): Route.MetaDescriptors {
   return [
@@ -15,53 +15,95 @@ export function meta(): Route.MetaDescriptors {
   ];
 }
 
-export async function clientLoader() {
-  return queryClient.ensureQueryData(eventsQuery());
+/** The year asked for in the address when it has events, else the latest year that does. */
+function pickYear(years: number[], asked: string | null): number | null {
+  const year = Number(asked);
+  return years.includes(year) ? year : (years[0] ?? null);
+}
+
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+  const years = await queryClient.ensureQueryData(eventYearsQuery());
+  const year = pickYear(years, new URL(request.url).searchParams.get("year"));
+  if (year != null) {
+    await queryClient.ensureQueryData(eventsQuery(year));
+  }
+  return null;
+}
+
+// Only the year is loaded from the server; the other filters work on the year's list in the page
+export function shouldRevalidate({ currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  return currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.searchParams.get("year") === nextUrl.searchParams.get("year")
+    ? false
+    : defaultShouldRevalidate;
 }
 
 export default function Events() {
-  const { data: events } = useSuspenseQuery(eventsQuery());
+  const { data: years } = useSuspenseQuery(eventYearsQuery());
+  const [searchParams] = useSearchParams();
+  const year = pickYear(years, searchParams.get("year"));
 
   return (
     <>
       <h1 className="text-2xl font-semibold">Competitions</h1>
-      {events.length === 0 ? (
+      {year == null ? (
         <p className="mt-4 text-gray-600 dark:text-gray-400">No results have been published yet.</p>
       ) : (
-        <ul className="mt-4 space-y-3">
-          {events.map((event) => (
-            <li
-              key={event.slug}
-              className="relative rounded-lg border border-gray-200 p-4 hover:border-gray-400 dark:border-gray-800 dark:hover:border-gray-600"
-            >
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{LEVEL_LABELS[event.level]}</p>
-              <h2 className="mt-1 font-semibold">
-                {/* The whole card opens the event; its division chips, layered over it, open that division's results */}
-                <Link to={`/events/${event.slug}`} className="after:absolute after:inset-0 hover:underline">
-                  {event.title}
-                </Link>
-              </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {formatDateRange(event.startDate, event.endDate)} · {event.city}, {countryName(event.countryCode)}
-              </p>
-              <ul aria-label="Results" className="relative z-10 mt-2 flex flex-wrap gap-2">
-                {event.divisions.map((division) => (
-                  <li key={`${division.discipline}-${division.ageCategory}`}>
-                    <Link
-                      to={`/events/${event.slug}/${divisionPath(division.discipline, division.ageCategory)}`}
-                      className="block rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 text-xs hover:border-blue-700 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-400 dark:hover:text-blue-400"
-                    >
-                      <Division discipline={division.discipline} ageCategory={division.ageCategory} />
-                      <span aria-hidden="true"> ›</span>
-                      <span className="sr-only"> results, {event.title}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+        <YearEvents years={years} year={year} />
       )}
+    </>
+  );
+}
+
+function YearEvents({ years, year }: { years: number[]; year: number }) {
+  const { data: events } = useSuspenseQuery(eventsQuery(year));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = parseFilters(searchParams);
+
+  // The list follows the search box as it's typed; the address catches up once typing pauses
+  const [text, setText] = useState(filters.q);
+  // The address changed by itself (back, a shared link): the box follows it, keeping a space being typed
+  useEffect(() => setText((typed) => (typed.trim() === filters.q ? typed : filters.q)), [filters.q]);
+  useEffect(() => {
+    if (text.trim() === filters.q) {
+      return;
+    }
+    const timer = setTimeout(
+      () => setSearchParams((params) => writeFilters(params, { ...parseFilters(params), q: text }), { replace: true }),
+      250,
+    );
+    return () => clearTimeout(timer);
+  }, [text, filters.q, setSearchParams]);
+
+  const shown: EventFilters = { ...filters, q: text };
+  const update = (next: EventFilters) => {
+    setText(next.q);
+    setSearchParams((params) => writeFilters(params, next));
+  };
+  const changeYear = (next: number) =>
+    setSearchParams((params) => {
+      const updated = new URLSearchParams(params);
+      // The latest year is the default, so it's left out of the address
+      if (next === years[0]) {
+        updated.delete("year");
+      } else {
+        updated.set("year", String(next));
+      }
+      return updated;
+    });
+
+  return (
+    <>
+      <EventFilterBar
+        years={years}
+        year={year}
+        onYearChange={changeYear}
+        filters={shown}
+        onChange={update}
+        onTextChange={setText}
+        tierCounts={tierCounts(events, shown)}
+      />
+      <EventList events={events} year={year} filters={shown} onClear={() => update(NO_FILTERS)} />
     </>
   );
 }
