@@ -1,8 +1,11 @@
 package doubletuck.meet.controller;
 
+import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.dto.AthleteCountryResponse;
 import doubletuck.meet.dto.AthleteResponse;
 import doubletuck.meet.dto.AthleteSummaryResponse;
 import doubletuck.meet.service.AthleteQueryService;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,8 +26,15 @@ public class AthleteController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AthleteSummaryResponse>> search(@RequestParam String q) {
-        return PublicResponses.ok(athleteQueryService.search(q));
+    public ResponseEntity<List<AthleteSummaryResponse>> search(@RequestParam(required = false) @Nullable String q,
+            @RequestParam(required = false) @Nullable String noc,
+            @RequestParam(required = false) @Nullable Discipline discipline) {
+        return PublicResponses.ok(athleteQueryService.search(q, noc, discipline));
+    }
+
+    @GetMapping("/countries")
+    public ResponseEntity<List<AthleteCountryResponse>> countries() {
+        return PublicResponses.ok(athleteQueryService.countries());
     }
 
     @GetMapping("/{id}")

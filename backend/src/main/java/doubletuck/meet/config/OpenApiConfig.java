@@ -1,5 +1,6 @@
 package doubletuck.meet.config;
 
+import doubletuck.meet.dto.AthleteCountryResponse;
 import doubletuck.meet.dto.AthleteResponse;
 import doubletuck.meet.dto.AthleteSummaryResponse;
 import doubletuck.meet.dto.CompetitionResultsResponse;
@@ -29,7 +30,7 @@ public class OpenApiConfig {
     private static final List<Class<?>> RESPONSES = List.of(EventSummaryResponse.class, EventDetailResponse.class,
             CompetitionSummaryResponse.class, CompetitionResultsResponse.class, RankingSummaryResponse.class,
             RankingResultsResponse.class, AthleteSummaryResponse.class, AthleteResponse.class,
-            EventHighlightsResponse.class);
+            AthleteCountryResponse.class, EventHighlightsResponse.class);
 
     /**
      * Describes the read API's responses exactly, so the front end's generated

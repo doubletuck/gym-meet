@@ -2,6 +2,7 @@ import { queryOptions, QueryClient } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
 import { data } from "react-router";
 import type { paths } from "./schema";
+import type { AthleteFilters } from "~/lib/athleteFilters";
 
 const api = createClient<paths>({ baseUrl: "" });
 
@@ -47,10 +48,23 @@ export const eventHighlightsQuery = (slug: string) =>
     queryFn: async () => orThrow(await api.GET("/api/events/{slug}/highlights", { params: { path: { slug } } })),
   });
 
-export const athleteSearchQuery = (q: string) =>
+/** Athletes by name, country and discipline; a name or a country is needed. */
+export const athleteSearchQuery = ({ q, noc, discipline }: AthleteFilters) =>
   queryOptions({
-    queryKey: ["athletes", "search", q],
-    queryFn: async () => orThrow(await api.GET("/api/athletes", { params: { query: { q } } })),
+    queryKey: ["athletes", "search", q, noc, discipline],
+    queryFn: async () =>
+      orThrow(
+        await api.GET("/api/athletes", {
+          params: { query: { q: q || undefined, noc: noc ?? undefined, discipline: discipline ?? undefined } },
+        }),
+      ),
+  });
+
+/** The countries athletes have entered for, with how many in each discipline. */
+export const athleteCountriesQuery = () =>
+  queryOptions({
+    queryKey: ["athletes", "countries"],
+    queryFn: async () => orThrow(await api.GET("/api/athletes/countries")),
   });
 
 export const athleteQuery = (id: number) =>

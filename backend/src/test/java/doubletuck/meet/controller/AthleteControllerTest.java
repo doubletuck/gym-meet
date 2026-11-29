@@ -1,8 +1,10 @@
 package doubletuck.meet.controller;
 
 import doubletuck.meet.domain.Athlete;
+import doubletuck.meet.domain.Participant;
 import doubletuck.meet.importer.EventImporter;
 import doubletuck.meet.repository.AthleteRepository;
+import doubletuck.meet.repository.ParticipantRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +41,9 @@ class AthleteControllerTest {
 
     @Autowired
     private AthleteRepository athleteRepository;
+
+    @Autowired
+    private ParticipantRepository participantRepository;
 
     @Test
     void testSearch_MatchesEveryWordInAnyOrderIgnoringCase() throws Exception {
@@ -58,7 +68,74 @@ class AthleteControllerTest {
         mockMvc.perform(get("/api/athletes").param("q", "nemour zzz")).andExpect(jsonPath("$", empty()));
         mockMvc.perform(get("/api/athletes").param("q", " ")).andExpect(jsonPath("$", empty()));
         mockMvc.perform(get("/api/athletes").param("q", "%")).andExpect(jsonPath("$", empty()));
-        mockMvc.perform(get("/api/athletes")).andExpect(status().isBadRequest());
+        // A discipline alone is too broad: a name or a country is needed
+        mockMvc.perform(get("/api/athletes")).andExpect(status().isOk()).andExpect(jsonPath("$", empty()));
+        mockMvc.perform(get("/api/athletes").param("discipline", "WAG")).andExpect(jsonPath("$", empty()));
+        mockMvc.perform(get("/api/athletes").param("discipline", "XYZ")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testSearch_CountryWithoutName_EveryAthleteWhoEnteredForIt() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_WAG, ApiTestFixtures.WORLDS_MAG);
+
+        mockMvc.perform(get("/api/athletes").param("noc", "alg"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=300, public"))
+                .andExpect(jsonPath("$", hasSize(5)))
+                .andExpect(jsonPath("$[*].noc", everyItem(is("ALG"))))
+                .andExpect(jsonPath("$[?(@.surname == 'Nemour')].birthYear", contains(2006)))
+                .andExpect(jsonPath("$[?(@.surname == 'Nemour')].otherNocs[*]", empty()))
+                .andExpect(jsonPath("$[?(@.surname == 'Nemour')].latestEvent.shortName", hasItem(notNullValue())))
+                .andExpect(jsonPath("$[?(@.surname == 'Nemour')].latestEvent.slug",
+                        contains("2026-world-championships")));
+        mockMvc.perform(get("/api/athletes").param("noc", "ALG").param("discipline", "WAG"))
+                .andExpect(jsonPath("$", hasSize(5)));
+        mockMvc.perform(get("/api/athletes").param("noc", "ALG").param("discipline", "MAG"))
+                .andExpect(jsonPath("$", empty()));
+        mockMvc.perform(get("/api/athletes").param("noc", "GBR"))
+                .andExpect(jsonPath("$", hasSize(6)))
+                .andExpect(jsonPath("$[*].discipline", everyItem(is("MAG"))));
+        mockMvc.perform(get("/api/athletes").param("noc", "ALG").param("q", "nemour"))
+                .andExpect(jsonPath("$[*].surname", contains("Nemour")));
+        mockMvc.perform(get("/api/athletes").param("noc", "GBR").param("q", "nemour"))
+                .andExpect(jsonPath("$", empty()));
+        mockMvc.perform(get("/api/athletes").param("q", "nemour").param("discipline", "MAG"))
+                .andExpect(jsonPath("$", empty()));
+    }
+
+    @Test
+    void testSearch_AthleteWhoChangedCountry_FoundUnderEach() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.ASIAN_WAG, ApiTestFixtures.WORLDS_WAG);
+        enteredAsianChampionshipsFor("Qiu", "AIN1");
+
+        // Found under either country, and the neutral codes are one country; shown with the latest
+        for (String noc : new String[] { "CHN", "AIN" }) {
+            mockMvc.perform(get("/api/athletes").param("noc", noc).param("q", "qiu"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].noc").value("CHN"))
+                    .andExpect(jsonPath("$[0].otherNocs", contains("AIN1")));
+        }
+        mockMvc.perform(get("/api/athletes").param("noc", "AIN"))
+                .andExpect(jsonPath("$[*].surname", contains("Qiu")));
+    }
+
+    @Test
+    void testCountries_AthletesPerDisciplineWhoEnteredForEach() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_WAG, ApiTestFixtures.WORLDS_MAG,
+                ApiTestFixtures.ASIAN_WAG);
+        enteredAsianChampionshipsFor("Qiu", "AIN1");
+
+        mockMvc.perform(get("/api/athletes/countries"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=300, public"))
+                .andExpect(jsonPath("$[0].noc").value("AIN"))
+                .andExpect(jsonPath("$[0].mag").value(0))
+                .andExpect(jsonPath("$[0].wag").value(1))
+                .andExpect(jsonPath("$[?(@.noc == 'ALG')].wag", contains(5)))
+                .andExpect(jsonPath("$[?(@.noc == 'ALG')].mag", contains(0)))
+                .andExpect(jsonPath("$[?(@.noc == 'GBR')].mag", contains(6)))
+                // Qiu entered for both: counted under each
+                .andExpect(jsonPath("$[?(@.noc == 'CHN')].wag", contains(greaterThan(5))));
     }
 
     @Test
@@ -175,6 +252,17 @@ class AthleteControllerTest {
     @Test
     void testFindAthlete_Unknown_NotFound() throws Exception {
         mockMvc.perform(get("/api/athletes/{id}", -1)).andExpect(status().isNotFound());
+    }
+
+    // As though the athlete had entered the Asian Championships for another country
+    private void enteredAsianChampionshipsFor(String surname, String noc) {
+        Participant asian = participantRepository.findAll().stream()
+                .filter(p -> p.getAthlete().getSurname().equals(surname))
+                .filter(p -> p.getEvent().getSlug().contains("asian"))
+                .findFirst()
+                .orElseThrow();
+        asian.setNoc(noc);
+        participantRepository.saveAndFlush(asian);
     }
 
     private Long athleteId(String surname) {

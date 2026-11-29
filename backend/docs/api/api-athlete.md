@@ -10,25 +10,49 @@ they entered. Public, cached and revalidated like the [Event API](api-event.md)'
 
 ## Endpoints
 
-### GET /api/athletes?q=
+### GET /api/athletes?q=&noc=&discipline=
 
-Athletes whose name, or another spelling of it a source printed, contains every
-word of `q`, ignoring case and word order: `nemour`, `Kaylia NEMOUR` and
-`nem kay` all find Kaylia Nemour. Accents are matched as written. At most 50,
-by surname then given name.
+Athletes matching every filter given. A name or a country is needed: with
+neither, or with only a discipline, the list is empty.
+
+- `q`: athletes whose name, or another spelling of it a source printed, contains
+  every word of `q`, ignoring case and word order: `nemour`, `Kaylia NEMOUR` and
+  `nem kay` all find Kaylia Nemour. Accents are matched as written.
+- `noc`: athletes who have entered a meet for the country, at any meet, so an
+  athlete who changed federation, or competed as a neutral athlete, is found
+  under each country they have entered for. Neutral athletes' codes (`AIN`,
+  `AIN1`, `AIN2`) are one country, `AIN`.
+- `discipline`: athletes of the discipline.
+
+By surname then given name. Without `noc`, at most 50; a country's athletes
+are all listed.
 
 **Query Parameters**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| q | String | Required. Words to match; a blank `q` finds no one |
+| q | String | Optional. Words to match; a blank `q` matches no name |
+| noc | String | Optional. A country's IOC code, any case |
+| discipline | String | Optional. `MAG` or `WAG` |
 
 **Responses**
 
 | Status | Description |
 |--------|-------------|
 | 200 OK | Returns a list of [AthleteSummaryResponse](#athletesummaryresponse-object) |
-| 400 Bad Request | `q` is missing |
+| 400 Bad Request | `discipline` isn't a discipline |
+
+### GET /api/athletes/countries
+
+Every country athletes have entered a meet for, by code, with how many athletes
+in each discipline have entered for it. An athlete who entered for two
+countries counts under both; neutral athletes' codes are one country, `AIN`.
+
+**Responses**
+
+| Status | Description |
+|--------|-------------|
+| 200 OK | Returns a list of [AthleteCountryResponse](#athletecountryresponse-object) |
 
 ### GET /api/athletes/{id}
 
@@ -59,7 +83,18 @@ Fields marked nullable may be `null`; every field is always present.
 | surname | String | |
 | givenName | String | |
 | discipline | String | `MAG` or `WAG` |
+| birthYear | Integer, nullable | |
 | noc | String, nullable | The country of their most recent entry (IOC code) |
+| otherNocs | List | The other countries they have entered for, most recent first: a change of federation, or competing as a neutral athlete. Empty when none |
+| latestEvent | Object, nullable | The meet of their most recent entry, `{slug, title, shortName, startDate, endDate}` as on [PersonalBest](#personalbest-object) |
+
+### AthleteCountryResponse Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| noc | String | The country (IOC code); `AIN` for every neutral athletes' code |
+| mag | Integer | How many MAG athletes have entered for it |
+| wag | Integer | How many WAG athletes have entered for it |
 
 ### AthleteResponse Object
 
