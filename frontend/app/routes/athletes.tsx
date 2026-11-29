@@ -6,12 +6,14 @@ import type { Route } from "./+types/athletes";
 import { athleteCountriesQuery, athleteSearchQuery } from "~/api/client";
 import { AthleteFilterBar } from "~/components/athletes/AthleteFilterBar";
 import { AthleteList } from "~/components/athletes/AthleteList";
+import { CountryFacets } from "~/components/athletes/CountryFacets";
 import { CountryGrid } from "~/components/athletes/CountryGrid";
 import {
   type AthleteFilters,
   canSearch,
   MIN_QUERY,
   parseAthleteFilters,
+  resultCountries,
   SEARCH_LIMIT,
   writeAthleteFilters,
 } from "~/lib/athleteFilters";
@@ -47,6 +49,8 @@ export default function Athletes() {
     placeholderData: keepPreviousData,
   });
 
+  const facets = resultCountries(search.data ?? []);
+
   const change = (next: AthleteFilters) => setSearchParams(writeAthleteFilters({ ...next, q: text.trim() }));
 
   return (
@@ -73,10 +77,13 @@ export default function Athletes() {
         <p className="mt-4 text-sm text-gray-500">{noMatch(filters)}</p>
       ) : (
         <>
+          {filters.noc == null && facets.length > 1 && (
+            <CountryFacets countries={facets} onPick={(noc) => change({ ...filters, noc })} />
+          )}
           <AthleteList athletes={search.data} />
           {filters.noc == null && search.data.length >= SEARCH_LIMIT && (
             <p className="mt-3 text-sm text-gray-500">
-              Showing the first {SEARCH_LIMIT}. Type more of the name, or clear it to pick a country.
+              Showing the first {SEARCH_LIMIT}. Type more of the name, or narrow to a country.
             </p>
           )}
         </>

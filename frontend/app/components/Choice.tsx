@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export const PRESSED =
   "border-blue-700 bg-blue-50 text-blue-800 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-300";
-const UNPRESSED =
+export const UNPRESSED =
   "border-gray-200 bg-gray-100 hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-500";
 
 /** A button that stays pressed while its filter is on. */

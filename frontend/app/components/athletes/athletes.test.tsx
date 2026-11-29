@@ -7,6 +7,7 @@ import type { AthleteSummary } from "~/api/types";
 import type { AthleteFilters } from "~/lib/athleteFilters";
 import { AthleteFilterBar } from "./AthleteFilterBar";
 import { AthleteList } from "./AthleteList";
+import { CountryFacets } from "./CountryFacets";
 import { CountryGrid } from "./CountryGrid";
 
 const inRouter = (ui: ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -112,5 +113,25 @@ describe("AthleteFilterBar", () => {
     expect(screen.getByRole("searchbox", { name: "Search by name" })).toHaveAccessibleDescription(
       "Type at least 2 letters of a name, or pick a country below.",
     );
+  });
+});
+
+describe("CountryFacets", () => {
+  const countries = ["USA", "CHN", "KOR", "GBR", "JPN", "AUS", "BRA", "CAN"].map((noc, i) => ({ noc, count: 8 - i }));
+
+  it("narrows to a country, showing the first six until asked for more", () => {
+    const onPick = vi.fn();
+    render(<CountryFacets countries={countries} onPick={onPick} />);
+
+    const group = screen.getByRole("group", { name: "Narrow to a country" });
+    expect(
+      within(group)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["United States 8", "China 7", "Korea 6", "Great Britain 5", "Japan 4", "Australia 3", "+2 more"]);
+    fireEvent.click(screen.getByRole("button", { name: "+2 more" }));
+    expect(within(group).getAllByRole("button")).toHaveLength(8);
+    fireEvent.click(screen.getByRole("button", { name: "Canada 1" }));
+    expect(onPick).toHaveBeenCalledWith("CAN");
   });
 });

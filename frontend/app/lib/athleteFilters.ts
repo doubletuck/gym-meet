@@ -1,4 +1,4 @@
-import type { AthleteCountry } from "~/api/types";
+import type { AthleteCountry, AthleteSummary } from "~/api/types";
 import { countryName } from "~/lib/countries";
 
 /** Shorter names match too much of every name to be useful. */
@@ -51,4 +51,24 @@ export function countriesToBrowse(countries: AthleteCountry[], discipline: Athle
   return countries
     .filter((country) => athleteCount(country, discipline) > 0)
     .sort((a, b) => countryName(a.noc).localeCompare(countryName(b.noc)));
+}
+
+/** Neutral athletes' codes (AIN, AIN1, AIN2) are one country, as the API treats them. */
+export function countryOf(noc: string): string {
+  return noc.startsWith("AIN") ? "AIN" : noc;
+}
+
+/**
+ * The countries the athletes found have entered for, any of their countries counting, with how many
+ * athletes each: the most first, then by name.
+ */
+export function resultCountries(athletes: AthleteSummary[]): { noc: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const athlete of athletes) {
+    const nocs = new Set([athlete.noc, ...athlete.otherNocs].filter((noc) => noc != null).map(countryOf));
+    nocs.forEach((noc) => counts.set(noc, (counts.get(noc) ?? 0) + 1));
+  }
+  return [...counts]
+    .map(([noc, count]) => ({ noc, count }))
+    .sort((a, b) => b.count - a.count || countryName(a.noc).localeCompare(countryName(b.noc)));
 }

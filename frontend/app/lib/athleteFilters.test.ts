@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { canSearch, countriesToBrowse, parseAthleteFilters, writeAthleteFilters } from "./athleteFilters";
+import type { AthleteSummary } from "~/api/types";
+import {
+  canSearch,
+  resultCountries,
+  countriesToBrowse,
+  parseAthleteFilters,
+  writeAthleteFilters,
+} from "./athleteFilters";
 
 describe("athlete filters", () => {
   it("reads the filters from the address, ignoring unknown values", () => {
@@ -35,5 +42,35 @@ describe("athlete filters", () => {
     expect(countriesToBrowse(countries, null).map((c) => c.noc)).toEqual(["ALG", "AUS", "GBR"]);
     expect(countriesToBrowse(countries, "MAG").map((c) => c.noc)).toEqual(["AUS", "GBR"]);
     expect(countriesToBrowse(countries, "WAG").map((c) => c.noc)).toEqual(["ALG", "AUS"]);
+  });
+
+  it("counts the countries of the athletes found, any of their countries counting, the most first", () => {
+    const athlete = (id: number, noc: string | null, otherNocs: string[] = []): AthleteSummary => ({
+      id,
+      surname: "Lee",
+      givenName: `Given${id}`,
+      discipline: "WAG",
+      birthYear: null,
+      noc,
+      otherNocs,
+      latestEvent: null,
+    });
+
+    expect(
+      resultCountries([
+        athlete(1, "USA"),
+        athlete(2, "KOR"),
+        athlete(3, "USA", ["CHN"]),
+        athlete(4, "AIN1", ["RUS", "AIN"]),
+        athlete(5, null),
+      ]),
+    ).toEqual([
+      { noc: "USA", count: 2 },
+      // One each, by name; neutral athletes' codes count once as AIN
+      { noc: "CHN", count: 1 },
+      { noc: "AIN", count: 1 },
+      { noc: "KOR", count: 1 },
+      { noc: "RUS", count: 1 },
+    ]);
   });
 });
