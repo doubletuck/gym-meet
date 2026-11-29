@@ -126,16 +126,40 @@ function SpreadChart({ apparatus }: { apparatus: ApparatusHighlights[] }) {
   return (
     <div className="flex flex-col gap-2 border-t border-gray-200 pt-4 dark:border-gray-800">
       <h4 className="text-sm font-semibold">Spread of D and E scores in qualification</h4>
-      <p className="text-xs text-gray-600 dark:text-gray-400">
-        Line: lowest to highest. Box: the middle half of routines. Mark and number: the median. A field of fewer than 20
-        routines shows each one as a dot.
-      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-400">
+        <LegendItem symbol={<span className="h-px w-4 bg-gray-400" />}>Line: lowest to highest range</LegendItem>
+        <LegendItem
+          symbol={
+            <span className="h-2.5 w-3 rounded-sm border border-blue-600 bg-blue-200 dark:border-blue-400 dark:bg-blue-900" />
+          }
+        >
+          Box: the middle half of routines
+        </LegendItem>
+        <LegendItem symbol={<span className="h-3 w-0.5 bg-blue-900 dark:bg-blue-100" />}>
+          Mark and number: the median
+        </LegendItem>
+        <LegendItem symbol={<span className="size-1.5 rounded-full bg-blue-600/60 dark:bg-blue-300/70" />}>
+          Dot: each routine, in a field of fewer than 20
+        </LegendItem>
+      </ul>
       <div className="grid gap-5 sm:grid-cols-2">
         {panels.map((panel) => (
           <SpreadPanel key={panel.label} panel={panel} />
         ))}
       </div>
     </div>
+  );
+}
+
+/** A legend entry, its symbol drawn as the chart draws that mark. */
+function LegendItem({ symbol, children }: { symbol: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <span aria-hidden="true" className="flex w-4 shrink-0 items-center justify-center">
+        {symbol}
+      </span>
+      {children}
+    </li>
   );
 }
 
