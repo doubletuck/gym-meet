@@ -25,4 +25,8 @@ public interface AthleteRepository extends JpaRepository<Athlete, Long> {
             + "or exists (select v from AthleteNameVariant v where v.athlete = a "
             + "and lower(concat(v.givenName, ' ', v.surname)) like :pattern escape '\\')")
     List<Athlete> findByNameLike(String pattern);
+
+    /** Athletes who have entered a meet for a country whose code is like {@code nocPattern}. */
+    @Query("select distinct p.athlete from Participant p where p.noc like :nocPattern")
+    List<Athlete> findEnteredForNocLike(String nocPattern);
 }

@@ -148,6 +148,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/athletes/countries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["countries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -598,7 +614,20 @@ export interface components {
       givenName: string;
       /** @enum {string} */
       discipline: "MAG" | "WAG" | "MIX";
+      /** Format: int32 */
+      birthYear: number | null;
       noc: string | null;
+      otherNocs: string[];
+      latestEvent: components["schemas"]["EntryEvent"] | null;
+    };
+    EntryEvent: {
+      slug: string;
+      title: string;
+      shortName: string;
+      /** Format: date */
+      startDate: string;
+      /** Format: date */
+      endDate: string;
     };
     AllAroundBest: {
       /** Format: double */
@@ -674,15 +703,6 @@ export interface components {
       scores: components["schemas"]["ApparatusScore"][];
       apparatusStandings: components["schemas"]["ApparatusStanding"][];
     };
-    EntryEvent: {
-      slug: string;
-      title: string;
-      shortName: string;
-      /** Format: date */
-      startDate: string;
-      /** Format: date */
-      endDate: string;
-    };
     EntryMixedTeam: {
       noc: string;
       results: components["schemas"]["MixedTeamResult"][];
@@ -728,6 +748,13 @@ export interface components {
       vault: number | null;
       event: components["schemas"]["EntryEvent"];
       competition: components["schemas"]["CompetitionSummaryResponse"];
+    };
+    AthleteCountryResponse: {
+      noc: string;
+      /** Format: int32 */
+      mag: number;
+      /** Format: int32 */
+      wag: number;
     };
   };
   responses: never;
@@ -955,8 +982,10 @@ export interface operations {
   };
   search: {
     parameters: {
-      query: {
-        q: string;
+      query?: {
+        q?: string | null;
+        noc?: string | null;
+        discipline?: "MAG" | "WAG" | "MIX" | null;
       };
       header?: never;
       path?: never;
@@ -993,6 +1022,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AthleteResponse"];
+        };
+      };
+    };
+  };
+  countries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AthleteCountryResponse"][];
         };
       };
     };

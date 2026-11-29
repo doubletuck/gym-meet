@@ -31,6 +31,7 @@ export type ApparatusStandingRow = Schemas["ApparatusStandingRow"];
 export type Athlete = Schemas["AthleteRef"];
 export type AthleteSummary = Schemas["AthleteSummaryResponse"];
 export type AthleteDetail = Schemas["AthleteResponse"];
+export type AthleteCountry = Schemas["AthleteCountryResponse"];
 export type AthleteEntry = Schemas["Entry"];
 export type EntryCompetition = Schemas["EntryCompetition"];
 export type EntryMixedTeam = Schemas["EntryMixedTeam"];

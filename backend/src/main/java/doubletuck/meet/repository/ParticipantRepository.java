@@ -24,4 +24,8 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
 
     @Query("select p from Participant p join fetch p.event left join fetch p.club where p.athlete in :athletes")
     List<Participant> findWithEventByAthleteIn(Collection<Athlete> athletes);
+
+    @Query("select distinct new doubletuck.meet.repository.NocAthlete(p.noc, a.discipline, a.id) "
+            + "from Participant p join p.athlete a")
+    List<NocAthlete> findNocAthletes();
 }

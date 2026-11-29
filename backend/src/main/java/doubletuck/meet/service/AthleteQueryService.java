@@ -26,6 +26,7 @@ import doubletuck.meet.dto.AthleteResponse.EntryMixedTeam;
 import doubletuck.meet.dto.AthleteResponse.EntryTeam;
 import doubletuck.meet.dto.AthleteResponse.MixedTeamResult;
 import doubletuck.meet.dto.AthleteResponse.PersonalBest;
+import doubletuck.meet.dto.AthleteCountryResponse;
 import doubletuck.meet.dto.AthleteSummaryResponse;
 import doubletuck.meet.dto.CompetitionSummaryResponse;
 import doubletuck.meet.dto.RankingSummaryResponse;
@@ -34,6 +35,7 @@ import doubletuck.meet.repository.ApparatusResultRepository;
 import doubletuck.meet.repository.AthleteNameVariantRepository;
 import doubletuck.meet.repository.AthleteRepository;
 import doubletuck.meet.repository.CompetitionRepository;
+import doubletuck.meet.repository.NocAthlete;
 import doubletuck.meet.repository.ParticipantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.ScoreRepository;
@@ -46,7 +48,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -54,6 +58,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /** Reads athletes for the public site: search, and an athlete's career. */
@@ -62,6 +67,8 @@ import java.util.stream.Collectors;
 public class AthleteQueryService {
 
     static final int SEARCH_LIMIT = 50;
+
+    private static final String NEUTRAL = "AIN";
 
     private final AthleteRepository athleteRepository;
     private final AthleteNameVariantRepository nameVariantRepository;
@@ -93,17 +100,68 @@ public class AthleteQueryService {
     }
 
     /**
-     * Athletes whose name, or a spelling of it a source printed, contains every
-     * word of {@code query}, ignoring case and word order; at most
-     * {@value #SEARCH_LIMIT}, by name.
+     * Athletes matching every filter given: a name, or a spelling of it a source printed, that
+     * contains every word of {@code query}, ignoring case and word order; an entry for the country
+     * {@code noc}, at any meet; and the discipline. A name or a country is needed: neither finds
+     * no one. By name; a search without a country stops at {@value #SEARCH_LIMIT}.
      */
-    public List<AthleteSummaryResponse> search(String query) {
-        List<String> words = Arrays.stream(query.toLowerCase(Locale.ROOT).trim().split("\\s+"))
-                .filter(word -> !word.isEmpty())
-                .toList();
-        if (words.isEmpty()) {
+    public List<AthleteSummaryResponse> search(@Nullable String query, @Nullable String noc,
+            @Nullable Discipline discipline) {
+        List<String> words = query == null ? List.of()
+                : Arrays.stream(query.toLowerCase(Locale.ROOT).trim().split("\\s+"))
+                        .filter(word -> !word.isEmpty())
+                        .toList();
+        String country = noc == null || noc.isBlank() ? null : country(noc.trim().toUpperCase(Locale.ROOT));
+        if (words.isEmpty() && country == null) {
             return List.of();
         }
+
+        List<Athlete> candidates = words.isEmpty()
+                ? athleteRepository.findEnteredForNocLike(NEUTRAL.equals(country) ? NEUTRAL + "%" : country)
+                : namedAthletes(words);
+        List<Athlete> named = candidates.stream()
+                .filter(athlete -> discipline == null || athlete.getDiscipline() == discipline)
+                .sorted(Comparator.comparing(Athlete::getSurname, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Athlete::getGivenName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        if (named.isEmpty()) {
+            return List.of();
+        }
+
+        // Without a country the limit can apply first: only the athletes shown need their entries
+        if (country == null && named.size() > SEARCH_LIMIT) {
+            named = named.subList(0, SEARCH_LIMIT);
+        }
+        Map<Athlete, List<Participant>> entries = participantRepository.findWithEventByAthleteIn(named).stream()
+                .sorted(Comparator.comparing((Participant p) -> p.getEvent().getStartDate()).reversed())
+                .collect(Collectors.groupingBy(Participant::getAthlete));
+        return named.stream()
+                .filter(athlete -> country == null || entries.getOrDefault(athlete, List.of()).stream()
+                        .anyMatch(entry -> country.equals(country(entry.getNoc()))))
+                .map(athlete -> summary(athlete, entries.getOrDefault(athlete, List.of())))
+                .toList();
+    }
+
+    /**
+     * Every country athletes have entered for, by code, with how many athletes in each discipline
+     * have entered for it.
+     */
+    public List<AthleteCountryResponse> countries() {
+        Map<String, Map<Discipline, Set<Long>>> athletes = new TreeMap<>();
+        for (NocAthlete entry : participantRepository.findNocAthletes()) {
+            athletes.computeIfAbsent(country(entry.noc()), c -> new EnumMap<>(Discipline.class))
+                    .computeIfAbsent(entry.discipline(), d -> new HashSet<>())
+                    .add(entry.athleteId());
+        }
+        return athletes.entrySet().stream()
+                .map(country -> new AthleteCountryResponse(country.getKey(),
+                        country.getValue().getOrDefault(Discipline.MAG, Set.of()).size(),
+                        country.getValue().getOrDefault(Discipline.WAG, Set.of()).size()))
+                .toList();
+    }
+
+    // Athletes whose name or one of its spellings contains every word
+    private List<Athlete> namedAthletes(List<String> words) {
         // The database narrows by the longest word; the rest are checked here
         String longest = words.stream().max(Comparator.comparingInt(String::length)).orElseThrow();
         List<Athlete> candidates = athleteRepository.findByNameLike("%" + escapeLike(longest) + "%");
@@ -115,24 +173,32 @@ public class AthleteQueryService {
                 names.get(variant.getAthlete()).add(fullName(variant.getGivenName(), variant.getSurname()));
             }
         }
-        List<Athlete> found = candidates.stream()
+        return candidates.stream()
                 .filter(athlete -> names.get(athlete).stream().anyMatch(name -> words.stream().allMatch(name::contains)))
-                .sorted(Comparator.comparing(Athlete::getSurname, String.CASE_INSENSITIVE_ORDER)
-                        .thenComparing(Athlete::getGivenName, String.CASE_INSENSITIVE_ORDER))
-                .limit(SEARCH_LIMIT)
                 .toList();
-        if (found.isEmpty()) {
-            return List.of();
-        }
+    }
 
-        Map<Athlete, String> latestNoc = participantRepository.findWithEventByAthleteIn(found).stream()
-                .collect(Collectors.groupingBy(Participant::getAthlete, Collectors.collectingAndThen(
-                        Collectors.maxBy(Comparator.comparing(p -> p.getEvent().getStartDate())),
-                        latest -> latest.map(Participant::getNoc).orElse(null))));
-        return found.stream()
-                .map(athlete -> new AthleteSummaryResponse(athlete.getId(), athlete.getSurname(),
-                        athlete.getGivenName(), athlete.getDiscipline(), latestNoc.get(athlete)))
+    // Entries newest first
+    private static AthleteSummaryResponse summary(Athlete athlete, List<Participant> entries) {
+        Participant latest = entries.isEmpty() ? null : entries.getFirst();
+        List<String> otherNocs = entries.stream()
+                .map(Participant::getNoc)
+                .distinct()
+                .filter(noc -> !noc.equals(latest.getNoc()))
                 .toList();
+        return new AthleteSummaryResponse(athlete.getId(), athlete.getSurname(), athlete.getGivenName(),
+                athlete.getDiscipline(), athlete.getBirthYear(), latest == null ? null : latest.getNoc(), otherNocs,
+                latest == null ? null : eventRef(latest.getEvent()));
+    }
+
+    private static EntryEvent eventRef(Event event) {
+        return new EntryEvent(event.getSlug(), event.getTitle(), event.getShortName(), event.getStartDate(),
+                event.getEndDate());
+    }
+
+    // FIG numbers its neutral athletes' codes (AIN1, AIN2) when it keeps two groups apart
+    private static String country(String noc) {
+        return noc.startsWith(NEUTRAL) ? NEUTRAL : noc;
     }
 
     public Optional<AthleteResponse> findAthlete(Long id) {
@@ -154,8 +220,7 @@ public class AthleteQueryService {
                 .toList();
         for (Participant participant : participants) {
             Event event = participant.getEvent();
-            EntryEvent eventRef = new EntryEvent(event.getSlug(), event.getTitle(),
-                    event.getShortName(), event.getStartDate(), event.getEndDate());
+            EntryEvent eventRef = eventRef(event);
             List<Score> scores = scoreRepository.findByParticipant(participant);
             List<AllAroundResult> allAround = allAroundResultRepository.findByParticipant(participant);
             List<ApparatusResult> apparatusResults = apparatusResultRepository.findByParticipant(participant);

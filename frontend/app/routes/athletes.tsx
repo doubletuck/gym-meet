@@ -1,15 +1,21 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
 import type { Route } from "./+types/athletes";
-import { athleteSearchQuery } from "~/api/client";
-import { DisciplineCode } from "~/components/Abbreviation";
-import { Country } from "~/components/results/parts";
-import { athleteName } from "~/lib/format";
-
-/** Shorter queries match too much of every name to be useful. */
-const MIN_QUERY = 2;
+import { athleteCountriesQuery, athleteSearchQuery } from "~/api/client";
+import { AthleteFilterBar } from "~/components/athletes/AthleteFilterBar";
+import { AthleteList } from "~/components/athletes/AthleteList";
+import { CountryGrid } from "~/components/athletes/CountryGrid";
+import {
+  type AthleteFilters,
+  canSearch,
+  MIN_QUERY,
+  parseAthleteFilters,
+  SEARCH_LIMIT,
+  writeAthleteFilters,
+} from "~/lib/athleteFilters";
+import { countryName } from "~/lib/countries";
 
 export function meta(): Route.MetaDescriptors {
   return [{ title: "Athletes: Gym Meet" }];
@@ -17,67 +23,71 @@ export function meta(): Route.MetaDescriptors {
 
 export default function Athletes() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [text, setText] = useState(searchParams.get("q") ?? "");
-  const q = (searchParams.get("q") ?? "").trim();
+  const filters = parseAthleteFilters(searchParams);
+  const [text, setText] = useState(filters.q);
 
   // The address follows the box once typing pauses, so a search can be shared or bookmarked
   useEffect(() => {
-    const timer = setTimeout(() => setSearchParams(text.trim() ? { q: text.trim() } : {}, { replace: true }), 250);
+    const timer = setTimeout(
+      () =>
+        setSearchParams((params) => writeAthleteFilters({ ...parseAthleteFilters(params), q: text.trim() }), {
+          replace: true,
+        }),
+      250,
+    );
     return () => clearTimeout(timer);
   }, [text, setSearchParams]);
 
+  const countries = useQuery(athleteCountriesQuery());
+  const searching = canSearch(filters);
   const search = useQuery({
-    ...athleteSearchQuery(q),
-    enabled: q.length >= MIN_QUERY,
+    // A name too short to search by doesn't narrow a country's athletes either
+    ...athleteSearchQuery({ ...filters, q: filters.q.length >= MIN_QUERY ? filters.q : "" }),
+    enabled: searching,
     placeholderData: keepPreviousData,
   });
+
+  const change = (next: AthleteFilters) => setSearchParams(writeAthleteFilters({ ...next, q: text.trim() }));
 
   return (
     <>
       <h1 className="text-2xl font-semibold">Athletes</h1>
-      <label className="mt-4 block">
-        <span className="sr-only">Search by name</span>
-        <input
-          type="search"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Search by name"
-          autoFocus
-          className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
-        />
-      </label>
-      {q.length < MIN_QUERY ? (
-        <p className="mt-4 text-sm text-gray-500">Type at least {MIN_QUERY} letters of a name.</p>
+      <AthleteFilterBar
+        text={text}
+        onTextChange={setText}
+        filters={filters}
+        onChange={change}
+        hint={searching ? undefined : `Type at least ${MIN_QUERY} letters of a name, or pick a country below.`}
+      />
+      {!searching ? (
+        countries.isError ? (
+          <p className="mt-4 text-sm text-gray-500">The countries couldn't be loaded. Try again in a moment.</p>
+        ) : (
+          countries.data && <CountryGrid countries={countries.data} filters={filters} />
+        )
       ) : search.isError ? (
         <p className="mt-4 text-sm text-gray-500">The search couldn't be run. Try again in a moment.</p>
       ) : search.data === undefined ? (
         <p className="mt-4 text-sm text-gray-500">Searching…</p>
       ) : search.data.length === 0 ? (
-        <p className="mt-4 text-sm text-gray-500">No athletes match “{q}”.</p>
+        <p className="mt-4 text-sm text-gray-500">{noMatch(filters)}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-gray-200 rounded-lg border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-          {search.data.map((athlete) => (
-            <li key={athlete.id}>
-              <Link
-                to={`/athletes/${athlete.id}`}
-                className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900"
-              >
-                <span>
-                  <span className="font-medium">{athleteName(athlete)}</span>
-                  {athlete.noc && (
-                    <span className="block text-xs text-gray-500">
-                      <Country noc={athlete.noc} />
-                    </span>
-                  )}
-                </span>
-                <span className="shrink-0 text-sm text-gray-500">
-                  <DisciplineCode discipline={athlete.discipline} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <AthleteList athletes={search.data} />
+          {filters.noc == null && search.data.length >= SEARCH_LIMIT && (
+            <p className="mt-3 text-sm text-gray-500">
+              Showing the first {SEARCH_LIMIT}. Type more of the name, or clear it to pick a country.
+            </p>
+          )}
+        </>
       )}
     </>
   );
+}
+
+function noMatch({ q, noc, discipline }: AthleteFilters): string {
+  const who = discipline ? `${discipline} athletes` : "athletes";
+  const named = q.length >= MIN_QUERY ? ` match “${q}”` : "";
+  const from = noc ? ` from ${countryName(noc)}` : "";
+  return named ? `No ${who}${from}${named}.` : `No ${who}${from} have results yet.`;
 }
