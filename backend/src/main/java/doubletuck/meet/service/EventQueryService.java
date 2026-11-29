@@ -1,16 +1,26 @@
 package doubletuck.meet.service;
 
 import doubletuck.meet.domain.AgeCategory;
+import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventLevel;
-import doubletuck.meet.domain.Session;
+import doubletuck.meet.domain.Ranking;
+import doubletuck.meet.dto.CompetitionSummaryResponse;
 import doubletuck.meet.dto.EventDetailResponse;
+import doubletuck.meet.dto.EventHighlightsResponse;
 import doubletuck.meet.dto.EventSummaryResponse;
-import doubletuck.meet.dto.SessionSummaryResponse;
+import doubletuck.meet.dto.RankingSummaryResponse;
+import doubletuck.meet.domain.RankingPurpose;
+import doubletuck.meet.domain.RankingType;
+import doubletuck.meet.repository.AllAroundResultRepository;
+import doubletuck.meet.repository.ApparatusResultRepository;
+import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.EventDivision;
 import doubletuck.meet.repository.EventRepository;
-import doubletuck.meet.repository.SessionRepository;
+import doubletuck.meet.repository.RankingRepository;
+import doubletuck.meet.repository.ScoreRepository;
+import doubletuck.meet.repository.TeamResultRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Reads events for the public site. */
 @Service
@@ -28,11 +39,24 @@ import java.util.stream.Collectors;
 public class EventQueryService {
 
     private final EventRepository eventRepository;
-    private final SessionRepository sessionRepository;
+    private final CompetitionRepository competitionRepository;
+    private final RankingRepository rankingRepository;
+    private final ScoreRepository scoreRepository;
+    private final TeamResultRepository teamResultRepository;
+    private final AllAroundResultRepository allAroundResultRepository;
+    private final ApparatusResultRepository apparatusResultRepository;
 
-    public EventQueryService(EventRepository eventRepository, SessionRepository sessionRepository) {
+    public EventQueryService(EventRepository eventRepository, CompetitionRepository competitionRepository,
+            RankingRepository rankingRepository, ScoreRepository scoreRepository,
+            TeamResultRepository teamResultRepository, AllAroundResultRepository allAroundResultRepository,
+            ApparatusResultRepository apparatusResultRepository) {
         this.eventRepository = eventRepository;
-        this.sessionRepository = sessionRepository;
+        this.competitionRepository = competitionRepository;
+        this.rankingRepository = rankingRepository;
+        this.scoreRepository = scoreRepository;
+        this.teamResultRepository = teamResultRepository;
+        this.allAroundResultRepository = allAroundResultRepository;
+        this.apparatusResultRepository = apparatusResultRepository;
     }
 
     /**
@@ -43,7 +67,7 @@ public class EventQueryService {
      * @param discipline an event with results in this discipline, or null for any
      */
     public List<EventSummaryResponse> findEvents(Integer year, EventLevel level, Discipline discipline) {
-        Map<Long, List<EventSummaryResponse.Division>> divisions = sessionRepository.findEventDivisions().stream()
+        Map<Long, List<EventSummaryResponse.Division>> divisions = competitionRepository.findEventDivisions().stream()
                 .sorted(Comparator.comparing(EventDivision::discipline).thenComparing(EventDivision::ageCategory))
                 .collect(Collectors.groupingBy(EventDivision::eventId,
                         Collectors.mapping(d -> new EventSummaryResponse.Division(d.discipline(), d.ageCategory()),
@@ -59,26 +83,92 @@ public class EventQueryService {
                 .toList();
     }
 
+    /** The years an event starts or ends in, newest first: the years {@link #findEvents} has events for. */
+    public List<Integer> findYears() {
+        return eventRepository.findAll().stream()
+                .flatMap(event -> Stream.of(event.getStartDate().getYear(), event.getEndDate().getYear()))
+                .distinct()
+                .sorted(Comparator.reverseOrder())
+                .toList();
+    }
+
     public Optional<EventDetailResponse> findEvent(String slug) {
         return eventRepository.findBySlug(slug).map(this::detail);
     }
 
+    public Optional<EventHighlightsResponse> findHighlights(String slug) {
+        return eventRepository.findBySlug(slug).map(this::highlights);
+    }
+
+    private EventHighlightsResponse highlights(Event event) {
+        List<Ranking> finals = rankingRepository.findWithCompetitionsByEvent(event).stream()
+                .filter(ranking -> ranking.getPurpose() == RankingPurpose.FINAL)
+                .toList();
+        List<Ranking> teams = ofType(finals, RankingType.TEAM);
+        List<Ranking> allAround = ofType(finals, RankingType.AA);
+        List<Ranking> apparatus = ofType(finals, RankingType.APPARATUS);
+        return EventHighlights.of(scoreRepository.findResultsByEvent(event),
+                teams.isEmpty() ? List.of() : teamResultRepository.findByRankingIn(teams),
+                allAround.isEmpty() ? List.of() : allAroundResultRepository.findResultsByRankingIn(allAround),
+                apparatus.isEmpty() ? List.of() : apparatusResultRepository.findResultsByRankingIn(apparatus));
+    }
+
+    private static List<Ranking> ofType(List<Ranking> rankings, RankingType type) {
+        return rankings.stream().filter(ranking -> ranking.getType() == type).toList();
+    }
+
     private record DivisionKey(Discipline discipline, AgeCategory ageCategory) {
+
+        boolean holds(Competition competition) {
+            return competition.getDiscipline() == discipline && competition.getAgeCategory() == ageCategory;
+        }
+
+        boolean holds(Ranking ranking) {
+            return ranking.getDiscipline() == discipline && ranking.getAgeCategory() == ageCategory;
+        }
     }
 
     private EventDetailResponse detail(Event event) {
-        List<Session> all = sessionRepository.findByEvent(event);
-        Map<DivisionKey, List<SessionSummaryResponse>> sessions = all.stream()
-                .sorted(Comparator.comparing(Session::getDiscipline).thenComparing(Session::getAgeCategory)
-                        .thenComparing(SessionNaming.order()))
-                .collect(Collectors.groupingBy(session -> new DivisionKey(session.getDiscipline(),
-                                session.getAgeCategory()), LinkedHashMap::new,
-                        Collectors.mapping(session -> SessionSummaryResponse.from(session, all),
-                                Collectors.toList())));
-        List<EventDetailResponse.DivisionSessions> divisions = sessions.entrySet().stream()
-                .map(entry -> new EventDetailResponse.DivisionSessions(entry.getKey().discipline(),
-                        entry.getKey().ageCategory(), entry.getValue()))
+        List<Competition> all = competitionRepository.findByEvent(event);
+        List<Ranking> rankings = rankingRepository.findWithCompetitionsByEvent(event);
+        CompetitionSummaries summaries = new CompetitionSummaries(all, rankings);
+        EventOutcomes outcomes = outcomes(event, all, rankings);
+        Map<DivisionKey, List<CompetitionSummaryResponse>> competitions = all.stream()
+                .sorted(CompetitionNaming.order())
+                .collect(Collectors.groupingBy(competition -> new DivisionKey(competition.getDiscipline(),
+                                competition.getAgeCategory()), LinkedHashMap::new,
+                        Collectors.mapping(summaries::of, Collectors.toList())));
+        Map<DivisionKey, List<RankingSummaryResponse>> ownPages = RankingSummaries.ownPages(rankings).stream()
+                .collect(Collectors.groupingBy(ranking -> new DivisionKey(ranking.getDiscipline(),
+                                ranking.getAgeCategory()), LinkedHashMap::new,
+                        Collectors.mapping(RankingSummaries::of, Collectors.toList())));
+        List<EventDetailResponse.DivisionCompetitions> divisions = Stream.concat(competitions.keySet().stream(),
+                        ownPages.keySet().stream())
+                .distinct()
+                .sorted(Comparator.comparing(DivisionKey::discipline).thenComparing(DivisionKey::ageCategory))
+                .map(key -> {
+                    List<Competition> division = all.stream().filter(key::holds).sorted(CompetitionNaming.order())
+                            .toList();
+                    return new EventDetailResponse.DivisionCompetitions(key.discipline(), key.ageCategory(),
+                            ownPages.getOrDefault(key, List.of()), competitions.getOrDefault(key, List.of()),
+                            outcomes.division(division, rankings.stream().filter(key::holds).toList()),
+                            division.stream().map(outcomes::of).toList());
+                })
                 .toList();
         return EventDetailResponse.from(event, divisions);
+    }
+
+    /** Only final and qualifying rankings' results are summarised: who won, and who led qualification. */
+    private EventOutcomes outcomes(Event event, List<Competition> competitions, List<Ranking> rankings) {
+        List<Ranking> deciding = rankings.stream()
+                .filter(ranking -> ranking.getPurpose() != RankingPurpose.INFORMATIONAL)
+                .toList();
+        List<Ranking> allAround = ofType(deciding, RankingType.AA);
+        List<Ranking> apparatus = ofType(deciding, RankingType.APPARATUS);
+        List<Ranking> teams = ofType(rankings, RankingType.TEAM);
+        return new EventOutcomes(competitions, rankings, scoreRepository.findResultsByEvent(event),
+                teams.isEmpty() ? List.of() : teamResultRepository.findByRankingIn(teams),
+                allAround.isEmpty() ? List.of() : allAroundResultRepository.findResultsByRankingIn(allAround),
+                apparatus.isEmpty() ? List.of() : apparatusResultRepository.findResultsByRankingIn(apparatus));
     }
 }

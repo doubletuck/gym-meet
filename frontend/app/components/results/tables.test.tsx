@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import type { AllAroundRow, ApparatusStandingRow, Routine, ScoreRow, SessionResults, TeamRow } from "~/api/types";
+import type { AllAroundRow, ApparatusStandingRow, Routine, ScoreRow, CompetitionResults, TeamRow } from "~/api/types";
 import {
   AllAroundTable,
   firstVaults,
@@ -338,6 +338,7 @@ describe("AllAroundTable", () => {
   function allAround(rank: number | null, surname: string, VT: number, total: number | null): AllAroundRow {
     return {
       rank,
+      rankStatus: rank == null ? "INCOMPLETE" : "RANKED",
       bib: surname,
       athlete: { id: rank ?? 0, surname, givenName: "A" },
       noc: "USA",
@@ -362,6 +363,13 @@ describe("AllAroundTable", () => {
     const cell = screen.getByText("A First").closest("td")!;
     expect(within(cell).getByTitle("Vault").parentElement).toHaveTextContent(/ 13\.500$/);
     expect(screen.queryByRole("button", { name: "Show details" })).not.toBeInTheDocument();
+  });
+
+  it("says why an unranked gymnast has no rank", () => {
+    render(<AllAroundTable rows={rows} apparatus={["VT"]} qualification={false} />);
+
+    const unranked = screen.getByText("A Unranked").closest("tr")!;
+    expect(within(unranked).getByTitle(/^Incomplete/)).toHaveTextContent("INC");
   });
 
   it("is ranked as published until a header is tapped", () => {
@@ -396,7 +404,7 @@ describe("AllAroundTable", () => {
     expect(order()).toEqual(["A First", "A Second", "A Unranked"]);
   });
 
-  it("lists each part's scores under the combined ones for a round held in parts", () => {
+  it("lists each part's scores under the combined ones for a competition held in parts", () => {
     const combined: AllAroundRow = {
       ...allAround(5, "Moldauer", 26.7, 163.896),
       parts: [
@@ -434,16 +442,79 @@ describe("StandingsTable", () => {
 });
 
 describe("TeamTable", () => {
+  it("expands to each member's scores, marking a score dropped from the team total", async () => {
+    const team: TeamRow = {
+      rank: 1,
+      rankStatus: "RANKED",
+      noc: "CHN",
+      total: 164.996,
+      sjPenalty: null,
+      qualification: "Q",
+      apparatusTotals: [{ discipline: "WAG", apparatus: "BB", total: 43.966 }],
+      round: null,
+      members: [
+        {
+          athlete: { id: 1, surname: "Zhang", givenName: "Yihan" },
+          noc: "CHN",
+          scores: [{ discipline: "WAG", apparatus: "BB", score: 13.266, role: "DROPPED" }],
+        },
+        {
+          athlete: { id: 2, surname: "Zhang", givenName: "Qingying" },
+          noc: "CHN",
+          scores: [{ discipline: "WAG", apparatus: "BB", score: 15.1, role: "COUNTING" }],
+        },
+      ],
+    };
+    render(
+      <TeamTable
+        rows={[team]}
+        apparatus={[
+          { discipline: "WAG", apparatus: "UB" },
+          { discipline: "WAG", apparatus: "BB" },
+        ]}
+        qualification
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "Yihan Zhang" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show details" }));
+
+    const dropped = screen.getByRole("link", { name: "Yihan Zhang" }).closest("tr")!;
+    const cells = within(dropped).getAllByRole("cell");
+    // Rank, team, bars, beam: no bars score, and a struck-through beam
+    expect(cells[2]).toHaveTextContent(/^$/);
+    expect(cells[3]).toHaveTextContent("13.266 (dropped)");
+    expect(within(cells[3]).getByTitle("Dropped from the team total")).toHaveClass("line-through");
+    // On a phone, the member's scores are on a line under their name
+    expect(within(cells[1]).getByTitle("Balance Beam").parentElement).toHaveTextContent("13.266 (dropped)");
+
+    const counting = screen.getByRole("link", { name: "Qingying Zhang" }).closest("tr")!;
+    expect(within(counting).getAllByRole("cell")[3]).toHaveTextContent(/^15\.100$/);
+    expect(within(counting).queryByTitle("Dropped from the team total")).not.toBeInTheDocument();
+  });
+
   it("lists apparatus totals under the team for a phone, leaving out blanks", () => {
     const team: TeamRow = {
       rank: 1,
+      rankStatus: "RANKED",
       noc: "JPN",
       total: 252.0,
       sjPenalty: null,
       qualification: null,
-      apparatusTotals: { FX: 42.1 },
+      apparatusTotals: [{ discipline: "MAG", apparatus: "FX", total: 42.1 }],
+      round: null,
+      members: [],
     };
-    render(<TeamTable rows={[team]} apparatus={["FX", "PH"]} qualification={false} />);
+    render(
+      <TeamTable
+        rows={[team]}
+        apparatus={[
+          { discipline: "MAG", apparatus: "FX" },
+          { discipline: "MAG", apparatus: "PH" },
+        ]}
+        qualification={false}
+      />,
+    );
 
     const cell = screen.getByText("Japan").closest("td")!;
     expect(within(cell).getByTitle("Floor Exercise").parentElement).toHaveTextContent(/ 42\.100$/);
@@ -454,14 +525,21 @@ describe("TeamTable", () => {
   it("shows a penalty column only when a team has a penalty", () => {
     const team = (noc: string, total: number, sjPenalty: number | null): TeamRow => ({
       rank: null,
+      rankStatus: "UNPLACED",
       noc,
       total,
       sjPenalty,
       qualification: null,
-      apparatusTotals: {},
+      apparatusTotals: [],
+      round: null,
+      members: [],
     });
     const { unmount } = render(
-      <TeamTable rows={[team("CAN", 243.026, null)]} apparatus={["FX"]} qualification={false} />,
+      <TeamTable
+        rows={[team("CAN", 243.026, null)]}
+        apparatus={[{ discipline: "MAG", apparatus: "FX" }]}
+        qualification={false}
+      />,
     );
     expect(screen.queryByRole("columnheader", { name: /Pen/ })).not.toBeInTheDocument();
     unmount();
@@ -469,7 +547,7 @@ describe("TeamTable", () => {
     render(
       <TeamTable
         rows={[team("CAN", 243.026, null), team("CUB", 190.728, -1)]}
-        apparatus={["FX"]}
+        apparatus={[{ discipline: "MAG", apparatus: "FX" }]}
         qualification={false}
       />,
     );
@@ -478,19 +556,55 @@ describe("TeamTable", () => {
     expect(cells.filter((text) => text?.includes("-1.000"))).toHaveLength(1);
     expect(cells.find((text) => text?.includes("-1.000"))).toContain("190.728");
   });
+
+  it("tells a mixed team's men's and women's floor apart, and marks places an earlier round printed", () => {
+    const team = (noc: string, rank: number, round: number | null): TeamRow => ({
+      rank,
+      rankStatus: "RANKED",
+      noc,
+      total: 27.832,
+      sjPenalty: null,
+      qualification: null,
+      apparatusTotals: [
+        { discipline: "MAG", apparatus: "FX", total: 13.966 },
+        { discipline: "WAG", apparatus: "FX", total: 13.866 },
+      ],
+      round,
+      members: [],
+    });
+    render(
+      <TeamTable
+        rows={[team("CHN", 1, null), team("GBR", 9, 1)]}
+        apparatus={[
+          { discipline: "MAG", apparatus: "FX" },
+          { discipline: "WAG", apparatus: "FX" },
+        ]}
+        qualification={false}
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Men's Floor Exercise" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Women's Floor Exercise" })).toBeInTheDocument();
+    expect(screen.getByText("Great Britain").closest("td")).toHaveTextContent("Round 1");
+    expect(screen.getByText("China").closest("td")).not.toHaveTextContent("Round");
+  });
 });
 
 describe("standingsApparatus", () => {
-  const results = (overrides: Partial<SessionResults>): SessionResults => ({
+  const results = (overrides: Partial<CompetitionResults>): CompetitionResults => ({
     event: { slug: "2026-asian-championships-wag-sr", title: "13th Senior Asian Championships" },
-    session: {
+    competition: {
       id: 1,
-      slug: "all-around-final",
+      slug: "qualification",
+      name: "Team and All-Around Final · Apparatus Qualification",
+      shortName: "Qualification",
       discipline: "WAG",
       ageCategory: "SR",
-      round: "AA",
+      type: "C1",
       apparatus: null,
+      round: null,
       part: null,
+      purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
       date: "2026-06-25",
       endDate: null,
     },
@@ -502,12 +616,15 @@ describe("standingsApparatus", () => {
   });
 
   it("takes the score tables' apparatus", () => {
-    expect(standingsApparatus(results({ apparatus: [{ apparatus: "BB", scores: [] }] }))).toEqual(["BB"]);
+    expect(standingsApparatus(results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [] }] }))).toEqual([
+      { discipline: "WAG", apparatus: "BB" },
+    ]);
   });
 
   it("without score tables, takes the apparatus the standings have scores on, in Olympic order", () => {
     const row: AllAroundRow = {
       rank: 1,
+      rankStatus: "RANKED",
       bib: "502",
       athlete: { id: 1, surname: "Ke", givenName: "Qinqin" },
       noc: "CHN",
@@ -518,6 +635,11 @@ describe("standingsApparatus", () => {
       apparatusScores: { FX: 13.233, BB: 14.933, UB: 14.4, VT: 13.733 },
       parts: [],
     };
-    expect(standingsApparatus(results({ allAround: [row] }))).toEqual(["VT", "UB", "BB", "FX"]);
+    expect(standingsApparatus(results({ allAround: [row] }))).toEqual([
+      { discipline: "WAG", apparatus: "VT" },
+      { discipline: "WAG", apparatus: "UB" },
+      { discipline: "WAG", apparatus: "BB" },
+      { discipline: "WAG", apparatus: "FX" },
+    ]);
   });
 });

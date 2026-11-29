@@ -2,10 +2,10 @@ package doubletuck.meet.controller;
 
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Round;
-import doubletuck.meet.domain.Session;
+import doubletuck.meet.domain.Competition;
+import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.importer.EventImporter;
-import doubletuck.meet.repository.SessionRepository;
+import doubletuck.meet.repository.CompetitionRepository;
 
 import java.net.URISyntaxException;
 import java.nio.file.Path;
@@ -18,6 +18,9 @@ final class ApiTestFixtures {
     static final String WORLDS_MAG = "worlds/2026-WORLD-CHAMPIONSHIPS-MAG-SR-IMPORT.json";
     static final String US_MAG = "us/2026-US-CHAMPIONSHIPS-MAG-SR-IMPORT.json";
     static final String ASIAN_WAG = "asian/2026-ASIAN-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
+    static final String YOG_MAG = "yog/2026-YOUTH-OLYMPIC-GAMES-MAG-JR-IMPORT.json";
+    static final String YOG_WAG = "yog/2026-YOUTH-OLYMPIC-GAMES-WAG-JR-IMPORT.json";
+    static final String YOG_MIX = "yog/2026-YOUTH-OLYMPIC-GAMES-MIX-JR-IMPORT.json";
 
     private ApiTestFixtures() {
     }
@@ -33,13 +36,13 @@ final class ApiTestFixtures {
         }
     }
 
-    static Long sessionId(SessionRepository repository, Discipline discipline, Round round, Apparatus apparatus,
-            Integer part) {
+    static Long competitionId(CompetitionRepository repository, Discipline discipline, CompetitionType type,
+            Apparatus apparatus, Integer part) {
         return repository.findAll().stream()
-                .filter(s -> s.getDiscipline() == discipline && s.getRound() == round
-                        && s.getApparatus() == apparatus && Objects.equals(s.getPart(), part))
-                .map(Session::getId)
+                .filter(c -> c.getDiscipline() == discipline && c.getType() == type
+                        && c.getApparatus() == apparatus && Objects.equals(c.getPart(), part))
+                .map(Competition::getId)
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("no " + discipline + " " + round + " session"));
+                .orElseThrow(() -> new AssertionError("no " + discipline + " " + type + " competition"));
     }
 }

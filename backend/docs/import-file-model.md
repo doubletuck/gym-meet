@@ -16,38 +16,53 @@ cross-check/reference value, not an oversight in this document.
 | `EVENT.csv` | The competition(s) itself | One row per discipline+age sub-event |
 | `<PREFIX>-PARTICIPANTS.csv` | Entry list | Discipline + Age Category |
 | `<PREFIX>-JUDGES.csv` | Judging panels, all rounds | Discipline + Age Category |
-| `<PREFIX>-SCORES-<ROUND>-<APP>.csv` | Individual results, one apparatus | Discipline + Age Category + Round + Apparatus |
-| `<PREFIX>-SUMMARY-<ROUND>-{TEAM,AA}.csv` | Top-line team/all-around standings | Discipline + Age Category + Round |
-| `<PREFIX>-SUMMARY-FINAL-<APP>.csv` | Combined standings on one apparatus for a round split into parts (US Championships' two-day apparatus titles) | Discipline + Age Category + Apparatus |
+| `<PREFIX>-SCORES-<COMPETITION>-<APP>.csv` | Individual results, one apparatus | Discipline + Age Category + Competition + Apparatus |
+| `<PREFIX>-SCORES-<COMPETITION>-<MAG\|WAG>-<APP>.csv` | A mixed team's results, one discipline's apparatus (both have floor; see [Mixed team](#mixed-team-mix)) | Age Category + Competition + Discipline + Apparatus |
+| `<PREFIX>-RANKING-{QUAL,FINAL}-{TEAM,AA}.csv` | Team/all-around standings: a qualifying or a final ranking | Discipline + Age Category + Purpose + Type |
+| `<PREFIX>-RANKING-FINAL-<APP>.csv` | Combined standings on one apparatus for a competition split into parts (US Championships' two-day apparatus titles) | Discipline + Age Category + Apparatus |
 | `<PREFIX>-IMPORT.json` | Manifest: the event's metadata plus every file above that belongs to this discipline+age | Discipline + Age Category |
 | `<EVENT>-CORRECTIONS.csv` | Log of values written differently from the results book (not imported) | Event folder |
+| `data/athletes/FIG-LICENSES.csv`, `data/athletes/ATHLETES.csv` | Athlete reference files: FIG's licenses, and hand-curated birth dates (see [Athlete reference files](#athlete-reference-files)) | One each, for all meets |
 
 `<PREFIX>` is exactly the `Prefix` column of the event's `EVENT.csv`:
 `<EVENT-SLUG>-<DISCIPLINE>-<AGE-CATEGORY>`, e.g.
-`2026-EUROPEAN-CHAMPIONSHIPS-MAG-SR`. `<ROUND>` is one of `QUAL` / `EVENT` /
-`TEAM` / `AA`, matching the `Round` enum in `data-model.md` exactly, and
-`<APP>` is the two-letter `Apparatus` code.
+`2026-EUROPEAN-CHAMPIONSHIPS-MAG-SR`. `<COMPETITION>` is one of `C1` / `C2` /
+`C3` / `C4`, matching the `CompetitionType` enum in `data-model.md` exactly
+(Competition I, which every entrant takes part in; the all-around final; the
+apparatus finals; the team final), and `<APP>` is the two-letter `Apparatus` code.
 
 Naming notes:
 
-- `SCORES` files are per-athlete routine detail; `SUMMARY` files are the
-  published roll-up (team or all-around standings, or multi-part combined
-  standings), captured as published rather than computed.
-- A summary's first segment is `QUAL` or `FINAL` ("the decisive standings"),
-  so `SUMMARY-FINAL-TEAM`'s `Round` column is `TEAM` and
-  `SUMMARY-FINAL-AA`'s is `AA` — the filename segment and the column differ on
-  purpose.
+- `SCORES` files are per-athlete routine detail; `RANKING` files are the
+  published standings (team or all-around, or multi-part combined standings),
+  captured as published rather than computed.
+- A ranking file's segment after `RANKING` is its purpose: `QUAL` for a
+  ranking that qualifies for a later competition, `FINAL` for the one that
+  decides the title. Its `Competition` column names the competition whose
+  routines it ranks, which isn't always a final: the 2026 South American
+  Games' `RANKING-FINAL-TEAM` is `C1`, since Competition I decided the team
+  title, while the World Championships' is `C4`.
 - `SR` is both the Senior age code and the Still Rings apparatus code;
-  position disambiguates (`…-MAG-SR-SCORES-QUAL-SR.csv` is Senior Rings).
-- Older files in git history used `QUALS-<APP>`, `FINALS-<APP>`, `TEAM-<APP>`,
-  `AA-<APP>`, `QUALS-TEAM`, `FINALS-TEAM` for what are now `SCORES-QUAL-`,
-  `SCORES-EVENT-`, `SCORES-TEAM-`, `SCORES-AA-`, `SUMMARY-QUAL-TEAM` and
-  `SUMMARY-FINAL-TEAM`.
+  position disambiguates (`…-MAG-SR-SCORES-C1-SR.csv` is Senior Rings).
+- Older files used other names (in git history; converted to these in 2026, rollout steps 2–3 in
+  competition-models.md):
+  - before the competition codes, `SCORES-QUAL-`, `SCORES-AA-`,
+    `SCORES-EVENT-` and `SCORES-TEAM-` for `C1`, `C2`, `C3` and `C4` (a meet
+    whose only competition was Competition I called it `AA`); `SUMMARY-` for
+    `RANKING-`; a `Round` column for `Competition`, with a `Scores Round`
+    column naming the competition ranked where it wasn't the row's own;
+    `Session Start Date` for `Competition Start Date`;
+  - earlier still, `QUALS-<APP>`, `FINALS-<APP>`, `TEAM-<APP>`, `AA-<APP>`,
+    `QUALS-TEAM` and `FINALS-TEAM`.
 
-Not every `<ROUND>`/file combination exists for every competition — a round
-only gets a `SCORES`/`SUMMARY` file if the source PDF has an actual results
-report for it, independent of what a schedule page might list
-(`instructions-results-parsing.md` §4.4, §4.9).
+  The old `Round` column (the competition code) is unrelated to today's `Round`, an elimination
+  round within a competition.
+
+Not every competition/file combination exists for every meet — a competition
+only gets a `SCORES` file, and a ranking a `RANKING` file, if the source PDF
+has an actual results report for it, independent of what a schedule page might
+list (`instructions-results-parsing.md` §4.4, §4.9). The event's format
+(`EVENT.csv`) says which rankings and finals there must be.
 
 ## General conventions
 
@@ -69,7 +84,7 @@ These apply to every file below.
 - **Ties**: duplicate `Rank` values are copied as printed; ranks are never
   recomputed.
 - **Every file states its own context** through the metadata prefix below,
-  including a `Round` column that is constant within most files.
+  including a `Competition` column that is constant within most files.
 
 ## Self-describing metadata prefix
 
@@ -79,11 +94,13 @@ content, so the file is meaningful on its own without its filename intact.
 | Column | Description | Entity Mapping |
 |---|---|---|
 | Event Name | The literal `Event.title` for this specific discipline+age sub-event (e.g. `37th Senior European Championships`) — not a coarser shared label. A single "European Championships" can produce several distinct `Event` rows (one per discipline+age), each with its own title, FIG event number, and date range; this column always matches the specific one this file belongs to. | `Event.title` |
-| Discipline | `MAG` / `WAG`. Present in every file mainly to resolve which `Session` (or, for `PARTICIPANTS`, which `Athlete`) the row belongs to. | `Session.discipline` (also sets `Athlete.discipline` when importing `PARTICIPANTS`) |
-| Age Category | `SR` / `JR` / `JR16` / `JR17`. `Event` itself has no age category field — a single `Event` row in this data set happens to be scoped to one age category, but that's convention, not a schema guarantee. | `Session.ageCategory` |
-| Event Start Date | `Event.startDate`. Exists to disambiguate one year's edition from another, since `Event Name` alone doesn't carry a year. Present on `PARTICIPANTS`, `JUDGES`, `SUMMARY`. | `Event.startDate` |
-| Session Start Date | The calendar date this specific `Round` (and, for `EVENT`, this specific apparatus; for a round split into parts, this part) was actually competed — sourced from the PDF's Competition Schedule pages, **never** from a page footer's report-generation timestamp (the two can disagree by a day or more). Present on `SCORES` only, in place of `Event Start Date`. Named "Start" because a large-field round can in principle span more than one calendar day. | `Session.date` |
-| Part | Which part of a round split across several sessions this row belongs to (`1`, `2`, … — US Championships' Day 1 and Day 2). Blank for an ordinary single-session round, and on `SUMMARY` rows holding the combined standings of a split round (the whole-round session). Present on `SCORES` and `SUMMARY`, right after `Round`. | `Session.part` |
+| Discipline | `MAG` / `WAG`, or `MIX` for a mixed team's files. Present in every file mainly to resolve which `Competition` (or, for `PARTICIPANTS`, which `Athlete`) the row belongs to. | `Competition.discipline` (also sets `Athlete.discipline` when importing `PARTICIPANTS`) |
+| Competition | `C1` / `C2` / `C3` / `C4`: [CompetitionType](../src/main/java/doubletuck/meet/domain/CompetitionType.java). The competition a `SCORES` row was performed in, or a `JUDGES` row judged; on a `RANKING` row, the competition whose routines are ranked. Present on `SCORES`, `JUDGES` and `RANKING`. | `Competition.type` |
+| Age Category | `SR` / `JR` / `JR16` / `JR17`. `Event` itself has no age category field — a single `Event` row in this data set happens to be scoped to one age category, but that's convention, not a schema guarantee. | `Competition.ageCategory` |
+| Event Start Date | `Event.startDate`. Exists to disambiguate one year's edition from another, since `Event Name` alone doesn't carry a year. Present on `PARTICIPANTS`, `JUDGES`, `RANKING`. | `Event.startDate` |
+| Competition Start Date | The calendar date this specific competition (and, for `C3`, this specific apparatus; for a competition split into parts, this part) was actually competed — sourced from the PDF's Competition Schedule pages, **never** from a page footer's report-generation timestamp (the two can disagree by a day or more). Present on `SCORES` only, in place of `Event Start Date`. Named "Start" because a large-field competition can in principle span more than one calendar day. | `Competition.date` |
+| Round | **Optional**, right after `Competition`: the elimination round within a competition held in rounds, scores reset each round (`1`, `2`, `3` — the Youth Olympic Games' mixed team final). Blank or absent otherwise; on `JUDGES`, blank means every round. Present on `SCORES`, `JUDGES` and `RANKING`. | `Competition.round` |
+| Part | Which part of a competition split across several days this row belongs to (`1`, `2`, … — US Championships' Day 1 and Day 2). Blank for an ordinary competition, and on `RANKING` rows holding the combined standings of a split competition (the whole competition). Present on `SCORES` and `RANKING`, after `Competition` (and `Round`). | `Competition.part` |
 
 ## `EVENT.csv`
 
@@ -105,6 +122,17 @@ One row per discipline+age sub-event making up the competition.
 | Venue | The name of the venue where the event is hosted | `Event.venue` |
 | FIG Event Number | The FIG number that identifies the event if a FIG associated competition | `Event.figEventNumber` |
 | Apparatus Suppliers | The equipment manufacturer for this competition | `Event.apparatusSuppliers` |
+| Team Format | Where the team title was decided: `C1` (in Competition I), `FINAL` (in the team final, `C4`) or `NONE` (not contested): [TitleFormat](../src/main/java/doubletuck/meet/domain/TitleFormat.java). Required | `EventFormat.teamFormat` |
+| AA Format | Likewise the all-around title (`FINAL`: the all-around final, `C2`). Required | `EventFormat.allAroundFormat` |
+| Apparatus Format | Likewise the apparatus titles (`FINAL`: the apparatus finals, `C3`; `C1`: Competition I's placings, or for a split competition its combined standings, decide them). Required | `EventFormat.apparatusFormat` |
+
+The format is copied into each manifest (`teamFormat`, `aaFormat`,
+`apparatusFormat`), and the importer checks the files against it
+([import-process.md](import-process.md#checks)): each title held has a
+`FINAL` ranking of the competition the format names, qualifying rankings exist
+only for a title decided in a later final, and no final is held for a title not
+decided in one. Competition I is held per apparatus (an apparatus World Cup)
+when the team and all-around formats are both `NONE`.
 
 ## `PARTICIPANTS.csv`
 
@@ -114,7 +142,7 @@ One row per athlete entry.
 |---|---|---|
 | Order | Entry-list position, as printed | |
 | NOC Code | Country code the participant is competing under, as printed — 3 characters, or 4 for FIG's numbered neutral-athlete codes (`AIN1`, `AIN2`). Some entry lists print it only on each country's first row; it applies to the rows below until the next one | `Participant.noc` |
-| Bib Number | Assigned bib number to uniquely identify the participant in the competition | `Participant.bibNumber` |
+| Bib Number | Assigned bib number to uniquely identify the participant in the competition: the one the results print, where an entry list prints other numbers (2026 South American Games) | `Participant.bibNumber` |
 | FIG License | FIG license number assigned to the gymnast | `Athlete.licenseNumber` |
 | Name | Combined name exactly as printed — `SURNAME Given Name` in FIG sources, `Given Surname` in US Championships | |
 | Surname | Participant's surname | `Athlete.surname` |
@@ -131,7 +159,8 @@ one file per discipline+age.
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Round | The round of competition the judge is evaluating: [Round](../src/main/java/doubletuck/meet/domain/Round.java) | `Judge.session` (with `Apparatus`, identifies the session) |
+| Competition | The competition the judge is evaluating: see the metadata prefix | `Judge.competition` (with `Apparatus`, identifies the competition) |
+| Panel | **Mixed team only**, before `Apparatus`, and required there: `MAG` or `WAG`, the discipline of the judge's panel (the men's and the women's floor have panels of their own). The apparatus must be that discipline's | `Judge.discipline` |
 | Apparatus | The apparatus the judge is evaluating: [Apparatus](../src/main/java/doubletuck/meet/domain/Apparatus.java) | `Judge.apparatus` |
 | Function | The function the judge is in when evaluating: [JudgeFunction](../src/main/java/doubletuck/meet/domain/JudgeFunction.java). Superior Jury roles are written as printed (`President`, `Vice-President`, `Member`, `TD` — the Technical Delegate at a World Cup, `TDA` — the Technical Delegate Assistant) and resolve through `JudgeFunction.find`; reserve judges are `R` (single, unnumbered) or `R1`…`R6` (printed `RES`/`RES 1`… at the Mediterranean Games); World Cup panels print `DS1` (Difficulty Supervisor) and, on beam, `pen5` — written as `T2` (mapping table: `instructions-results-parsing.md` §4.7) | `Judge.function` |
 | Name | Combined name of judge as printed | |
@@ -139,22 +168,33 @@ one file per discipline+age.
 | Given Name | Judge's given name | `Judge.givenName` |
 | NOC Code | Federation the judge is credited to, as printed. Blank when none is printed (e.g. a Superior Jury member) | `Judge.nocCode` |
 
-## `SCORES-<ROUND>-<APP>.csv`
+## `SCORES-<COMPETITION>-<APP>.csv`
 
-One row per athlete's result on one apparatus per round. Column shape
+One row per athlete's result on one apparatus per competition. Column shape
 depends on two independent things: whether the apparatus is Vault (a
-double-attempt structure everywhere except Team/AA finals) and which round
-it is (Qualification carries extra qualification-tracking columns that
-Finals don't need). The `QUAL`/`EVENT`/`TEAM`/`AA` columns below mark which
-round(s) a column actually appears in.
+double-attempt structure everywhere except Team/AA finals) and which
+competition it is (Competition I carries extra qualification-tracking columns
+that finals don't need). The `C1`/`C3`/`C4`/`C2` columns below mark which
+competition(s) a column actually appears in.
+
+The placings printed with the scores are stored as apparatus rankings
+(data-model.md §5.1), whose purpose follows the competition and the event's
+apparatus format: in a `C1` that qualifies for apparatus finals (apparatus
+format `FINAL`), `Rank` is the qualifying ranking (on vault, the single-vault
+list, which decides nothing, and `Qualification Rank` the qualifying two-vault
+list); in a `C1` that decides the apparatus titles itself (`C1`), `Rank` is the
+final ranking; a `C3`'s `Rank` is final; every other `Rank` (a `C2` or `C4`, a
+split competition's parts, a meet with no apparatus titles) decides nothing.
+`Qualification` and `Qualification Rank` may be filled only in a `C1` that
+qualifies for apparatus finals.
 
 ### Non-vault apparatus (`FX`, `PH`, `SR`, `PB`, `HB` for MAG; `FX`, `BB`, `UB` for WAG)
 
-| Column | QUAL | EVENT | TEAM | AA | Description | Entity Mapping |
+| Column | C1 | C3 | C4 | C2 | Description | Entity Mapping |
 |---|:-:|:-:|:-:|:-:|---|---|
-| Round | ✓ | ✓ | ✓ | ✓ | Which round this result is from | `Session.round` |
-| Apparatus | ✓ | ✓ | ✓ | ✓ | Two-letter code | `Score.apparatus` (also `Session.apparatus` for `EVENT` round specifically) |
-| Rank | ✓ | ✓ | ✓ | ✓ | Published apparatus placement. Duplicate values for ties are legitimate, copied as printed. Blank where the source prints no per-apparatus rank (e.g. the 2026 Worlds Team Final) | `Score.rank` |
+| Competition | ✓ | ✓ | ✓ | ✓ | Which competition this result is from | `Competition.type` |
+| Apparatus | ✓ | ✓ | ✓ | ✓ | Two-letter code | `Score.apparatus` (also `Competition.apparatus` for `C3`, and for `C1` at an apparatus World Cup) |
+| Rank | ✓ | ✓ | ✓ | ✓ | Published apparatus placement. Duplicate values for ties are legitimate, copied as printed. Blank where the source prints no per-apparatus rank (e.g. the 2026 Worlds Team Final) | `ApparatusResult.rank` in the competition's apparatus ranking (data-model.md §5.1) |
 | Bib | ✓ | ✓ | ✓ | ✓ | Identifies the athlete, joins to `PARTICIPANTS.csv` | *(join key to `Participant.bibNumber` — not re-stored on `Score`)* |
 | Name | ✓ | ✓ | ✓ | ✓ | As printed on this report — cross-check against `PARTICIPANTS.csv` by Bib rather than trusting a possibly-truncated column here | *(not stored — verification only)* |
 | NOC Code | ✓ | ✓ | ✓ | ✓ | | *(not stored — already on `Participant.noc`)* |
@@ -165,25 +205,25 @@ round(s) a column actually appears in.
 | Penalty | ✓ | ✓ | ✓ | ✓ | Blank when no penalty applied — never `0`. Where a source splits penalties into several columns (2026 Szombathely World Challenge Cup: time, line, other), their sum | `Score.routine.penalty` |
 | SJ Penalty | ✓ | ✓ | ✓ | ✓ | Superior Jury Penalty, distinct from `Penalty`. Not observed with a non-blank value on any non-vault apparatus so far | `Score.routine.sjPenalty` |
 | Total | ✓ | ✓ | ✓ | ✓ | Blank when `Status` is `DNS` | `Score.routine.score` (and `Score.totalScore`, which equals it for a single routine) |
-| Qualification | ✓ | | | | `Q`/`R1`–`R4`/`NR`/blank, matching `QualificationResult` exactly. Only meaningful where there's a further round to qualify into. Sources that number the qualifiers (`Q1`…`Q8`, sporttech.io) are written as `Q`. Where the qualification table prints no markers but the final's start list names the finalists and ordered reserves (2026 Cottbus World Cup), they're taken from the start list | `Score.qualificationResult` |
-| Qualification Rank | ✓ | | | | Placement in the ranking that decides the apparatus final. On every non-vault apparatus that's the same ranking as `Rank`, so the value is always equal to `Rank` — written out anyway so every `QUAL` file pairs `Qualification` with its own rank, vault included | `Score.qualificationRank` |
-| Team Role | ✓ | | ✓ | ✓ | **Optional**, last column, on any `SCORES` file (vault's too). What the score did for its country's team: `COUNTING` (one of the scores making up the team's apparatus total), `DROPPED` (a team member's score left out of it) or `INDIVIDUAL` (an athlete competing as an individual on this apparatus, e.g. a team's fifth athlete up for World Championships qualification only). Written where a source says who was up for the team on each apparatus (2026 Oceania Championships, from the Elevien results site). A missing column, or a NOC whose cells are all blank, means the importer works the roles out from the team summary's apparatus totals. Blank on a `DNS` row with no team role known | `Score.teamScoreRole` |
+| Qualification | ✓ | | | | `Q`/`R1`–`R4`/`NR`/blank, matching `QualificationResult` exactly. Only where the apparatus format is `FINAL` (there's a further competition to qualify into); anywhere else the import fails. Sources that number the qualifiers (`Q1`…`Q8`, sporttech.io) are written as `Q`. Where the qualification table prints no markers but the final's start list names the finalists and ordered reserves (2026 Cottbus World Cup), they're taken from the start list | `ApparatusResult.qualificationResult` in the double-vault (`QUALIFYING`) ranking |
+| Qualification Rank | ✓ | | | | Placement in the ranking that decides the apparatus final. On every non-vault apparatus that's the same ranking as `Rank`, so the value is always equal to `Rank` — written out anyway so every `C1` file pairs `Qualification` with its own rank, vault included. Like `Qualification`, only where the apparatus format is `FINAL` | `ApparatusResult.rank` in the qualification's `QUALIFYING` apparatus ranking |
+| Team Role | ✓ | | ✓ | ✓ | **Optional**, last column, on any `SCORES` file (vault's too). What the score did for its country's team: `COUNTING` (one of the scores making up the team's apparatus total), `DROPPED` (a team member's score left out of it) or `INDIVIDUAL` (an athlete competing as an individual on this apparatus, e.g. a team's fifth athlete up for World Championships qualification only). Written where a source says who was up for the team on each apparatus (2026 Oceania Championships, from the Elevien results site). A missing column, or a NOC whose cells are all blank, means the importer works the roles out from the team summary's apparatus totals. Blank on a `DNS` row with no team role known | `TeamResultScore.role` (`INDIVIDUAL`: no link) |
 
-### Vault, double-attempt shape (`QUAL` and `EVENT` rounds only)
+### Vault, double-attempt shape (`C1` and `C3` only)
 
 Built by joining a single-vault listing (everyone, one row per bib) and a
 double-vault listing (only those attempting a second vault) — see
-`instructions-results-parsing.md` §4.5 for the join logic. In `QUAL`, the two
+`instructions-results-parsing.md` §4.5 for the join logic. In `C1`, the two
 listings are two different rankings over the same attempts: `Rank` ranks the
 whole field on the first vault (the one that counts for all-around and team);
 `Qualification Rank` ranks only the two-vault entrants on their combined
 result, which decides the Vault final.
 
-| Column | QUAL | EVENT | Description | Entity Mapping |
+| Column | C1 | C3 | Description | Entity Mapping |
 |---|:-:|:-:|---|---|
-| Round | ✓ | ✓ | | `Session.round` |
+| Competition | ✓ | ✓ | | `Competition.type` |
 | Apparatus | ✓ | ✓ | | `Score.apparatus` |
-| Rank | ✓ | ✓ | `QUAL`: from the single-vault list (whole field, ranked on vault 1), or the all-around report's vault rank column where that is the only such ranking (2026 African Championships; at the 2026 Commonwealth Games it ranks only the all-arounders' first vaults against the field, and the other rows are blank); blank where the source has neither (2026 Junior Pan Americans, whose first vaults come from the all-around report). `EVENT`: the final's placement | `Score.rank` |
+| Rank | ✓ | ✓ | `C1`: from the single-vault list (whole field, ranked on vault 1), or the all-around report's vault rank column where that is the only such ranking (2026 African Championships; at the 2026 Commonwealth Games it ranks only the all-arounders' first vaults against the field, and the other rows are blank); blank where the source has neither (2026 Junior Pan Americans, whose first vaults come from the all-around report; 2026 South American Games MAG, from the team and all-around reports). `C3`: the final's placement | `ApparatusResult.rank` in the competition's apparatus ranking (data-model.md §5.1) |
 | Bib | ✓ | ✓ | | *(join key)* |
 | Name | ✓ | ✓ | | *(not stored — verification only)* |
 | NOC Code | ✓ | ✓ | | *(not stored)* |
@@ -204,18 +244,18 @@ result, which decides the Vault final.
 | Combined Bonus | ✓ | ✓ | A bonus applied to the *combined* two-vault result, not either attempt — distinct from `B1`/`B2`. Some sources print it as a `*` on the combined `Total` (WAG's +0.2), others as its own `Vault Bonus` column; either way it lands here as a number or blank, with `Total` holding the clean number. Present for MAG too (always blank so far) for column alignment | `Score.combinedBonus` |
 | Combined SJ Penalty | ✓ | ✓ | **Optional.** A Superior Jury penalty on the *combined* two-vault result, not either attempt — distinct from `SJ Penalty1`/`SJ Penalty2`. Written negative, as deducted, though the source prints it unsigned in its `SJ Pen.` column beside the vault score (2026 Baku World Cup WAG qualification: `-0.3`); already deducted from `Total`. A missing column or blank cell means none. Written on every vault file of the 2026 Baku World Cup | `Score.combinedSjPenalty` |
 | Total | ✓ | ✓ | The result the Vault final is decided on — `Total1` alone for a single-vault athlete, the published average plus `Combined Bonus` (and `Combined SJ Penalty`) for a completed two-vault athlete, blank when there's no valid combined result | `Score.totalScore` |
-| Qualification | ✓ | | Only ever set from the double-vault list; blank for single-vault-only athletes | `Score.qualificationResult` |
-| Qualification Rank | ✓ | | Rank **within the double-vault list** — distinct from `Rank`. Blank for single-vault-only athletes | `Score.qualificationRank` |
+| Qualification | ✓ | | Only ever set from the double-vault list; blank for single-vault-only athletes | `ApparatusResult.qualificationResult` in the double-vault (`QUALIFYING`) ranking |
+| Qualification Rank | ✓ | | Rank **within the double-vault list** — distinct from `Rank`. Blank for single-vault-only athletes | `ApparatusResult.rank` in the qualification's `QUALIFYING` apparatus ranking |
 
-### Vault, single-attempt shape (`TEAM` and `AA` rounds)
+### Vault, single-attempt shape (`C4` and `C2`)
 
 Team Final and All-Around Final vault routines are performed once, not
 twice — same columns and same Entity Mapping as the non-vault apparatus
 table above (`Status`→`Score.routine.status`, `D`→`Score.routine.difficulty`,
 etc.), **not** the `1`/`2` split. Don't assume "Vault" always means the
-double-attempt shape — check the actual page: US Championships' `AA` vault
+double-attempt shape — check the actual page: US Championships' `C1` vault
 uses the **double-attempt** shape (without `Qualification` columns) for the
-levels that hold a two-vault vault event, since the same session decides the
+levels that hold a two-vault vault event, since the same competition decides the
 vault title.
 
 ### Bonus breakdown columns (US Championships)
@@ -237,56 +277,85 @@ On the double-attempt vault shape they're `D+1`/`E+1`/`S+1` and
 (neutral deduction) is written to the standard `Penalty` column. WAG files
 carry the breakdown columns too, always blank.
 
-## `SUMMARY-<ROUND>-{TEAM,AA}.csv`
+## `RANKING-{QUAL,FINAL}-{TEAM,AA}.csv`
 
-Top-line standings only — one row per NOC (Team) or per athlete
+Team or all-around standings only — one row per NOC (Team) or per athlete
 (All-Around) — not the detailed per-athlete/per-apparatus scores feeding
-into it (those live in `SCORES-<ROUND>-<APP>.csv` instead). Not every round
-has both files for every age category — a `SUMMARY-FINAL-TEAM`/
-`SUMMARY-FINAL-AA` file only exists where the source PDF has an actual
-separate Final report for it (see "File families" above; the first
-`SUMMARY-FINAL-AA` files come from the 2026 World Championships).
+into it (those live in `SCORES-<COMPETITION>-<APP>.csv` instead). A ranking
+file exists only where the source PDF prints the standings (see "File
+families" above).
 
-For a round split into parts (US Championships), `SUMMARY-FINAL-AA` holds a
-row per athlete per part (`Part` = 1, 2) plus a row per athlete with `Part`
-blank for the combined standings — the result the title is decided on. The
-combined rows leave the `<APP> Total` columns blank (the source prints only
-the combined grand total), and a part's `Rank` is blank where the source
-publishes no per-part placement.
+- `RANKING-QUAL-*` is a **qualifying** ranking: it picks who goes on to the
+  title's final, so it exists only where the event's format for the title is
+  `FINAL`, and it ranks `C1`.
+- `RANKING-FINAL-*` is the **final** ranking, deciding the title. It ranks the
+  competition the format names: `C1` where Competition I decided the title
+  (2026 South American Games, African Championships, Oceania Championships),
+  otherwise the title's own final (`C4` team, `C2` all-around). Where a book
+  prints both a qualifying and a final ranking over the same `C1` routines for
+  a title Competition I decided (2026 Asian Championships), only the final one
+  is written.
+
+For a competition split into parts (US Championships), `RANKING-FINAL-AA`
+holds a row per athlete per part (`Part` = 1, 2; `Purpose` `INFORMATIONAL`)
+plus a row per athlete with `Part` blank for the combined standings — the
+result the title is decided on. The combined rows leave the `<APP> Total`
+columns blank (the source prints only the combined grand total).
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Round | The round this summary is from: [Round](../src/main/java/doubletuck/meet/domain/Round.java). Note: `SUMMARY-FINAL-TEAM`'s filename segment is `FINAL` while this column's value is `TEAM` | `Session.round` |
-| Part | See the metadata prefix. Blank on combined rows of a split round | `Session.part` (blank → the whole-round session) |
+| Competition | The competition whose routines are ranked (metadata prefix). A mixed team's `C1`: the event's MAG and WAG Competition I of its age category | `Ranking.competitions` |
+| Round | **Optional**: see the metadata prefix | `Competition.round` |
+| Part | See the metadata prefix. Blank on combined rows of a split competition | `Competition.part` (blank → the whole competition) |
+| Purpose | `QUALIFYING` in a `RANKING-QUAL-*` file, `FINAL` in a `RANKING-FINAL-*` file, `INFORMATIONAL` on a split competition's part rows (daily standings that decide nothing): [RankingPurpose](../src/main/java/doubletuck/meet/domain/RankingPurpose.java). Required, and must agree with the file name and part | `Ranking.purpose` |
 | Rank | Placement in the standings | `TeamResult.rank` / `AllAroundResult.rank` |
-| Bib | Identifies the athlete. **All-Around summary only** | |
-| Name | Athlete name as printed. **All-Around summary only** | |
-| NOC Code | Country/federation the row represents | `TeamResult.noc` |
-| `<APP> Total` (one column per apparatus) | Already the sum/drop-lowest total printed by the source, not recomputed. Apparatus set and column order is discipline-specific: `FX, PH, SR, VT, PB, HB` for MAG, `FX, BB, UB, VT` for WAG. The exceptions, where the source prints no apparatus totals: the 2026 African Championships' are the sums of the member scores its team report prints in bold (the counting ones); the 2026 Oceania Championships' are the sums of the `COUNTING` scores, from the team line-ups. Either way checked against the printed team total | *(not stored — on a team summary, used to check or work out `Score.teamScoreRole`)* |
+| Rank Status | Blank when `Rank` is printed. Otherwise required, saying why there's no rank: `INCOMPLETE` (a partial all-around, including an entry who started no apparatus at all, or a team short of counting scores), `NOC_LIMIT` (left out under two-per-country, or a final ranking's per-country limit; what a qualifying ranking marks `NR`), `HORS_CONCOURS`, `DID_NOT_FINISH`, `UNPLACED` (the source prints no place, as on US Part 2 rows or below the places a final ranking prints): [RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java) | `TeamResult.rankStatus` / `AllAroundResult.rankStatus` (`RANKED` where ranked) |
+| Bib | Identifies the athlete. **All-Around ranking only** | |
+| Name | Athlete name as printed. **All-Around ranking only** | |
+| NOC Code | Country/federation the row represents | `Team.noc` (and `Team.name`) of the `TeamResult` |
+| `<APP> Total` (one column per apparatus) | Already the sum/drop-lowest total printed by the source, not recomputed. Apparatus set and column order is discipline-specific: `FX, PH, SR, VT, PB, HB` for MAG, `FX, BB, UB, VT` for WAG; a mixed team's name the discipline too, `MAG FX Total`, `MAG PB Total`, `MAG HB Total`, `WAG UB Total`, `WAG BB Total`, `WAG FX Total`, each its best single score there. The exceptions, where the source prints no apparatus totals: the 2026 African Championships' are the sums of the member scores its team report prints in bold (the counting ones); the 2026 Oceania Championships' are the sums of the `COUNTING` scores, from the team line-ups. Either way checked against the printed team total | *(not stored — on a team ranking, used to check or work out `TeamResultScore.role` (`INDIVIDUAL`: no link))* |
 | SJ Penalty | Penalty on the row as a whole, distinct from an individual routine's `Penalty`, as printed (negative) and already deducted from `Total` — e.g. a team penalty (2026 Senior Pan Americans MAG CUB, `-1.000`). Where a book takes part of a team penalty off an apparatus total (2026 Asian Championships WAG juniors LBN, beam), the whole penalty is written here and the apparatus total as the sum of its counting scores | `TeamResult.sjPenalty` / `AllAroundResult.sjPenalty` |
 | Total | Grand total | `TeamResult.totalScore` / `AllAroundResult.totalScore` |
-| Qualification | [QualificationResult](../src/main/java/doubletuck/meet/domain/QualificationResult.java). Omitted entirely from a `FINAL` summary — no further round to qualify into. The 2026 Worlds All-Around qualification also uses `R4` | `TeamResult.qualificationResult` / `AllAroundResult.qualificationResult` |
-| Scores Round | **Optional.** The round whose routines these standings rank, when the round has no `SCORES` files of its own: the 2026 Asian Championships' team and all-around finals rank the qualification's routines (`QUAL`), re-ranked among the qualifiers, and the 2026 Asian Games' all-around final ranks its qualification's routines too; the 2026 Oceania Championships' team final ranks the all-around final's routines (`AA`), the one competition deciding both titles. A missing column or blank cell means the standings rank their own round's scores | `Session.scoresSession` |
+| Qualification | [QualificationResult](../src/main/java/doubletuck/meet/domain/QualificationResult.java). `RANKING-QUAL-*` only: a final ranking qualifies no one, and a marker on one fails the import. The 2026 Worlds All-Around qualification also uses `R4` | `TeamResult.qualificationResult` / `AllAroundResult.qualificationResult` |
 
-## `SUMMARY-FINAL-<APP>.csv`
+## `RANKING-FINAL-<APP>.csv`
 
-Combined standings on one apparatus for a round split into parts — US
+Combined standings on one apparatus for a competition split into parts — US
 Championships' two-day apparatus titles. One row per athlete in the source's
 two-day apparatus report, which lists only athletes who competed on that
 apparatus on both days; for vault, only the two-vault entrants who contested
-the vault title. All rows belong to the whole-round session, so `Part` is
-always blank.
+the vault title. All rows belong to the whole competition, so `Part` is
+always blank, and `Purpose` is `FINAL` (the apparatus format is `C1`).
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Event Name, Discipline, Age Category, Event Start Date, Round, Part | Metadata prefix | `Session` (whole-round: `part` null) |
-| Apparatus | Two-letter code | `ApparatusResult.apparatus` |
+| Event Name, Discipline, Age Category, Event Start Date, Competition, Part | Metadata prefix | the whole `Competition` (`part` null) the ranking belongs to |
+| Purpose | `FINAL` | `Ranking.purpose` |
+| Apparatus | Two-letter code | `Ranking.apparatus` |
 | Rank | Combined placement, as published | `ApparatusResult.rank` |
+| Rank Status | As on the team and all-around rankings | `ApparatusResult.rankStatus` |
 | Bib | Joins to `PARTICIPANTS.csv` | *(join key)* |
 | Name | As printed | *(not stored — verification only)* |
 | NOC Code | | *(not stored)* |
 | Part 1 Total, Part 2 Total | Each part's result as printed in the combined report — for vault, the two-vault result. Cross-check against that part's `SCORES` row `Total` | *(not stored — already `Score.totalScore` on each part)* |
 | Total | Combined total | `ApparatusResult.totalScore` |
+
+## Mixed team (`MIX`)
+
+A mixed team (the Youth Olympic Games: one NOC's men and women together; competition-models.md §8)
+is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Disciplines` `MIX`.
+
+- **No `PARTICIPANTS` file.** Its gymnasts are the event's MAG and WAG entries, found by bib, so its
+  manifest is imported after theirs (the importer orders it last, and fails on a bib they don't have).
+- **Qualification with no routines of its own**: `RANKING-QUAL-TEAM` rows of `C1` rank the MAG and WAG
+  Competition I. Each apparatus total is the NOC's best score on it; the importer links that score as
+  counting (both, where two gymnasts tie), and no other, since the members are the gymnasts whose
+  scores counted.
+- **The final, in elimination rounds**: `C4` with `Round` 1, 2, 3, each round's routines in
+  `SCORES-C4-<MAG|WAG>-<APP>` (the gymnast's discipline must be the file's). Rounds before the last
+  rank in `RANKING-QUAL-TEAM` (with Q), the last in `RANKING-FINAL-TEAM`.
+- **Judges**: `Panel` names each judge's discipline; one sheet for every round is written with
+  `Round` blank.
 
 ## `CORRECTIONS.csv`
 
@@ -302,8 +371,8 @@ files.
 
 | Column | Description |
 |---|---|
-| File | The corrected file's name without the event prefix and `.csv`, e.g. `MAG-JR-SCORES-QUAL-FX` |
-| Key | The row: its `Bib` as printed (`Bib Number` in `PARTICIPANTS`), a team summary's `NOC Code`, or a judge's `Round Apparatus Function` (`-` for a blank apparatus), e.g. `QUAL FX E1`. In `JUDGES`, the judge's `Name` as printed instead corrects every row with that name. Keys match the rows as printed, before any correction |
+| File | The corrected file's name without the event prefix and `.csv`, e.g. `MAG-JR-SCORES-C1-FX` or `WAG-JR-RANKING-FINAL-TEAM` |
+| Key | The row: its `Bib` as printed (`Bib Number` in `PARTICIPANTS`), a team ranking's `NOC Code`, or a judge's `Competition Apparatus Function` (`-` for a blank apparatus), e.g. `C1 FX E1`. In `JUDGES`, the judge's `Name` as printed instead corrects every row with that name. Keys match the rows as printed, before any correction |
 | Field | The corrected column, by its header |
 | Printed | The value as the book prints it (blank when the book prints nothing) |
 | Corrected | The value written |
@@ -311,3 +380,45 @@ files.
 | Source | Where the corrected value comes from: `sporttech export`, `FIG athlete database`, `other panels`, … |
 | Note | Free text |
 
+## Athlete reference files
+
+Two files in `data/athletes/`, for all meets, that fill in athletes' birth dates and licenses
+after the results are imported (`--import.athletes`; see
+[import-process.md](import-process.md#athlete-reference-files) and
+[results-sourcing.md](results-sourcing.md#athletes)).
+
+### `FIG-LICENSES.csv`
+
+FIG's athlete licenses, written only by `fig_athletes.py`; never edit it. One row per license,
+sorted by discipline and name.
+
+| Column | Description | Entity Mapping |
+|---|---|---|
+| FIG License | FIG's license number (`idgymnastlicense`), as results books print it | `Athlete.licenseNumber` |
+| Gymnast ID | FIG's id for the person (`gymnastid`), which stays the same when a license is replaced | |
+| Discipline | `MAG` or `WAG` | `Athlete.discipline` (to match) |
+| Surname | Preferred surname, as FIG lists it (capitalised) | (to match) |
+| Given Name | Preferred given name, as FIG lists it | (to match) |
+| NOC Code | The athlete's federation | (to match) |
+| Birth Date | `YYYY-MM-DD` | `Athlete.birthDate`, and `Athlete.birthYear` from it |
+| Licensed On | When the license was issued or last renewed (FIG's `licensestatus`) | |
+| Valid To | When the license expires | |
+| First Seen | When a sync first found the license | |
+| Last Seen | When a sync last found it. Earlier than the latest sync means FIG no longer lists it | |
+
+### `ATHLETES.csv`
+
+Hand-curated: birth dates (and licenses) that FIG doesn't have, mostly for athletes who have
+competed only nationally. `fig_athletes.py missing` lists the athletes still without a full
+birth date, in these columns.
+
+| Column | Description | Entity Mapping |
+|---|---|---|
+| Discipline | `MAG` or `WAG` | `Athlete.discipline` (to match) |
+| NOC Code | A country the athlete has competed for, as an entry list prints it | (to match) |
+| FIG License | The athlete's license, if any; blank otherwise | `Athlete.licenseNumber` |
+| Surname | As a results book prints it | (to match) |
+| Given Name | As a results book prints it | (to match) |
+| Birth Date | `YYYY-MM-DD` | `Athlete.birthDate`, and `Athlete.birthYear` from it |
+| Source | Where the date comes from: a federation's athlete page, a news article, … | |
+| Note | Free text | |

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
 import type {
   AllAroundRow,
@@ -6,11 +7,13 @@ import type {
   ApparatusStandingRow,
   Routine,
   ScoreRow,
-  SessionResults,
+  CompetitionResults,
+  MemberScore,
+  TeamMember,
   TeamRow,
 } from "~/api/types";
-import { formatScore, formatValue } from "~/lib/format";
-import { APPARATUS_LABELS, APPARATUS_ORDER } from "~/lib/labels";
+import { athleteName, formatScore, formatValue } from "~/lib/format";
+import { APPARATUS_LABELS, APPARATUS_ORDER, DISCIPLINE_OWNER, isMixed, type ApparatusColumn } from "~/lib/labels";
 import { Abbreviation } from "../Abbreviation";
 import { ExpandableTable, type Column } from "./ExpandableTable";
 import {
@@ -49,7 +52,7 @@ function PhoneLine({
   lead,
   children,
 }: {
-  items: (readonly [short: string, label: string, value: string])[];
+  items: (readonly [short: string, label: string, value: ReactNode])[];
   /** Reads the labels out in full, for codes like "PH" a screen reader would spell out. */
   spoken?: boolean;
   /** Leads the line in bold, e.g. the vault number. */
@@ -57,7 +60,7 @@ function PhoneLine({
   /** Follows the values, e.g. "Did not start". */
   children?: ReactNode;
 }) {
-  const shown = items.filter(([, , value]) => value !== "");
+  const shown = items.filter(([, , value]) => value !== "" && value != null);
   if (shown.length === 0 && !children) {
     return null;
   }
@@ -152,11 +155,14 @@ function scoreText(routine: Routine): string {
  */
 export function ScoreTable({
   apparatus,
+  discipline,
   scores,
   qualification,
   athleteId,
 }: {
   apparatus: Apparatus;
+  /** The gymnasts' discipline, where both are shown (a mixed team): it names the table */
+  discipline?: ApparatusColumn["discipline"];
   scores: ScoreRow[];
   qualification: boolean;
   /** The athlete whose row to highlight. */
@@ -249,7 +255,7 @@ export function ScoreTable({
 
   return (
     <ExpandableTable
-      caption={`${APPARATUS_LABELS[apparatus]} results`}
+      caption={`${discipline ? `${DISCIPLINE_OWNER[discipline]} ` : ""}${APPARATUS_LABELS[apparatus]} results`}
       columns={columns}
       defaultSort="#"
       rows={scores}
@@ -505,7 +511,7 @@ export function AllAroundTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} />,
+      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
     },
     {
       header: "Gymnast",
@@ -582,23 +588,64 @@ function penaltyColumn<T extends { sjPenalty: number | null }>(rows: T[]): Colum
   ];
 }
 
-/** Team results; on a phone, each team's apparatus totals are on a line under its name. */
+/** A column's header and its meaning: "FX", or where both disciplines are shown, "M FX", "Men's Floor Exercise". */
+function columnHeader(column: ApparatusColumn, mixed: boolean): [header: string, label: string] {
+  return mixed
+    ? [
+        `${column.discipline[0]} ${column.apparatus}`,
+        `${DISCIPLINE_OWNER[column.discipline]} ${APPARATUS_LABELS[column.apparatus]}`,
+      ]
+    : [column.apparatus, APPARATUS_LABELS[column.apparatus]];
+}
+
+function teamTotal(row: TeamRow, column: ApparatusColumn): number | undefined {
+  return row.apparatusTotals.find(
+    (total) => total.discipline === column.discipline && total.apparatus === column.apparatus,
+  )?.total;
+}
+
+function memberScore(member: TeamMember, column: ApparatusColumn): MemberScore | undefined {
+  return member.scores.find((score) => score.discipline === column.discipline && score.apparatus === column.apparatus);
+}
+
+/** A team member's score: struck through and greyed when it was dropped from the team total. */
+function MemberScoreText({ score }: { score: MemberScore | undefined }) {
+  if (!score) {
+    return null;
+  }
+  return score.role === "DROPPED" ? (
+    <span className="text-gray-400 line-through dark:text-gray-500" title="Dropped from the team total">
+      {formatScore(score.score)}
+      <span className="sr-only"> (dropped)</span>
+    </span>
+  ) : (
+    <>{formatScore(score.score)}</>
+  );
+}
+
+/**
+ * Team results; on a phone, each team's apparatus totals are on a line under its name. A team
+ * expands to its members, each with the scores that made up the apparatus totals and those dropped
+ * from them. On a final round's page, the teams earlier rounds eliminated follow at the places those
+ * rounds printed, each marked with its round.
+ */
 export function TeamTable({
   rows,
   apparatus,
   qualification,
 }: {
   rows: TeamRow[];
-  apparatus: Apparatus[];
+  apparatus: ApparatusColumn[];
   qualification: boolean;
 }) {
-  const columns: Column<TeamRow>[] = [
+  const mixed = isMixed(apparatus);
+  const columns: Column<TeamRow, TeamMember>[] = [
     {
       header: "#",
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} />,
+      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
     },
     {
       header: "Team",
@@ -607,19 +654,48 @@ export function TeamTable({
           <span className="font-medium">
             <Country noc={row.noc} />
           </span>
-          <PhoneLine spoken items={apparatusItems(apparatus, row.apparatusTotals)} />
+          {row.round != null && <span className="ml-2 text-xs text-gray-500">Round {row.round}</span>}
+          <PhoneLine
+            spoken
+            items={apparatus.map(
+              (column) => [...columnHeader(column, mixed), formatScore(teamTotal(row, column))] as const,
+            )}
+          />
+        </>
+      ),
+      subCell: (member) => (
+        <>
+          <Link
+            to={`/athletes/${member.athlete.id}`}
+            // The team's row toggles on a tap; following the link shouldn't
+            onClick={(e) => e.stopPropagation()}
+            className="hover:underline"
+          >
+            {athleteName(member.athlete)}
+          </Link>
+          <PhoneLine
+            spoken
+            items={apparatus.map((column) => {
+              const score = memberScore(member, column);
+              return [...columnHeader(column, mixed), score ? <MemberScoreText score={score} /> : ""] as const;
+            })}
+          />
         </>
       ),
     },
-    ...apparatus.map((app): Column<TeamRow> => ({
-      header: app,
-      label: APPARATUS_LABELS[app],
-      spoken: true,
-      align: "right",
-      wide: true,
-      sortValue: (row) => row.apparatusTotals[app],
-      cell: (row) => formatScore(row.apparatusTotals[app]),
-    })),
+    ...apparatus.map((column): Column<TeamRow, TeamMember> => {
+      const [header, label] = columnHeader(column, mixed);
+      return {
+        header,
+        label,
+        spoken: true,
+        align: "right",
+        wide: true,
+        sortValue: (row) => teamTotal(row, column),
+        cell: (row) => formatScore(teamTotal(row, column)),
+        subCell: (member) => <MemberScoreText score={memberScore(member, column)} />,
+      };
+    }),
     ...penaltyColumn(rows),
     {
       header: "Total",
@@ -637,7 +713,15 @@ export function TeamTable({
   }
 
   return (
-    <ExpandableTable caption="Team results" columns={columns} defaultSort="#" rows={rows} rowKey={(row) => row.noc} />
+    <ExpandableTable
+      caption="Team results"
+      columns={columns}
+      defaultSort="#"
+      rows={rows}
+      rowKey={(row) => row.noc}
+      subRows={(row) => row.members}
+      subRowKey={(member) => String(member.athlete.id)}
+    />
   );
 }
 
@@ -679,21 +763,24 @@ function athleteRow(athleteId: number | undefined) {
 }
 
 /**
- * The apparatus columns of a session's team and all-around standings: its
- * score tables', else a split round's combined standings', else, for
- * standings ranking another session's routines (which have no score tables of
+ * The apparatus columns of a competition's team and all-around standings: its
+ * score tables', else a split competition's combined standings', else, for
+ * standings ranking another competition's routines (which have no score tables of
  * their own), those its rows have scores on, in Olympic order.
  */
-export function standingsApparatus(results: SessionResults): Apparatus[] {
+export function standingsApparatus(results: CompetitionResults): ApparatusColumn[] {
+  const { discipline } = results.competition;
   if (results.apparatus.length) {
-    return results.apparatus.map(({ apparatus }) => apparatus);
+    return results.apparatus.map(({ discipline, apparatus }) => ({ discipline, apparatus }));
   }
   if (results.apparatusStandings.length) {
-    return results.apparatusStandings.map(({ apparatus }) => apparatus);
+    return results.apparatusStandings.map(({ apparatus }) => ({ discipline, apparatus }));
   }
   const scored = new Set([
     ...results.allAround.flatMap((row) => Object.keys(row.apparatusScores)),
-    ...results.teams.flatMap((row) => Object.keys(row.apparatusTotals)),
+    ...results.teams.flatMap((row) => row.apparatusTotals.map((total) => total.apparatus)),
   ]);
-  return APPARATUS_ORDER[results.session.discipline].filter((apparatus) => scored.has(apparatus));
+  return APPARATUS_ORDER[discipline]
+    .filter((apparatus) => scored.has(apparatus))
+    .map((apparatus) => ({ discipline, apparatus }));
 }

@@ -1,0 +1,40 @@
+{
+    "event" : {
+        "slug" : "2026-south-american-games-wag-sr",
+        "title" : "XIII Juegos Suramericanos",
+        "shortName" : "SA Games 2026",
+        "disciplines" : "WAG",
+        "ageCategory" : "SR",
+        "level" : "REGIONAL_COMPETITION",
+        "startDate" : "2026-09-13",
+        "endDate" : "2026-09-16",
+        "city" : "Rosario Santa Fe",
+        "country" : "ARG",
+        "figEventNumber" : "18708",
+        "venue" : "Invencible Arena",
+        "apparatusSuppliers" : "Gymnova",
+        "teamFormat" : "C1",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "FINAL"
+    },
+    "participants" : [
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C1-BB.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C1-FX.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C1-UB.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C1-VT.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C3-BB.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C3-FX.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C3-UB.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-SCORES-C3-VT.csv"
+    ],
+    "rankings" : [
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-RANKING-FINAL-AA.csv",
+        "2026-SOUTH-AMERICAN-GAMES-WAG-SR-RANKING-FINAL-TEAM.csv"
+    ]
+}

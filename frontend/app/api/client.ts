@@ -21,16 +21,30 @@ function orThrow<T>(result: { data?: T; error?: unknown; response: Response }): 
   return result.data;
 }
 
-export const eventsQuery = () =>
+/** The years that have events, newest first. */
+export const eventYearsQuery = () =>
   queryOptions({
-    queryKey: ["events"],
-    queryFn: async () => orThrow(await api.GET("/api/events")),
+    queryKey: ["events", "years"],
+    queryFn: async () => orThrow(await api.GET("/api/events/years")),
+  });
+
+/** The events starting or ending in a year, newest first. */
+export const eventsQuery = (year: number) =>
+  queryOptions({
+    queryKey: ["events", "year", year],
+    queryFn: async () => orThrow(await api.GET("/api/events", { params: { query: { year } } })),
   });
 
 export const eventQuery = (slug: string) =>
   queryOptions({
     queryKey: ["events", slug],
     queryFn: async () => orThrow(await api.GET("/api/events/{slug}", { params: { path: { slug } } })),
+  });
+
+export const eventHighlightsQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["events", slug, "highlights"],
+    queryFn: async () => orThrow(await api.GET("/api/events/{slug}/highlights", { params: { path: { slug } } })),
   });
 
 export const athleteSearchQuery = (q: string) =>
@@ -45,8 +59,14 @@ export const athleteQuery = (id: number) =>
     queryFn: async () => orThrow(await api.GET("/api/athletes/{id}", { params: { path: { id } } })),
   });
 
-export const sessionResultsQuery = (id: number) =>
+export const rankingResultsQuery = (id: number) =>
   queryOptions({
-    queryKey: ["sessions", id, "results"],
-    queryFn: async () => orThrow(await api.GET("/api/sessions/{id}/results", { params: { path: { id } } })),
+    queryKey: ["rankings", id, "results"],
+    queryFn: async () => orThrow(await api.GET("/api/rankings/{id}/results", { params: { path: { id } } })),
+  });
+
+export const competitionResultsQuery = (id: number) =>
+  queryOptions({
+    queryKey: ["competitions", id, "results"],
+    queryFn: async () => orThrow(await api.GET("/api/competitions/{id}/results", { params: { path: { id } } })),
   });

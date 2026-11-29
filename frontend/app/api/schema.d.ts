@@ -36,7 +36,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/sessions/{id}/results": {
+  "/api/rankings/{id}/results": {
     parameters: {
       query?: never;
       header?: never;
@@ -60,6 +60,54 @@ export interface paths {
       cookie?: never;
     };
     get: operations["findEvent"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/events/{slug}/highlights": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["findHighlights"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/events/years": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["findYears"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/competitions/{id}/results": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["findResults_1"];
     put?: never;
     post?: never;
     delete?: never;
@@ -168,44 +216,20 @@ export interface components {
       /** Format: date-time */
       lastUpdateTimestamp?: string;
     };
-    AllAroundRow: {
-      /** Format: int32 */
-      rank: number | null;
-      bib: string | null;
-      athlete: components["schemas"]["AthleteRef"];
-      noc: string;
-      club: string | null;
-      /** Format: double */
-      total: number | null;
-      /** Format: double */
-      sjPenalty: number | null;
-      /** @enum {string|null} */
-      qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
-      apparatusScores: {
-        [key: string]: number;
-      };
-      parts: components["schemas"]["PartResult"][];
-    };
     ApparatusScores: {
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
       /** @enum {string} */
       apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
       scores: components["schemas"]["ScoreRow"][];
     };
-    ApparatusStandingRow: {
-      /** Format: int32 */
-      rank: number | null;
-      bib: string | null;
-      athlete: components["schemas"]["AthleteRef"];
-      noc: string;
-      club: string | null;
-      /** Format: double */
-      total: number | null;
-      parts: components["schemas"]["PartScore"][];
-    };
-    ApparatusStandings: {
+    ApparatusTotal: {
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
       /** @enum {string} */
       apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
-      rows: components["schemas"]["ApparatusStandingRow"][];
+      /** Format: double */
+      total: number;
     };
     AthleteRef: {
       /** Format: int64 */
@@ -222,20 +246,39 @@ export interface components {
       slug: string;
       title: string;
     };
-    PartResult: {
-      /** Format: int32 */
-      part: number;
-      /** Format: double */
-      total: number | null;
-      apparatusScores: {
-        [key: string]: number;
-      };
-    };
-    PartScore: {
-      /** Format: int32 */
-      part: number;
+    MemberScore: {
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
+      /** @enum {string} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
       /** Format: double */
       score: number | null;
+      /** @enum {string} */
+      role: "COUNTING" | "DROPPED" | "INDIVIDUAL";
+    };
+    RankingResultsResponse: {
+      event: components["schemas"]["EventRef"];
+      ranking: components["schemas"]["RankingSummaryResponse"];
+      teams: components["schemas"]["TeamRow"][];
+      apparatus: components["schemas"]["ApparatusScores"][];
+    };
+    RankingSummaryResponse: {
+      /** Format: int64 */
+      id: number;
+      slug: string;
+      name: string;
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
+      /** @enum {string} */
+      ageCategory: "SR" | "JR" | "JR16" | "JR17";
+      /** @enum {string} */
+      type: "TEAM" | "AA" | "APPARATUS";
+      /** @enum {string} */
+      purpose: "QUALIFYING" | "FINAL" | "INFORMATIONAL";
+      /** Format: date */
+      date: string;
+      /** Format: date */
+      endDate: string | null;
     };
     Routine: {
       /** @enum {string} */
@@ -275,36 +318,16 @@ export interface components {
       /** @enum {string} */
       teamRole: "COUNTING" | "DROPPED" | "INDIVIDUAL";
     };
-    SessionResultsResponse: {
-      event: components["schemas"]["EventRef"];
-      session: components["schemas"]["SessionSummaryResponse"];
-      apparatus: components["schemas"]["ApparatusScores"][];
-      allAround: components["schemas"]["AllAroundRow"][];
-      teams: components["schemas"]["TeamRow"][];
-      apparatusStandings: components["schemas"]["ApparatusStandings"][];
-    };
-    SessionSummaryResponse: {
-      /** Format: int64 */
-      id: number;
-      slug: string;
-      /** @enum {string} */
-      discipline: "MAG" | "WAG";
-      /** @enum {string} */
-      ageCategory: "SR" | "JR" | "JR16" | "JR17";
-      /** @enum {string} */
-      round: "QUAL" | "EVENT" | "AA" | "TEAM";
-      /** @enum {string|null} */
-      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB" | null;
-      /** Format: int32 */
-      part: number | null;
-      /** Format: date */
-      date: string;
-      /** Format: date */
-      endDate: string | null;
+    TeamMember: {
+      athlete: components["schemas"]["AthleteRef"];
+      noc: string;
+      scores: components["schemas"]["MemberScore"][];
     };
     TeamRow: {
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
       noc: string;
       /** Format: double */
       total: number | null;
@@ -312,19 +335,21 @@ export interface components {
       sjPenalty: number | null;
       /** @enum {string|null} */
       qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
-      apparatusTotals: {
-        [key: string]: number;
-      };
+      apparatusTotals: components["schemas"]["ApparatusTotal"][];
+      /** Format: int32 */
+      round: number | null;
+      members: components["schemas"]["TeamMember"][];
     };
     Division: {
       /** @enum {string} */
-      discipline: "MAG" | "WAG";
+      discipline: "MAG" | "WAG" | "MIX";
       /** @enum {string} */
       ageCategory: "SR" | "JR" | "JR16" | "JR17";
     };
     EventSummaryResponse: {
       slug: string;
       title: string;
+      shortName: string;
       /** Format: date */
       startDate: string;
       /** Format: date */
@@ -348,16 +373,50 @@ export interface components {
         | "UNKNOWN";
       divisions: components["schemas"]["Division"][];
     };
-    DivisionSessions: {
+    CompetitionOutcome: {
+      /** Format: int64 */
+      competitionId: number;
+      participation: components["schemas"]["Participation"];
+      standings: components["schemas"]["Standing"][];
+    };
+    CompetitionSummaryResponse: {
+      /** Format: int64 */
+      id: number;
+      slug: string;
+      name: string;
+      shortName: string;
       /** @enum {string} */
-      discipline: "MAG" | "WAG";
+      discipline: "MAG" | "WAG" | "MIX";
       /** @enum {string} */
       ageCategory: "SR" | "JR" | "JR16" | "JR17";
-      sessions: components["schemas"]["SessionSummaryResponse"][];
+      /** @enum {string} */
+      type: "C1" | "C2" | "C3" | "C4";
+      /** @enum {string|null} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB" | null;
+      /** Format: int32 */
+      round: number | null;
+      /** Format: int32 */
+      part: number | null;
+      purposes: components["schemas"]["RankingPurposes"];
+      /** Format: date */
+      date: string;
+      /** Format: date */
+      endDate: string | null;
+    };
+    DivisionCompetitions: {
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
+      /** @enum {string} */
+      ageCategory: "SR" | "JR" | "JR16" | "JR17";
+      rankings: components["schemas"]["RankingSummaryResponse"][];
+      competitions: components["schemas"]["CompetitionSummaryResponse"][];
+      participation: components["schemas"]["Participation"];
+      outcomes: components["schemas"]["CompetitionOutcome"][];
     };
     EventDetailResponse: {
       slug: string;
       title: string;
+      shortName: string;
       /** Format: date */
       startDate: string;
       /** Format: date */
@@ -382,7 +441,155 @@ export interface components {
         | "UNKNOWN";
       figEventNumber: string | null;
       apparatusSuppliers: string | null;
-      divisions: components["schemas"]["DivisionSessions"][];
+      divisions: components["schemas"]["DivisionCompetitions"][];
+    };
+    Participation: {
+      /** Format: int32 */
+      athletes: number;
+      /** Format: int32 */
+      nations: number;
+      /** Format: int32 */
+      teams: number;
+      /** Format: int32 */
+      routines: number;
+    };
+    Placing: {
+      /** Format: int32 */
+      rank: number;
+      athlete: components["schemas"]["AthleteRef"] | null;
+      team: string | null;
+      noc: string | null;
+      /** Format: double */
+      score: number | null;
+    };
+    RankingPurposes: {
+      /** @enum {string|null} */
+      team: "QUALIFYING" | "FINAL" | "INFORMATIONAL" | null;
+      /** @enum {string|null} */
+      allAround: "QUALIFYING" | "FINAL" | "INFORMATIONAL" | null;
+      /** @enum {string|null} */
+      apparatus: "QUALIFYING" | "FINAL" | "INFORMATIONAL" | null;
+    };
+    Standing: {
+      /** @enum {string} */
+      type: "TEAM" | "AA" | "APPARATUS";
+      /** @enum {string|null} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB" | null;
+      /** @enum {string} */
+      purpose: "QUALIFYING" | "FINAL" | "INFORMATIONAL";
+      placings: components["schemas"]["Placing"][];
+    };
+    ApparatusHighlights: {
+      /** @enum {string} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
+      score: components["schemas"]["Peak"] | null;
+      difficulty: components["schemas"]["Peak"] | null;
+      execution: components["schemas"]["Peak"] | null;
+      difficultySpread: components["schemas"]["Spread"] | null;
+      executionSpread: components["schemas"]["Spread"] | null;
+    };
+    DivisionHighlights: {
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
+      /** @enum {string} */
+      ageCategory: "SR" | "JR" | "JR16" | "JR17";
+      medals: components["schemas"]["MedalCount"][];
+      apparatus: components["schemas"]["ApparatusHighlights"][];
+    };
+    EventHighlightsResponse: {
+      divisions: components["schemas"]["DivisionHighlights"][];
+    };
+    MedalCount: {
+      noc: string;
+      /** Format: int32 */
+      gold: number;
+      /** Format: int32 */
+      silver: number;
+      /** Format: int32 */
+      bronze: number;
+    };
+    Peak: {
+      /** Format: double */
+      value: number;
+      athletes: components["schemas"]["PeakAthlete"][];
+    };
+    PeakAthlete: {
+      athlete: components["schemas"]["AthleteRef"];
+      noc: string;
+    };
+    Spread: {
+      /** Format: int32 */
+      count: number;
+      /** Format: double */
+      min: number;
+      /** Format: double */
+      q1: number;
+      /** Format: double */
+      median: number;
+      /** Format: double */
+      q3: number;
+      /** Format: double */
+      max: number;
+      values: number[] | null;
+    };
+    AllAroundRow: {
+      /** Format: int32 */
+      rank: number | null;
+      /** @enum {string} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+      bib: string | null;
+      athlete: components["schemas"]["AthleteRef"];
+      noc: string;
+      club: string | null;
+      /** Format: double */
+      total: number | null;
+      /** Format: double */
+      sjPenalty: number | null;
+      /** @enum {string|null} */
+      qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
+      apparatusScores: {
+        [key: string]: number;
+      };
+      parts: components["schemas"]["PartResult"][];
+    };
+    ApparatusStandingRow: {
+      /** Format: int32 */
+      rank: number | null;
+      bib: string | null;
+      athlete: components["schemas"]["AthleteRef"];
+      noc: string;
+      club: string | null;
+      /** Format: double */
+      total: number | null;
+      parts: components["schemas"]["PartScore"][];
+    };
+    ApparatusStandings: {
+      /** @enum {string} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
+      rows: components["schemas"]["ApparatusStandingRow"][];
+    };
+    CompetitionResultsResponse: {
+      event: components["schemas"]["EventRef"];
+      competition: components["schemas"]["CompetitionSummaryResponse"];
+      apparatus: components["schemas"]["ApparatusScores"][];
+      allAround: components["schemas"]["AllAroundRow"][];
+      teams: components["schemas"]["TeamRow"][];
+      apparatusStandings: components["schemas"]["ApparatusStandings"][];
+    };
+    PartResult: {
+      /** Format: int32 */
+      part: number;
+      /** Format: double */
+      total: number | null;
+      apparatusScores: {
+        [key: string]: number;
+      };
+    };
+    PartScore: {
+      /** Format: int32 */
+      part: number;
+      /** Format: double */
+      score: number | null;
     };
     AthleteSummaryResponse: {
       /** Format: int64 */
@@ -390,22 +597,26 @@ export interface components {
       surname: string;
       givenName: string;
       /** @enum {string} */
-      discipline: "MAG" | "WAG";
+      discipline: "MAG" | "WAG" | "MIX";
       noc: string | null;
     };
     AllAroundBest: {
       /** Format: double */
       total: number;
       event: components["schemas"]["EntryEvent"];
-      session: components["schemas"]["SessionSummaryResponse"];
+      competition: components["schemas"]["CompetitionSummaryResponse"];
     };
     AllAroundResult: {
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
       /** Format: double */
       total: number | null;
       /** @enum {string|null} */
       qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
+      /** @enum {string} */
+      purpose: "QUALIFYING" | "FINAL" | "INFORMATIONAL";
     };
     ApparatusScore: {
       /** @enum {string} */
@@ -437,9 +648,11 @@ export interface components {
       surname: string;
       givenName: string;
       /** @enum {string} */
-      discipline: "MAG" | "WAG";
+      discipline: "MAG" | "WAG" | "MIX";
       /** Format: int32 */
       birthYear: number | null;
+      /** Format: date */
+      birthDate: string | null;
       otherNames: string[];
       personalBests: components["schemas"]["PersonalBest"][];
       allAroundBest: components["schemas"]["AllAroundBest"] | null;
@@ -451,7 +664,15 @@ export interface components {
       club: string | null;
       /** @enum {string} */
       entryStatus: "COMPETITOR" | "RESERVE" | "WITHDRAWN" | "HORS_CONCOURS";
-      sessions: components["schemas"]["EntrySession"][];
+      competitions: components["schemas"]["EntryCompetition"][];
+      mixedTeam: components["schemas"]["EntryMixedTeam"] | null;
+    };
+    EntryCompetition: {
+      competition: components["schemas"]["CompetitionSummaryResponse"];
+      allAround: components["schemas"]["AllAroundResult"] | null;
+      team: components["schemas"]["EntryTeam"] | null;
+      scores: components["schemas"]["ApparatusScore"][];
+      apparatusStandings: components["schemas"]["ApparatusStanding"][];
     };
     EntryEvent: {
       slug: string;
@@ -462,21 +683,40 @@ export interface components {
       /** Format: date */
       endDate: string;
     };
-    EntrySession: {
-      session: components["schemas"]["SessionSummaryResponse"];
-      allAround: components["schemas"]["AllAroundResult"] | null;
-      team: components["schemas"]["EntryTeam"] | null;
-      scores: components["schemas"]["ApparatusScore"][];
-      apparatusStandings: components["schemas"]["ApparatusStanding"][];
+    EntryMixedTeam: {
+      noc: string;
+      results: components["schemas"]["MixedTeamResult"][];
     };
     EntryTeam: {
       noc: string;
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
       /** Format: double */
       total: number | null;
       /** @enum {string|null} */
       qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
+      /** @enum {string} */
+      purpose: "QUALIFYING" | "FINAL" | "INFORMATIONAL";
+    };
+    MixedTeamResult: {
+      slug: string;
+      name: string;
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
+      /** @enum {string} */
+      ageCategory: "SR" | "JR" | "JR16" | "JR17";
+      /** Format: int32 */
+      rank: number | null;
+      /** @enum {string} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+      /** Format: double */
+      total: number | null;
+      /** @enum {string|null} */
+      qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
+      /** @enum {string} */
+      purpose: "QUALIFYING" | "FINAL" | "INFORMATIONAL";
     };
     PersonalBest: {
       /** @enum {string} */
@@ -487,7 +727,7 @@ export interface components {
       /** Format: int32 */
       vault: number | null;
       event: components["schemas"]["EntryEvent"];
-      session: components["schemas"]["SessionSummaryResponse"];
+      competition: components["schemas"]["CompetitionSummaryResponse"];
     };
   };
   responses: never;
@@ -562,7 +802,7 @@ export interface operations {
           | "NATIONAL_CHAMPIONSHIPS"
           | "DOMESTIC_COMPETITION"
           | "UNKNOWN";
-        discipline?: "MAG" | "WAG";
+        discipline?: "MAG" | "WAG" | "MIX";
       };
       header?: never;
       path?: never;
@@ -622,7 +862,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["SessionResultsResponse"];
+          "application/json": components["schemas"]["RankingResultsResponse"];
         };
       };
     };
@@ -645,6 +885,70 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EventDetailResponse"];
+        };
+      };
+    };
+  };
+  findHighlights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EventHighlightsResponse"];
+        };
+      };
+    };
+  };
+  findYears: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": number[];
+        };
+      };
+    };
+  };
+  findResults_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompetitionResultsResponse"];
         };
       };
     };

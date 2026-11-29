@@ -1,0 +1,44 @@
+{
+    "event" : {
+        "slug" : "2026-african-championships-jr",
+        "title" : "19th Junior African Artistic Championships",
+        "shortName" : "African Champs 2026",
+        "disciplines" : "MAG",
+        "ageCategory" : "JR",
+        "level" : "CONTINENTAL_CHAMPIONSHIPS",
+        "startDate" : "2026-04-23",
+        "endDate" : "2026-04-26",
+        "city" : "Yaounde",
+        "country" : "CMR",
+        "figEventNumber" : "18378",
+        "venue" : "Palais Polyvalent des Sports de Yaound\u00e9",
+        "apparatusSuppliers" : "Taishan Sports Equipment",
+        "teamFormat" : "C1",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "FINAL"
+    },
+    "participants" : [
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C1-HB.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C1-PB.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C1-PH.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C1-SR.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C1-VT.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C3-FX.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C3-HB.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C3-PB.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C3-PH.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C3-SR.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-SCORES-C3-VT.csv"
+    ],
+    "rankings" : [
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-RANKING-FINAL-AA.csv",
+        "2026-AFRICAN-CHAMPIONSHIPS-MAG-JR-RANKING-FINAL-TEAM.csv"
+    ]
+}

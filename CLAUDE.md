@@ -34,6 +34,8 @@ Tests sit beside the code they test (`*.test.ts(x)` under `frontend/app/`). Run 
 
 Meets are tracked in `data/<year>/<year>-ARTISTIC-GYMNASTICS-MEETS.csv` (hand-curated, with priorities) and `data/<year>/<year>-FIG-EVENTS.csv` (generated from the FIG calendar). `backend/tools/results-sourcing/fig_events.py` syncs the FIG calendar and downloads a meet's results books, FIG records and a draft EVENT.csv into its folder (see `backend/docs/results-sourcing.md`).
 
+Athletes' birth dates and licenses that books don't print come from the athlete reference files in `data/athletes/`: `FIG-LICENSES.csv`, FIG's licenses kept by `backend/tools/results-sourcing/fig_athletes.py` (which also checks entry lists against them), and the hand-curated `ATHLETES.csv`. The importer applies them with `--import.athletes` (see `backend/docs/results-sourcing.md`).
+
 Results PDFs are parsed into import CSVs under `data/<year>/<event>/`, which the importer (`doubletuck.meet.importer`, see `backend/docs/import-process.md`) loads into the database. Use the `parse-results` skill (`.claude/skills/parse-results/`) for any new results document. Parsers live in `backend/tools/results-parsing/` (one per meet, sharing `common.py`).
 
 ## Documentation
@@ -43,14 +45,16 @@ If changes to the code changes, then any documentation that refers to the change
 | document | description |
 | --- | --- |
 | backend/docs/data-model.md | The class structures that form and contain the data. |
+| backend/docs/competition-models.md | How each way a meet is run (what its first competition decided) maps onto competitions and rankings: the design behind the model, and the rollout of its changes. |
 | backend/docs/import-file-model.md | The columns and descriptions of the CSV files (SCORES, JUDGES, PARTICIPANTS, SUMMARY, EVENT) used to import competition data. |
 | backend/docs/import-process.md | How the importer loads those CSV files into the database: running it, session and athlete matching rules, and the checks it reports. |
-| backend/docs/results-sourcing.md | How meets are tracked (meets list, FIG events list, meet folders) and the script that syncs the FIG calendar and downloads results books. |
+| backend/docs/results-sourcing.md | How meets are tracked (meets list, FIG events list, meet folders) and the script that syncs the FIG calendar and downloads results books; the athlete reference files and the script that keeps FIG's athlete licenses. |
 | backend/docs/instructions-results-parsing.md | How results PDFs are turned into those CSV files: techniques, required checks, conventions, and notes per source format. |
 | backend/docs/development-setup.md | Setting up the local development environment. |
 | backend/docs/development-run.md | Running the backend locally, and importing results. |
-| backend/docs/api/api-event.md | The Event API: listing events, an event's sessions, and creating or changing events. |
-| backend/docs/api/api-session.md | The Session API: a session's results as published. |
+| backend/docs/api/api-event.md | The Event API: listing events, an event's competitions with their medallists, its medal table and best routines, and creating or changing events. |
+| backend/docs/api/api-competition.md | The Competition API: a competition's results as published, and how competitions are named from their rankings. |
+| backend/docs/api/api-ranking.md | The Ranking API: a ranking with no competition of its own, such as a mixed team's qualification. |
 | backend/docs/api/api-athlete.md | The Athlete API: athlete search and an athlete's career. |
 | frontend/README.md | Running, testing and the layout of the front end. |
 

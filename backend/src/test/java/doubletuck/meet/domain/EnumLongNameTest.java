@@ -18,11 +18,31 @@ class EnumLongNameTest {
     }
 
     @Test
-    void testRound() {
-        assertEquals(Round.EVENT, Round.find("EVENT"));
-        assertEquals(Round.EVENT, Round.find("Apparatus Final"));
-        assertEquals(Round.AA, Round.find("all-around final"));
-        assertEquals("Qualification", Round.QUAL.getLongName());
+    void testCompetitionType_ByCodeOrLongNameOnly() {
+        assertEquals(CompetitionType.C1, CompetitionType.find("C1"));
+        assertEquals(CompetitionType.C4, CompetitionType.find("Competition IV"));
+        // The round codes the files used before the C1-C4 codes
+        assertNull(CompetitionType.find("QUAL"));
+        assertNull(CompetitionType.find("Apparatus Final"));
+        assertNull(CompetitionType.find("C5"));
+    }
+
+    @Test
+    void testTitleFormat() {
+        assertEquals(TitleFormat.C1, TitleFormat.find("c1"));
+        assertEquals(TitleFormat.NONE, TitleFormat.find("Not held"));
+        assertNull(TitleFormat.find("QUAL"));
+    }
+
+    @Test
+    void testRankingEnums() {
+        assertEquals(RankingType.AA, RankingType.find("All-Around"));
+        assertEquals(RankingPurpose.INFORMATIONAL, RankingPurpose.find("informational"));
+        assertEquals(RankStatus.NOC_LIMIT, RankStatus.find("NOC Limit"));
+        assertEquals(RankStatus.HORS_CONCOURS, RankStatus.find("HORS_CONCOURS"));
+        assertEquals(TeamContributionRole.DROPPED, TeamContributionRole.find("Dropped"));
+        assertNull(TeamContributionRole.find("INDIVIDUAL"));
+        assertEquals(Discipline.MIX, Discipline.find("mix"));
     }
 
     @Test

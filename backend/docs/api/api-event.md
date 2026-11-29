@@ -4,8 +4,8 @@ Base path: `/api/events`
 
 Gymnastics competitions, where `Event` is the named competition (e.g.
 "54th Artistic Gymnastics World Championships"). An `Event` is the primary
-record to which `Participant`s and `Session`s are related. Its results are
-read through the [Session API](api-session.md).
+record to which `Participant`s and `Competition`s are related. Its results are
+read through the [Competition API](api-competition.md).
 
 The `GET` endpoints are public. Their responses may be cached for 5 minutes
 (`Cache-Control: max-age=300, public`) and carry an `ETag`, so a client
@@ -41,9 +41,24 @@ results for.
 
 ---
 
+### GET /api/events/years
+
+Lists the years that have events, newest first: each year an event starts or
+ends in, the values `GET /api/events?year=` has events for.
+
+**Responses**
+
+| Status | Description |
+|--------|-------------|
+| 200 OK | A list of years, e.g. `[2026, 2025]` |
+
+---
+
 ### GET /api/events/{slug}
 
-Returns an event and its sessions, grouped by discipline and age category.
+Returns an event and its competitions, grouped by discipline and age category,
+with who competed in each and what each decided: its medallists, or who led
+qualification.
 
 **Path Parameters**
 
@@ -56,6 +71,27 @@ Returns an event and its sessions, grouped by discipline and age category.
 | Status | Description |
 |--------|-------------|
 | 200 OK | Event found; returns [EventDetailResponse](#eventdetailresponse-object) |
+| 404 Not Found | No event with the given slug |
+
+---
+
+### GET /api/events/{slug}/highlights
+
+Returns an event's medal table and its best routines on each apparatus, by
+discipline and age category. Kept apart from the event itself because it reads
+every routine of the event; the event page loads it after the event.
+
+**Path Parameters**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| slug | String | The event's slug, e.g. `2026-world-championships` |
+
+**Responses**
+
+| Status | Description |
+|--------|-------------|
+| 200 OK | Event found; returns [EventHighlightsResponse](#eventhighlightsresponse-object) |
 | 404 Not Found | No event with the given slug |
 
 ---
@@ -130,7 +166,7 @@ Deletes an event by ID. Requires a login.
 | 204 No Content | Event deleted |
 | 401 Unauthorized | Not logged in |
 | 404 Not Found | No event with the given ID |
-| 409 Conflict | The event still has dependent `Session` or `Participant` records and cannot be deleted |
+| 409 Conflict | The event still has dependent `Competition` or `Participant` records and cannot be deleted |
 
 ---
 
@@ -144,6 +180,7 @@ Returned by `GET /api/events`.
 |-------|------|-------------|
 | slug | String | The event's name in addresses, e.g. `2026-world-championships` |
 | title | String | Event name |
+| shortName | String | A few words for where the title won't fit, e.g. `Worlds 2026` |
 | startDate | LocalDate | First day of competition (ISO 8601) |
 | endDate | LocalDate | Last day of competition (ISO 8601) |
 | city | String | Host city |
@@ -161,7 +198,7 @@ Returned by `GET /api/events/{slug}`. The fields of
 | venue | String | Venue or arena name, or `null` |
 | figEventNumber | String | FIG-assigned event code, or `null` |
 | apparatusSuppliers | String | Equipment manufacturer(s), or `null` |
-| divisions | List | `{discipline, ageCategory, sessions}`, where `sessions` lists [SessionSummaryResponse](api-session.md#sessionsummaryresponse-object) objects in competition order: rounds (qualification, team final, all-around final, apparatus finals), apparatus in Olympic order, and a split round's combined session before its parts, since it holds the result the round is decided on |
+| divisions | List | `{discipline, ageCategory, rankings, competitions, participation, outcomes}`, where `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's rankings with no competition of their own (a mixed team's qualification, which ranks the men's and women's Competition I), held before its competitions, and `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds, and a split competition's combined row before its parts, since it holds the result the competition is decided on |
 
 **Example** (abridged)
 
@@ -181,14 +218,103 @@ Returned by `GET /api/events/{slug}`. The fields of
     {
       "discipline": "WAG",
       "ageCategory": "SR",
-      "sessions": [
-        { "id": 15, "slug": "qualification", "discipline": "WAG", "ageCategory": "SR", "round": "QUAL", "apparatus": null, "part": null, "date": "2026-10-18" },
-        { "id": 11, "slug": "beam-final", "discipline": "WAG", "ageCategory": "SR", "round": "EVENT", "apparatus": "BB", "part": null, "date": "2026-10-25" }
+      "rankings": [],
+      "competitions": [
+        {
+          "id": 15, "slug": "qualification", "name": "Qualification", "shortName": "Qualification",
+          "discipline": "WAG", "ageCategory": "SR", "type": "C1", "apparatus": null, "round": null, "part": null,
+          "purposes": { "team": "QUALIFYING", "allAround": "QUALIFYING", "apparatus": "QUALIFYING" },
+          "date": "2026-10-18", "endDate": null
+        },
+        {
+          "id": 11, "slug": "beam-final", "name": "Balance Beam Final", "shortName": "Final",
+          "discipline": "WAG", "ageCategory": "SR", "type": "C3", "apparatus": "BB", "round": null, "part": null,
+          "purposes": { "team": null, "allAround": null, "apparatus": "FINAL" },
+          "date": "2026-10-25", "endDate": null
+        }
       ]
     }
   ]
 }
 ```
+
+### Participation Object
+
+Who competed. Athletes and nations count those with a completed routine.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| athletes | int | Athletes with a completed routine |
+| nations | int | Their NOCs |
+| teams | int | Teams ranked: in a division, every team in its team rankings; in a competition, those in its team ranking deciding the most |
+| routines | int | Completed routines, each vault attempt counted |
+
+### CompetitionOutcome Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| competitionId | Long | The competition, as listed in `competitions` |
+| participation | [Participation](#participation-object) | Who competed in it. A split competition's combined row counts its parts' routines |
+| standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
+
+### Standing Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| type | String | `TEAM`, `AA` or `APPARATUS` |
+| apparatus | String | The apparatus of an `APPARATUS` ranking, otherwise `null` |
+| purpose | String | `FINAL` (`placings` are its ranks 1–3) or `QUALIFYING` (its rank 1) |
+| placings | List | [Placing](#placing-object)s by rank, then score. Ties are all listed: two gold medallists, or a published tie-break between equal scores. Hors concours results are left out |
+
+### Placing Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| rank | int | The published rank |
+| athlete | Object | `{id, surname, givenName}`; `null` for a team |
+| team | String | The team's name; `null` for an athlete |
+| noc | String | The athlete's NOC, or the NOC the team represents (`null` if it represents none) |
+| score | Double | The published total, or `null` |
+
+### EventHighlightsResponse Object
+
+Returned by `GET /api/events/{slug}/highlights`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| divisions | List | `{discipline, ageCategory, medals, apparatus}` per discipline and age category, ordered as the event's divisions |
+
+`medals` lists `{noc, gold, silver, bronze}` for each NOC that won a medal,
+most golds first, then silvers, then bronzes. A medal is a top-three rank in a
+`FINAL` ranking; a team's medal counts once for its NOC (a team representing no
+NOC is listed by its name), and hors concours results win nothing.
+
+`apparatus` lists [ApparatusHighlights](#apparatushighlights-object) in Olympic
+order. A mixed competition's routines count toward their gymnasts' own
+discipline, so a mixed division's list is empty.
+
+### ApparatusHighlights Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| apparatus | String | Apparatus code |
+| score | Peak | The highest routine score, in any competition |
+| difficulty | Peak | The highest D score |
+| execution | Peak | The highest E score |
+| difficultySpread | Spread | The spread of D scores in Competition I |
+| executionSpread | Spread | The spread of E scores in Competition I |
+
+Peaks count every completed routine, each vault attempt on its own. A peak is
+`{value, athletes}`, where `athletes` lists `{athlete: {id, surname, givenName},
+noc}` for everyone reaching the value, by surname; `null` when no routine has
+the value.
+
+Spreads count only Competition I, where the whole field competes once (each
+gymnast's first vault), so the finalists' later routines don't weigh it towards
+the best. A spread is `{count, min, q1, median, q3, max, values}`: quartiles are
+interpolated between the routines either side, and `values` lists every value
+in order only when there are fewer than 20 routines, too few for quartiles to
+describe well (otherwise `null`). `null` when Competition I has no such score.
 
 ### EventResponse Object
 
