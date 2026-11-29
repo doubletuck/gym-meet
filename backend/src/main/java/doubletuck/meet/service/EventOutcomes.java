@@ -1,0 +1,204 @@
+package doubletuck.meet.service;
+
+import doubletuck.meet.domain.AllAroundResult;
+import doubletuck.meet.domain.Apparatus;
+import doubletuck.meet.domain.ApparatusResult;
+import doubletuck.meet.domain.Competition;
+import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.RankStatus;
+import doubletuck.meet.domain.Ranking;
+import doubletuck.meet.domain.RankingPurpose;
+import doubletuck.meet.domain.RankingType;
+import doubletuck.meet.domain.Routine;
+import doubletuck.meet.domain.Score;
+import doubletuck.meet.domain.ScoreStatus;
+import doubletuck.meet.domain.TeamResult;
+import doubletuck.meet.dto.EventDetailResponse.CompetitionOutcome;
+import doubletuck.meet.dto.EventDetailResponse.Participation;
+import doubletuck.meet.dto.EventDetailResponse.Placing;
+import doubletuck.meet.dto.EventDetailResponse.Standing;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** What an event's competitions decided, and who competed in them, as its page summarises them. */
+public final class EventOutcomes {
+
+    private static final List<RankingType> TYPE_ORDER = List.of(RankingType.TEAM, RankingType.AA,
+            RankingType.APPARATUS);
+
+    private final List<Competition> competitions;
+    private final List<Ranking> rankings;
+    private final Map<Long, List<Score>> scoresByCompetition;
+    private final Map<Long, List<Placing>> placingsByRanking;
+    private final Map<Long, List<TeamResult>> teamResultsByRanking;
+
+    /**
+     * @param competitions     the event's competitions
+     * @param rankings         the event's rankings
+     * @param scores           the event's scores
+     * @param teamResults      the results of the event's team rankings
+     * @param allAroundResults the results of its final and qualifying all-around rankings
+     * @param apparatusResults the results of its final and qualifying apparatus rankings
+     */
+    public EventOutcomes(Collection<Competition> competitions, Collection<Ranking> rankings,
+            Collection<Score> scores, Collection<TeamResult> teamResults,
+            Collection<AllAroundResult> allAroundResults, Collection<ApparatusResult> apparatusResults) {
+        this.competitions = List.copyOf(competitions);
+        this.rankings = List.copyOf(rankings);
+        this.scoresByCompetition = scores.stream()
+                .collect(Collectors.groupingBy(score -> score.getCompetition().getId()));
+        this.teamResultsByRanking = teamResults.stream()
+                .collect(Collectors.groupingBy(result -> result.getRanking().getId()));
+        this.placingsByRanking = Stream.of(
+                        teamResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
+                                result.getRankStatus(), () -> teamPlacing(result))),
+                        allAroundResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
+                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getParticipant(),
+                                        result.getTotalScore()))),
+                        apparatusResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
+                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getParticipant(),
+                                        result.getTotalScore()))))
+                .flatMap(stream -> stream)
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(Placed::rankingId,
+                        Collectors.mapping(Placed::placing, Collectors.toList())));
+    }
+
+    private record Placed(Long rankingId, Placing placing) {
+    }
+
+    // Hors concours results can carry the rank they'd have had; they win nothing
+    private static @Nullable Placed placed(Ranking ranking, @Nullable Integer rank, @Nullable RankStatus status,
+            Supplier<Placing> placing) {
+        return rank == null || status == RankStatus.HORS_CONCOURS ? null : new Placed(ranking.getId(), placing.get());
+    }
+
+    private static Placing teamPlacing(TeamResult result) {
+        return new Placing(result.getRank(), null, result.getTeam().getName(), result.getTeam().getNoc(),
+                result.getTotalScore());
+    }
+
+    private static Placing athletePlacing(Integer rank, Participant participant, @Nullable Double total) {
+        return new Placing(rank, CompetitionResultsService.athlete(participant), null, participant.getNoc(), total);
+    }
+
+    public CompetitionOutcome of(Competition competition) {
+        List<Ranking> own = own(competition);
+        return new CompetitionOutcome(competition.getId(), participation(scoresOf(competition), teamsOf(own)),
+                standings(competition, own));
+    }
+
+    /** Who competed across the competitions of one division (and the teams in its rankings). */
+    public Participation division(Collection<Competition> division, Collection<Ranking> divisionRankings) {
+        List<Score> scores = division.stream()
+                .flatMap(competition -> scoresByCompetition.getOrDefault(competition.getId(), List.of()).stream())
+                .toList();
+        Set<Long> teams = divisionRankings.stream()
+                .filter(ranking -> ranking.getType() == RankingType.TEAM)
+                .flatMap(ranking -> teamResultsByRanking.getOrDefault(ranking.getId(), List.of()).stream())
+                .map(result -> result.getTeam().getId())
+                .collect(Collectors.toSet());
+        return participation(scores, teams.size());
+    }
+
+    private List<Ranking> own(Competition competition) {
+        return rankings.stream()
+                .filter(ranking -> ranking.getCompetitions().contains(competition)
+                        && ranking.getDiscipline() == competition.getDiscipline())
+                .toList();
+    }
+
+    // A split competition's whole row has no scores of its own: its parts hold them
+    private List<Score> scoresOf(Competition competition) {
+        List<Competition> parts = SplitRound.parts(competition, competitions);
+        return (parts.isEmpty() ? List.of(competition) : parts).stream()
+                .flatMap(part -> scoresByCompetition.getOrDefault(part.getId(), List.of()).stream())
+                .toList();
+    }
+
+    private int teamsOf(List<Ranking> own) {
+        return CompetitionNaming.preferred(own, RankingType.TEAM)
+                .map(ranking -> teamResultsByRanking.getOrDefault(ranking.getId(), List.of()).size())
+                .orElse(0);
+    }
+
+    private static Participation participation(Collection<Score> scores, int teams) {
+        Set<Long> athletes = new HashSet<>();
+        Set<String> nations = new HashSet<>();
+        int routines = 0;
+        for (Score score : scores) {
+            int completed = (completed(score.getRoutine()) ? 1 : 0) + (completed(score.getSecondRoutine()) ? 1 : 0);
+            if (completed > 0) {
+                athletes.add(score.getParticipant().getId());
+                nations.add(score.getParticipant().getNoc());
+                routines += completed;
+            }
+        }
+        return new Participation(athletes.size(), nations.size(), teams, routines);
+    }
+
+    private static boolean completed(@Nullable Routine routine) {
+        return routine != null && routine.getStatus() == ScoreStatus.COMPLETED;
+    }
+
+    private List<Standing> standings(Competition competition, List<Ranking> own) {
+        List<Standing> standings = new ArrayList<>();
+        own.stream()
+                .filter(ranking -> ranking.getPurpose() == RankingPurpose.FINAL)
+                .sorted(byTypeAndApparatus(competition))
+                .map(ranking -> standing(ranking, 3))
+                .forEach(standings::add);
+        if (own.stream().anyMatch(ranking -> ranking.getPurpose() == RankingPurpose.QUALIFYING)) {
+            List<Ranking> qualifying = own.stream()
+                    .filter(ranking -> ranking.getPurpose() == RankingPurpose.QUALIFYING)
+                    .toList();
+            Stream.of(RankingType.TEAM, RankingType.AA)
+                    .map(type -> CompetitionNaming.preferred(qualifying, type))
+                    .flatMap(Optional::stream)
+                    .map(ranking -> standing(ranking, 1))
+                    .forEach(standings::add);
+            // A championship qualifies to every apparatus final at once; only an apparatus-format
+            // meet's qualification, one competition per apparatus, has a single apparatus leader
+            if (competition.getApparatus() != null) {
+                CompetitionNaming.preferred(qualifying, RankingType.APPARATUS)
+                        .map(ranking -> standing(ranking, 1))
+                        .ifPresent(standings::add);
+            }
+        }
+        return standings.stream().filter(standing -> !standing.placings().isEmpty()).toList();
+    }
+
+    private static Comparator<Ranking> byTypeAndApparatus(Competition competition) {
+        List<Apparatus> order = CompetitionNaming.apparatusOrder(competition.getDiscipline());
+        return Comparator.comparingInt((Ranking ranking) -> TYPE_ORDER.indexOf(ranking.getType()))
+                .thenComparingInt(ranking -> ranking.getApparatus() == null ? -1
+                        : order.indexOf(ranking.getApparatus()));
+    }
+
+    private Standing standing(Ranking ranking, int places) {
+        List<Placing> placings = placingsByRanking.getOrDefault(ranking.getId(), List.of()).stream()
+                .filter(placing -> placing.rank() <= places)
+                .sorted(Comparator.comparingInt(Placing::rank)
+                        .thenComparing(Placing::score, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(EventOutcomes::nameOf))
+                .toList();
+        return new Standing(ranking.getType(), ranking.getApparatus(), ranking.getPurpose(), placings);
+    }
+
+    private static String nameOf(Placing placing) {
+        return placing.athlete() != null ? placing.athlete().surname() + " " + placing.athlete().givenName()
+                : Objects.requireNonNullElse(placing.team(), "");
+    }
+}

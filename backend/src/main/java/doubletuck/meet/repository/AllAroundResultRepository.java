@@ -25,4 +25,8 @@ public interface AllAroundResultRepository extends JpaRepository<AllAroundResult
     @Query("select r from AllAroundResult r join fetch r.participant p join fetch p.athlete left join fetch p.club "
             + "where r.ranking = :ranking")
     List<AllAroundResult> findResultsByRanking(Ranking ranking);
+
+    @Query("select r from AllAroundResult r join fetch r.participant p join fetch p.athlete left join fetch p.club "
+            + "where r.ranking in :rankings")
+    List<AllAroundResult> findResultsByRankingIn(Collection<Ranking> rankings);
 }

@@ -68,6 +68,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/events/{slug}/highlights": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["findHighlights"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/competitions/{id}/results": {
     parameters: {
       query?: never;
@@ -340,6 +356,12 @@ export interface components {
         | "UNKNOWN";
       divisions: components["schemas"]["Division"][];
     };
+    CompetitionOutcome: {
+      /** Format: int64 */
+      competitionId: number;
+      participation: components["schemas"]["Participation"];
+      standings: components["schemas"]["Standing"][];
+    };
     CompetitionSummaryResponse: {
       /** Format: int64 */
       id: number;
@@ -371,6 +393,8 @@ export interface components {
       ageCategory: "SR" | "JR" | "JR16" | "JR17";
       rankings: components["schemas"]["RankingSummaryResponse"][];
       competitions: components["schemas"]["CompetitionSummaryResponse"][];
+      participation: components["schemas"]["Participation"];
+      outcomes: components["schemas"]["CompetitionOutcome"][];
     };
     EventDetailResponse: {
       slug: string;
@@ -401,6 +425,25 @@ export interface components {
       apparatusSuppliers: string | null;
       divisions: components["schemas"]["DivisionCompetitions"][];
     };
+    Participation: {
+      /** Format: int32 */
+      athletes: number;
+      /** Format: int32 */
+      nations: number;
+      /** Format: int32 */
+      teams: number;
+      /** Format: int32 */
+      routines: number;
+    };
+    Placing: {
+      /** Format: int32 */
+      rank: number;
+      athlete: components["schemas"]["AthleteRef"] | null;
+      team: string | null;
+      noc: string | null;
+      /** Format: double */
+      score: number | null;
+    };
     RankingPurposes: {
       /** @enum {string|null} */
       team: "QUALIFYING" | "FINAL" | "INFORMATIONAL" | null;
@@ -408,6 +451,68 @@ export interface components {
       allAround: "QUALIFYING" | "FINAL" | "INFORMATIONAL" | null;
       /** @enum {string|null} */
       apparatus: "QUALIFYING" | "FINAL" | "INFORMATIONAL" | null;
+    };
+    Standing: {
+      /** @enum {string} */
+      type: "TEAM" | "AA" | "APPARATUS";
+      /** @enum {string|null} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB" | null;
+      /** @enum {string} */
+      purpose: "QUALIFYING" | "FINAL" | "INFORMATIONAL";
+      placings: components["schemas"]["Placing"][];
+    };
+    ApparatusHighlights: {
+      /** @enum {string} */
+      apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
+      score: components["schemas"]["Peak"] | null;
+      difficulty: components["schemas"]["Peak"] | null;
+      execution: components["schemas"]["Peak"] | null;
+      difficultySpread: components["schemas"]["Spread"] | null;
+      executionSpread: components["schemas"]["Spread"] | null;
+    };
+    DivisionHighlights: {
+      /** @enum {string} */
+      discipline: "MAG" | "WAG" | "MIX";
+      /** @enum {string} */
+      ageCategory: "SR" | "JR" | "JR16" | "JR17";
+      medals: components["schemas"]["MedalCount"][];
+      apparatus: components["schemas"]["ApparatusHighlights"][];
+    };
+    EventHighlightsResponse: {
+      divisions: components["schemas"]["DivisionHighlights"][];
+    };
+    MedalCount: {
+      noc: string;
+      /** Format: int32 */
+      gold: number;
+      /** Format: int32 */
+      silver: number;
+      /** Format: int32 */
+      bronze: number;
+    };
+    Peak: {
+      /** Format: double */
+      value: number;
+      athletes: components["schemas"]["PeakAthlete"][];
+    };
+    PeakAthlete: {
+      athlete: components["schemas"]["AthleteRef"];
+      noc: string;
+    };
+    Spread: {
+      /** Format: int32 */
+      count: number;
+      /** Format: double */
+      min: number;
+      /** Format: double */
+      q1: number;
+      /** Format: double */
+      median: number;
+      /** Format: double */
+      q3: number;
+      /** Format: double */
+      max: number;
+      values: number[] | null;
     };
     AllAroundRow: {
       /** Format: int32 */
@@ -762,6 +867,28 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EventDetailResponse"];
+        };
+      };
+    };
+  };
+  findHighlights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EventHighlightsResponse"];
         };
       };
     };

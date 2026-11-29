@@ -28,7 +28,15 @@ export function division(
   rankings: RankingSummary[] = [],
   fields: Partial<DivisionCompetitions> = {},
 ): DivisionCompetitions {
-  return { discipline: "WAG", ageCategory: "SR", rankings, competitions, ...fields };
+  return {
+    discipline: "WAG",
+    ageCategory: "SR",
+    rankings,
+    competitions,
+    participation: { athletes: 0, nations: 0, teams: 0, routines: 0 },
+    outcomes: [],
+    ...fields,
+  };
 }
 
 export function event(divisions: DivisionCompetitions[], fields: Partial<EventDetail> = {}): EventDetail {

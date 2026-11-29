@@ -39,7 +39,7 @@ function tabLabel(name: string, shortName: string): string {
  * own first, then each competition, with a meet's apparatus finals (or apparatus-format
  * qualification) as one tab, and a competition's rounds or parts as one tab.
  */
-export function competitionTabs(division: DivisionCompetitions): CompetitionTab[] {
+export function competitionTabs(division: Pick<DivisionCompetitions, "rankings" | "competitions">): CompetitionTab[] {
   const tabs = new Map<string, CompetitionTab>();
   const add = (key: string, label: string, member: TabMember, date: string, endDate: string | null) => {
     const tab = tabs.get(key) ?? { key, label, members: [], date, endDate: null };

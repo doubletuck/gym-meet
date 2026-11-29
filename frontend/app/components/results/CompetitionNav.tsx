@@ -36,8 +36,6 @@ function path(
 export function CompetitionNav({ event, discipline, ageCategory, slug, view, athleteId }: Where) {
   const tabs = competitionTabs(
     event.divisions.find((division) => division.discipline === discipline && division.ageCategory === ageCategory) ?? {
-      discipline,
-      ageCategory,
       rankings: [],
       competitions: [],
     },

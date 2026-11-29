@@ -1,9 +1,13 @@
 package doubletuck.meet.dto;
 
 import doubletuck.meet.domain.AgeCategory;
+import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventLevel;
+import doubletuck.meet.domain.RankingPurpose;
+import doubletuck.meet.domain.RankingType;
+import doubletuck.meet.dto.CompetitionResultsResponse.AthleteRef;
 import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDate;
@@ -26,11 +30,53 @@ public record EventDetailResponse(
     /**
      * One discipline and age category's competitions, in the order they're held.
      *
-     * @param rankings its rankings with no competition of their own (a mixed team's qualification),
-     *                 held before its competitions
+     * @param rankings      its rankings with no competition of their own (a mixed team's qualification),
+     *                      held before its competitions
+     * @param participation who competed across the division's competitions
+     * @param outcomes      what each of its competitions decided, one per competition
      */
     public record DivisionCompetitions(Discipline discipline, AgeCategory ageCategory,
-            List<RankingSummaryResponse> rankings, List<CompetitionSummaryResponse> competitions) {
+            List<RankingSummaryResponse> rankings, List<CompetitionSummaryResponse> competitions,
+            Participation participation, List<CompetitionOutcome> outcomes) {
+    }
+
+    /**
+     * Who competed: athletes and nations count those with a completed routine.
+     *
+     * @param teams    the teams ranked
+     * @param routines completed routines, each vault attempt counted
+     */
+    public record Participation(int athletes, int nations, int teams, int routines) {
+    }
+
+    /**
+     * @param participation who competed in it; a split competition's whole row counts its parts'
+     * @param standings     the medallists of each title it decided, then, where it qualified to later
+     *                      competitions, who led its team and all-around rankings (and its apparatus
+     *                      ranking, at an apparatus-format meet)
+     */
+    public record CompetitionOutcome(Long competitionId, Participation participation, List<Standing> standings) {
+    }
+
+    /**
+     * The top of one ranking: the top three of a final ranking, the leaders of a qualifying one. Tied
+     * placings are all listed.
+     *
+     * @param apparatus set on an apparatus ranking
+     */
+    public record Standing(RankingType type, @Nullable Apparatus apparatus, RankingPurpose purpose,
+            List<Placing> placings) {
+    }
+
+    /**
+     * A team's or an athlete's placing.
+     *
+     * @param athlete null for a team
+     * @param team    the team's name; null for an athlete
+     * @param noc     the athlete's NOC, or the NOC the team represents (null when it represents none)
+     */
+    public record Placing(int rank, @Nullable AthleteRef athlete, @Nullable String team, @Nullable String noc,
+            @Nullable Double score) {
     }
 
     public static EventDetailResponse from(Event event, List<DivisionCompetitions> divisions) {

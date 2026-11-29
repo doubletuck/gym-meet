@@ -3,6 +3,7 @@ package doubletuck.meet.controller;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.EventLevel;
 import doubletuck.meet.dto.EventDetailResponse;
+import doubletuck.meet.dto.EventHighlightsResponse;
 import doubletuck.meet.dto.EventRequest;
 import doubletuck.meet.dto.EventResponse;
 import doubletuck.meet.dto.EventSummaryResponse;
@@ -46,6 +47,13 @@ public class EventController {
     @GetMapping("/{slug}")
     public ResponseEntity<EventDetailResponse> findEvent(@PathVariable String slug) {
         return eventQueryService.findEvent(slug)
+                .map(PublicResponses::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{slug}/highlights")
+    public ResponseEntity<EventHighlightsResponse> findHighlights(@PathVariable String slug) {
+        return eventQueryService.findHighlights(slug)
                 .map(PublicResponses::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

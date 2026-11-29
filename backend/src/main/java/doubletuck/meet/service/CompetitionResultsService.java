@@ -370,7 +370,7 @@ public class CompetitionResultsService {
         return participant.getClub() == null ? null : participant.getClub().getName();
     }
 
-    private static AthleteRef athlete(Participant participant) {
+    static AthleteRef athlete(Participant participant) {
         return new AthleteRef(participant.getAthlete().getId(), participant.getAthlete().getSurname(),
                 participant.getAthlete().getGivenName());
     }

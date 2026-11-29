@@ -33,6 +33,12 @@ export const eventQuery = (slug: string) =>
     queryFn: async () => orThrow(await api.GET("/api/events/{slug}", { params: { path: { slug } } })),
   });
 
+export const eventHighlightsQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["events", slug, "highlights"],
+    queryFn: async () => orThrow(await api.GET("/api/events/{slug}/highlights", { params: { path: { slug } } })),
+  });
+
 export const athleteSearchQuery = (q: string) =>
   queryOptions({
     queryKey: ["athletes", "search", q],
