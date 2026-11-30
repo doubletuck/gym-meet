@@ -175,6 +175,14 @@ The apparatus code with its line drawing (the existing `ApparatusIcon` paths) on
 - The tint is a wayfinding aid, not the meaning. Always keep the code, and never color a score with its apparatus tint.
 - Order follows `APPARATUS_ORDER`: WAG is VT UB BB FX, and MAG is FX PH SR VT PB HB.
 
+#### As a chip
+
+Where an apparatus is one of a competition's views or finals, its tag becomes a FilterChip on the apparatus's tint: the chip's shape and size (28px, `radius-full`, 13px), with the drawing and code inside. Views that aren't an apparatus (Team, AA) stay plain FilterChips in the same row.
+
+- Rest: the tint, a transparent border, `ink` text.
+- Hover: `berry` border.
+- Selected (`aria-current="page"`): a 2px `berry` edge (border plus a 1px ring) and weight 600, keeping the tint. Text and icon stay `ink`, as on every tag, and the berry edge and weight say which one is selected.
+
 
 ### ScoreTable
 
@@ -302,4 +310,10 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .gm-seg-item { display: block; white-space: nowrap; padding: var(--space-1) 10px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--ink-muted); text-decoration: none; cursor: pointer; }
 .gm-seg-item:hover { color: var(--ink); }
 .gm-seg-item[aria-current="page"], .gm-seg-item[aria-pressed="true"] { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-card); }
+
+/* Apparatus chip: a FilterChip on its apparatus's tint (add gm-app-<code>) */
+.gm-app-chip { border-color: transparent; color: var(--ink); }
+.gm-app-chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gm-app-chip:hover { border-color: var(--berry); color: var(--ink); }
+.gm-app-chip[aria-current="page"] { border-color: var(--berry); box-shadow: 0 0 0 1px var(--berry); font-weight: 600; }
 ```
