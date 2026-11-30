@@ -33,20 +33,19 @@ The design system for **Gym Meet**, an app for elite artistic gymnastics results
 
 ## Typography
 
-There are two Google Fonts families. Load them once, in `root.tsx`'s `links()`:
-`https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap`
+There are two families, Inter and Manrope. The app bundles them (see Applying it to the app below); the previews here load them from Google Fonts.
 
 - **Manrope** (`--font-display`) for page titles, section titles and card headings. It's geometric and friendly, and it brings the personality.
 - **Inter** (`--font-sans`) for everything else, including scores. Its tabular figures are excellent. Add `tabular-nums` (`font-variant-numeric: tabular-nums`) to every number that sits in a column or gets compared.
 - Scale: `display` 32/38 · `title` 24/30 · `heading` 18/24 · `body` 15/22 · `body-sm` 13/18 · `eyebrow` 12/16 caps.
 - Scores have three styles: `score-hero` 36/40 (one per page), `score` 15/22 at 600 (table cells), and `score-part` 13/18 (D, E, bonus, penalty).
 
-If you'd rather not download fonts, the stacks fall back to the system font that the app uses today. Everything still works, it just looks less distinctive.
+If a font can't load, the stacks fall back to the system font. Everything still works, it just looks less distinctive.
 
 ## Spacing, radius, elevation
 
 - Spacing follows Tailwind's 4px grid: `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `space-6` 24 · `space-8` 32.
-- Radius: `radius-sm` 4 for badges and tags, `radius-md` 8 for cards, tables and inputs, `radius-lg` 14 for hero panels, `radius-full` for chips and medal discs.
+- Radius: `radius-sm` 4 for badges and tags, `radius-md` 8 for cards, tables and inputs, `radius-lg` 14 for hero panels, `radius-full` for chips and medal discs. In the app these are Tailwind's `rounded-sm`, `rounded-lg`, `rounded-panel` and `rounded-full`.
 - Elevation: `shadow-card` is a barely-there shadow in light mode only. Dark mode separates layers with `surface-raised` against `surface`.
 
 ## Iconography
@@ -55,65 +54,17 @@ The app's own `ApparatusIcon` line drawings (24-unit grid, 1.5 stroke, round cap
 
 ## Applying it to the app (Tailwind 4)
 
-Replace the `@theme` block in `frontend/app/app.css` with these tokens. Each one becomes a utility (`bg-surface`, `text-ink-muted`, `border-line`, `bg-berry-soft`, `font-display`…), and the `html.dark` block swaps the values.
+The app holds Arena in `frontend/app/app.css` as Tailwind theme variables, so every token is a utility: `bg-surface`, `text-ink-muted`, `border-line`, `bg-berry-soft`, `font-display`, `text-title`, `shadow-card` and so on. Light values sit in `@theme` and `html.dark` overrides them, so components never need a `dark:` variant for color. The values come from `tokens.json`, mirrored in `frontend/docs/design-tokens.json`: a token changed here is changed in `app.css` too.
 
-```css
-@theme {
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+- **Colors:** `--color-<token>` for every color token, giving `bg-`, `text-`, `border-`, `ring-` and `divide-` utilities.
+- **Fonts:** `--font-sans` leads with `"Inter Variable"` and `--font-display` with `"Manrope Variable"`. Both are bundled from `@fontsource-variable/inter` and `@fontsource-variable/manrope` (their `wght.css`, imported in `root.tsx`), split by character set, so the app loads no fonts from Google.
+- **Type scale:** `--text-<style>` with its line height, weight and letter spacing, giving `text-display` … `text-score-part`. Add `uppercase` with `text-eyebrow`, and `tabular-nums` to numbers.
+- **Radius:** Tailwind's own sizes are kept. `radius-sm` is `rounded-sm`, `radius-md` is `rounded-lg`, `radius-full` is `rounded-full`, and `radius-lg` is the added `rounded-panel` (14px). Tailwind's `rounded-md` (6px) is not an Arena size.
+- **Shadow:** `shadow-card` reads `--arena-shadow-card`, which `html.dark` sets to `none`. Tailwind writes a shadow's value into its utility, so the theme variable itself can't be overridden per theme.
+- **Focus:** a 2px `berry` outline on `:focus-visible`, in `@layer base` so utilities can override it; the header uses `on-navy`.
+- **Shared controls:** `frontend/app/components/Choice.tsx` holds FilterChip (`CHIP` with `PRESSED` or `UNPRESSED`), ApparatusTag as a chip (`apparatusChipClass`, `ApparatusChipLabel`) and SegmentedSwitch (`SEGMENTS`, `SEGMENT`, `SEGMENT_ON`, `SEGMENT_OFF`). `ApparatusTag.tsx` holds the tag and `APPARATUS_TINT`; `ExpandableTable.tsx` is the ScoreTable, with a `tone` per column for score parts and deductions.
 
-  --color-surface: #fbf8f4;        --color-surface-raised: #ffffff;
-  --color-surface-sunken: #f4efe8; --color-surface-hover: #f8f3ec;
-  --color-line: #e7dfd4;           --color-line-strong: #968877;
-  --color-ink: #1a2238;            --color-ink-muted: #4b5366;   --color-ink-subtle: #5f6677;
-  --color-navy: #1e2a4a;           --color-on-navy: #f5f1ea;
-  --color-berry: #be185d;          --color-berry-strong: #9d174d;
-  --color-berry-soft: #fce8f1;     --color-on-berry: #ffffff;
-  --color-qualified-fill: #dcf2e3; --color-qualified-text: #14532d;
-  --color-reserve-fill: #fdf0c8;   --color-reserve-text: #6b4700;
-  --color-penalty: #b42318;
-  --color-app-fx: #fde4dc; --color-app-vt: #fdebc8; --color-app-ub: #d7f0ec; --color-app-bb: #e8e1fb;
-  --color-app-ph: #dcebfb; --color-app-sr: #e6eed6; --color-app-pb: #f7e1ef; --color-app-hb: #e2e6ee;
-  /* keep the existing --color-gold-*, --color-silver-*, --color-bronze-* */
-}
-
-html.dark {
-  --color-surface: #11141c;        --color-surface-raised: #191e2a;
-  --color-surface-sunken: #0c0f16; --color-surface-hover: #212736;
-  --color-line: #2a3142;           --color-line-strong: #5f6985;
-  --color-ink: #eef0f5;            --color-ink-muted: #a8afbf;   --color-ink-subtle: #8c94a7;
-  --color-navy: #2c3b66;
-  --color-berry: #f472b6;          --color-berry-strong: #f9a8d4;
-  --color-berry-soft: #3a1428;     --color-on-berry: #11141c;
-  --color-qualified-fill: #123a24; --color-qualified-text: #a7f0c3;
-  --color-reserve-fill: #3d2e06;   --color-reserve-text: #fcdc85;
-  --color-penalty: #ff8a80;
-  --color-app-fx: #43211a; --color-app-vt: #3f2f0e; --color-app-ub: #123631; --color-app-bb: #2a2148;
-  --color-app-ph: #132c48; --color-app-sr: #28331a; --color-app-pb: #3f1a32; --color-app-hb: #262d3c;
-}
-
-html, body { @apply bg-surface text-ink; }
-```
-
-Then swap utilities page by page. Most of the work is find-and-replace:
-
-| Today | Arena |
-| --- | --- |
-| `bg-white dark:bg-gray-950` | `bg-surface` |
-| `text-gray-900 dark:text-gray-100` | `text-ink` |
-| `text-gray-600 dark:text-gray-400` | `text-ink-muted` |
-| `text-gray-500` | `text-ink-subtle` |
-| `border-gray-200 dark:border-gray-800` | `border-line` |
-| `hover:border-gray-400 dark:hover:border-gray-600` | `hover:border-line-strong` |
-| `hover:bg-gray-50 dark:hover:bg-gray-900` | `hover:bg-surface-hover` |
-| `bg-gray-100 dark:bg-gray-800` | `bg-surface-sunken` |
-| `text-blue-700 dark:text-blue-400` | `text-berry` |
-| `bg-green-100 text-green-800 …` | `bg-qualified-fill text-qualified-text` |
-| `bg-yellow-100 text-yellow-800 …` | `bg-reserve-fill text-reserve-text` |
-| `text-2xl font-semibold` (h1) | `font-display text-2xl font-bold` |
-
-Because each token already holds its dark value, the `dark:` variants go away for colors.
-
+Never use Tailwind's built-in palette (`gray-*`, `blue-*` …) in the app: every color is a token.
 
 ## Components
 
