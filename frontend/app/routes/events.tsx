@@ -45,9 +45,9 @@ export default function Events() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Competitions</h1>
+      <h1 className="font-display text-2xl font-bold">Competitions</h1>
       {year == null ? (
-        <p className="mt-4 text-gray-600 dark:text-gray-400">No results have been published yet.</p>
+        <p className="mt-4 text-ink-muted">No results have been published yet.</p>
       ) : (
         <YearEvents years={years} year={year} />
       )}

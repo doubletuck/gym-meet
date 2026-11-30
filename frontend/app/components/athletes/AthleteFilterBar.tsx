@@ -32,11 +32,11 @@ export function AthleteFilterBar({
             placeholder="Search by name"
             autoFocus
             aria-describedby={hint ? "athlete-search-hint" : undefined}
-            className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
+            className="w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2"
           />
         </label>
         {hint && (
-          <p id="athlete-search-hint" className="mt-1.5 text-sm text-gray-500">
+          <p id="athlete-search-hint" className="mt-1.5 text-sm text-ink-subtle">
             {hint}
           </p>
         )}

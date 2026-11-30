@@ -5,6 +5,8 @@ import type { Route } from "./+types/root";
 import { queryClient } from "./api/client";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { themeScript } from "./lib/theme";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/manrope/wght.css";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -38,13 +40,13 @@ export default function App() {
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   isActive
-    ? "font-medium text-gray-900 dark:text-gray-100"
-    : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100";
+    ? "font-medium text-ink"
+    : "text-ink-muted hover:text-ink";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="border-b border-gray-200 dark:border-gray-800">
+      <header className="border-b border-line">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <Link to="/" className="text-lg font-semibold tracking-tight">
             Gym Meet
@@ -76,7 +78,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 export function HydrateFallback() {
   return (
     <Shell>
-      <p className="text-gray-500">Loading…</p>
+      <p className="text-ink-subtle">Loading…</p>
     </Shell>
   );
 }
@@ -96,10 +98,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <Shell>
-      <h1 className="text-2xl font-semibold">{message}</h1>
-      <p className="mt-2 text-gray-600 dark:text-gray-400">{details}</p>
+      <h1 className="font-display text-2xl font-bold">{message}</h1>
+      <p className="mt-2 text-ink-muted">{details}</p>
       <p className="mt-4">
-        <Link to="/" className="text-blue-700 underline dark:text-blue-400">
+        <Link to="/" className="text-berry underline hover:text-berry-strong">
           See all competitions
         </Link>
       </p>

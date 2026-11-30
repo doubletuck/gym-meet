@@ -4,7 +4,7 @@ import { countryName, flagUrl } from "~/lib/countries";
 export function Nation({ noc }: { noc: string }) {
   const flag = flagUrl(noc);
   return (
-    <abbr title={countryName(noc)} className="inline-flex items-center gap-1 text-xs text-gray-500 no-underline">
+    <abbr title={countryName(noc)} className="inline-flex items-center gap-1 text-xs text-ink-subtle no-underline">
       {flag && (
         <img
           src={flag}

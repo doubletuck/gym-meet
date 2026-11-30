@@ -31,8 +31,8 @@ export default function Athlete({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{athleteName(athlete)}</h1>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <h1 className="font-display text-2xl font-bold">{athleteName(athlete)}</h1>
+      <p className="mt-1 text-sm text-ink-muted">
         {latest && (
           <>
             <Country noc={latest.noc} /> ·{" "}
@@ -46,12 +46,12 @@ export default function Athlete({ loaderData }: Route.ComponentProps) {
         )}
       </p>
       {athlete.otherNames.length > 0 && (
-        <p className="mt-1 text-sm text-gray-500">Also printed as {athlete.otherNames.join(", ")}</p>
+        <p className="mt-1 text-sm text-ink-subtle">Also printed as {athlete.otherNames.join(", ")}</p>
       )}
 
       {(athlete.personalBests.length > 0 || athlete.allAroundBest) && (
         <section className="mt-6">
-          <h2 className="font-semibold">Personal Bests</h2>
+          <h2 className="font-display font-bold">Personal Bests</h2>
           <div className="mt-2">
             <PersonalBests athlete={athlete} />
           </div>
@@ -59,7 +59,7 @@ export default function Athlete({ loaderData }: Route.ComponentProps) {
       )}
 
       <section className="mt-6">
-        <h2 className="font-semibold">Results</h2>
+        <h2 className="font-display font-bold">Results</h2>
         <div className="mt-2">
           <CareerResults athlete={athlete} />
         </div>

@@ -22,10 +22,10 @@ export function QualificationBadge({ result }: { result: QualificationResult | n
   }
   const colors =
     result === "Q"
-      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100"
+      ? "bg-qualified-fill text-qualified-text"
       : result === "NR"
-        ? "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-        : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100";
+        ? "bg-surface-sunken text-ink-muted"
+        : "bg-reserve-fill text-reserve-text";
   return (
     <abbr
       title={QUALIFICATION_LABELS[result]}
@@ -62,7 +62,7 @@ export function Gymnast({
       >
         {athleteName(athlete)}
       </Link>
-      <span className="block text-xs text-gray-500">
+      <span className="block text-xs text-ink-subtle">
         <Country noc={noc} club={club} />
       </span>
       {children}
@@ -110,11 +110,11 @@ export function RoutineScore({ routine, score = routine.score }: { routine: Rout
     return formatScore(score);
   }
   if (score == null) {
-    return <span className="font-normal text-gray-500">{statusLabel(routine)}</span>;
+    return <span className="font-normal text-ink-subtle">{statusLabel(routine)}</span>;
   }
   return (
     <>
-      <span className="mr-1.5 text-xs font-normal whitespace-nowrap text-gray-500">{statusLabel(routine)}</span>
+      <span className="mr-1.5 text-xs font-normal whitespace-nowrap text-ink-subtle">{statusLabel(routine)}</span>
       {formatScore(score)}
     </>
   );
@@ -132,7 +132,7 @@ export function RankStatusCode({ status }: { status: RankStatus }) {
 /** @param status why there's no rank, where the results say */
 export function Rank({ rank, status }: { rank: number | null; status?: RankStatus }) {
   return (
-    <span className="text-gray-500">
+    <span className="text-ink-subtle">
       {rank ?? (status && status !== "RANKED" ? <RankStatusCode status={status} /> : "–")}
     </span>
   );
@@ -160,7 +160,7 @@ export function Placing({
 }) {
   if (rank == null) {
     return status && status !== "RANKED" ? (
-      <span className="px-1.5 text-gray-500">
+      <span className="px-1.5 text-ink-subtle">
         <RankStatusCode status={status} />
       </span>
     ) : null;
@@ -188,7 +188,7 @@ export function DetailList({ items }: { items: [string, string][] }) {
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr_auto_1fr]">
       {shown.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-gray-500">{label}</dt>
+          <dt className="text-ink-subtle">{label}</dt>
           <dd className="tabular-nums">{value}</dd>
         </div>
       ))}

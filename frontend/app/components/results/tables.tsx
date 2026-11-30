@@ -65,7 +65,7 @@ function PhoneLine({
     return null;
   }
   return (
-    <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-xs text-gray-500 tabular-nums sm:hidden">
+    <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-xs text-ink-subtle tabular-nums sm:hidden">
       {lead != null && <span className="font-semibold">{lead}</span>}
       {shown.map(([short, label, value]) => (
         <span key={short} className="whitespace-nowrap">
@@ -235,7 +235,7 @@ export function ScoreTable({
       sortValue: (row) => row.total,
       cell: (row) =>
         teamRoleNote(row) ? (
-          <span className="text-gray-400" title={teamRoleNote(row)}>
+          <span className="text-ink-subtle" title={teamRoleNote(row)}>
             <RoutineScore routine={row.routine} score={row.total} />
           </span>
         ) : (
@@ -340,7 +340,7 @@ export function VaultTable({
       align: "right",
       wide: true,
       cell: (row) => (
-        <span className="text-gray-400">
+        <span className="text-ink-subtle">
           <PerVault row={row} value={(_, i) => String(i + 1)} />
         </span>
       ),
@@ -397,12 +397,12 @@ export function VaultTable({
       sortValue: (row) => row.total,
       cell: (row) =>
         row.total == null && row.routine.status !== "COMPLETED" ? (
-          <span className="text-gray-500">{statusLabel(row.routine)}</span>
+          <span className="text-ink-subtle">{statusLabel(row.routine)}</span>
         ) : (
           <>
             <span className="font-semibold">{formatScore(row.total)}</span>
             {row.combinedBonus ? (
-              <span className="hidden text-xs leading-5 text-gray-500 sm:block" title="Combined bonus">
+              <span className="hidden text-xs leading-5 text-ink-subtle sm:block" title="Combined bonus">
                 {combinedBonus(row)}
               </span>
             ) : null}
@@ -473,7 +473,7 @@ function WithParts({ score, parts }: { score: ReactNode; parts: { part: number; 
     <>
       {score}
       {shown.map(({ part, score }) => (
-        <span key={part} className="block text-xs font-normal whitespace-nowrap text-gray-500">
+        <span key={part} className="block text-xs font-normal whitespace-nowrap text-ink-subtle">
           <abbr title={`Part ${part}`} className="no-underline">
             P{part}
           </abbr>{" "}
@@ -614,7 +614,7 @@ function MemberScoreText({ score }: { score: MemberScore | undefined }) {
     return null;
   }
   return score.role === "DROPPED" ? (
-    <span className="text-gray-400 line-through dark:text-gray-500" title="Dropped from the team total">
+    <span className="text-ink-subtle line-through" title="Dropped from the team total">
       {formatScore(score.score)}
       <span className="sr-only"> (dropped)</span>
     </span>
@@ -654,7 +654,7 @@ export function TeamTable({
           <span className="font-medium">
             <Country noc={row.noc} />
           </span>
-          {row.round != null && <span className="ml-2 text-xs text-gray-500">Round {row.round}</span>}
+          {row.round != null && <span className="ml-2 text-xs text-ink-subtle">Round {row.round}</span>}
           <PhoneLine
             spoken
             items={apparatus.map(

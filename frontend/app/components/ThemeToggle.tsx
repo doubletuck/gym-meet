@@ -54,7 +54,7 @@ export function ThemeToggle() {
   };
 
   return (
-    <div role="group" aria-label="Theme" className="flex rounded-md border border-gray-200 p-0.5 dark:border-gray-800">
+    <div role="group" aria-label="Theme" className="flex rounded-md border border-line p-0.5">
       {options.map((option) => (
         <button
           key={option.choice}
@@ -65,8 +65,8 @@ export function ThemeToggle() {
           onClick={() => choose(option.choice)}
           className={
             choice === option.choice
-              ? "rounded bg-gray-200 p-1 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
-              : "rounded p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              ? "rounded bg-surface-sunken p-1 text-ink"
+              : "rounded p-1 text-ink-subtle hover:text-ink"
           }
         >
           <svg

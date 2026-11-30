@@ -128,8 +128,8 @@ function ViewNav({ views, current, athleteId }: { views: View[]; current?: View;
               aria-current={view.key === current?.key ? "page" : undefined}
               className={`block whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${
                 view.key === current?.key
-                  ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
-                  : "bg-gray-100 dark:bg-gray-800"
+                  ? "bg-ink text-surface-raised"
+                  : "bg-surface-sunken"
               }`}
             >
               {view.label}
@@ -171,18 +171,18 @@ function Header({
   return (
     <>
       <nav aria-label="Breadcrumb" className="text-sm">
-        <Link to="/" className="text-blue-700 underline dark:text-blue-400">
+        <Link to="/" className="text-berry underline hover:text-berry-strong">
           Competitions
         </Link>
-        <span className="text-gray-500"> / </span>
-        <Link to={`/events/${eventSlug}`} className="text-blue-700 underline dark:text-blue-400">
+        <span className="text-ink-subtle"> / </span>
+        <Link to={`/events/${eventSlug}`} className="text-berry underline hover:text-berry-strong">
           {event.title}
         </Link>
       </nav>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold">{event.title}</h1>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <h1 className="font-display text-2xl font-bold">{event.title}</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             <Division discipline={discipline} ageCategory={ageCategory} /> · {title} ·{" "}
             {formatCompetitionDate(date, endDate)}
           </p>
@@ -196,7 +196,7 @@ function Header({
 
 function SourceNote({ eventTitle }: { eventTitle: string }) {
   return (
-    <p className="mt-6 text-xs text-gray-500">
+    <p className="mt-6 text-xs text-ink-subtle">
       Results as published in the official results of the {eventTitle}. Ranks, ties and totals are shown as printed, not
       recalculated.
     </p>
@@ -291,7 +291,7 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
 
       <div className="mt-4">
         {!current && (
-          <p className="text-gray-600 dark:text-gray-400">No results have been published for this competition.</p>
+          <p className="text-ink-muted">No results have been published for this competition.</p>
         )}
         {current?.key === "teams" && (
           <TeamTable rows={results.teams} apparatus={columns} qualification={qualifying.teams} />

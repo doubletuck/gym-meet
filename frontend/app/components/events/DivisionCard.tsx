@@ -39,14 +39,14 @@ export function DivisionCard({ eventSlug, division }: { eventSlug: string; divis
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="font-semibold">
+        <h2 className="font-display font-bold">
           <Division discipline={division.discipline} ageCategory={division.ageCategory} />
         </h2>
         {division.participation.athletes > 0 && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">{participationText(division.participation)}</p>
+          <p className="text-sm text-ink-muted">{participationText(division.participation)}</p>
         )}
       </div>
-      <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+      <ul className="divide-y divide-line rounded-lg border border-line">
         {/* A ranking with no competition of its own (a mixed team's qualification) comes first */}
         {division.rankings.map((ranking) => (
           <CompetitionRow key={ranking.slug} eventSlug={eventSlug} competition={ranking} />
@@ -82,7 +82,7 @@ function CompetitionRow({
   const showField = "type" in competition && competition.type === "C1" && outcome && outcome.participation.athletes > 0;
   return (
     // The title's link covers the row; the names in it link to their athletes over it
-    <li className="relative px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900">
+    <li className="relative px-4 py-3 hover:bg-surface-hover">
       <div className="flex items-baseline justify-between gap-4">
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <Link
@@ -93,12 +93,12 @@ function CompetitionRow({
           </Link>
           {finish && <FinishTag finish={finish} />}
         </span>
-        <span className="shrink-0 text-sm text-gray-500">
+        <span className="shrink-0 text-sm text-ink-subtle">
           {formatCompetitionDate(competition.date, competition.endDate)}
         </span>
       </div>
       {showField && (
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-1 text-sm text-ink-muted">
           {participationText(outcome.participation)} · {plural(outcome.participation.routines, "routine")}
         </p>
       )}
@@ -107,7 +107,7 @@ function CompetitionRow({
         <ul className="mt-2 space-y-1 text-sm">
           {finals.map((standing) => (
             <li key={standingKey(standing)} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="w-10 shrink-0 text-gray-500">
+              <span className="w-10 shrink-0 text-ink-subtle">
                 <StandingLabel standing={standing} />
               </span>
               {standing.placings
@@ -120,7 +120,7 @@ function CompetitionRow({
         </ul>
       )}
       {leaders.length > 0 && (
-        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-muted">
           {leaders.map((standing) => (
             <span key={standingKey(standing)} className="inline-flex flex-wrap items-center gap-x-1.5">
               {LEADER_LABELS[standing.type]}:
@@ -163,7 +163,7 @@ function Podium({ standing }: { standing: Standing }) {
         return (
           <li
             key={placingKey(placing)}
-            className={`flex items-center gap-2 ${gold ? "" : "text-sm text-gray-600 dark:text-gray-400"}`}
+            className={`flex items-center gap-2 ${gold ? "" : "text-sm text-ink-muted"}`}
           >
             <Placing rank={placing.rank} medal />
             <Name placing={placing} className={gold ? "font-medium" : ""} />
@@ -182,7 +182,7 @@ function Placed({ placing, plain = false }: { placing: StandingPlacing; plain?: 
   return (
     <span className="inline-flex items-center gap-1.5">
       {!plain && <Placing rank={placing.rank} medal />}
-      <Name placing={placing} className="font-medium text-gray-900 dark:text-gray-100" />
+      <Name placing={placing} className="font-medium text-ink" />
       <span className="tabular-nums">{formatScore(placing.score)}</span>
     </span>
   );
@@ -207,7 +207,7 @@ function FinishTag({ finish }: { finish: Finish }) {
   const text =
     finish.kind === "close" ? `Won by ${formatScore(finish.margin)}` : finish.kind === "tied" ? "Tied" : "Tie-break";
   return (
-    <span className="rounded bg-yellow-100 px-1.5 py-0.5 text-xs font-semibold text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100">
+    <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-xs font-semibold text-ink-muted">
       {text}
     </span>
   );

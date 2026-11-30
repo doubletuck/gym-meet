@@ -12,10 +12,10 @@ import { athleteName } from "~/lib/format";
  */
 export function AthleteList({ athletes }: { athletes: AthleteSummary[] }) {
   return (
-    <ul className="mt-4 divide-y divide-gray-200 rounded-lg border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+    <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
       {athletes.map((athlete) => (
         <li key={athlete.id}>
-          <Link to={`/athletes/${athlete.id}`} className="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900">
+          <Link to={`/athletes/${athlete.id}`} className="block px-4 py-3 hover:bg-surface-hover">
             <span className="font-medium">{athleteName(athlete)}</span>
             <Details athlete={athlete} />
           </Link>
@@ -42,7 +42,7 @@ function Details({ athlete }: { athlete: AthleteSummary }) {
     athlete.latestEvent?.shortName,
   ].filter(Boolean);
   return (
-    <span className="block text-xs text-gray-500">
+    <span className="block text-xs text-ink-subtle">
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && " · "}

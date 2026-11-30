@@ -114,7 +114,7 @@ export function ExpandableTable<T, S = never>({
     <table className="w-full border-collapse text-sm tabular-nums">
       <caption className="sr-only">{caption}</caption>
       <thead>
-        <tr className="border-b border-gray-300 text-xs text-gray-500 dark:border-gray-700">
+        <tr className="border-b border-line text-xs text-ink-subtle">
           {columns.map((column) => {
             const name = column.label ? (
               <Abbreviation short={column.header} label={column.label} spoken={column.spoken} />
@@ -133,7 +133,7 @@ export function ExpandableTable<T, S = never>({
                   <button
                     type="button"
                     onClick={() => sortBy(column)}
-                    className={`-mx-1 inline-flex items-center gap-0.5 px-1 font-medium hover:text-gray-900 dark:hover:text-gray-100 ${column.align === "right" ? "flex-row-reverse" : ""} ${direction ? "text-gray-900 dark:text-gray-100" : ""}`}
+                    className={`-mx-1 inline-flex items-center gap-0.5 px-1 font-medium hover:text-ink ${column.align === "right" ? "flex-row-reverse" : ""} ${direction ? "text-ink" : ""}`}
                   >
                     {name}
                     <SortArrow direction={direction} />
@@ -165,7 +165,7 @@ export function ExpandableTable<T, S = never>({
                 ref={key === highlightedKey ? highlightedRow : undefined}
                 data-highlighted={marked || undefined}
                 onClick={canOpen ? () => toggle(key) : undefined}
-                className={`border-b border-gray-200 dark:border-gray-800 ${marked ? HIGHLIGHT : canOpen ? "hover:bg-gray-50 dark:hover:bg-gray-900" : ""} ${canOpen ? "cursor-pointer" : ""}`}
+                className={`border-b border-line ${marked ? HIGHLIGHT : canOpen ? "hover:bg-surface-hover" : ""} ${canOpen ? "cursor-pointer" : ""}`}
               >
                 {columns.map((column) => (
                   <td
@@ -186,7 +186,7 @@ export function ExpandableTable<T, S = never>({
                           e.stopPropagation();
                           toggle(key);
                         }}
-                        className="-m-2 p-2 text-gray-500"
+                        className="-m-2 p-2 text-ink-subtle"
                       >
                         <svg
                           aria-hidden
@@ -211,7 +211,7 @@ export function ExpandableTable<T, S = never>({
                 children.map((sub, index) => (
                   <tr
                     key={subRowKey?.(sub) ?? index}
-                    className={`border-b border-gray-100 text-gray-700 dark:border-gray-800/60 dark:text-gray-300 ${marked ? HIGHLIGHT : "bg-gray-50 dark:bg-gray-900"}`}
+                    className={`border-b border-line text-ink-muted ${marked ? HIGHLIGHT : "bg-surface-sunken"}`}
                   >
                     {columns.map((column) => (
                       <td
@@ -226,7 +226,7 @@ export function ExpandableTable<T, S = never>({
                 ))}
               {open && content != null && (
                 <tr
-                  className={`border-b border-gray-200 dark:border-gray-800 ${marked ? HIGHLIGHT : "bg-gray-50 dark:bg-gray-900"}`}
+                  className={`border-b border-line ${marked ? HIGHLIGHT : "bg-surface-sunken"}`}
                 >
                   <td colSpan={columns.length + 1} className="px-2 py-3">
                     {content}
@@ -242,7 +242,7 @@ export function ExpandableTable<T, S = never>({
 }
 
 // A highlighted row: tinted, with a bar down its leading edge
-const HIGHLIGHT = "bg-amber-50 shadow-[inset_3px_0_0_var(--color-amber-400)] dark:bg-amber-950/40";
+const HIGHLIGHT = "bg-berry-soft shadow-[inset_3px_0_0_var(--color-berry)]";
 
 /** Space is kept for the arrow on unsorted columns so headers don't shift when sorted. */
 function SortArrow({ direction }: { direction?: SortDirection }) {

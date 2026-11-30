@@ -52,7 +52,7 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
   return (
     <>
       {tabs.length > 1 && (
-        <nav aria-label="Competitions" className="mt-5 overflow-x-auto border-b border-gray-200 dark:border-gray-800">
+        <nav aria-label="Competitions" className="mt-5 overflow-x-auto border-b border-line">
           <ul className="flex gap-1">
             {tabs.map((tab) => (
               <li key={tab.key}>
@@ -62,12 +62,12 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
                   aria-current={tab === current ? "page" : undefined}
                   className={`-mb-px block whitespace-nowrap border-b-2 px-3 py-2 ${
                     tab === current
-                      ? "border-blue-700 font-semibold dark:border-blue-400"
-                      : "border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                      ? "border-berry font-semibold"
+                      : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
                   {tab.label}
-                  <span className="block text-xs font-normal text-gray-500">
+                  <span className="block text-xs font-normal text-ink-subtle">
                     {formatCompetitionDate(tab.date, tab.endDate)}
                   </span>
                 </Link>
@@ -99,7 +99,7 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
         className={
           byApparatus
             ? "flex flex-wrap gap-2"
-            : "inline-flex flex-wrap gap-1 rounded-lg border border-gray-200 p-1 dark:border-gray-800"
+            : "inline-flex flex-wrap gap-1 rounded-lg border border-line p-1"
         }
       >
         {tab.members.map((member) => {
@@ -113,10 +113,10 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
                 aria-current={active ? "page" : undefined}
                 className={`block whitespace-nowrap text-sm ${byApparatus ? "rounded-full px-3 py-1.5" : "rounded-md px-2.5 py-1"} ${
                   active
-                    ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
+                    ? "bg-ink text-surface-raised"
                     : byApparatus
-                      ? "bg-gray-100 dark:bg-gray-800"
-                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                      ? "bg-surface-sunken"
+                      : "text-ink-muted hover:bg-surface-hover"
                 }`}
               >
                 {member.apparatus ? <ApparatusCode apparatus={member.apparatus} /> : member.label}
@@ -143,7 +143,7 @@ export function DivisionNav({ event, discipline, ageCategory, slug, view }: Omit
   const key = own && tabOf(competitionTabs(own), slug)?.key;
   return (
     <nav aria-label="Divisions">
-      <ul className="inline-flex flex-wrap gap-1 rounded-lg border border-gray-200 p-1 dark:border-gray-800">
+      <ul className="inline-flex flex-wrap gap-1 rounded-lg border border-line p-1">
         {event.divisions.map((division) => {
           const active = division === own;
           const tabs = competitionTabs(division);
@@ -165,8 +165,8 @@ export function DivisionNav({ event, discipline, ageCategory, slug, view }: Omit
                 aria-current={active ? "page" : undefined}
                 className={`block whitespace-nowrap rounded-md px-2.5 py-1 text-sm ${
                   active
-                    ? "bg-gray-900 font-semibold text-white dark:bg-gray-100 dark:text-gray-900"
-                    : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                    ? "bg-ink font-semibold text-surface-raised"
+                    : "text-ink-muted hover:bg-surface-hover"
                 }`}
               >
                 <Division discipline={division.discipline} ageCategory={division.ageCategory} />
