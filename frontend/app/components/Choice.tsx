@@ -1,9 +1,36 @@
 import type { ReactNode } from "react";
 
-export const PRESSED =
-  "border-blue-700 bg-blue-50 text-blue-800 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-300";
-export const UNPRESSED =
-  "border-gray-200 bg-gray-100 hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-500";
+import type { Apparatus } from "~/api/types";
+import { ApparatusIcon } from "./ApparatusIcon";
+import { APPARATUS_TINT } from "./ApparatusTag";
+
+/** Arena's FilterChip: a pill for a filter, or for a link to results. Add PRESSED or UNPRESSED. */
+export const CHIP = "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-body-sm whitespace-nowrap";
+export const PRESSED = "border-berry bg-berry-soft font-semibold text-berry";
+export const UNPRESSED = "border-line bg-surface-raised text-ink hover:border-berry hover:text-berry";
+
+/**
+ * A FilterChip for one apparatus, on that apparatus's tint: berry edges it on hover and when it's the one
+ * shown. Its content is an ApparatusChipLabel.
+ */
+export const apparatusChipClass = (apparatus: Apparatus, selected: boolean) =>
+  `${CHIP} text-ink ${APPARATUS_TINT[apparatus]} ${selected ? "border-berry font-semibold ring-1 ring-berry" : "border-transparent hover:border-berry"}`;
+
+/** An apparatus chip's content: the apparatus's drawing, then its code. */
+export function ApparatusChipLabel({ apparatus, children }: { apparatus: Apparatus; children: ReactNode }) {
+  return (
+    <>
+      <ApparatusIcon apparatus={apparatus} className="size-4" />
+      {children}
+    </>
+  );
+}
+
+/** A segmented switch (one of a few views, rounds or divisions): a sunken track whose selected segment is raised. */
+export const SEGMENTS = "inline-flex flex-wrap gap-1 rounded-lg bg-surface-sunken p-1";
+export const SEGMENT = "block whitespace-nowrap rounded-md px-2.5 py-1 text-sm";
+export const SEGMENT_ON = "bg-surface-raised font-semibold text-ink shadow-card";
+export const SEGMENT_OFF = "text-ink-muted hover:text-ink";
 
 /** A button that stays pressed while its filter is on. */
 export function Toggle({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
@@ -12,7 +39,7 @@ export function Toggle({ pressed, onClick, children }: { pressed: boolean; onCli
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-sm ${pressed ? PRESSED : UNPRESSED}`}
+      className={`${CHIP} ${pressed ? PRESSED : UNPRESSED}`}
     >
       {children}
     </button>
@@ -32,7 +59,7 @@ export function Choice<T extends string>({
   onChange: (value: T | null) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       <Toggle pressed={value == null} onClick={() => onChange(null)}>
         All
       </Toggle>

@@ -3,33 +3,157 @@
 /* Dark styles follow a class on <html> rather than the system setting directly, so visitors can pick a theme */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Gym Meet Arena design tokens (frontend/docs/design-system.md, values from design-tokens.json).
+ * Light values live here; html.dark below swaps them, so components need no dark: variant for these colours.
+ */
 @theme {
-  /* The system's own font: no download before text shows, and familiar on every phone */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Inter and Manrope are bundled (@fontsource-variable, imported in root.tsx), under these family names */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Medal tags for a final's top three: fill and number, redefined for dark below */
+  --color-surface: #fbf8f4;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f4efe8;
+  --color-surface-hover: #f8f3ec;
+  --color-line: #e7dfd4;
+  --color-line-strong: #968877;
+
+  --color-ink: #1a2238;
+  --color-ink-muted: #4b5366;
+  --color-ink-subtle: #5f6677;
+
+  --color-navy: #1e2a4a;
+  --color-on-navy: #f5f1ea;
+  --color-berry: #be185d;
+  --color-berry-strong: #9d174d;
+  --color-berry-soft: #fce8f1;
+  --color-on-berry: #ffffff;
+
+  /* Medal tags for a final's top three: fill and number */
   --color-gold-fill: #fbe7a1;
   --color-gold-text: #5c4300;
   --color-silver-fill: #e5e7eb;
   --color-silver-text: #374151;
   --color-bronze-fill: #f3d2b5;
   --color-bronze-text: #5b2f0c;
+
+  --color-qualified-fill: #dcf2e3;
+  --color-qualified-text: #14532d;
+  --color-reserve-fill: #fdf0c8;
+  --color-reserve-text: #6b4700;
+  --color-penalty: #b42318;
+
+  /* Apparatus tints, behind tags and column headers; text on them is always ink */
+  --color-app-fx: #fde4dc;
+  --color-app-vt: #fdebc8;
+  --color-app-ub: #d7f0ec;
+  --color-app-bb: #e8e1fb;
+  --color-app-ph: #dcebfb;
+  --color-app-sr: #e6eed6;
+  --color-app-pb: #f7e1ef;
+  --color-app-hb: #e2e6ee;
+
+  /* Type scale: text-display, text-title … each sets size, line height and, where given, weight and tracking */
+  --text-display: 32px;
+  --text-display--line-height: 38px;
+  --text-display--font-weight: 800;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: 24px;
+  --text-title--line-height: 30px;
+  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.01em;
+  --text-heading: 18px;
+  --text-heading--line-height: 24px;
+  --text-heading--font-weight: 700;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--font-weight: 600;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-score-hero: 36px;
+  --text-score-hero--line-height: 40px;
+  --text-score-hero--font-weight: 700;
+  --text-score-hero--letter-spacing: -0.02em;
+  --text-score: 15px;
+  --text-score--line-height: 22px;
+  --text-score--font-weight: 600;
+  --text-score-part: 13px;
+  --text-score-part--line-height: 18px;
+
+  /*
+   * Arena's radius-sm (4px), radius-md (8px) and radius-full are Tailwind's own rounded-sm, rounded-lg and rounded-full.
+   * Only radius-lg (14px, hero panels) is new: rounded-panel.
+   */
+  --radius-panel: 14px;
+
+  /* Read through --arena-shadow-card, because Tailwind writes a shadow's value into the utility and would ignore a dark override */
+  --shadow-card: var(--arena-shadow-card);
+}
+
+:root {
+  --arena-shadow-card: 0 1px 2px rgba(26, 34, 56, 0.06), 0 1px 1px rgba(26, 34, 56, 0.04);
 }
 
 html.dark {
+  --color-surface: #11141c;
+  --color-surface-raised: #191e2a;
+  --color-surface-sunken: #0c0f16;
+  --color-surface-hover: #212736;
+  --color-line: #2a3142;
+  --color-line-strong: #5f6985;
+
+  --color-ink: #eef0f5;
+  --color-ink-muted: #a8afbf;
+  --color-ink-subtle: #8c94a7;
+
+  --color-navy: #2c3b66;
+  --color-berry: #f472b6;
+  --color-berry-strong: #f9a8d4;
+  --color-berry-soft: #3a1428;
+  --color-on-berry: #11141c;
+
   --color-gold-fill: #4a3a08;
   --color-gold-text: #fde68a;
   --color-silver-fill: #2b3038;
   --color-silver-text: #e5e7eb;
   --color-bronze-fill: #46280f;
   --color-bronze-text: #f8cfa8;
+
+  --color-qualified-fill: #123a24;
+  --color-qualified-text: #a7f0c3;
+  --color-reserve-fill: #3d2e06;
+  --color-reserve-text: #fcdc85;
+  --color-penalty: #ff8a80;
+
+  --color-app-fx: #43211a;
+  --color-app-vt: #3f2f0e;
+  --color-app-ub: #123631;
+  --color-app-bb: #2a2148;
+  --color-app-ph: #132c48;
+  --color-app-sr: #28331a;
+  --color-app-pb: #3f1a32;
+  --color-app-hb: #262d3c;
+
+  /* Dark separates layers by surface colour instead */
+  --arena-shadow-card: none;
 }
 
 html,
 body {
-  @apply bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100;
+  @apply bg-surface text-ink;
 }
 
 html.dark {
   color-scheme: dark;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-berry);
+    outline-offset: 2px;
+  }
 }

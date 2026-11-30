@@ -36,7 +36,7 @@ export function EventFilterBar({
           <select
             value={year}
             onChange={(e) => onYearChange(Number(e.target.value))}
-            className="h-full rounded-lg border border-gray-300 bg-transparent px-2 py-2 dark:border-gray-700"
+            className="h-full rounded-lg border border-line-strong bg-surface-raised px-2 py-2"
           >
             {years.map((y) => (
               <option key={y} value={y}>
@@ -52,14 +52,14 @@ export function EventFilterBar({
             value={filters.q}
             onChange={(e) => onTextChange(e.target.value)}
             placeholder="Search by name or place"
-            className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
+            className="w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2"
           />
         </label>
       </div>
-      <div role="group" aria-label="Level" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Level" className="flex flex-wrap gap-2">
         {TIERS.map(({ tier, label }) => (
           <Toggle key={tier} pressed={filters.tiers.includes(tier)} onClick={() => toggleTier(tier)}>
-            {label} <span className="text-gray-500 dark:text-gray-400">{tierCounts[tier]}</span>
+            {label} <span className="text-ink-subtle">{tierCounts[tier]}</span>
           </Toggle>
         ))}
       </div>

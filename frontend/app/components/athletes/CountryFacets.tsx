@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { UNPRESSED } from "~/components/Choice";
+import { CHIP, UNPRESSED } from "~/components/Choice";
 import { Country } from "~/components/results/parts";
 
 /** How many countries show before "more". */
@@ -19,23 +19,23 @@ export function CountryFacets({
   const hidden = countries.length - shown.length;
 
   return (
-    <div role="group" aria-label="Narrow to a country" className="mt-3 flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-sm text-gray-500">Narrow to:</span>
+    <div role="group" aria-label="Narrow to a country" className="mt-3 flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-sm text-ink-subtle">Narrow to:</span>
       {shown.map(({ noc, count }) => (
         <button
           key={noc}
           type="button"
           onClick={() => onPick(noc)}
-          className={`rounded-full border px-3 py-1 text-sm ${UNPRESSED}`}
+          className={`${CHIP} ${UNPRESSED}`}
         >
-          <Country noc={noc} /> <span className="text-gray-500 dark:text-gray-400">{count}</span>
+          <Country noc={noc} /> <span className="text-ink-subtle">{count}</span>
         </button>
       ))}
       {hidden > 0 && (
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="px-2 py-1 text-sm text-blue-700 hover:underline dark:text-blue-300"
+          className="px-2 py-1 text-sm text-berry hover:text-berry-strong hover:underline"
         >
           +{hidden} more
         </button>

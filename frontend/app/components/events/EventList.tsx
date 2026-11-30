@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { EventSummary } from "~/api/types";
 import { Division } from "~/components/Abbreviation";
+import { CHIP, UNPRESSED } from "~/components/Choice";
 import { countryName } from "~/lib/countries";
 import { byMonth, type EventFilters, type FilterKey, hiddenBy, isFiltered, matches } from "~/lib/eventFilters";
 import { formatDateRange } from "~/lib/format";
@@ -9,23 +10,23 @@ import { divisionPath, LEVEL_LABELS } from "~/lib/labels";
 
 function EventCard({ event }: { event: EventSummary }) {
   return (
-    <li className="relative rounded-lg border border-gray-200 p-4 hover:border-gray-400 dark:border-gray-800 dark:hover:border-gray-600">
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{LEVEL_LABELS[event.level]}</p>
-      <h3 className="mt-1 font-semibold">
+    <li className="relative rounded-lg border border-line bg-surface-raised p-4 shadow-card hover:border-line-strong">
+      <p className="text-eyebrow text-ink-subtle uppercase">{LEVEL_LABELS[event.level]}</p>
+      <h3 className="mt-1 font-display text-[17px] leading-6 font-bold">
         {/* The whole card opens the event; its division chips, layered over it, open that division's results */}
         <Link to={`/events/${event.slug}`} className="after:absolute after:inset-0 hover:underline">
           {event.title}
         </Link>
       </h3>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-1 text-body-sm text-ink-muted">
         {formatDateRange(event.startDate, event.endDate)} · {event.city}, {countryName(event.countryCode)}
       </p>
-      <ul aria-label="Results" className="relative z-10 mt-2 flex flex-wrap gap-2">
+      <ul aria-label="Results" className="relative z-10 mt-3 flex flex-wrap gap-2">
         {event.divisions.map((division) => (
           <li key={`${division.discipline}-${division.ageCategory}`}>
             <Link
               to={`/events/${event.slug}/${divisionPath(division.discipline, division.ageCategory)}`}
-              className="block rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 text-xs hover:border-blue-700 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-400 dark:hover:text-blue-400"
+              className={`${CHIP} ${UNPRESSED}`}
             >
               <Division discipline={division.discipline} ageCategory={division.ageCategory} />
               <span aria-hidden="true"> ›</span>
@@ -73,7 +74,7 @@ export function EventList({
 
   if (shown.length === 0) {
     return (
-      <div className="mt-6 text-gray-600 dark:text-gray-400">
+      <div className="mt-6 text-ink-muted">
         <p>{filtered ? `No meets in ${year} match these filters.` : `No meets in ${year}.`}</p>
         {filtered && (
           <>
@@ -87,7 +88,7 @@ export function EventList({
             <button
               type="button"
               onClick={onClear}
-              className="mt-3 text-sm text-blue-700 hover:underline dark:text-blue-400"
+              className="mt-3 text-sm text-berry hover:text-berry-strong hover:underline"
             >
               Clear filters
             </button>
@@ -99,17 +100,17 @@ export function EventList({
 
   return (
     <>
-      <p className="mt-4 flex items-baseline justify-between text-sm text-gray-500" aria-live="polite">
+      <p className="mt-4 flex items-baseline justify-between text-sm text-ink-subtle" aria-live="polite">
         {filtered ? `${shown.length} of ${meets(events.length)}` : meets(events.length)}
         {filtered && (
-          <button type="button" onClick={onClear} className="text-blue-700 hover:underline dark:text-blue-400">
+          <button type="button" onClick={onClear} className="text-berry hover:text-berry-strong hover:underline">
             Clear filters
           </button>
         )}
       </p>
       {byMonth(shown).map(({ month, events: inMonth }, i) => (
         <section key={`${month}-${i}`} aria-label={month} className="mt-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">{month}</h2>
+          <h2 className="text-eyebrow text-ink-subtle uppercase">{month}</h2>
           <ul className="mt-2 space-y-3">
             {inMonth.map((event) => (
               <EventCard key={event.slug} event={event} />

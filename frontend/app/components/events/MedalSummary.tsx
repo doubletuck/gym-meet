@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { DivisionHighlights } from "~/api/types";
+import { SEGMENT, SEGMENT_OFF, SEGMENT_ON, SEGMENTS } from "~/components/Choice";
 import { Country } from "~/components/results/parts";
 import { AGE_CATEGORY_LABELS } from "~/lib/labels";
 import { medalTable } from "~/lib/medals";
@@ -36,12 +37,12 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
   const shown = showAll ? rows : rows.slice(0, SHOWN);
   return (
     <section aria-labelledby="medals" className="mt-10">
-      <h2 id="medals" className="text-lg font-semibold">
+      <h2 id="medals" className="font-display text-lg font-bold">
         Medal summary
       </h2>
-      <div className="mt-4 max-w-xl rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+      <div className="mt-4 max-w-xl rounded-lg border border-line bg-surface-raised p-4 shadow-card">
         {views.length > 2 && (
-          <div role="group" aria-label="Division" className="mb-3 flex flex-wrap gap-1">
+          <div role="group" aria-label="Division" className={`mb-3 ${SEGMENTS}`}>
             {views.map((option) => (
               <button
                 key={option.key}
@@ -51,7 +52,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
                   setView(option.key);
                   setShowAll(false);
                 }}
-                className="min-h-9 rounded-md border border-gray-300 px-3 text-sm aria-pressed:border-gray-900 aria-pressed:bg-gray-900 aria-pressed:text-white dark:border-gray-700 dark:aria-pressed:border-gray-100 dark:aria-pressed:bg-gray-100 dark:aria-pressed:text-gray-900"
+                className={`min-h-9 ${SEGMENT} ${option.key === current.key ? SEGMENT_ON : SEGMENT_OFF}`}
               >
                 {option.label}
               </button>
@@ -60,7 +61,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
         )}
         <table className="w-full text-sm tabular-nums">
           <thead>
-            <tr className="text-right text-xs text-gray-600 dark:text-gray-400">
+            <tr className="text-right text-xs text-ink-muted">
               <th scope="col" className="w-10 py-1.5 text-left font-medium">
                 #
               </th>
@@ -83,8 +84,8 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
           </thead>
           <tbody>
             {shown.map((row) => (
-              <tr key={row.noc} className="border-t border-gray-100 text-right dark:border-gray-800">
-                <td className="py-2 text-left text-gray-500">
+              <tr key={row.noc} className="border-t border-line text-right">
+                <td className="py-2 text-left text-ink-subtle">
                   {row.tied ? "=" : ""}
                   {row.rank}
                 </td>
@@ -103,7 +104,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
-            className="mt-2 min-h-9 text-sm text-blue-700 hover:underline dark:text-blue-300"
+            className="mt-2 min-h-9 text-sm text-berry hover:text-berry-strong hover:underline"
           >
             {showAll ? `Show the top ${SHOWN}` : `Show all ${rows.length} nations`}
           </button>
@@ -117,7 +118,7 @@ function MedalHeading({ name, colors }: { name: string; colors: string }) {
   return (
     <abbr
       title={name}
-      className={`inline-flex size-5 items-center justify-center rounded-full font-semibold no-underline ${colors}`}
+      className={`inline-flex size-[26px] items-center justify-center rounded-full text-body-sm font-bold no-underline ${colors}`}
     >
       <span aria-hidden="true">{name[0]}</span>
       <span className="sr-only">{name}</span>

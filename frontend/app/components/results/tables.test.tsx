@@ -141,7 +141,7 @@ describe("ScoreTable", () => {
     expect(within(zouCell).getByTitle("Difficulty").parentElement).toHaveTextContent("D 5.8");
     expect(within(zouCell).getByTitle("Execution").parentElement).toHaveTextContent("E 9.566");
     expect(within(zouCell).getByTitle("Bonus").parentElement).toHaveTextContent("B 0.1");
-    expect(within(zouCell).getByTitle("Penalty").parentElement).toHaveTextContent("P -0.3");
+    expect(within(zouCell).getByTitle("Penalty").parentElement).toHaveTextContent("P −0.3");
 
     const linCell = screen.getByText("Chaopan Lin").closest("td")!;
     expect(within(linCell).getByTitle("Execution")).toBeInTheDocument();
@@ -286,7 +286,7 @@ describe("VaultTable", () => {
       .getAllByTitle("Score")
       .map((score) => score.closest("span.flex"));
     expect(first).toHaveTextContent("1D 5.6E 8.766= 14.366");
-    expect(second).toHaveTextContent("2D 5.0E 9.000P -0.3= 13.700");
+    expect(second).toHaveTextContent("2D 5.0E 9.000P −0.3= 13.700");
     expect(within(cell).getByTitle("Combined bonus").parentElement).toHaveTextContent("Bonus +0.2");
   });
 
@@ -356,6 +356,14 @@ describe("AllAroundTable", () => {
     allAround(null, "Unranked", 12.0, null),
   ];
   const order = () => screen.getAllByText(/^A /).map((name) => name.textContent);
+
+  it("heads each apparatus column with its tag, still named for the apparatus", () => {
+    render(<AllAroundTable rows={rows} apparatus={["VT"]} qualification={false} />);
+
+    const header = screen.getByRole("columnheader", { name: "Vault" });
+    expect(header.querySelector(".bg-app-vt")).toHaveTextContent("VT");
+    expect(header.querySelector("svg[aria-hidden]")).toBeInTheDocument();
+  });
 
   it("lists apparatus scores under the gymnast for a phone, and doesn't expand", () => {
     render(<AllAroundTable rows={rows} apparatus={["VT"]} qualification={false} />);
@@ -553,8 +561,8 @@ describe("TeamTable", () => {
     );
     expect(screen.getByRole("columnheader", { name: /Pen/ })).toBeInTheDocument();
     const cells = screen.getAllByRole("row").map((row) => row.textContent);
-    expect(cells.filter((text) => text?.includes("-1.000"))).toHaveLength(1);
-    expect(cells.find((text) => text?.includes("-1.000"))).toContain("190.728");
+    expect(cells.filter((text) => text?.includes("\u22121.000"))).toHaveLength(1);
+    expect(cells.find((text) => text?.includes("\u22121.000"))).toContain("190.728");
   });
 
   it("tells a mixed team's men's and women's floor apart, and marks places an earlier round printed", () => {

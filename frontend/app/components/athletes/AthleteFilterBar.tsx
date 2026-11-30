@@ -1,4 +1,4 @@
-import { Choice, PRESSED } from "~/components/Choice";
+import { CHIP, Choice, PRESSED } from "~/components/Choice";
 import { Country } from "~/components/results/parts";
 import type { AthleteDiscipline, AthleteFilters } from "~/lib/athleteFilters";
 import { countryName } from "~/lib/countries";
@@ -32,11 +32,11 @@ export function AthleteFilterBar({
             placeholder="Search by name"
             autoFocus
             aria-describedby={hint ? "athlete-search-hint" : undefined}
-            className="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
+            className="w-full rounded-lg border border-line-strong bg-surface-raised px-3 py-2"
           />
         </label>
         {hint && (
-          <p id="athlete-search-hint" className="mt-1.5 text-sm text-gray-500">
+          <p id="athlete-search-hint" className="mt-1.5 text-sm text-ink-subtle">
             {hint}
           </p>
         )}
@@ -56,7 +56,7 @@ export function AthleteFilterBar({
             type="button"
             onClick={() => onChange({ ...filters, noc: null })}
             aria-label={`Clear country: ${countryName(filters.noc)}`}
-            className={`rounded-full border px-3 py-1 text-sm ${PRESSED}`}
+            className={`${CHIP} ${PRESSED}`}
           >
             <Country noc={filters.noc} />
             <span aria-hidden className="ml-1.5">

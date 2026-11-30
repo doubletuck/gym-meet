@@ -2,6 +2,14 @@ import { Link } from "react-router";
 
 import type { AgeCategory, Discipline, EventDetail } from "~/api/types";
 import { ApparatusCode, Division } from "~/components/Abbreviation";
+import {
+  ApparatusChipLabel,
+  apparatusChipClass,
+  SEGMENT,
+  SEGMENT_OFF,
+  SEGMENT_ON,
+  SEGMENTS,
+} from "~/components/Choice";
 import { competitionTabs, memberFor, tabOf, type CompetitionTab, type TabMember } from "~/lib/competitionTabs";
 import { formatCompetitionDate } from "~/lib/format";
 import { divisionPath } from "~/lib/labels";
@@ -52,7 +60,7 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
   return (
     <>
       {tabs.length > 1 && (
-        <nav aria-label="Competitions" className="mt-5 overflow-x-auto border-b border-gray-200 dark:border-gray-800">
+        <nav aria-label="Competitions" className="mt-5 overflow-x-auto border-b border-line">
           <ul className="flex gap-1">
             {tabs.map((tab) => (
               <li key={tab.key}>
@@ -61,13 +69,11 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
                   preventScrollReset
                   aria-current={tab === current ? "page" : undefined}
                   className={`-mb-px block whitespace-nowrap border-b-2 px-3 py-2 ${
-                    tab === current
-                      ? "border-blue-700 font-semibold dark:border-blue-400"
-                      : "border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                    tab === current ? "border-berry font-semibold" : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
                   {tab.label}
-                  <span className="block text-xs font-normal text-gray-500">
+                  <span className="block text-xs font-normal text-ink-subtle">
                     {formatCompetitionDate(tab.date, tab.endDate)}
                   </span>
                 </Link>
@@ -95,13 +101,7 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
   const byApparatus = tab.members.every((member) => member.apparatus != null);
   return (
     <nav aria-label={byApparatus ? "Apparatus" : tab.label} className="mt-4">
-      <ul
-        className={
-          byApparatus
-            ? "flex flex-wrap gap-2"
-            : "inline-flex flex-wrap gap-1 rounded-lg border border-gray-200 p-1 dark:border-gray-800"
-        }
-      >
+      <ul className={byApparatus ? "flex flex-wrap gap-2" : SEGMENTS}>
         {tab.members.map((member) => {
           const active = member.slug === slug;
           return (
@@ -111,15 +111,19 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
                 replace
                 preventScrollReset
                 aria-current={active ? "page" : undefined}
-                className={`block whitespace-nowrap text-sm ${byApparatus ? "rounded-full px-3 py-1.5" : "rounded-md px-2.5 py-1"} ${
-                  active
-                    ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
-                    : byApparatus
-                      ? "bg-gray-100 dark:bg-gray-800"
-                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-                }`}
+                className={
+                  member.apparatus
+                    ? apparatusChipClass(member.apparatus, active)
+                    : `${SEGMENT} ${active ? SEGMENT_ON : SEGMENT_OFF}`
+                }
               >
-                {member.apparatus ? <ApparatusCode apparatus={member.apparatus} /> : member.label}
+                {member.apparatus ? (
+                  <ApparatusChipLabel apparatus={member.apparatus}>
+                    <ApparatusCode apparatus={member.apparatus} />
+                  </ApparatusChipLabel>
+                ) : (
+                  member.label
+                )}
               </Link>
             </li>
           );
@@ -143,7 +147,7 @@ export function DivisionNav({ event, discipline, ageCategory, slug, view }: Omit
   const key = own && tabOf(competitionTabs(own), slug)?.key;
   return (
     <nav aria-label="Divisions">
-      <ul className="inline-flex flex-wrap gap-1 rounded-lg border border-gray-200 p-1 dark:border-gray-800">
+      <ul className={SEGMENTS}>
         {event.divisions.map((division) => {
           const active = division === own;
           const tabs = competitionTabs(division);
@@ -163,11 +167,7 @@ export function DivisionNav({ event, discipline, ageCategory, slug, view }: Omit
                 )}
                 preventScrollReset
                 aria-current={active ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-md px-2.5 py-1 text-sm ${
-                  active
-                    ? "bg-gray-900 font-semibold text-white dark:bg-gray-100 dark:text-gray-900"
-                    : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-                }`}
+                className={`${SEGMENT} ${active ? SEGMENT_ON : SEGMENT_OFF}`}
               >
                 <Division discipline={division.discipline} ageCategory={division.ageCategory} />
               </Link>

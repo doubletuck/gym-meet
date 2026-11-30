@@ -22,14 +22,14 @@ export function QualificationBadge({ result }: { result: QualificationResult | n
   }
   const colors =
     result === "Q"
-      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100"
+      ? "bg-qualified-fill text-qualified-text"
       : result === "NR"
-        ? "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-        : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100";
+        ? "bg-surface-sunken text-ink-muted"
+        : "bg-reserve-fill text-reserve-text";
   return (
     <abbr
       title={QUALIFICATION_LABELS[result]}
-      className={`rounded px-1.5 py-0.5 text-xs font-semibold no-underline ${colors}`}
+      className={`rounded-sm px-1.5 py-0.5 text-xs font-bold tracking-[0.02em] no-underline ${colors}`}
     >
       {result}
     </abbr>
@@ -58,11 +58,11 @@ export function Gymnast({
         to={`/athletes/${athlete.id}`}
         // The row expands on a tap; following the link shouldn't also toggle it
         onClick={(e) => e.stopPropagation()}
-        className="font-medium hover:underline"
+        className="font-medium text-ink hover:text-berry hover:underline"
       >
         {athleteName(athlete)}
       </Link>
-      <span className="block text-xs text-gray-500">
+      <span className="block text-body-sm text-ink-muted">
         <Country noc={noc} club={club} />
       </span>
       {children}
@@ -110,11 +110,11 @@ export function RoutineScore({ routine, score = routine.score }: { routine: Rout
     return formatScore(score);
   }
   if (score == null) {
-    return <span className="font-normal text-gray-500">{statusLabel(routine)}</span>;
+    return <span className="font-normal text-ink-subtle">{statusLabel(routine)}</span>;
   }
   return (
     <>
-      <span className="mr-1.5 text-xs font-normal whitespace-nowrap text-gray-500">{statusLabel(routine)}</span>
+      <span className="mr-1.5 text-xs font-normal whitespace-nowrap text-ink-subtle">{statusLabel(routine)}</span>
       {formatScore(score)}
     </>
   );
@@ -132,7 +132,7 @@ export function RankStatusCode({ status }: { status: RankStatus }) {
 /** @param status why there's no rank, where the results say */
 export function Rank({ rank, status }: { rank: number | null; status?: RankStatus }) {
   return (
-    <span className="text-gray-500">
+    <span className="text-ink-subtle tabular-nums">
       {rank ?? (status && status !== "RANKED" ? <RankStatusCode status={status} /> : "–")}
     </span>
   );
@@ -144,10 +144,13 @@ const MEDALS: Record<number, [name: string, colors: string]> = {
   3: ["Bronze", "bg-bronze-fill text-bronze-text"],
 };
 
+/** The box every placing sits in, so ranks line up whether or not they're on a medal disc. */
+const PLACE =
+  "inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full text-body-sm font-bold tabular-nums";
+
 /**
  * A placing, on a disc in its medal's colour for the top three where `medal`
- * says the result wins one. Other placings are padded so a one-digit number
- * lines up with the one centred on a disc.
+ * says the result wins one.
  */
 export function Placing({
   rank,
@@ -160,21 +163,18 @@ export function Placing({
 }) {
   if (rank == null) {
     return status && status !== "RANKED" ? (
-      <span className="px-1.5 text-gray-500">
+      <span className={`${PLACE} text-ink-subtle`}>
         <RankStatusCode status={status} />
       </span>
     ) : null;
   }
   const medal = awarded ? MEDALS[rank] : undefined;
   if (!medal) {
-    return <span className="px-1.5">{rank}</span>;
+    return <span className={`${PLACE} text-ink-subtle`}>{rank}</span>;
   }
   const [name, colors] = medal;
   return (
-    <span
-      title={`${name} medal`}
-      className={`inline-flex size-5 items-center justify-center rounded-full font-semibold ${colors}`}
-    >
+    <span title={`${name} medal`} className={`${PLACE} ${colors}`}>
       {rank}
       <span className="sr-only">, {name.toLowerCase()} medal</span>
     </span>
@@ -188,7 +188,7 @@ export function DetailList({ items }: { items: [string, string][] }) {
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr_auto_1fr]">
       {shown.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-gray-500">{label}</dt>
+          <dt className="text-ink-subtle">{label}</dt>
           <dd className="tabular-nums">{value}</dd>
         </div>
       ))}

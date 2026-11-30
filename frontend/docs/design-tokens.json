@@ -1,0 +1,463 @@
+{
+  "name": "Gym Meet Arena",
+  "version": 1,
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Light"
+      },
+      {
+        "id": "dark",
+        "name": "Dark"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "surface",
+        "value": {
+          "light": "#fbf8f4",
+          "dark": "#11141c"
+        },
+        "usage": "Page background (warm off-white / deep navy-black). Tailwind: bg-surface on html/body."
+      },
+      {
+        "name": "surface-raised",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#191e2a"
+        },
+        "usage": "Cards, tables, the header bar: anything that sits on the page."
+      },
+      {
+        "name": "surface-sunken",
+        "value": {
+          "light": "#f4efe8",
+          "dark": "#0c0f16"
+        },
+        "usage": "Table header rows, expanded row panels, input wells."
+      },
+      {
+        "name": "surface-hover",
+        "value": {
+          "light": "#f8f3ec",
+          "dark": "#212736"
+        },
+        "usage": "Row and card hover."
+      },
+      {
+        "name": "line",
+        "value": {
+          "light": "#e7dfd4",
+          "dark": "#2a3142"
+        },
+        "usage": "Hairlines: table row dividers, card borders."
+      },
+      {
+        "name": "line-strong",
+        "value": {
+          "light": "#968877",
+          "dark": "#5f6985"
+        },
+        "usage": "Input borders, hovered card borders, the header's bottom rule: 3:1 on surface-raised in both themes."
+      },
+      {
+        "name": "ink",
+        "value": {
+          "light": "#1a2238",
+          "dark": "#eef0f5"
+        },
+        "usage": "Primary text: names, scores, headings. On surface, surface-raised, surface-sunken."
+      },
+      {
+        "name": "ink-muted",
+        "value": {
+          "light": "#4b5366",
+          "dark": "#a8afbf"
+        },
+        "usage": "Secondary text: country, dates, venue, D/E sub-scores. On every surface."
+      },
+      {
+        "name": "ink-subtle",
+        "value": {
+          "light": "#5f6677",
+          "dark": "#8c94a7"
+        },
+        "usage": "Tertiary text: rank numbers past 3rd, eyebrows, empty-cell dashes. On every surface (4.5:1+)."
+      },
+      {
+        "name": "navy",
+        "value": {
+          "light": "#1e2a4a",
+          "dark": "#2c3b66"
+        },
+        "usage": "Brand deep: the app header band and the cover. Text on it is on-navy."
+      },
+      {
+        "name": "on-navy",
+        "value": {
+          "light": "#f5f1ea",
+          "dark": "#f5f1ea"
+        },
+        "usage": "Text and icons on a navy fill."
+      },
+      {
+        "name": "berry",
+        "value": {
+          "light": "#be185d",
+          "dark": "#f472b6"
+        },
+        "usage": "The accent: links, the active nav item, selected filter chips, focus ring, best-score highlight. Text on surface/surface-raised."
+      },
+      {
+        "name": "berry-strong",
+        "value": {
+          "light": "#9d174d",
+          "dark": "#f9a8d4"
+        },
+        "usage": "Hovered/pressed links and buttons."
+      },
+      {
+        "name": "berry-soft",
+        "value": {
+          "light": "#fce8f1",
+          "dark": "#3a1428"
+        },
+        "usage": "Tint behind a selected chip, the highlighted athlete's row, the best score of a column."
+      },
+      {
+        "name": "on-berry",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#11141c"
+        },
+        "usage": "Text on a solid berry fill (primary button)."
+      },
+      {
+        "name": "gold-fill",
+        "value": {
+          "light": "#fbe7a1",
+          "dark": "#4a3a08"
+        },
+        "usage": "Medal disc, 1st place (kept from app.css)."
+      },
+      {
+        "name": "gold-text",
+        "value": {
+          "light": "#5c4300",
+          "dark": "#fde68a"
+        },
+        "usage": "Number on gold-fill."
+      },
+      {
+        "name": "silver-fill",
+        "value": {
+          "light": "#e5e7eb",
+          "dark": "#2b3038"
+        },
+        "usage": "Medal disc, 2nd place (kept from app.css)."
+      },
+      {
+        "name": "silver-text",
+        "value": {
+          "light": "#374151",
+          "dark": "#e5e7eb"
+        },
+        "usage": "Number on silver-fill."
+      },
+      {
+        "name": "bronze-fill",
+        "value": {
+          "light": "#f3d2b5",
+          "dark": "#46280f"
+        },
+        "usage": "Medal disc, 3rd place (kept from app.css)."
+      },
+      {
+        "name": "bronze-text",
+        "value": {
+          "light": "#5b2f0c",
+          "dark": "#f8cfa8"
+        },
+        "usage": "Number on bronze-fill."
+      },
+      {
+        "name": "qualified-fill",
+        "value": {
+          "light": "#dcf2e3",
+          "dark": "#123a24"
+        },
+        "usage": "Q badge: made the final."
+      },
+      {
+        "name": "qualified-text",
+        "value": {
+          "light": "#14532d",
+          "dark": "#a7f0c3"
+        },
+        "usage": "Text on qualified-fill."
+      },
+      {
+        "name": "reserve-fill",
+        "value": {
+          "light": "#fdf0c8",
+          "dark": "#3d2e06"
+        },
+        "usage": "R1\u2013R4 badge: reserve."
+      },
+      {
+        "name": "reserve-text",
+        "value": {
+          "light": "#6b4700",
+          "dark": "#fcdc85"
+        },
+        "usage": "Text on reserve-fill."
+      },
+      {
+        "name": "penalty",
+        "value": {
+          "light": "#b42318",
+          "dark": "#ff8a80"
+        },
+        "usage": "Penalty and Superior Jury deductions, shown as \u22120.300. Text on every surface."
+      },
+      {
+        "name": "app-fx",
+        "value": {
+          "light": "#fde4dc",
+          "dark": "#43211a"
+        },
+        "usage": "Floor tint: apparatus tag and column header fill. Ink text on it."
+      },
+      {
+        "name": "app-vt",
+        "value": {
+          "light": "#fdebc8",
+          "dark": "#3f2f0e"
+        },
+        "usage": "Vault tint."
+      },
+      {
+        "name": "app-ub",
+        "value": {
+          "light": "#d7f0ec",
+          "dark": "#123631"
+        },
+        "usage": "Uneven bars tint."
+      },
+      {
+        "name": "app-bb",
+        "value": {
+          "light": "#e8e1fb",
+          "dark": "#2a2148"
+        },
+        "usage": "Balance beam tint."
+      },
+      {
+        "name": "app-ph",
+        "value": {
+          "light": "#dcebfb",
+          "dark": "#132c48"
+        },
+        "usage": "Pommel horse tint."
+      },
+      {
+        "name": "app-sr",
+        "value": {
+          "light": "#e6eed6",
+          "dark": "#28331a"
+        },
+        "usage": "Still rings tint."
+      },
+      {
+        "name": "app-pb",
+        "value": {
+          "light": "#f7e1ef",
+          "dark": "#3f1a32"
+        },
+        "usage": "Parallel bars tint."
+      },
+      {
+        "name": "app-hb",
+        "value": {
+          "light": "#e2e6ee",
+          "dark": "#262d3c"
+        },
+        "usage": "High bar tint."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "display": "Manrope, \"Inter\", ui-sans-serif, system-ui, sans-serif",
+      "sans": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+    },
+    "groups": [
+      {
+        "name": "Headings",
+        "family": "display",
+        "styles": [
+          {
+            "name": "display",
+            "fontSize": "32px",
+            "lineHeight": "38px",
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "2026 World Championships",
+            "usage": "Event and athlete page title. One per page."
+          },
+          {
+            "name": "title",
+            "fontSize": "24px",
+            "lineHeight": "30px",
+            "fontWeight": 700,
+            "letterSpacing": "-0.01em",
+            "sample": "Women's All-Around Final",
+            "usage": "Competition title, section titles."
+          },
+          {
+            "name": "heading",
+            "fontSize": "18px",
+            "lineHeight": "24px",
+            "fontWeight": 700,
+            "sample": "Senior Women",
+            "usage": "Card and division headings."
+          }
+        ]
+      },
+      {
+        "name": "Text",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "eyebrow",
+            "fontSize": "12px",
+            "lineHeight": "16px",
+            "fontWeight": 600,
+            "letterSpacing": "0.08em",
+            "sample": "WORLD CUP \u00b7 CHALLENGE",
+            "usage": "Uppercase label above a title: event level, month group. ink-subtle."
+          },
+          {
+            "name": "body",
+            "fontSize": "15px",
+            "lineHeight": "22px",
+            "fontWeight": 400,
+            "sample": "Antwerp, Belgium \u00b7 19\u201326 Oct",
+            "usage": "Default text, gymnast names (at 500)."
+          },
+          {
+            "name": "body-sm",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 400,
+            "sample": "United States \u00b7 4 routines",
+            "usage": "Country lines, meta, chips, phone sub-lines."
+          }
+        ]
+      },
+      {
+        "name": "Scores",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "score-hero",
+            "fontSize": "36px",
+            "lineHeight": "40px",
+            "fontWeight": 700,
+            "letterSpacing": "-0.02em",
+            "sample": "57.632",
+            "usage": "The one number a page is about (an athlete's best AA, a winning total). Always tabular figures: font-variant-numeric: tabular-nums."
+          },
+          {
+            "name": "score",
+            "fontSize": "15px",
+            "lineHeight": "22px",
+            "fontWeight": 600,
+            "sample": "14.833",
+            "usage": "Final score in a table cell. Right-aligned, tabular-nums."
+          },
+          {
+            "name": "score-part",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 400,
+            "sample": "6.200  8.633",
+            "usage": "D, E, bonus and penalty cells. ink-muted, right-aligned, tabular-nums."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-1",
+        "value": "4px",
+        "usage": "Icon-to-text gap, badge padding-y."
+      },
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Chip padding-x, gap between chips."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Table cell padding-y, list gaps."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Card padding, table cell padding-x, page gutter on phones."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Gap between cards; card padding on wide screens."
+      },
+      {
+        "name": "space-8",
+        "value": "32px",
+        "usage": "Gap between page sections."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-sm",
+        "value": "4px",
+        "usage": "Badges (Q, R1), apparatus tags."
+      },
+      {
+        "name": "radius-md",
+        "value": "8px",
+        "usage": "Cards, tables, inputs, buttons."
+      },
+      {
+        "name": "radius-lg",
+        "value": "14px",
+        "usage": "Hero panels (athlete header, event header)."
+      },
+      {
+        "name": "radius-full",
+        "value": "9999px",
+        "usage": "Filter chips, medal discs."
+      }
+    ]
+  },
+  "shadow": {
+    "tokens": [
+      {
+        "name": "shadow-card",
+        "value": {
+          "light": "0 1px 2px rgba(26,34,56,0.06), 0 1px 1px rgba(26,34,56,0.04)",
+          "dark": "none"
+        },
+        "usage": "Cards and tables in light; dark relies on surface-raised vs surface instead."
+      }
+    ]
+  }
+}

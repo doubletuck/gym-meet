@@ -150,7 +150,7 @@ describe("PersonalBests", () => {
     );
 
     const floor = screen.getByRole("link");
-    expect(floor).toHaveTextContent("D 5.3E 7.900P -0.3");
+    expect(floor).toHaveTextContent("D 5.3E 7.900P −0.3");
     expect(floor).not.toHaveTextContent(/\bB\b|SJ/);
   });
 
@@ -418,8 +418,8 @@ describe("CareerResults", () => {
       "Score",
       "Rank",
     ]);
-    expect(row(/Balance Beam/)).toHaveTextContent("5.87.900-0.413.300");
-    expect(within(row(/Balance Beam/)).getByTitle("Penalty -0.1, Superior Jury -0.3")).toBeInTheDocument();
+    expect(row(/Balance Beam/)).toHaveTextContent("5.87.900−0.413.300");
+    expect(within(row(/Balance Beam/)).getByTitle("Penalty −0.1, Superior Jury −0.3")).toBeInTheDocument();
     expect(row(/Floor/)).toHaveTextContent("5.37.9000.113.300");
   });
 

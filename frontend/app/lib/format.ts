@@ -2,7 +2,12 @@ import type { Athlete } from "~/api/types";
 
 /** A total or E score, to the three decimals results are published to: 14.566, 14.000. */
 export function formatScore(value: number | null | undefined): string {
-  return value == null ? "" : value.toFixed(3);
+  return value == null ? "" : minus(value.toFixed(3));
+}
+
+/** A deduction is printed with a true minus sign (−0.300), as results books set it, not a hyphen. */
+function minus(text: string): string {
+  return text.replace(/^-/, "\u2212");
 }
 
 /**
@@ -13,7 +18,7 @@ export function formatValue(value: number | null | undefined): string {
   if (value == null) {
     return "";
   }
-  return Number.isInteger(value) ? value.toFixed(1) : String(value);
+  return minus(Number.isInteger(value) ? value.toFixed(1) : String(value));
 }
 
 export function athleteName(athlete: Athlete): string {

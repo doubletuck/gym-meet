@@ -60,7 +60,7 @@ export function PersonalBests({ athlete }: { athlete: AthleteDetail }) {
     return null;
   }
   return (
-    <ul className={`grid grid-cols-2 gap-2 ${COLUMNS[bests.length] ?? "sm:grid-cols-4"}`}>
+    <ul className={`grid grid-cols-2 gap-3 ${COLUMNS[bests.length] ?? "sm:grid-cols-4"}`}>
       {bests.map((best, index) => (
         <li
           key={best.key}
@@ -93,18 +93,20 @@ function bestView(best: AthleteDetail["personalBests"][number]): string {
 }
 
 function BestTile({ best, athleteId }: { best: Best; athleteId: number }) {
+  // The all-around is the one number the row is about; the apparatus bests sit a size down
+  const size = best.key === "AA" ? "text-score-hero" : "text-2xl leading-8 font-bold";
   return (
     <Link
       to={resultsPath(best.event.slug, best.competition, best.view, athleteId)}
-      className="flex h-full flex-col rounded-lg border border-gray-200 p-3 hover:border-gray-400 hover:bg-gray-50 dark:border-gray-800 dark:hover:border-gray-600 dark:hover:bg-gray-900"
+      className="flex h-full flex-col rounded-lg border border-line bg-surface-raised px-4 py-3 shadow-card hover:border-line-strong"
     >
-      <span className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
+      <span className="flex items-center gap-1.5 text-eyebrow text-ink-subtle uppercase">
         {best.code}
-        {best.icon && <ApparatusIcon apparatus={best.icon} />}
+        {best.icon && <ApparatusIcon apparatus={best.icon} className="size-4" />}
       </span>
-      <span className="mt-1 text-xl font-semibold tabular-nums">{formatScore(best.score)}</span>
+      <span className={`mt-1 tabular-nums ${size}`}>{formatScore(best.score)}</span>
       {best.breakdown && <Breakdown routine={best.breakdown} />}
-      <span className="mt-auto pt-2 text-xs text-gray-500">
+      <span className="mt-auto pt-2 text-body-sm text-ink-muted">
         <span className="block" title={best.event.title}>
           {best.event.shortName}
         </span>
@@ -124,7 +126,7 @@ function Breakdown({ routine }: { routine: Routine }) {
     ["SJ", "Superior Jury penalty", routine.sjPenalty ? formatValue(routine.sjPenalty) : ""],
   ];
   return (
-    <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-gray-500 tabular-nums">
+    <span className="mt-0.5 flex flex-wrap gap-x-2 text-score-part text-ink-muted tabular-nums">
       {items
         .filter(([, , value]) => value !== "")
         .map(([short, label, value]) => (
@@ -187,14 +189,14 @@ function EntryResults({
 }) {
   const columnCount = 5 + Number(columns.bonus) + Number(columns.penalty) + Number(columns.qualification);
   return (
-    <section className="rounded-lg border border-gray-200 px-4 pt-3 pb-2 dark:border-gray-800">
+    <section className="rounded-lg border border-line bg-surface-raised px-4 pt-3 pb-2 shadow-card">
       <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
         <Link to={`/events/${entry.event.slug}`} className="font-semibold hover:underline">
           {entry.event.title}
         </Link>
-        <span className="text-sm text-gray-500">{formatDateRange(entry.event.startDate, entry.event.endDate)}</span>
+        <span className="text-sm text-ink-subtle">{formatDateRange(entry.event.startDate, entry.event.endDate)}</span>
         {(entry.club || entry.noc !== homeNoc) && (
-          <span className="text-sm text-gray-600 dark:text-gray-400">
+          <span className="text-sm text-ink-muted">
             <Country noc={entry.noc} club={entry.club} />
           </span>
         )}
@@ -213,7 +215,7 @@ function EntryResults({
             {columns.qualification && <col className="w-10" />}
           </colgroup>
           <thead>
-            <tr className="text-xs text-gray-500">
+            <tr className="text-xs text-ink-subtle">
               <th scope="col" className="py-1 pr-2 text-left font-medium">
                 <span className="sr-only">Apparatus</span>
               </th>
@@ -240,7 +242,7 @@ function EntryResults({
                 <th
                   scope="colgroup"
                   colSpan={columnCount}
-                  className="pt-3 pb-1 text-left text-xs font-semibold text-gray-600 dark:text-gray-400"
+                  className="pt-3 pb-1 text-left text-xs font-semibold text-ink-muted"
                 >
                   {round.competitions.length === 1 ? (
                     <Link
@@ -253,7 +255,7 @@ function EntryResults({
                     round.label
                   )}
                   {round.competitions.length === 1 && (
-                    <span className="ml-2 font-normal text-gray-500">
+                    <span className="ml-2 font-normal text-ink-subtle">
                       {formatCompetitionDate(
                         round.competitions[0].competition.date,
                         round.competitions[0].competition.endDate,
@@ -306,12 +308,8 @@ function MixedTeamResults({
   return (
     <tbody>
       <tr>
-        <th
-          scope="colgroup"
-          colSpan={columnCount}
-          className="pt-3 pb-1 text-left text-xs font-semibold text-gray-600 dark:text-gray-400"
-        >
-          Mixed Team <span className="ml-1 font-normal text-gray-500">{mixedTeam.noc}</span>
+        <th scope="colgroup" colSpan={columnCount} className="pt-3 pb-1 text-left text-xs font-semibold text-ink-muted">
+          Mixed Team <span className="ml-1 font-normal text-ink-subtle">{mixedTeam.noc}</span>
         </th>
       </tr>
       {mixedTeam.results.map((result) => (
@@ -520,32 +518,31 @@ function byApparatus(discipline: Discipline) {
 }
 
 const LINE_STYLES: Record<LineKind, { row: string; cell: string; label: string }> = {
-  apparatus: { row: "border-t border-gray-100 dark:border-gray-900", cell: "py-1.5", label: "" },
+  apparatus: { row: "border-t border-line", cell: "py-1.5", label: "" },
   // Each vault sits under its result, tied to it by a guide line
   vault: {
-    row: "text-xs text-gray-500",
+    row: "text-xs text-ink-subtle",
     cell: "py-0.5",
     label: "relative pl-5 before:absolute before:inset-y-0 before:left-2 before:border-l",
   },
   "last-vault": {
-    row: "text-xs text-gray-500",
+    row: "text-xs text-ink-subtle",
     cell: "pt-0.5 pb-1.5",
     label: "relative pl-5 before:absolute before:top-0 before:bottom-1/2 before:left-2 before:border-l",
   },
   "all-around": {
-    row: "border-t-[1.5px] border-gray-200 font-semibold dark:border-gray-800",
+    row: "border-t-[1.5px] border-line font-semibold",
     cell: "py-1.5",
     label: "",
   },
   team: {
-    row: "border-t-[1.5px] border-gray-200 font-semibold dark:border-gray-800",
+    row: "border-t-[1.5px] border-line font-semibold",
     cell: "py-1.5",
     label: "",
   },
 };
 
-const GUIDE =
-  "before:border-gray-300 after:absolute after:top-1/2 after:left-2 after:w-2 after:border-t after:border-gray-300 dark:before:border-gray-700 dark:after:border-gray-700";
+const GUIDE = "before:border-line after:absolute after:top-1/2 after:left-2 after:w-2 after:border-t after:border-line";
 
 function ResultLine({ line, columns }: { line: Line; columns: Columns }) {
   const styles = LINE_STYLES[line.kind];
@@ -574,7 +571,7 @@ function ResultLine({ line, columns }: { line: Line; columns: Columns }) {
         </td>
       )}
       <td className={`px-2 text-right ${vault ? "" : "font-semibold"} ${styles.cell}`}>{line.score}</td>
-      <td className={`pl-2 text-right text-gray-500 ${styles.cell}`}>
+      <td className={`pl-2 text-right text-ink-subtle ${styles.cell}`}>
         <Placing rank={line.rank} status={line.rankStatus} medal={line.medal ?? false} />
       </td>
       {columns.qualification && (

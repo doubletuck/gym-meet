@@ -30,6 +30,15 @@ The results-sourcing script's tests sit beside it. Run them with `python3 -I -m 
 ### Frontend Testing
 Tests sit beside the code they test (`*.test.ts(x)` under `frontend/app/`). Run them with `npm test` from `frontend/`, and `npm run typecheck` to check types.
 
+## Design system
+The frontend follows the **Gym Meet Arena** design system. Before changing any styling, colors, fonts, or layout in `frontend/`, read `frontend/docs/design-system.md` (rules and component guidelines). The raw values are in `frontend/docs/design-tokens.json`.
+
+- Use the semantic Tailwind tokens (`bg-surface`, `text-ink-muted`, `border-line`, `text-berry`…) defined in `frontend/app/app.css`. Don't use raw Tailwind palette colors (`gray-*`, `blue-*`) or new hex values.
+- Every token carries its own dark value, so don't add `dark:` color variants.
+- Numbers that line up or get compared use `tabular-nums` and are right-aligned. Print scores to 3 decimals, and write deductions with a true minus (−0.300).
+- `berry` is the only accent: links, the active nav item, selected chips, focus rings, the best score, the highlighted athlete row.
+- Headings use `font-display` (Manrope). Everything else uses Inter.
+
 ## Competition results data
 
 Meets are tracked in `data/<year>/<year>-ARTISTIC-GYMNASTICS-MEETS.csv` (hand-curated, with priorities) and `data/<year>/<year>-FIG-EVENTS.csv` (generated from the FIG calendar). `backend/tools/results-sourcing/fig_events.py` syncs the FIG calendar and downloads a meet's results books, FIG records and a draft EVENT.csv into its folder (see `backend/docs/results-sourcing.md`).

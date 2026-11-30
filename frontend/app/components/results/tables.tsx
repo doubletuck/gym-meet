@@ -65,7 +65,7 @@ function PhoneLine({
     return null;
   }
   return (
-    <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-xs text-gray-500 tabular-nums sm:hidden">
+    <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-body-sm text-ink-muted tabular-nums sm:hidden">
       {lead != null && <span className="font-semibold">{lead}</span>}
       {shown.map(([short, label, value]) => (
         <span key={short} className="whitespace-nowrap">
@@ -194,6 +194,7 @@ export function ScoreTable({
     {
       header: "D",
       label: "Difficulty",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.difficulty,
@@ -202,6 +203,7 @@ export function ScoreTable({
     {
       header: "E",
       label: "Execution",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.execution,
@@ -212,6 +214,7 @@ export function ScoreTable({
           {
             header: "Bon",
             label: "Bonus",
+            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => row.routine.bonus,
@@ -222,6 +225,7 @@ export function ScoreTable({
     {
       header: "Pen",
       label: "Penalty",
+      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.penalty,
@@ -235,7 +239,7 @@ export function ScoreTable({
       sortValue: (row) => row.total,
       cell: (row) =>
         teamRoleNote(row) ? (
-          <span className="text-gray-400" title={teamRoleNote(row)}>
+          <span className="text-ink-subtle" title={teamRoleNote(row)}>
             <RoutineScore routine={row.routine} score={row.total} />
           </span>
         ) : (
@@ -340,7 +344,7 @@ export function VaultTable({
       align: "right",
       wide: true,
       cell: (row) => (
-        <span className="text-gray-400">
+        <span className="text-ink-subtle">
           <PerVault row={row} value={(_, i) => String(i + 1)} />
         </span>
       ),
@@ -348,6 +352,7 @@ export function VaultTable({
     {
       header: "D",
       label: "Difficulty",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.difficulty, Math.max),
@@ -356,6 +361,7 @@ export function VaultTable({
     {
       header: "E",
       label: "Execution",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.execution, Math.max),
@@ -366,6 +372,7 @@ export function VaultTable({
           {
             header: "Bon",
             label: "Bonus",
+            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => best(row, (routine) => routine.bonus, Math.max),
@@ -376,6 +383,7 @@ export function VaultTable({
     {
       header: "Pen",
       label: "Penalty",
+      tone: "penalty",
       align: "right",
       wide: true,
       // Penalties are negative, so the largest deduction comes first
@@ -397,12 +405,12 @@ export function VaultTable({
       sortValue: (row) => row.total,
       cell: (row) =>
         row.total == null && row.routine.status !== "COMPLETED" ? (
-          <span className="text-gray-500">{statusLabel(row.routine)}</span>
+          <span className="text-ink-subtle">{statusLabel(row.routine)}</span>
         ) : (
           <>
             <span className="font-semibold">{formatScore(row.total)}</span>
             {row.combinedBonus ? (
-              <span className="hidden text-xs leading-5 text-gray-500 sm:block" title="Combined bonus">
+              <span className="hidden text-xs leading-5 text-ink-subtle sm:block" title="Combined bonus">
                 {combinedBonus(row)}
               </span>
             ) : null}
@@ -473,7 +481,7 @@ function WithParts({ score, parts }: { score: ReactNode; parts: { part: number; 
     <>
       {score}
       {shown.map(({ part, score }) => (
-        <span key={part} className="block text-xs font-normal whitespace-nowrap text-gray-500">
+        <span key={part} className="block text-xs font-normal whitespace-nowrap text-ink-subtle">
           <abbr title={`Part ${part}`} className="no-underline">
             P{part}
           </abbr>{" "}
@@ -525,6 +533,7 @@ export function AllAroundTable({
       header: app,
       label: APPARATUS_LABELS[app],
       spoken: true,
+      apparatus: app,
       align: "right",
       wide: true,
       sortValue: (row) => row.apparatusScores[app],
@@ -580,6 +589,7 @@ function penaltyColumn<T extends { sjPenalty: number | null }>(rows: T[]): Colum
     {
       header: "Pen.",
       label: "Penalty",
+      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.sjPenalty,
@@ -614,7 +624,7 @@ function MemberScoreText({ score }: { score: MemberScore | undefined }) {
     return null;
   }
   return score.role === "DROPPED" ? (
-    <span className="text-gray-400 line-through dark:text-gray-500" title="Dropped from the team total">
+    <span className="line-through opacity-55" title="Dropped from the team total">
       {formatScore(score.score)}
       <span className="sr-only"> (dropped)</span>
     </span>
@@ -654,7 +664,7 @@ export function TeamTable({
           <span className="font-medium">
             <Country noc={row.noc} />
           </span>
-          {row.round != null && <span className="ml-2 text-xs text-gray-500">Round {row.round}</span>}
+          {row.round != null && <span className="ml-2 text-xs text-ink-subtle">Round {row.round}</span>}
           <PhoneLine
             spoken
             items={apparatus.map(
@@ -669,7 +679,7 @@ export function TeamTable({
             to={`/athletes/${member.athlete.id}`}
             // The team's row toggles on a tap; following the link shouldn't
             onClick={(e) => e.stopPropagation()}
-            className="hover:underline"
+            className="hover:text-berry hover:underline"
           >
             {athleteName(member.athlete)}
           </Link>
@@ -689,6 +699,7 @@ export function TeamTable({
         header,
         label,
         spoken: true,
+        apparatus: column.apparatus,
         align: "right",
         wide: true,
         sortValue: (row) => teamTotal(row, column),

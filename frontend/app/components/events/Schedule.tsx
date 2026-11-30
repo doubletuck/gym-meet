@@ -16,7 +16,7 @@ export function Schedule({ event }: { event: EventDetail }) {
   const ageCategories = new Set(event.divisions.map((division) => division.ageCategory));
   return (
     <section aria-labelledby="schedule" className="mt-8">
-      <h2 id="schedule" className="text-lg font-semibold">
+      <h2 id="schedule" className="font-display text-lg font-bold">
         Schedule
       </h2>
       <div className="mt-3 overflow-x-auto pb-1">
@@ -24,14 +24,12 @@ export function Schedule({ event }: { event: EventDetail }) {
           {days.map(({ day, items }) => (
             <li
               key={day}
-              className={`flex flex-col gap-1.5 rounded-lg border border-gray-200 px-3 py-2.5 text-sm dark:border-gray-800 ${
-                items.length === 0 ? "bg-gray-50 dark:bg-gray-900" : ""
+              className={`flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2.5 text-sm ${
+                items.length === 0 ? "bg-surface-sunken" : "bg-surface-raised shadow-card"
               }`}
             >
-              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">
-                {formatCompetitionDate(day)}
-              </span>
-              {items.length === 0 && <span className="text-gray-500">Rest day</span>}
+              <span className="text-xs font-semibold text-ink-muted">{formatCompetitionDate(day)}</span>
+              {items.length === 0 && <span className="text-ink-subtle">Rest day</span>}
               {items.map((item) => (
                 <span key={`${item.discipline}-${item.ageCategory}-${item.label}`} className="leading-snug">
                   <span className="font-semibold">
