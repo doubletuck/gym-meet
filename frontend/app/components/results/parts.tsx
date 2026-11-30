@@ -29,7 +29,7 @@ export function QualificationBadge({ result }: { result: QualificationResult | n
   return (
     <abbr
       title={QUALIFICATION_LABELS[result]}
-      className={`rounded px-1.5 py-0.5 text-xs font-semibold no-underline ${colors}`}
+      className={`rounded-sm px-1.5 py-0.5 text-xs font-bold tracking-[0.02em] no-underline ${colors}`}
     >
       {result}
     </abbr>
@@ -132,7 +132,7 @@ export function RankStatusCode({ status }: { status: RankStatus }) {
 /** @param status why there's no rank, where the results say */
 export function Rank({ rank, status }: { rank: number | null; status?: RankStatus }) {
   return (
-    <span className="text-ink-subtle">
+    <span className="text-ink-subtle tabular-nums">
       {rank ?? (status && status !== "RANKED" ? <RankStatusCode status={status} /> : "–")}
     </span>
   );
@@ -144,10 +144,12 @@ const MEDALS: Record<number, [name: string, colors: string]> = {
   3: ["Bronze", "bg-bronze-fill text-bronze-text"],
 };
 
+/** The box every placing sits in, so ranks line up whether or not they're on a medal disc. */
+const PLACE = "inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full text-body-sm font-bold tabular-nums";
+
 /**
  * A placing, on a disc in its medal's colour for the top three where `medal`
- * says the result wins one. Other placings are padded so a one-digit number
- * lines up with the one centred on a disc.
+ * says the result wins one.
  */
 export function Placing({
   rank,
@@ -160,20 +162,20 @@ export function Placing({
 }) {
   if (rank == null) {
     return status && status !== "RANKED" ? (
-      <span className="px-1.5 text-ink-subtle">
+      <span className={`${PLACE} text-ink-subtle`}>
         <RankStatusCode status={status} />
       </span>
     ) : null;
   }
   const medal = awarded ? MEDALS[rank] : undefined;
   if (!medal) {
-    return <span className="px-1.5">{rank}</span>;
+    return <span className={`${PLACE} text-ink-subtle`}>{rank}</span>;
   }
   const [name, colors] = medal;
   return (
     <span
       title={`${name} medal`}
-      className={`inline-flex size-5 items-center justify-center rounded-full font-semibold ${colors}`}
+      className={`${PLACE} ${colors}`}
     >
       {rank}
       <span className="sr-only">, {name.toLowerCase()} medal</span>

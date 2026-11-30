@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { AgeCategory, Discipline, EventDetail } from "~/api/types";
 import { ApparatusCode, Division } from "~/components/Abbreviation";
+import { CHIP, PRESSED, SEGMENT, SEGMENT_OFF, SEGMENT_ON, SEGMENTS, UNPRESSED } from "~/components/Choice";
 import { competitionTabs, memberFor, tabOf, type CompetitionTab, type TabMember } from "~/lib/competitionTabs";
 import { formatCompetitionDate } from "~/lib/format";
 import { divisionPath } from "~/lib/labels";
@@ -99,7 +100,7 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
         className={
           byApparatus
             ? "flex flex-wrap gap-2"
-            : "inline-flex flex-wrap gap-1 rounded-lg border border-line p-1"
+            : SEGMENTS
         }
       >
         {tab.members.map((member) => {
@@ -111,13 +112,11 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
                 replace
                 preventScrollReset
                 aria-current={active ? "page" : undefined}
-                className={`block whitespace-nowrap text-sm ${byApparatus ? "rounded-full px-3 py-1.5" : "rounded-md px-2.5 py-1"} ${
-                  active
-                    ? "bg-ink text-surface-raised"
-                    : byApparatus
-                      ? "bg-surface-sunken"
-                      : "text-ink-muted hover:bg-surface-hover"
-                }`}
+                className={
+                  byApparatus
+                    ? `${CHIP} ${active ? PRESSED : UNPRESSED}`
+                    : `${SEGMENT} ${active ? SEGMENT_ON : SEGMENT_OFF}`
+                }
               >
                 {member.apparatus ? <ApparatusCode apparatus={member.apparatus} /> : member.label}
               </Link>
@@ -143,7 +142,7 @@ export function DivisionNav({ event, discipline, ageCategory, slug, view }: Omit
   const key = own && tabOf(competitionTabs(own), slug)?.key;
   return (
     <nav aria-label="Divisions">
-      <ul className="inline-flex flex-wrap gap-1 rounded-lg border border-line p-1">
+      <ul className={SEGMENTS}>
         {event.divisions.map((division) => {
           const active = division === own;
           const tabs = competitionTabs(division);
@@ -163,11 +162,7 @@ export function DivisionNav({ event, discipline, ageCategory, slug, view }: Omit
                 )}
                 preventScrollReset
                 aria-current={active ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-md px-2.5 py-1 text-sm ${
-                  active
-                    ? "bg-ink font-semibold text-surface-raised"
-                    : "text-ink-muted hover:bg-surface-hover"
-                }`}
+                className={`${SEGMENT} ${active ? SEGMENT_ON : SEGMENT_OFF}`}
               >
                 <Division discipline={division.discipline} ageCategory={division.ageCategory} />
               </Link>

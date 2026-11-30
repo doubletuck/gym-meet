@@ -18,6 +18,7 @@ import {
 import { formatCompetitionDate } from "~/lib/format";
 import { columnKey, isMixed, ranksFirstVault, VAULT_FINAL_QUALIFYING, type ApparatusColumn } from "~/lib/labels";
 import { Abbreviation, ApparatusCode, Division } from "~/components/Abbreviation";
+import { CHIP, PRESSED, UNPRESSED } from "~/components/Choice";
 import { CompetitionNav, DivisionNav } from "~/components/results/CompetitionNav";
 
 /**
@@ -126,11 +127,7 @@ function ViewNav({ views, current, athleteId }: { views: View[]; current?: View;
               replace
               preventScrollReset
               aria-current={view.key === current?.key ? "page" : undefined}
-              className={`block whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${
-                view.key === current?.key
-                  ? "bg-ink text-surface-raised"
-                  : "bg-surface-sunken"
-              }`}
+              className={`${CHIP} ${view.key === current?.key ? PRESSED : UNPRESSED}`}
             >
               {view.label}
             </Link>

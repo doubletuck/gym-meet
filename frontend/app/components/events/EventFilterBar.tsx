@@ -56,7 +56,7 @@ export function EventFilterBar({
           />
         </label>
       </div>
-      <div role="group" aria-label="Level" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Level" className="flex flex-wrap gap-2">
         {TIERS.map(({ tier, label }) => (
           <Toggle key={tier} pressed={filters.tiers.includes(tier)} onClick={() => toggleTier(tier)}>
             {label} <span className="text-ink-subtle">{tierCounts[tier]}</span>

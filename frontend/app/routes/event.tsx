@@ -25,7 +25,7 @@ export default function Event({ params }: Route.ComponentProps) {
 
   return (
     <>
-      <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">{LEVEL_LABELS[event.level]}</p>
+      <p className="text-eyebrow text-ink-subtle uppercase">{LEVEL_LABELS[event.level]}</p>
       <h1 className="mt-1 font-display text-2xl font-bold">{event.title}</h1>
       <p className="mt-1 text-sm text-ink-muted">
         {formatDateRange(event.startDate, event.endDate)} · {event.venue ? `${event.venue} · ` : ""}

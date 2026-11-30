@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { DivisionHighlights } from "~/api/types";
+import { SEGMENT, SEGMENT_OFF, SEGMENT_ON, SEGMENTS } from "~/components/Choice";
 import { Country } from "~/components/results/parts";
 import { AGE_CATEGORY_LABELS } from "~/lib/labels";
 import { medalTable } from "~/lib/medals";
@@ -41,7 +42,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
       </h2>
       <div className="mt-4 max-w-xl rounded-lg border border-line p-4">
         {views.length > 2 && (
-          <div role="group" aria-label="Division" className="mb-3 flex flex-wrap gap-1">
+          <div role="group" aria-label="Division" className={`mb-3 ${SEGMENTS}`}>
             {views.map((option) => (
               <button
                 key={option.key}
@@ -51,7 +52,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
                   setView(option.key);
                   setShowAll(false);
                 }}
-                className="min-h-9 rounded-md border border-line-strong px-3 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface-raised"
+                className={`min-h-9 ${SEGMENT} ${option.key === current.key ? SEGMENT_ON : SEGMENT_OFF}`}
               >
                 {option.label}
               </button>
@@ -117,7 +118,7 @@ function MedalHeading({ name, colors }: { name: string; colors: string }) {
   return (
     <abbr
       title={name}
-      className={`inline-flex size-5 items-center justify-center rounded-full font-semibold no-underline ${colors}`}
+      className={`inline-flex size-[26px] items-center justify-center rounded-full text-body-sm font-bold no-underline ${colors}`}
     >
       <span aria-hidden="true">{name[0]}</span>
       <span className="sr-only">{name}</span>

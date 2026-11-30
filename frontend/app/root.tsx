@@ -39,21 +39,20 @@ export default function App() {
 }
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive
-    ? "font-medium text-ink"
-    : "text-ink-muted hover:text-ink";
+  `block border-b-2 py-1 ${isActive ? "border-berry font-semibold" : "border-transparent opacity-80 hover:opacity-100"}`;
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="border-b border-line">
+      <header className="bg-navy text-on-navy [&_:focus-visible]:outline-on-navy">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <Link to="/" className="text-lg font-semibold tracking-tight">
+          <Link to="/" className="inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+            <span className="size-2.5 rounded-full bg-berry" aria-hidden="true" />
             Gym Meet
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
             <nav aria-label="Main">
-              <ul className="flex gap-4 text-sm">
+              <ul className="flex gap-6 text-sm">
                 <li>
                   <NavLink to="/" end className={navLinkClass}>
                     Competitions

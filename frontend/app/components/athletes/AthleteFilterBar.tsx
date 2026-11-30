@@ -1,4 +1,4 @@
-import { Choice, PRESSED } from "~/components/Choice";
+import { CHIP, Choice, PRESSED } from "~/components/Choice";
 import { Country } from "~/components/results/parts";
 import type { AthleteDiscipline, AthleteFilters } from "~/lib/athleteFilters";
 import { countryName } from "~/lib/countries";
@@ -56,7 +56,7 @@ export function AthleteFilterBar({
             type="button"
             onClick={() => onChange({ ...filters, noc: null })}
             aria-label={`Clear country: ${countryName(filters.noc)}`}
-            className={`rounded-full border px-3 py-1 text-sm ${PRESSED}`}
+            className={`${CHIP} ${PRESSED}`}
           >
             <Country noc={filters.noc} />
             <span aria-hidden className="ml-1.5">

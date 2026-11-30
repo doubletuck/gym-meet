@@ -207,7 +207,7 @@ function FinishTag({ finish }: { finish: Finish }) {
   const text =
     finish.kind === "close" ? `Won by ${formatScore(finish.margin)}` : finish.kind === "tied" ? "Tied" : "Tie-break";
   return (
-    <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-xs font-semibold text-ink-muted">
+    <span className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-xs font-semibold text-ink-muted">
       {text}
     </span>
   );

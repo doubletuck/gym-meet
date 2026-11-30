@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { EventSummary } from "~/api/types";
 import { Division } from "~/components/Abbreviation";
+import { CHIP, UNPRESSED } from "~/components/Choice";
 import { countryName } from "~/lib/countries";
 import { byMonth, type EventFilters, type FilterKey, hiddenBy, isFiltered, matches } from "~/lib/eventFilters";
 import { formatDateRange } from "~/lib/format";
@@ -9,23 +10,23 @@ import { divisionPath, LEVEL_LABELS } from "~/lib/labels";
 
 function EventCard({ event }: { event: EventSummary }) {
   return (
-    <li className="relative rounded-lg border border-line p-4 hover:border-line-strong">
-      <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">{LEVEL_LABELS[event.level]}</p>
-      <h3 className="mt-1 font-display font-bold">
+    <li className="relative rounded-lg border border-line bg-surface-raised p-4 shadow-card hover:border-line-strong">
+      <p className="text-eyebrow text-ink-subtle uppercase">{LEVEL_LABELS[event.level]}</p>
+      <h3 className="mt-1 font-display text-[17px] leading-6 font-bold">
         {/* The whole card opens the event; its division chips, layered over it, open that division's results */}
         <Link to={`/events/${event.slug}`} className="after:absolute after:inset-0 hover:underline">
           {event.title}
         </Link>
       </h3>
-      <p className="mt-1 text-sm text-ink-muted">
+      <p className="mt-1 text-body-sm text-ink-muted">
         {formatDateRange(event.startDate, event.endDate)} · {event.city}, {countryName(event.countryCode)}
       </p>
-      <ul aria-label="Results" className="relative z-10 mt-2 flex flex-wrap gap-2">
+      <ul aria-label="Results" className="relative z-10 mt-3 flex flex-wrap gap-2">
         {event.divisions.map((division) => (
           <li key={`${division.discipline}-${division.ageCategory}`}>
             <Link
               to={`/events/${event.slug}/${divisionPath(division.discipline, division.ageCategory)}`}
-              className="block rounded-full border border-line bg-surface-sunken px-2.5 py-0.5 text-xs hover:border-berry hover:text-berry"
+              className={`${CHIP} ${UNPRESSED}`}
             >
               <Division discipline={division.discipline} ageCategory={division.ageCategory} />
               <span aria-hidden="true"> ›</span>
@@ -109,7 +110,7 @@ export function EventList({
       </p>
       {byMonth(shown).map(({ month, events: inMonth }, i) => (
         <section key={`${month}-${i}`} aria-label={month} className="mt-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-subtle">{month}</h2>
+          <h2 className="text-eyebrow text-ink-subtle uppercase">{month}</h2>
           <ul className="mt-2 space-y-3">
             {inMonth.map((event) => (
               <EventCard key={event.slug} event={event} />
