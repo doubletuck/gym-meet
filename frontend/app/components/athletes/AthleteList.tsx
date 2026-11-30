@@ -12,7 +12,7 @@ import { athleteName } from "~/lib/format";
  */
 export function AthleteList({ athletes }: { athletes: AthleteSummary[] }) {
   return (
-    <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+    <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface-raised shadow-card">
       {athletes.map((athlete) => (
         <li key={athlete.id}>
           <Link to={`/athletes/${athlete.id}`} className="block px-4 py-3 hover:bg-surface-hover">

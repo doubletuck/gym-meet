@@ -198,6 +198,17 @@ The large numbers at the top of an athlete or event page: personal bests, meet c
 
 
 
+### SegmentedSwitch
+
+A row of a few mutually exclusive options that switch what the page shows: an event's divisions, a competition's rounds or parts, the medal summary's views. It's a sunken track whose selected segment is raised, so it reads as one control and leaves berry to the FilterChips that often sit just below it.
+
+- Track: `surface-sunken` fill, `radius-md`, `space-1` padding, `space-1` gap between segments. No border.
+- Segment: 14px text, padding `space-1` × 10px, 6px radius inside the track. At rest `ink-muted`, `ink` on hover.
+- Selected: `surface-raised` fill, `ink` text, weight 600, `shadow-card`. In dark, where the shadow is off, `surface-raised` against `surface-sunken` carries the difference.
+- Links take `aria-current="page"` on the selected segment; buttons take `aria-pressed="true"`.
+- Use it for 2–5 short options that swap the page's view. For filters that narrow a list, or for many options, use FilterChip instead. Never put berry on a segment.
+
+
 ## Reference CSS for the components
 
 The plain-CSS versions used in the design system previews (`gm-` classes). When building in the app, translate them to Tailwind utilities using the tokens above, rather than copying the classes.
@@ -285,4 +296,10 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .gm-stat-num { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .gm-stat-num.sm { font-size: 24px; line-height: 32px; }
 .gm-stat .gm-meta { margin-top: 2px; }
+
+/* Segmented switch */
+.gm-seg { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.gm-seg-item { display: block; white-space: nowrap; padding: var(--space-1) 10px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--ink-muted); text-decoration: none; cursor: pointer; }
+.gm-seg-item:hover { color: var(--ink); }
+.gm-seg-item[aria-current="page"], .gm-seg-item[aria-pressed="true"] { background: var(--surface-raised); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-card); }
 ```

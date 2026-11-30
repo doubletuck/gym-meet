@@ -20,7 +20,7 @@ export function CountryGrid({ countries, filters }: { countries: AthleteCountry[
             <li key={country.noc}>
               <Link
                 to={`?${writeAthleteFilters({ q: "", noc: country.noc, discipline: filters.discipline })}`}
-                className="block h-full rounded-lg border border-line px-3 py-2 hover:border-line-strong hover:bg-surface-hover"
+                className="block h-full rounded-lg border border-line bg-surface-raised px-3 py-2 shadow-card hover:border-line-strong"
               >
                 <span className="block truncate text-sm font-medium">
                   <Country noc={country.noc} />

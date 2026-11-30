@@ -46,7 +46,7 @@ export function DivisionCard({ eventSlug, division }: { eventSlug: string; divis
           <p className="text-sm text-ink-muted">{participationText(division.participation)}</p>
         )}
       </div>
-      <ul className="divide-y divide-line rounded-lg border border-line">
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface-raised shadow-card">
         {/* A ranking with no competition of its own (a mixed team's qualification) comes first */}
         {division.rankings.map((ranking) => (
           <CompetitionRow key={ranking.slug} eventSlug={eventSlug} competition={ranking} />
@@ -161,10 +161,7 @@ function Podium({ standing }: { standing: Standing }) {
       {standing.placings.map((placing) => {
         const gold = placing.rank === 1;
         return (
-          <li
-            key={placingKey(placing)}
-            className={`flex items-center gap-2 ${gold ? "" : "text-sm text-ink-muted"}`}
-          >
+          <li key={placingKey(placing)} className={`flex items-center gap-2 ${gold ? "" : "text-sm text-ink-muted"}`}>
             <Placing rank={placing.rank} medal />
             <Name placing={placing} className={gold ? "font-medium" : ""} />
             <span className={`ml-auto pl-2 tabular-nums ${gold ? "font-semibold" : ""}`}>
@@ -207,9 +204,7 @@ function FinishTag({ finish }: { finish: Finish }) {
   const text =
     finish.kind === "close" ? `Won by ${formatScore(finish.margin)}` : finish.kind === "tied" ? "Tied" : "Tie-break";
   return (
-    <span className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-xs font-semibold text-ink-muted">
-      {text}
-    </span>
+    <span className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-xs font-semibold text-ink-muted">{text}</span>
   );
 }
 

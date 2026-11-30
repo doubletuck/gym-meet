@@ -25,12 +25,10 @@ export function Schedule({ event }: { event: EventDetail }) {
             <li
               key={day}
               className={`flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2.5 text-sm ${
-                items.length === 0 ? "bg-surface-sunken" : ""
+                items.length === 0 ? "bg-surface-sunken" : "bg-surface-raised shadow-card"
               }`}
             >
-              <span className="text-xs font-semibold text-ink-muted">
-                {formatCompetitionDate(day)}
-              </span>
+              <span className="text-xs font-semibold text-ink-muted">{formatCompetitionDate(day)}</span>
               {items.length === 0 && <span className="text-ink-subtle">Rest day</span>}
               {items.map((item) => (
                 <span key={`${item.discipline}-${item.ageCategory}-${item.label}`} className="leading-snug">

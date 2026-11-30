@@ -4,7 +4,7 @@ import { data, Link, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/competition";
 import { competitionResultsQuery, eventQuery, queryClient, rankingResultsQuery } from "~/api/client";
-import type { CompetitionResults, RankingResults } from "~/api/types";
+import type { Apparatus, CompetitionResults, RankingResults } from "~/api/types";
 import {
   AllAroundTable,
   ScoreTable,
@@ -18,7 +18,7 @@ import {
 import { formatCompetitionDate } from "~/lib/format";
 import { columnKey, isMixed, ranksFirstVault, VAULT_FINAL_QUALIFYING, type ApparatusColumn } from "~/lib/labels";
 import { Abbreviation, ApparatusCode, Division } from "~/components/Abbreviation";
-import { CHIP, PRESSED, UNPRESSED } from "~/components/Choice";
+import { ApparatusChipLabel, apparatusChipClass, CHIP, PRESSED, UNPRESSED } from "~/components/Choice";
 import { CompetitionNav, DivisionNav } from "~/components/results/CompetitionNav";
 
 /**
@@ -49,13 +49,15 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
   return [{ title: `${loaderData.title}, ${loaderData.eventTitle}: Gym Meet` }];
 }
 
-type View = { key: string; label: ReactNode };
+/** A view of the results; an apparatus's view shows as that apparatus's chip. */
+type View = { key: string; label: ReactNode; apparatus?: Apparatus };
 
 /** An apparatus's view: its code, with the discipline where both are shown (a mixed team's "M FX"). */
 function apparatusView(column: ApparatusColumn, mixed: boolean): View {
   return {
     key: columnKey(column, mixed),
     label: <ApparatusCode apparatus={column.apparatus} discipline={mixed ? column.discipline : undefined} />,
+    apparatus: column.apparatus,
   };
 }
 
@@ -77,6 +79,7 @@ function viewsOf(results: CompetitionResults, rankedOnFirstVault: boolean, mixed
         ? [
             {
               key: VAULT_FINAL_QUALIFYING,
+              apparatus: "VT" as const,
               label: (
                 <>
                   <ApparatusCode apparatus="VT" /> Final Qual
@@ -89,6 +92,7 @@ function viewsOf(results: CompetitionResults, rankedOnFirstVault: boolean, mixed
     ...results.apparatusStandings.map(({ apparatus }) => ({
       key: `combined-${apparatus}`,
       label: <ApparatusCode apparatus={apparatus} />,
+      apparatus,
     })),
   ];
 }
@@ -120,19 +124,30 @@ function ViewNav({ views, current, athleteId }: { views: View[]; current?: View;
   return (
     <nav aria-label="Results" className="mt-4">
       <ul className="flex flex-wrap gap-2">
-        {views.map((view) => (
-          <li key={view.key}>
-            <Link
-              to={viewPath(view.key)}
-              replace
-              preventScrollReset
-              aria-current={view.key === current?.key ? "page" : undefined}
-              className={`${CHIP} ${view.key === current?.key ? PRESSED : UNPRESSED}`}
-            >
-              {view.label}
-            </Link>
-          </li>
-        ))}
+        {views.map((view) => {
+          const selected = view.key === current?.key;
+          return (
+            <li key={view.key}>
+              <Link
+                to={viewPath(view.key)}
+                replace
+                preventScrollReset
+                aria-current={selected ? "page" : undefined}
+                className={
+                  view.apparatus
+                    ? apparatusChipClass(view.apparatus, selected)
+                    : `${CHIP} ${selected ? PRESSED : UNPRESSED}`
+                }
+              >
+                {view.apparatus ? (
+                  <ApparatusChipLabel apparatus={view.apparatus}>{view.label}</ApparatusChipLabel>
+                ) : (
+                  view.label
+                )}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
@@ -287,9 +302,7 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
       <ViewNav views={views} current={current} athleteId={athleteId} />
 
       <div className="mt-4">
-        {!current && (
-          <p className="text-ink-muted">No results have been published for this competition.</p>
-        )}
+        {!current && <p className="text-ink-muted">No results have been published for this competition.</p>}
         {current?.key === "teams" && (
           <TeamTable rows={results.teams} apparatus={columns} qualification={qualifying.teams} />
         )}

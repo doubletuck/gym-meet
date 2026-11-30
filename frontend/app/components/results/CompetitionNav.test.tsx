@@ -82,7 +82,7 @@ describe("CompetitionNav", () => {
 
     expect(links("Competitions")[3]).toHaveAttribute("aria-current", "page");
     const apparatus = links("Apparatus");
-    expect(apparatus.map((link) => link.querySelector("[aria-hidden]")?.textContent)).toEqual([
+    expect(apparatus.map((link) => link.querySelector("span[aria-hidden]")?.textContent)).toEqual([
       "FX",
       "PH",
       "SR",

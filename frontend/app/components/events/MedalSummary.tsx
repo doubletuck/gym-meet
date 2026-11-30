@@ -40,7 +40,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
       <h2 id="medals" className="font-display text-lg font-bold">
         Medal summary
       </h2>
-      <div className="mt-4 max-w-xl rounded-lg border border-line p-4">
+      <div className="mt-4 max-w-xl rounded-lg border border-line bg-surface-raised p-4 shadow-card">
         {views.length > 2 && (
           <div role="group" aria-label="Division" className={`mb-3 ${SEGMENTS}`}>
             {views.map((option) => (

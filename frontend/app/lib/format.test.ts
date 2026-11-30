@@ -8,6 +8,10 @@ describe("formatScore", () => {
     expect(formatScore(14)).toBe("14.000");
     expect(formatScore(null)).toBe("");
   });
+
+  it("writes a deduction with a true minus sign", () => {
+    expect(formatScore(-1)).toBe("\u22121.000");
+  });
 });
 
 describe("formatValue", () => {
@@ -16,6 +20,11 @@ describe("formatValue", () => {
     expect(formatValue(6)).toBe("6.0");
     expect(formatValue(0.05)).toBe("0.05");
     expect(formatValue(null)).toBe("");
+  });
+
+  it("writes a deduction with a true minus sign", () => {
+    expect(formatValue(-0.3)).toBe("\u22120.3");
+    expect(formatValue(-1)).toBe("\u22121.0");
   });
 });
 

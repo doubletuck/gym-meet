@@ -2,7 +2,14 @@ import { Link } from "react-router";
 
 import type { AgeCategory, Discipline, EventDetail } from "~/api/types";
 import { ApparatusCode, Division } from "~/components/Abbreviation";
-import { CHIP, PRESSED, SEGMENT, SEGMENT_OFF, SEGMENT_ON, SEGMENTS, UNPRESSED } from "~/components/Choice";
+import {
+  ApparatusChipLabel,
+  apparatusChipClass,
+  SEGMENT,
+  SEGMENT_OFF,
+  SEGMENT_ON,
+  SEGMENTS,
+} from "~/components/Choice";
 import { competitionTabs, memberFor, tabOf, type CompetitionTab, type TabMember } from "~/lib/competitionTabs";
 import { formatCompetitionDate } from "~/lib/format";
 import { divisionPath } from "~/lib/labels";
@@ -62,9 +69,7 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
                   preventScrollReset
                   aria-current={tab === current ? "page" : undefined}
                   className={`-mb-px block whitespace-nowrap border-b-2 px-3 py-2 ${
-                    tab === current
-                      ? "border-berry font-semibold"
-                      : "border-transparent text-ink-muted hover:text-ink"
+                    tab === current ? "border-berry font-semibold" : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
                   {tab.label}
@@ -96,13 +101,7 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
   const byApparatus = tab.members.every((member) => member.apparatus != null);
   return (
     <nav aria-label={byApparatus ? "Apparatus" : tab.label} className="mt-4">
-      <ul
-        className={
-          byApparatus
-            ? "flex flex-wrap gap-2"
-            : SEGMENTS
-        }
-      >
+      <ul className={byApparatus ? "flex flex-wrap gap-2" : SEGMENTS}>
         {tab.members.map((member) => {
           const active = member.slug === slug;
           return (
@@ -113,12 +112,18 @@ function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (
                 preventScrollReset
                 aria-current={active ? "page" : undefined}
                 className={
-                  byApparatus
-                    ? `${CHIP} ${active ? PRESSED : UNPRESSED}`
+                  member.apparatus
+                    ? apparatusChipClass(member.apparatus, active)
                     : `${SEGMENT} ${active ? SEGMENT_ON : SEGMENT_OFF}`
                 }
               >
-                {member.apparatus ? <ApparatusCode apparatus={member.apparatus} /> : member.label}
+                {member.apparatus ? (
+                  <ApparatusChipLabel apparatus={member.apparatus}>
+                    <ApparatusCode apparatus={member.apparatus} />
+                  </ApparatusChipLabel>
+                ) : (
+                  member.label
+                )}
               </Link>
             </li>
           );

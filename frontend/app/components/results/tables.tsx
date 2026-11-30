@@ -65,7 +65,7 @@ function PhoneLine({
     return null;
   }
   return (
-    <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-xs text-ink-subtle tabular-nums sm:hidden">
+    <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-body-sm text-ink-muted tabular-nums sm:hidden">
       {lead != null && <span className="font-semibold">{lead}</span>}
       {shown.map(([short, label, value]) => (
         <span key={short} className="whitespace-nowrap">
@@ -194,6 +194,7 @@ export function ScoreTable({
     {
       header: "D",
       label: "Difficulty",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.difficulty,
@@ -202,6 +203,7 @@ export function ScoreTable({
     {
       header: "E",
       label: "Execution",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.execution,
@@ -212,6 +214,7 @@ export function ScoreTable({
           {
             header: "Bon",
             label: "Bonus",
+            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => row.routine.bonus,
@@ -222,6 +225,7 @@ export function ScoreTable({
     {
       header: "Pen",
       label: "Penalty",
+      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.penalty,
@@ -348,6 +352,7 @@ export function VaultTable({
     {
       header: "D",
       label: "Difficulty",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.difficulty, Math.max),
@@ -356,6 +361,7 @@ export function VaultTable({
     {
       header: "E",
       label: "Execution",
+      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.execution, Math.max),
@@ -366,6 +372,7 @@ export function VaultTable({
           {
             header: "Bon",
             label: "Bonus",
+            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => best(row, (routine) => routine.bonus, Math.max),
@@ -376,6 +383,7 @@ export function VaultTable({
     {
       header: "Pen",
       label: "Penalty",
+      tone: "penalty",
       align: "right",
       wide: true,
       // Penalties are negative, so the largest deduction comes first
@@ -525,6 +533,7 @@ export function AllAroundTable({
       header: app,
       label: APPARATUS_LABELS[app],
       spoken: true,
+      apparatus: app,
       align: "right",
       wide: true,
       sortValue: (row) => row.apparatusScores[app],
@@ -580,6 +589,7 @@ function penaltyColumn<T extends { sjPenalty: number | null }>(rows: T[]): Colum
     {
       header: "Pen.",
       label: "Penalty",
+      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.sjPenalty,
@@ -614,7 +624,7 @@ function MemberScoreText({ score }: { score: MemberScore | undefined }) {
     return null;
   }
   return score.role === "DROPPED" ? (
-    <span className="text-ink-subtle line-through" title="Dropped from the team total">
+    <span className="line-through opacity-55" title="Dropped from the team total">
       {formatScore(score.score)}
       <span className="sr-only"> (dropped)</span>
     </span>
@@ -669,7 +679,7 @@ export function TeamTable({
             to={`/athletes/${member.athlete.id}`}
             // The team's row toggles on a tap; following the link shouldn't
             onClick={(e) => e.stopPropagation()}
-            className="hover:underline"
+            className="hover:text-berry hover:underline"
           >
             {athleteName(member.athlete)}
           </Link>
@@ -689,6 +699,7 @@ export function TeamTable({
         header,
         label,
         spoken: true,
+        apparatus: column.apparatus,
         align: "right",
         wide: true,
         sortValue: (row) => teamTotal(row, column),

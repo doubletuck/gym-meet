@@ -60,7 +60,7 @@ export function PersonalBests({ athlete }: { athlete: AthleteDetail }) {
     return null;
   }
   return (
-    <ul className={`grid grid-cols-2 gap-2 ${COLUMNS[bests.length] ?? "sm:grid-cols-4"}`}>
+    <ul className={`grid grid-cols-2 gap-3 ${COLUMNS[bests.length] ?? "sm:grid-cols-4"}`}>
       {bests.map((best, index) => (
         <li
           key={best.key}
@@ -93,18 +93,20 @@ function bestView(best: AthleteDetail["personalBests"][number]): string {
 }
 
 function BestTile({ best, athleteId }: { best: Best; athleteId: number }) {
+  // The all-around is the one number the row is about; the apparatus bests sit a size down
+  const size = best.key === "AA" ? "text-score-hero" : "text-2xl leading-8 font-bold";
   return (
     <Link
       to={resultsPath(best.event.slug, best.competition, best.view, athleteId)}
-      className="flex h-full flex-col rounded-lg border border-line p-3 hover:border-line-strong hover:bg-surface-hover"
+      className="flex h-full flex-col rounded-lg border border-line bg-surface-raised px-4 py-3 shadow-card hover:border-line-strong"
     >
-      <span className="flex items-center gap-1.5 text-sm text-ink-muted">
+      <span className="flex items-center gap-1.5 text-eyebrow text-ink-subtle uppercase">
         {best.code}
-        {best.icon && <ApparatusIcon apparatus={best.icon} />}
+        {best.icon && <ApparatusIcon apparatus={best.icon} className="size-4" />}
       </span>
-      <span className="mt-1 text-xl font-semibold tabular-nums">{formatScore(best.score)}</span>
+      <span className={`mt-1 tabular-nums ${size}`}>{formatScore(best.score)}</span>
       {best.breakdown && <Breakdown routine={best.breakdown} />}
-      <span className="mt-auto pt-2 text-xs text-ink-subtle">
+      <span className="mt-auto pt-2 text-body-sm text-ink-muted">
         <span className="block" title={best.event.title}>
           {best.event.shortName}
         </span>
@@ -124,7 +126,7 @@ function Breakdown({ routine }: { routine: Routine }) {
     ["SJ", "Superior Jury penalty", routine.sjPenalty ? formatValue(routine.sjPenalty) : ""],
   ];
   return (
-    <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-ink-subtle tabular-nums">
+    <span className="mt-0.5 flex flex-wrap gap-x-2 text-score-part text-ink-muted tabular-nums">
       {items
         .filter(([, , value]) => value !== "")
         .map(([short, label, value]) => (
@@ -187,7 +189,7 @@ function EntryResults({
 }) {
   const columnCount = 5 + Number(columns.bonus) + Number(columns.penalty) + Number(columns.qualification);
   return (
-    <section className="rounded-lg border border-line px-4 pt-3 pb-2">
+    <section className="rounded-lg border border-line bg-surface-raised px-4 pt-3 pb-2 shadow-card">
       <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
         <Link to={`/events/${entry.event.slug}`} className="font-semibold hover:underline">
           {entry.event.title}
@@ -306,11 +308,7 @@ function MixedTeamResults({
   return (
     <tbody>
       <tr>
-        <th
-          scope="colgroup"
-          colSpan={columnCount}
-          className="pt-3 pb-1 text-left text-xs font-semibold text-ink-muted"
-        >
+        <th scope="colgroup" colSpan={columnCount} className="pt-3 pb-1 text-left text-xs font-semibold text-ink-muted">
           Mixed Team <span className="ml-1 font-normal text-ink-subtle">{mixedTeam.noc}</span>
         </th>
       </tr>
@@ -544,8 +542,7 @@ const LINE_STYLES: Record<LineKind, { row: string; cell: string; label: string }
   },
 };
 
-const GUIDE =
-  "before:border-line after:absolute after:top-1/2 after:left-2 after:w-2 after:border-t after:border-line";
+const GUIDE = "before:border-line after:absolute after:top-1/2 after:left-2 after:w-2 after:border-t after:border-line";
 
 function ResultLine({ line, columns }: { line: Line; columns: Columns }) {
   const styles = LINE_STYLES[line.kind];

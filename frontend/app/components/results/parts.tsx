@@ -58,11 +58,11 @@ export function Gymnast({
         to={`/athletes/${athlete.id}`}
         // The row expands on a tap; following the link shouldn't also toggle it
         onClick={(e) => e.stopPropagation()}
-        className="font-medium hover:underline"
+        className="font-medium text-ink hover:text-berry hover:underline"
       >
         {athleteName(athlete)}
       </Link>
-      <span className="block text-xs text-ink-subtle">
+      <span className="block text-body-sm text-ink-muted">
         <Country noc={noc} club={club} />
       </span>
       {children}
@@ -145,7 +145,8 @@ const MEDALS: Record<number, [name: string, colors: string]> = {
 };
 
 /** The box every placing sits in, so ranks line up whether or not they're on a medal disc. */
-const PLACE = "inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full text-body-sm font-bold tabular-nums";
+const PLACE =
+  "inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full text-body-sm font-bold tabular-nums";
 
 /**
  * A placing, on a disc in its medal's colour for the top three where `medal`
@@ -173,10 +174,7 @@ export function Placing({
   }
   const [name, colors] = medal;
   return (
-    <span
-      title={`${name} medal`}
-      className={`${PLACE} ${colors}`}
-    >
+    <span title={`${name} medal`} className={`${PLACE} ${colors}`}>
       {rank}
       <span className="sr-only">, {name.toLowerCase()} medal</span>
     </span>

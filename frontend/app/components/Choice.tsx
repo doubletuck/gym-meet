@@ -1,9 +1,30 @@
 import type { ReactNode } from "react";
 
+import type { Apparatus } from "~/api/types";
+import { ApparatusIcon } from "./ApparatusIcon";
+import { APPARATUS_TINT } from "./ApparatusTag";
+
 /** Arena's FilterChip: a pill for a filter, or for a link to results. Add PRESSED or UNPRESSED. */
 export const CHIP = "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-body-sm whitespace-nowrap";
 export const PRESSED = "border-berry bg-berry-soft font-semibold text-berry";
 export const UNPRESSED = "border-line bg-surface-raised text-ink hover:border-berry hover:text-berry";
+
+/**
+ * A FilterChip for one apparatus, on that apparatus's tint: berry edges it on hover and when it's the one
+ * shown. Its content is an ApparatusChipLabel.
+ */
+export const apparatusChipClass = (apparatus: Apparatus, selected: boolean) =>
+  `${CHIP} text-ink ${APPARATUS_TINT[apparatus]} ${selected ? "border-berry font-semibold ring-1 ring-berry" : "border-transparent hover:border-berry"}`;
+
+/** An apparatus chip's content: the apparatus's drawing, then its code. */
+export function ApparatusChipLabel({ apparatus, children }: { apparatus: Apparatus; children: ReactNode }) {
+  return (
+    <>
+      <ApparatusIcon apparatus={apparatus} className="size-4" />
+      {children}
+    </>
+  );
+}
 
 /** A segmented switch (one of a few views, rounds or divisions): a sunken track whose selected segment is raised. */
 export const SEGMENTS = "inline-flex flex-wrap gap-1 rounded-lg bg-surface-sunken p-1";
