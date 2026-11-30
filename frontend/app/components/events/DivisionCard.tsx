@@ -154,25 +154,17 @@ function StandingLabel({ standing }: { standing: Standing }) {
   );
 }
 
-/** The medallists in order, a line each, the gold medallists stressed. */
+/** The medallists in order, a line each, alike: the medal discs tell the places apart. */
 function Podium({ standing }: { standing: Standing }) {
   return (
-    <ol className="mt-2 space-y-1">
-      {standing.placings.map((placing) => {
-        const gold = placing.rank === 1;
-        return (
-          <li
-            key={placingKey(placing)}
-            className={`flex items-center gap-2 ${gold ? "" : "text-body-sm text-ink-muted"}`}
-          >
-            <Placing rank={placing.rank} medal />
-            <Name placing={placing} className={gold ? "font-medium" : ""} />
-            <span className={`ml-auto pl-2 tabular-nums ${gold ? "font-semibold" : ""}`}>
-              {formatScore(placing.score)}
-            </span>
-          </li>
-        );
-      })}
+    <ol className="mt-2 space-y-1 text-body-sm text-ink-muted">
+      {standing.placings.map((placing) => (
+        <li key={placingKey(placing)} className="flex items-center gap-2">
+          <Placing rank={placing.rank} medal />
+          <Name placing={placing} />
+          <span className="ml-auto pl-2 tabular-nums">{formatScore(placing.score)}</span>
+        </li>
+      ))}
     </ol>
   );
 }

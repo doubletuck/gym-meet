@@ -14,8 +14,6 @@ export type Column<T, S = never> = {
   spoken?: boolean;
   /** Shows the header on this apparatus's tag. */
   apparatus?: Apparatus;
-  /** A part of a score (D, E, bonus) or a deduction, set smaller so the score it adds up to stands out. */
-  tone?: Tone;
   cell: (row: T) => ReactNode;
   /** The column's cell in each of an expanded row's sub-rows; blank where absent. */
   subCell?(sub: S): ReactNode;
@@ -28,21 +26,13 @@ export type Column<T, S = never> = {
   sortFirst?: SortDirection;
 };
 
-type Tone = "part" | "penalty";
-
-const TONES: Record<Tone, string> = {
-  part: "text-score-part text-ink-muted",
-  penalty: "text-score-part text-penalty",
-};
-
-/** A cell's classes: its padding, alignment and tone, and whether a phone shows it. */
+/** A cell's classes: its padding, alignment, and whether a phone shows it. */
 function cellClass<T, S>(column: Column<T, S>, padding: string): string {
   return [
     "px-2 align-top sm:px-3",
     padding,
     column.align === "right" ? "text-right" : "",
     column.wide ? "hidden sm:table-cell" : "",
-    column.tone ? TONES[column.tone] : "",
   ].join(" ");
 }
 

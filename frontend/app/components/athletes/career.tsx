@@ -93,8 +93,6 @@ function bestView(best: AthleteDetail["personalBests"][number]): string {
 }
 
 function BestTile({ best, athleteId }: { best: Best; athleteId: number }) {
-  // The all-around is the one number the row is about; the apparatus bests sit a size down
-  const size = best.key === "AA" ? "text-score-hero" : "text-score-stat";
   return (
     <Link
       to={resultsPath(best.event.slug, best.competition, best.view, athleteId)}
@@ -104,7 +102,7 @@ function BestTile({ best, athleteId }: { best: Best; athleteId: number }) {
         {best.code}
         {best.icon && <ApparatusIcon apparatus={best.icon} className="size-4" />}
       </span>
-      <span className={`mt-1 tabular-nums ${size}`}>{formatScore(best.score)}</span>
+      <span className="mt-1 text-score-stat tabular-nums">{formatScore(best.score)}</span>
       {best.breakdown && <Breakdown routine={best.breakdown} />}
       <span className="mt-auto pt-2 text-body-sm text-ink-muted">
         <span className="block" title={best.event.title}>

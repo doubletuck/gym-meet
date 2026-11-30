@@ -194,7 +194,6 @@ export function ScoreTable({
     {
       header: "D",
       label: "Difficulty",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.difficulty,
@@ -203,7 +202,6 @@ export function ScoreTable({
     {
       header: "E",
       label: "Execution",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.execution,
@@ -214,7 +212,6 @@ export function ScoreTable({
           {
             header: "Bon",
             label: "Bonus",
-            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => row.routine.bonus,
@@ -225,7 +222,6 @@ export function ScoreTable({
     {
       header: "Pen",
       label: "Penalty",
-      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.penalty,
@@ -352,7 +348,6 @@ export function VaultTable({
     {
       header: "D",
       label: "Difficulty",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.difficulty, Math.max),
@@ -361,7 +356,6 @@ export function VaultTable({
     {
       header: "E",
       label: "Execution",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.execution, Math.max),
@@ -372,7 +366,6 @@ export function VaultTable({
           {
             header: "Bon",
             label: "Bonus",
-            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => best(row, (routine) => routine.bonus, Math.max),
@@ -383,7 +376,6 @@ export function VaultTable({
     {
       header: "Pen",
       label: "Penalty",
-      tone: "penalty",
       align: "right",
       wide: true,
       // Penalties are negative, so the largest deduction comes first
@@ -589,7 +581,6 @@ function penaltyColumn<T extends { sjPenalty: number | null }>(rows: T[]): Colum
     {
       header: "Pen.",
       label: "Penalty",
-      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.sjPenalty,
