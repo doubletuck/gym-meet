@@ -94,7 +94,7 @@ function bestView(best: AthleteDetail["personalBests"][number]): string {
 
 function BestTile({ best, athleteId }: { best: Best; athleteId: number }) {
   // The all-around is the one number the row is about; the apparatus bests sit a size down
-  const size = best.key === "AA" ? "text-score-hero" : "text-2xl leading-8 font-bold";
+  const size = best.key === "AA" ? "text-score-hero" : "text-score-stat";
   return (
     <Link
       to={resultsPath(best.event.slug, best.competition, best.view, athleteId)}
@@ -191,18 +191,20 @@ function EntryResults({
   return (
     <section className="rounded-lg border border-line bg-surface-raised px-4 pt-3 pb-2 shadow-card">
       <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <Link to={`/events/${entry.event.slug}`} className="font-semibold hover:underline">
+        <Link to={`/events/${entry.event.slug}`} className="font-display text-card-title hover:underline">
           {entry.event.title}
         </Link>
-        <span className="text-sm text-ink-subtle">{formatDateRange(entry.event.startDate, entry.event.endDate)}</span>
+        <span className="text-body-sm text-ink-subtle">
+          {formatDateRange(entry.event.startDate, entry.event.endDate)}
+        </span>
         {(entry.club || entry.noc !== homeNoc) && (
-          <span className="text-sm text-ink-muted">
+          <span className="text-body-sm text-ink-muted">
             <Country noc={entry.noc} club={entry.club} />
           </span>
         )}
       </h3>
       <div className="mt-1 overflow-x-auto">
-        <table className="w-full max-w-2xl min-w-[26rem] table-fixed border-collapse text-sm tabular-nums">
+        <table className="w-full max-w-2xl min-w-[26rem] table-fixed border-collapse tabular-nums">
           <caption className="sr-only">{entry.event.title}: results</caption>
           <colgroup>
             <col />
@@ -215,7 +217,7 @@ function EntryResults({
             {columns.qualification && <col className="w-10" />}
           </colgroup>
           <thead>
-            <tr className="text-xs text-ink-subtle">
+            <tr className="text-eyebrow text-ink-subtle uppercase">
               <th scope="col" className="py-1 pr-2 text-left font-medium">
                 <span className="sr-only">Apparatus</span>
               </th>
@@ -242,7 +244,7 @@ function EntryResults({
                 <th
                   scope="colgroup"
                   colSpan={columnCount}
-                  className="pt-3 pb-1 text-left text-xs font-semibold text-ink-muted"
+                  className="pt-3 pb-1 text-left text-body-sm font-semibold text-ink-muted"
                 >
                   {round.competitions.length === 1 ? (
                     <Link
@@ -308,7 +310,11 @@ function MixedTeamResults({
   return (
     <tbody>
       <tr>
-        <th scope="colgroup" colSpan={columnCount} className="pt-3 pb-1 text-left text-xs font-semibold text-ink-muted">
+        <th
+          scope="colgroup"
+          colSpan={columnCount}
+          className="pt-3 pb-1 text-left text-body-sm font-semibold text-ink-muted"
+        >
           Mixed Team <span className="ml-1 font-normal text-ink-subtle">{mixedTeam.noc}</span>
         </th>
       </tr>
@@ -521,12 +527,12 @@ const LINE_STYLES: Record<LineKind, { row: string; cell: string; label: string }
   apparatus: { row: "border-t border-line", cell: "py-1.5", label: "" },
   // Each vault sits under its result, tied to it by a guide line
   vault: {
-    row: "text-xs text-ink-subtle",
+    row: "text-body-sm text-ink-subtle",
     cell: "py-0.5",
     label: "relative pl-5 before:absolute before:inset-y-0 before:left-2 before:border-l",
   },
   "last-vault": {
-    row: "text-xs text-ink-subtle",
+    row: "text-body-sm text-ink-subtle",
     cell: "pt-0.5 pb-1.5",
     label: "relative pl-5 before:absolute before:top-0 before:bottom-1/2 before:left-2 before:border-l",
   },

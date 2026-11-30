@@ -37,7 +37,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
   const shown = showAll ? rows : rows.slice(0, SHOWN);
   return (
     <section aria-labelledby="medals" className="mt-10">
-      <h2 id="medals" className="font-display text-lg font-bold">
+      <h2 id="medals" className="font-display text-heading">
         Medal summary
       </h2>
       <div className="mt-4 max-w-xl rounded-lg border border-line bg-surface-raised p-4 shadow-card">
@@ -59,9 +59,9 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
             ))}
           </div>
         )}
-        <table className="w-full text-sm tabular-nums">
+        <table className="w-full tabular-nums">
           <thead>
-            <tr className="text-right text-xs text-ink-muted">
+            <tr className="text-right text-eyebrow text-ink-subtle uppercase">
               <th scope="col" className="w-10 py-1.5 text-left font-medium">
                 #
               </th>
@@ -104,7 +104,7 @@ export function MedalSummary({ divisions }: { divisions: DivisionHighlights[] })
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
-            className="mt-2 min-h-9 text-sm text-berry hover:text-berry-strong hover:underline"
+            className="mt-2 min-h-9 text-body-sm text-berry hover:text-berry-strong hover:underline"
           >
             {showAll ? `Show the top ${SHOWN}` : `Show all ${rows.length} nations`}
           </button>

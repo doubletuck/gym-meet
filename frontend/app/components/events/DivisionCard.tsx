@@ -39,11 +39,11 @@ export function DivisionCard({ eventSlug, division }: { eventSlug: string; divis
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="font-display font-bold">
+        <h2 className="font-display text-heading">
           <Division discipline={division.discipline} ageCategory={division.ageCategory} />
         </h2>
         {division.participation.athletes > 0 && (
-          <p className="text-sm text-ink-muted">{participationText(division.participation)}</p>
+          <p className="text-body-sm text-ink-muted">{participationText(division.participation)}</p>
         )}
       </div>
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface-raised shadow-card">
@@ -87,24 +87,24 @@ function CompetitionRow({
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <Link
             to={competitionPath(eventSlug, competition)}
-            className="font-medium after:absolute after:inset-0 hover:underline"
+            className="font-semibold after:absolute after:inset-0 hover:underline"
           >
             {competition.name}
           </Link>
           {finish && <FinishTag finish={finish} />}
         </span>
-        <span className="shrink-0 text-sm text-ink-subtle">
+        <span className="shrink-0 text-body-sm text-ink-subtle">
           {formatCompetitionDate(competition.date, competition.endDate)}
         </span>
       </div>
       {showField && (
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-1 text-body-sm text-ink-muted">
           {participationText(outcome.participation)} · {plural(outcome.participation.routines, "routine")}
         </p>
       )}
       {finals.length === 1 && <Podium standing={finals[0]} />}
       {finals.length > 1 && (
-        <ul className="mt-2 space-y-1 text-sm">
+        <ul className="mt-2 space-y-1">
           {finals.map((standing) => (
             <li key={standingKey(standing)} className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="w-10 shrink-0 text-ink-subtle">
@@ -120,7 +120,7 @@ function CompetitionRow({
         </ul>
       )}
       {leaders.length > 0 && (
-        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-muted">
+        <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-body-sm text-ink-muted">
           {leaders.map((standing) => (
             <span key={standingKey(standing)} className="inline-flex flex-wrap items-center gap-x-1.5">
               {LEADER_LABELS[standing.type]}:
@@ -161,7 +161,10 @@ function Podium({ standing }: { standing: Standing }) {
       {standing.placings.map((placing) => {
         const gold = placing.rank === 1;
         return (
-          <li key={placingKey(placing)} className={`flex items-center gap-2 ${gold ? "" : "text-sm text-ink-muted"}`}>
+          <li
+            key={placingKey(placing)}
+            className={`flex items-center gap-2 ${gold ? "" : "text-body-sm text-ink-muted"}`}
+          >
             <Placing rank={placing.rank} medal />
             <Name placing={placing} className={gold ? "font-medium" : ""} />
             <span className={`ml-auto pl-2 tabular-nums ${gold ? "font-semibold" : ""}`}>
@@ -203,9 +206,7 @@ function Name({ placing, className = "" }: { placing: StandingPlacing; className
 function FinishTag({ finish }: { finish: Finish }) {
   const text =
     finish.kind === "close" ? `Won by ${formatScore(finish.margin)}` : finish.kind === "tied" ? "Tied" : "Tie-break";
-  return (
-    <span className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-xs font-semibold text-ink-muted">{text}</span>
-  );
+  return <span className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-tag text-ink-muted">{text}</span>;
 }
 
 function standingKey(standing: Standing): string {

@@ -45,7 +45,7 @@ export default function Events() {
 
   return (
     <>
-      <h1 className="font-display text-2xl font-bold">Competitions</h1>
+      <h1 className="font-display text-title">Competitions</h1>
       {year == null ? (
         <p className="mt-4 text-ink-muted">No results have been published yet.</p>
       ) : (

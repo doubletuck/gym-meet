@@ -29,7 +29,7 @@ export function QualificationBadge({ result }: { result: QualificationResult | n
   return (
     <abbr
       title={QUALIFICATION_LABELS[result]}
-      className={`rounded-sm px-1.5 py-0.5 text-xs font-bold tracking-[0.02em] no-underline ${colors}`}
+      className={`rounded-sm px-1.5 py-0.5 text-tag tracking-[0.02em] no-underline ${colors}`}
     >
       {result}
     </abbr>
@@ -114,7 +114,7 @@ export function RoutineScore({ routine, score = routine.score }: { routine: Rout
   }
   return (
     <>
-      <span className="mr-1.5 text-xs font-normal whitespace-nowrap text-ink-subtle">{statusLabel(routine)}</span>
+      <span className="mr-1.5 text-body-sm font-normal whitespace-nowrap text-ink-subtle">{statusLabel(routine)}</span>
       {formatScore(score)}
     </>
   );

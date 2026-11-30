@@ -36,7 +36,7 @@ export function AthleteFilterBar({
           />
         </label>
         {hint && (
-          <p id="athlete-search-hint" className="mt-1.5 text-sm text-ink-subtle">
+          <p id="athlete-search-hint" className="mt-1.5 text-body-sm text-ink-subtle">
             {hint}
           </p>
         )}

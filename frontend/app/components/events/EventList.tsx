@@ -12,7 +12,7 @@ function EventCard({ event }: { event: EventSummary }) {
   return (
     <li className="relative rounded-lg border border-line bg-surface-raised p-4 shadow-card hover:border-line-strong">
       <p className="text-eyebrow text-ink-subtle uppercase">{LEVEL_LABELS[event.level]}</p>
-      <h3 className="mt-1 font-display text-[17px] leading-6 font-bold">
+      <h3 className="mt-1 font-display text-card-title">
         {/* The whole card opens the event; its division chips, layered over it, open that division's results */}
         <Link to={`/events/${event.slug}`} className="after:absolute after:inset-0 hover:underline">
           {event.title}
@@ -78,7 +78,7 @@ export function EventList({
         <p>{filtered ? `No meets in ${year} match these filters.` : `No meets in ${year}.`}</p>
         {filtered && (
           <>
-            <ul className="mt-2 text-sm">
+            <ul className="mt-2 text-body-sm">
               {hiddenBy(events, filters).map(({ filter, count }) => (
                 <li key={filter}>
                   Without {filterName(filter, filters)}, {meets(count)} would show.
@@ -88,7 +88,7 @@ export function EventList({
             <button
               type="button"
               onClick={onClear}
-              className="mt-3 text-sm text-berry hover:text-berry-strong hover:underline"
+              className="mt-3 text-body-sm text-berry hover:text-berry-strong hover:underline"
             >
               Clear filters
             </button>
@@ -100,7 +100,7 @@ export function EventList({
 
   return (
     <>
-      <p className="mt-4 flex items-baseline justify-between text-sm text-ink-subtle" aria-live="polite">
+      <p className="mt-4 flex items-baseline justify-between text-body-sm text-ink-subtle" aria-live="polite">
         {filtered ? `${shown.length} of ${meets(events.length)}` : meets(events.length)}
         {filtered && (
           <button type="button" onClick={onClear} className="text-berry hover:text-berry-strong hover:underline">

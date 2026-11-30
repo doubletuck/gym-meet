@@ -46,13 +46,16 @@ function Shell({ children }: { children: React.ReactNode }) {
     <>
       <header className="bg-navy text-on-navy [&_:focus-visible]:outline-on-navy">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <Link to="/" className="inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 font-display text-heading font-extrabold tracking-tight"
+          >
             <span className="size-2.5 rounded-full bg-berry" aria-hidden="true" />
             Gym Meet
           </Link>
           <div className="flex items-center gap-6">
             <nav aria-label="Main">
-              <ul className="flex gap-6 text-sm">
+              <ul className="flex gap-6">
                 <li>
                   <NavLink to="/" end className={navLinkClass}>
                     Competitions
@@ -97,7 +100,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <Shell>
-      <h1 className="font-display text-2xl font-bold">{message}</h1>
+      <h1 className="font-display text-title">{message}</h1>
       <p className="mt-2 text-ink-muted">{details}</p>
       <p className="mt-4">
         <Link to="/" className="text-berry underline hover:text-berry-strong">
@@ -105,7 +108,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </Link>
       </p>
       {stack && (
-        <pre className="mt-4 w-full overflow-x-auto p-4 text-xs">
+        <pre className="mt-4 w-full overflow-x-auto p-4 text-body-sm">
           <code>{stack}</code>
         </pre>
       )}

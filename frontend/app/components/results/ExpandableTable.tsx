@@ -139,7 +139,7 @@ export function ExpandableTable<T, S = never>({
       <table className="w-full border-collapse text-body tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line bg-surface-sunken text-xs font-semibold tracking-[0.06em] text-ink-subtle uppercase">
+          <tr className="border-b border-line bg-surface-sunken text-eyebrow text-ink-subtle uppercase">
             {columns.map((column) => {
               const code = column.label ? (
                 <Abbreviation short={column.header} label={column.label} spoken={column.spoken} />

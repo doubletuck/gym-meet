@@ -73,7 +73,7 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
                   }`}
                 >
                   {tab.label}
-                  <span className="block text-xs font-normal text-ink-subtle">
+                  <span className="block text-body-sm font-normal text-ink-subtle">
                     {formatCompetitionDate(tab.date, tab.endDate)}
                   </span>
                 </Link>

@@ -42,7 +42,7 @@ function Details({ athlete }: { athlete: AthleteSummary }) {
     athlete.latestEvent?.shortName,
   ].filter(Boolean);
   return (
-    <span className="block text-xs text-ink-subtle">
+    <span className="block text-body-sm text-ink-subtle">
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && " · "}

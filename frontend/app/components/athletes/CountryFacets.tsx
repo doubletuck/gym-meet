@@ -20,14 +20,9 @@ export function CountryFacets({
 
   return (
     <div role="group" aria-label="Narrow to a country" className="mt-3 flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm text-ink-subtle">Narrow to:</span>
+      <span className="mr-1 text-body-sm text-ink-subtle">Narrow to:</span>
       {shown.map(({ noc, count }) => (
-        <button
-          key={noc}
-          type="button"
-          onClick={() => onPick(noc)}
-          className={`${CHIP} ${UNPRESSED}`}
-        >
+        <button key={noc} type="button" onClick={() => onPick(noc)} className={`${CHIP} ${UNPRESSED}`}>
           <Country noc={noc} /> <span className="text-ink-subtle">{count}</span>
         </button>
       ))}
@@ -35,7 +30,7 @@ export function CountryFacets({
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="px-2 py-1 text-sm text-berry hover:text-berry-strong hover:underline"
+          className="px-2 py-1 text-body-sm text-berry hover:text-berry-strong hover:underline"
         >
           +{hidden} more
         </button>

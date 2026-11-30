@@ -410,7 +410,7 @@ export function VaultTable({
           <>
             <span className="font-semibold">{formatScore(row.total)}</span>
             {row.combinedBonus ? (
-              <span className="hidden text-xs leading-5 text-ink-subtle sm:block" title="Combined bonus">
+              <span className="hidden text-score-part text-ink-subtle sm:block" title="Combined bonus">
                 {combinedBonus(row)}
               </span>
             ) : null}
@@ -481,7 +481,7 @@ function WithParts({ score, parts }: { score: ReactNode; parts: { part: number; 
     <>
       {score}
       {shown.map(({ part, score }) => (
-        <span key={part} className="block text-xs font-normal whitespace-nowrap text-ink-subtle">
+        <span key={part} className="block text-body-sm font-normal whitespace-nowrap text-ink-subtle">
           <abbr title={`Part ${part}`} className="no-underline">
             P{part}
           </abbr>{" "}
@@ -664,7 +664,7 @@ export function TeamTable({
           <span className="font-medium">
             <Country noc={row.noc} />
           </span>
-          {row.round != null && <span className="ml-2 text-xs text-ink-subtle">Round {row.round}</span>}
+          {row.round != null && <span className="ml-2 text-body-sm text-ink-subtle">Round {row.round}</span>}
           <PhoneLine
             spoken
             items={apparatus.map(

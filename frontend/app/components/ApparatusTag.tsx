@@ -24,7 +24,7 @@ export const APPARATUS_TINT: Record<Apparatus, string> = {
 export function ApparatusTag({ apparatus, children }: { apparatus: Apparatus; children?: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-sm py-0.5 pr-2 pl-1.5 text-xs font-bold tracking-[0.03em] text-ink ${APPARATUS_TINT[apparatus]}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm py-0.5 pr-2 pl-1.5 text-tag tracking-[0.03em] text-ink ${APPARATUS_TINT[apparatus]}`}
     >
       <ApparatusIcon apparatus={apparatus} className="size-4" />
       {children ?? <ApparatusCode apparatus={apparatus} />}
