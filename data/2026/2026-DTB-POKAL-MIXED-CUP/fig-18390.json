@@ -1,0 +1,89 @@
+{
+ "id": 18390,
+ "status": "approved",
+ "title": "DTB Pokal Stuttgart Mixed Cup 2026",
+ "minisiteUrl": null,
+ "city": {
+  "name": "STUTTGART",
+  "country": {
+   "name": "Germany",
+   "code": "GER"
+  }
+ },
+ "startEvent": "2026-03-21",
+ "endEvent": "2026-03-21",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 18,
+     "maxAge": 99
+    }
+   ]
+  },
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 16,
+     "maxAge": 99
+    }
+   ]
+  }
+ ],
+ "venue": "Porsche Arena Stuttgart",
+ "capacity": null,
+ "locContact": "Ms. Isabella Strehle",
+ "locUrl": "http://www.dtbpokal.de",
+ "locEmails": [
+  "delegations@enbw-dtbpokal.de"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Spieth"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "ART_2026_Itl-Events_Stuttgart_Mixed Cup_directives-en.pdf",
+   "url": "../../asset.php?id=fidb_20937"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "ART_2026_ltl-Events_Stuttgart_Mixed Cup_List of Apparatus.pdf",
+   "url": "../../asset.php?id=fidb_20938"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18390 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_22747"
+  }
+ ]
+}

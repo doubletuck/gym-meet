@@ -23,9 +23,9 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-07-26,Central American and Caribbean Games,"Santo Domingo, DOM","Team, All Around, Apparatus Final","MAG Sr, WAG Sr",Organización Deportiva Centroamericana y del Caribe,3,Imported,Regional Championships,https://www.gymnastics.sport/site/events/detail.php?id=18666&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24402,2026-CENTRAL-AMERICAN-CARIBBEAN-GAMES
 2026-08-13,WAG European Championships,"Zagreb, CRO","Team, Mixed Team, All Around, Apparatus Finals","WAG Sr, WAG Jr",European Gymnastics,3,Imported,Continental Championships,"https://www.gymnastics.sport/site/events/detail.php?id=18233&type=sport#loaded, https://www.gymnastics.sport/site/events/detail.php?id=18234&type=sport#loaded",https://backend.europeangymnastics.com/sites/default/files/paragraph/age-group-competition-info/competition-results/36TH%20EUROPEAN%20WOMEN%E2%80%99S%20ARTISTIC%20GYMNASTICS%20CHAMPIONSHIPS%20Media_compressed.pdf,2026-EUROPEAN-CHAMPIONSHIPS
 2026-08-19,MAG European Championships,"Zagreb, CRO","Team, Mixed Team, All Around, Apparatus Finals","MAG Sr, MAG Jr",European Gymnastics,3,Imported,Continental Championships,"https://www.gymnastics.sport/site/events/detail.php?id=18235&type=sport#loaded, https://www.gymnastics.sport/site/events/detail.php?id=18236&type=sport#loaded",https://backend.europeangymnastics.com/sites/default/files/paragraph/age-group-competition-info/competition-results/37TH%20EUROPEAN%20MEN%E2%80%99S%20ARTISTIC%20GYMNASTICS%20Media.pdf,2026-EUROPEAN-CHAMPIONSHIPS
-2026-09-13,South American Games,"Rosario Santa Fe, ARG","Team, All Around, Apparatus Finals","MAG Sr, WAG Sr",Organización Deportiva Suramericana,3,Parsed,Regional Games,https://www.gymnastics.sport/site/events/detail.php?id=18708&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24033,2026-SOUTH-AMERICAN-GAMES
+2026-09-13,South American Games,"Rosario Santa Fe, ARG","Team, All Around, Apparatus Finals","MAG Sr, WAG Sr",Organización Deportiva Suramericana,3,Imported,Regional Games,https://www.gymnastics.sport/site/events/detail.php?id=18708&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24033,2026-SOUTH-AMERICAN-GAMES
 2026-09-21,Asian Games,"Nagoya, JPN","Qualification, Team, All Around, Apparatus Finals","MAG Sr, WAG Sr",Olympic Council of Asia,3,Imported,Continental Games,https://www.gymnastics.sport/site/events/detail.php?id=18608&type=sport#loaded,https://agu-gymnastics.com/wp-content/uploads/2026/10/AG2026_GAR_RB_v1.pdf,2026-ASIAN-GAMES
-2026-10-31,Youth Olympic Games,"Dakar, SEN","All Around, Apparatus Finals","MAG Jr, WAG Jr",IOC,3,Parsed,Youth Olympic Games,https://www.gymnastics.sport/site/events/detail.php?id=18178&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24389,2026-YOUTH-OLYMPIC-GAMES
+2026-10-31,Youth Olympic Games,"Dakar, SEN","All Around, Apparatus Finals","MAG Jr, WAG Jr",IOC,3,Imported,Youth Olympic Games,https://www.gymnastics.sport/site/events/detail.php?id=18178&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24389,2026-YOUTH-OLYMPIC-GAMES
 2026-11-12,Northern European Championships,"Aalborg, DEN","Team, All Around, Apparatus Finals","MAG Sr, WAG Sr",Denmark,3,,Regional Championships,,,
 2026-03-15,Russian WAG Junior Championships,"Moscow, RUS","All Around, Apparatus Finals",WAG Jr,Russia,4,,National Championships,,,
 2026-03-19,British Championships,"Liverpool, England, GBR","All Around, Apparatus Finals","MAG Sr, MAG Jr, WAG Sr, WAG Jr",Great Britain,4,,National Championships,,,
@@ -138,7 +138,7 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-02-28,NCAA Week 8: Mavericks @ Air Force,"Norman, OK, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-01,NCAA Week 8: Springfield College @ Penn State,"State College, PA, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-05,Tiger's Cup,"Riga, LAT",All Around,"MAG Jr, WAG Jr",Latvia,,,International Invitational,,,
-2026-03-06,International Gymnix,"Montreal, Quebec, CAN","Team, All Around, Apparatus Finals","WAG Sr, WAG Jr",Canada,,,International Invitational,"https://www.gymnastics.sport/site/events/detail.php?id=18386&type=sport#loaded, https://www.gymnastics.sport/site/events/detail.php?id=18479&type=sport#loaded","https://www.gymnastics.sport/asset.php?id=fidb_21695, https://www.gymnastics.sport/asset.php?id=fidb_21693",
+2026-03-06,International Gymnix,"Montreal, Quebec, CAN","Team, All Around, Apparatus Finals","WAG Sr, WAG Jr",Canada,4,Downloaded,International Invitational,"https://www.gymnastics.sport/site/events/detail.php?id=18386&type=sport#loaded, https://www.gymnastics.sport/site/events/detail.php?id=18479&type=sport#loaded","https://www.gymnastics.sport/asset.php?id=fidb_21695, https://www.gymnastics.sport/asset.php?id=fidb_21693",2026-INTERNATIONAL-GYMNIX
 2026-03-06,International Gymnix Challenge,"Montreal, Quebec, CAN","Team, All Around, Apparatus Finals","WAG Sr, WAG Jr",Canada,,,International Club Invitational,,,
 2026-03-06,Iceland Classic,"Kopavogur, ISL",All Around,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Iceland,,,International Club Invitational,,,
 2026-03-07,NCAA Week 9: California @ Oklahoma,"Norman, OK, USA",Team,MAG Sr,NCAA,,,Club League,,,
@@ -147,7 +147,7 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-03-07,NCAA Week 9: Ohio State @ Illinois,"Urbana, IL, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-07,NCAA Week 9: Penn State @ Michigan,"Ann Arbor, MI, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-07,"NCAA Week 9: Springfield College, Greenville @ Army","West Point, NY, USA",Team,MAG Sr,NCAA,,,Club League,,,
-2026-03-07,American Cup,"Las Vegas, USA",Mixed Team,"MAG Sr, WAG Sr",United States,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18480&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22300,
+2026-03-07,American Cup,"Las Vegas, USA",Mixed Team,"MAG Sr, WAG Sr",United States,4,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18480&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22300,2026-AMERICAN-CUP
 2026-03-13,Serie A Match 2 [MAG/WAG],"Biella, Piedmont, ITA",Team,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Italy,,,Club League,,,
 2026-03-14,NCAA Week 10: Navy @ Springfield College,"Springfield, MA, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-14,NCAA Week 10: Simpson @ William & Mary,"Williamsburg, VA, USA",Team,MAG Sr,NCAA,,,Club League,,,
@@ -155,16 +155,16 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-03-14,NCAA Week 10: Illinois @ Nebraska,"Lincoln, NE, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-16,Chinese Taipei MAG Asian Championships Trials,"Kaohsiung City, TPE",All Around,MAG Sr,Chinese Taipei,,,Asian Championships Selection,,,
 2026-03-16,NCAA Week 11: Michigan @ Ohio State,"Columbus, OH, USA",Team,MAG Sr,NCAA,,,Club League,,,
-2026-03-18,Grizzly Classic,"Calgary, Alberta, CAN","Team, Apparatus Finals",MAG Jr,Canada,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18454&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_21839,
+2026-03-18,Grizzly Classic,"Calgary, Alberta, CAN","Team, Apparatus Finals",MAG Jr,Canada,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18454&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_21839,2026-GRIZZLY-CLASSIC
 2026-03-20,Unni og Haralds Pokaler,"Oslo, NOR","All Around, Apparatus Finals","MAG Sr, MAG Jr, WAG Sr, WAG Jr",Norway,,,International Invitational,,,
 2026-03-20,USAG Collegiate Championships,"Colorado Springs, CO, USA",Team,MAG Sr,United States,,,Club League,,,
 2026-03-21,NCAA Week 11: Oklahoma @ California,"Berkley, CA, USA",Team,MAG Sr,NCAA,,,Club League,,,
-2026-03-21,DTB Pokal Stuttgart Mixed Cup,"Stuttgart, GER",,"MAG Sr, WAG Sr",,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18390&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22747,
+2026-03-21,DTB Pokal Stuttgart Mixed Cup,"Stuttgart, GER",,"MAG Sr, WAG Sr",,4,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18390&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22747,2026-DTB-POKAL-MIXED-CUP
 2026-03-22,NCAA Week 11: Nebraska @ Michigan,"Ann Arbor, MI, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-22,NCAA Week 11: Ohio State @ Penn State,"State College, PA, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-03-28,1st Bundesliga Match 1 [MAG],"[Multiple Locations], GER",Team,"MAG Sr, MAG Jr",Germany,,,Club League,,,
-2026-03-28,Trofeo Città Di Jesolo,"Jesolo, Venice, ITA","Team, All Around, Apparatus Finals","WAG Sr, WAG Jr",Italy,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18539&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_21961,
-2026-04-02,Luxembourg Open,"Luxembourg City, LUX",All Around,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Luxembourg,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18434&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22140,
+2026-03-28,Trofeo Città Di Jesolo,"Jesolo, Venice, ITA","Team, All Around, Apparatus Finals","WAG Sr, WAG Jr",Italy,4,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18539&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_21961,2026-TROFEO-JESOLO
+2026-04-02,Luxembourg Open,"Luxembourg City, LUX",All Around,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Luxembourg,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18434&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22140,2026-LUXEMBOURG-OPEN
 2026-04-03,Big Ten Conference Championships,"Lincoln, NE, USA",Team,MAG Sr,NCAA,,,Club League,,,
 2026-04-04,Top 12 Classification Matches,"[Multiple Locations], FRA",Team,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",France,,,Club League,,,
 2026-04-04,Top 12 Semi-Finals,"[Multiple Locations], FRA",Team,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",France,,,Club League,,,
@@ -175,7 +175,7 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-04-12,April US National Team Camp,"Crossville, TN, USA",All Around,"WAG Sr, WAG Jr, WAG Espoir",United States,,,National Team Camp,,,
 2026-04-17,Serie A Match 3 [MAG/WAG],"Terni, Umbria, ITA",Team,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Italy,,,Club League,,,
 2026-04-17,NCAA Championships,"Champaign, IL, USA",Team,MAG Sr,NCAA,,,Club League,,,
-2026-04-17,Juegos Sudamericanos de la Juventud,"Panama City, PAN","Team, All Around, Apparatus Finals","MAG Jr, WAG Jr",Organización Deportiva Suramericana,,,Regional Games,https://www.gymnastics.sport/site/events/detail.php?id=18562&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22686,
+2026-04-17,Juegos Sudamericanos de la Juventud,"Panama City, PAN","Team, All Around, Apparatus Finals","MAG Jr, WAG Jr",Organización Deportiva Suramericana,3,Downloaded,Regional Games,https://www.gymnastics.sport/site/events/detail.php?id=18562&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22686,2026-SOUTH-AMERICAN-YOUTH-GAMES
 2026-04-18,Hanspeter Demetz Memorial,"Innsbruck, AUT",All Around,"MAG Jr, WAG Jr",Austria,,,International Invitational,,,
 2026-04-18,1st Bundesliga Match 3 [MAG],"[Multiple Locations], GER",Team,"MAG Sr, MAG Jr",Germany,,,Club League,,,
 2026-04-18,Artisic Russian Cup,"Sirius, RUS","Team, All Around, Apparatus Finals","MAG Sr, WAG Sr",Russia,,,Domestic Meet,,,
@@ -184,7 +184,7 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-04-25,TK FIG 1,"Bergen, NOR",All Around,WAG Sr,Norway,,,Domestic Meet,,,
 2026-04-25,International Gymsport,"Porto, POR","All Around, Apparatus Finals","MAG Sr, MAG Jr, WAG Sr, WAG Jr",Portugal,,,International Invitational,,,
 2026-05-06,Troféu Brasil,"Natal, Rio Grande do Norte, BRA","All Around, Apparatus Finals","MAG Sr, WAG Sr",Brazil,,,Domestic Meet,,,
-2026-05-14,AGF Trophy,"Baku, AZE","All Around, Apparatus Finals","MAG Sr, WAG Sr",Azerbaijan,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18501&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22385,
+2026-05-14,AGF Trophy,"Baku, AZE","All Around, Apparatus Finals","MAG Sr, WAG Sr",Azerbaijan,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18501&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22385,2026-AGF-TROPHY
 2026-05-15,Top 12 Finale,FRA,Team,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",France,,,Club League,,,
 2026-05-15,Serie A Final [MAG/WAG],"Bergamo, Lombardy, ITA",Team,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Italy,,,Club League,,,
 2026-05-15,NHK Trophy,"Tokyo, JPN",All Around,"MAG Sr, WAG Sr",Japan,,,Domestic Meet,,,
@@ -192,7 +192,7 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-05-16,1st Bundestliga Match 1 [WAG],"TBD, GER",Team,"WAG Sr, WAG Jr",Germany,,,Club League,,,
 2026-05-16,Liga Iberdrola Match 2 [WAG],"TBD, ESP",Team,"WAG Sr, WAG Jr",Spain,,,Club League,,,
 2026-05-29,Fuzion National Qualifier,"Kansas City, MO, USA",All Around,"WAG Sr, WAG Jr, WAG Espoir",United States,,,USAG Elite Qualifier,,,
-2026-06-05,Singapore Open,"Singapore, SGP",All Around,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Singapore,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18499&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22968,
+2026-06-05,Singapore Open,"Singapore, SGP",All Around,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Singapore,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18499&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_22968,2026-SINGAPORE-OPEN
 2026-06-06,British Team Championships,"Basildon, England, GBR",Team,"MAG Sr, MAG Jr",Great Britain,,,Domestic Meet,,,
 2026-06-12,Parkettes National Qualifier,"Allentown, PA, USA",All Around,"WAG Sr, WAG Jr, WAG Espoir",United States,,,USAG Elite Qualifier,,,
 2026-06-19,Elek Matolay Memorial,"Budapest, HUN",All Around,"MAG Sr, MAG Jr, WAG Sr, WAG Jr",Hungary,,,International Invitational,,,
@@ -205,13 +205,13 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-07-15,WAG ECH Online Preparation Competition,Online Competition,"All Around, Apparatus Finals","WAG Sr, WAG Jr",Elevien,,,Online Competition,,,
 2026-07-16,U.S. Classic,"Hartford, CT, USA",All Around,"WAG Sr, WAG Jr",United States,,,Domestic Meet,,,
 2026-07-16,Hopes Championships,"Hartford, CT, USA",All Around,WAG Jr,United States,,,Domestic Meet,,,
-2026-07-18,Friendly Match: Dortmund,"Dortmund, GER",Team,WAG Jr,Germany,,,Friendly Match,https://www.gymnastics.sport/site/events/detail.php?id=18553&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_23457,
+2026-07-18,Friendly Match: Dortmund,"Dortmund, GER",Team,WAG Jr,Germany,5,Downloaded,Friendly Match,https://www.gymnastics.sport/site/events/detail.php?id=18553&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_23457,2026-DORTMUND-TROPHY
 2026-07-24,Friendly Match: GER-GBR-SUI-FRA-ITA,TBA,Team,MAG Jr,Germany (?),,,Friendly Match,,,
-2026-07-24,U18 MAG Team Competition GER-FRA-GBR-ITA-SUI,"Kienbaum, GER",,MAG Jr,,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18554&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_23607,
+2026-07-24,U18 MAG Team Competition GER-FRA-GBR-ITA-SUI,"Kienbaum, GER",,MAG Jr,,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18554&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_23607,2026-U18-MAG-TEAM-COMPETITION
 2026-08-05,MAG ECH Online Preparation Competition,Online Competition,"All Around, Apparatus Finals","MAG Sr, MAG Jr",Elevien,,,Online Competition,,,
 2026-09-01,Japan Open,JPN,All Around,"MAG Sr, WAG Sr",Japan,,,Domestic Meet,,,
-2026-09-12,Senior Team International,"Stoke-on-Trent, GBR",,"MAG Sr, WAG Sr",,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18677&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24486,
-2026-09-17,Pharaohs Cup,"Cairo, EGY","All Around, Apparatus Finals","MAG Sr, MAG Jr, WAG Sr, WAG Jr",Egypt,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18561&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_23809,
+2026-09-12,Senior Team International,"Stoke-on-Trent, GBR",,"MAG Sr, WAG Sr",,4,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18677&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24486,2026-SENIOR-TEAM-INTERNATIONAL
+2026-09-17,Pharaohs Cup,"Cairo, EGY","All Around, Apparatus Finals","MAG Sr, MAG Jr, WAG Sr, WAG Jr",Egypt,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18561&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_23809,2026-PHARAOHS-CUP
 2026-09-26,1st Bundestliga Match 3 [WAG],"TBD, GER",Team,"WAG Sr, WAG Jr",Germany,,,Club League,,,
 2026-09-29,US World Selection Camp,"Crossville, TN, USA",All Around,WAG Sr,United States,,,WCH Trials,,,
 2026-10-03,WCH Online Preparation Competition,Online Competition,"All Around, Apparatus Finals","MAG Sr, MAG Jr, WAG Sr, WAG Jr",Elevien,,,Online Competition,,,
@@ -225,10 +225,10 @@ Date,Event,Location,Format,Disciplines,Organizer,Priority,Status,Event Type,FIG 
 2026-10-31,1st Bundesliga Alternate Match Day [MAG],"[Multiple Locations], GER",Team,"MAG Sr, MAG Jr",Germany,,,Club League,,,
 2026-10-31,Deutschland-Pokal [MAG],"Herbolzheim, GER","Team, All Around",MAG Jr,Germany,,,Domestic Meet,,,
 2026-11-05,Memorial Arturo Gander,"Chiasso, SUI",All Around,"MAG Sr, MAG Jr",Switzerland,,,International Invitational,,,
-2026-11-05,West Asia Championships,"Amman, JOR",,"MAG Jr, WAG Jr, WAG Youth",,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18693&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24300,
-2026-10-31,Tournoi International Combs-La-Ville,"Combs-La-Ville, FRA",All Around,"WAG Jr, WAG Espoir",France,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18603&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24466,
+2026-11-05,West Asia Championships,"Amman, JOR",,"MAG Jr, WAG Jr, WAG Youth",,3,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18693&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24300,2026-WEST-ASIA-CHAMPIONSHIPS
+2026-10-31,Tournoi International Combs-La-Ville,"Combs-La-Ville, FRA",All Around,"WAG Jr, WAG Espoir",France,5,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18603&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24466,2026-TOURNOI-COMBS-LA-VILLE
 2026-11-07,1st Bundesliga Match 5 [MAG],"[Multiple Locations], GER",Team,"MAG Sr, MAG Jr",Germany,,,Club League,,,
-2026-11-07,Swiss Cup,"Zurich, SUI",Mixed Pairs,"MAG Sr, WAG Sr",Switzerland,,,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18601&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24339,
+2026-11-07,Swiss Cup,"Zurich, SUI",Mixed Pairs,"MAG Sr, WAG Sr",Switzerland,4,Downloaded,International Invitational,https://www.gymnastics.sport/site/events/detail.php?id=18601&type=sport#loaded,https://www.gymnastics.sport/asset.php?id=fidb_24339,2026-SWISS-CUP
 2026-11-14,1st Bundesliga Match 6 [MAG],"[Multiple Locations], GER",Team,"MAG Sr, MAG Jr",Germany,,,Club League,,,
 2026-11-14,1st Bundestliga Match 4 [WAG],"TBD, GER",Team,"WAG Sr, WAG Jr",Germany,,,Club League,,,
 2026-11-15,November US National Team Camp,"Crossville, TN, USA",All Around,"WAG Sr, WAG Jr, WAG Espoir",United States,,,National Team Camp,,,

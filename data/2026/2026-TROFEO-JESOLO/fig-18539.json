@@ -1,0 +1,83 @@
+{
+ "id": 18539,
+ "status": "approved",
+ "title": "XVII Trofeo Citta d Jesolo 2026",
+ "minisiteUrl": null,
+ "city": {
+  "name": "JESOLO (VE)",
+  "country": {
+   "name": "Italy",
+   "code": "ITA"
+  }
+ },
+ "startEvent": "2026-03-28",
+ "endEvent": "2026-03-29",
+ "disciplines": [
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Junior",
+     "minAge": 14,
+     "maxAge": 15
+    },
+    {
+     "name": "Senior",
+     "minAge": 16,
+     "maxAge": 99
+    }
+   ]
+  }
+ ],
+ "venue": "PALATURISMO - JESOLO",
+ "capacity": null,
+ "locContact": "Mr. CITTON Giorgio",
+ "locUrl": "https://www.federginnastica.it/",
+ "locEmails": [
+  "claudia.ferrauto@federginnastica.it"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Gymnova"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "WAG_2026_Itl-Events_Jesolo_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_21382"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "WAG_2026_Itl-Events_Jesolo_List of Apparatus.pdf",
+   "url": "../../asset.php?id=fidb_21383"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18539 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_21961"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
     python3 -I -m unittest discover -s backend/tools/results-sourcing
 """
-import csv, os, sys, tempfile, unittest
+import contextlib, csv, io, os, sys, tempfile, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -70,6 +70,16 @@ class DraftEventTest(unittest.TestCase):
         d = detail()
         d['level'] = {'name': 'Commonwealth Games', 'group': 3}
         self.assertEqual(fe.level_group(d), 'Group 3')
+
+    def test_junior_wch_is_junior(self):
+        d = detail(disciplines=[{'code': 'MAG', 'agecategories': [{'name': 'Junior (WCh)'}]}])
+        self.assertEqual(fe.categories(d), [('MAG', 'JR')])
+
+    def test_age_categories_with_no_import_category_are_not_drafted(self):
+        d = detail(disciplines=[{'code': 'WAG', 'agecategories': [{'name': 'Youth'}, {'name': 'Junior'}]}])
+        with contextlib.redirect_stdout(io.StringIO()):
+            rows = fe.draft_event_rows('X', [d])
+        self.assertEqual([r['Prefix'] for r in rows], ['X-WAG-JR'])
 
     def test_two_events_covering_one_prefix_is_an_error(self):
         with self.assertRaises(SystemExit):

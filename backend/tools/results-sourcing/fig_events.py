@@ -50,7 +50,8 @@ LEVELS = {
     'Other Regional Championships / Games': 'REGIONAL_COMPETITION',
     'International Tournaments': 'INTERNATIONAL_TOURNAMENTS',
 }
-AGE_CATEGORIES = {'Senior': 'SR', 'Junior': 'JR'}
+# FIG's 'Junior (WCh)' is the junior age range of the Junior World Championships
+AGE_CATEGORIES = {'Senior': 'SR', 'Junior': 'JR', 'Junior (WCh)': 'JR'}
 UNKNOWN_SUPPLIER = 'Not Known at the moment'
 
 # Priority and Status follow the title, to read the plan at a glance
@@ -147,6 +148,9 @@ def draft_event_rows(folder, details):
     rows = {}
     for d in details:
         for disc, age in categories(d):
+            if age not in AGE_CATEGORIES.values():
+                print(f'  {d["id"]} {disc} {age}: no age category to import it as; not drafted')
+                continue
             prefix = f'{folder}-{disc}-{age}'
             if prefix in rows:
                 raise SystemExit(f'{prefix}: FIG events {rows[prefix]["FIG Event Number"]} and {d["id"]} '

@@ -1,0 +1,83 @@
+{
+ "id": 18677,
+ "status": "approved",
+ "title": "Senior Team International",
+ "minisiteUrl": null,
+ "city": {
+  "name": "STOKE-ON-TRENT",
+  "country": {
+   "name": "Great Britain",
+   "code": "GBR"
+  }
+ },
+ "startEvent": "2026-09-12",
+ "endEvent": "2026-09-13",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 18,
+     "maxAge": 99
+    }
+   ]
+  },
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 16,
+     "maxAge": 99
+    }
+   ]
+  }
+ ],
+ "venue": "Fenton Manor Sports Complex",
+ "capacity": null,
+ "locContact": "British Gymnastics",
+ "locUrl": "http://www.british-gymnastics.org",
+ "locEmails": [
+  "performance@british-gymnastics.org"
+ ],
+ "figContact": [],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Gymnova"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_directives-en (update 16 July)",
+   "filename": "ART_2026_Itl-Events_Stoke-on-Trent_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_23147"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "ART_2026_Itl-Events_Stoke-on-Trent_List_of_Apparatus.pdf",
+   "url": "../../asset.php?id=fidb_23086"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18677 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_24486"
+  }
+ ]
+}

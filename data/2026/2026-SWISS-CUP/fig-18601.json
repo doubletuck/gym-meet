@@ -1,0 +1,94 @@
+{
+ "id": 18601,
+ "status": "approved",
+ "title": "Swiss Cup Zürich",
+ "minisiteUrl": null,
+ "city": {
+  "name": "ZURICH",
+  "country": {
+   "name": "Switzerland",
+   "code": "SUI"
+  }
+ },
+ "startEvent": "2026-11-07",
+ "endEvent": "2026-11-07",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 18,
+     "maxAge": 99
+    }
+   ]
+  },
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 16,
+     "maxAge": 99
+    }
+   ]
+  }
+ ],
+ "venue": null,
+ "capacity": null,
+ "locContact": "Ms. Chiara Torino",
+ "locUrl": "http://www.swiss-cup.ch/",
+ "locEmails": [
+  "om-desk@stv-fsg.ch"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Spieth"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "ART_2026_Itl-Events_Zurich_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_22264"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "ART_2026_Itl-Events-Zurich_List of Apparatus.pdf",
+   "url": "../../asset.php?id=fidb_22265"
+  },
+  {
+   "title": "3_Competition rules",
+   "filename": "ART_2026_Itl-Events-Zurich_Competition rules-EN-DE-FR.zip",
+   "url": "../../asset.php?id=fidb_22266"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18601 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_24339"
+  }
+ ]
+}
