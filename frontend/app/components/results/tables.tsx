@@ -670,7 +670,7 @@ export function TeamTable({
             to={`/athletes/${member.athlete.id}`}
             // The team's row toggles on a tap; following the link shouldn't
             onClick={(e) => e.stopPropagation()}
-            className="hover:text-berry hover:underline"
+            className="hover:underline"
           >
             {athleteName(member.athlete)}
           </Link>

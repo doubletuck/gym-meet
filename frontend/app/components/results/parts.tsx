@@ -58,7 +58,7 @@ export function Gymnast({
         to={`/athletes/${athlete.id}`}
         // The row expands on a tap; following the link shouldn't also toggle it
         onClick={(e) => e.stopPropagation()}
-        className="font-medium text-ink hover:text-berry hover:underline"
+        className="font-medium text-ink hover:underline"
       >
         {athleteName(athlete)}
       </Link>
