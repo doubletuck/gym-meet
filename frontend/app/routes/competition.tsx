@@ -182,7 +182,7 @@ function Header({
   const where = { event, discipline, ageCategory, slug, view };
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-sm">
+      <nav aria-label="Breadcrumb" className="text-body-sm">
         <Link to="/" className="text-berry underline hover:text-berry-strong">
           Competitions
         </Link>
@@ -193,8 +193,8 @@ function Header({
       </nav>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-bold">{event.title}</h1>
-          <p className="mt-1 text-sm text-ink-muted">
+          <h1 className="font-display text-title">{event.title}</h1>
+          <p className="mt-1 text-body-sm text-ink-muted">
             <Division discipline={discipline} ageCategory={ageCategory} /> · {title} ·{" "}
             {formatCompetitionDate(date, endDate)}
           </p>
@@ -208,7 +208,7 @@ function Header({
 
 function SourceNote({ eventTitle }: { eventTitle: string }) {
   return (
-    <p className="mt-6 text-xs text-ink-subtle">
+    <p className="mt-6 text-body-sm text-ink-subtle">
       Results as published in the official results of the {eventTitle}. Ranks, ties and totals are shown as printed, not
       recalculated.
     </p>

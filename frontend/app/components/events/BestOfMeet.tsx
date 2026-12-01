@@ -13,17 +13,19 @@ export function BestOfMeet({ divisions }: { divisions: DivisionHighlights[] }) {
   }
   return (
     <section aria-labelledby="best" className="mt-10">
-      <h2 id="best" className="font-display text-lg font-bold">
+      <h2 id="best" className="font-display text-heading">
         Best of the meet
       </h2>
-      <p className="mt-1 text-sm text-ink-muted">On each apparatus: the highest score, D and E in any competition.</p>
+      <p className="mt-1 text-body-sm text-ink-muted">
+        On each apparatus: the highest score, D and E in any competition.
+      </p>
       <div className="mt-4 grid gap-6 lg:grid-cols-2">
         {shown.map((division) => (
           <div
             key={`${division.discipline}-${division.ageCategory}`}
             className="flex min-w-0 flex-col gap-5 rounded-lg border border-line bg-surface-raised p-4 shadow-card"
           >
-            <h3 className="text-sm font-semibold text-ink-muted">
+            <h3 className="font-display text-card-title">
               <Division discipline={division.discipline} ageCategory={division.ageCategory} />
             </h3>
             <PeaksTable apparatus={division.apparatus} />
@@ -38,9 +40,9 @@ export function BestOfMeet({ divisions }: { divisions: DivisionHighlights[] }) {
 function PeaksTable({ apparatus }: { apparatus: ApparatusHighlights[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full">
         <thead>
-          <tr className="text-left text-xs text-ink-muted">
+          <tr className="text-left text-eyebrow text-ink-subtle uppercase">
             <th scope="col" className="py-1.5 pr-2 font-medium">
               <span className="sr-only">Apparatus</span>
             </th>
@@ -88,7 +90,7 @@ function PeakCell({ peak, format }: { peak: Peak | null; format: (value: number)
     <>
       <span className="font-semibold tabular-nums">{format(peak.value)}</span>
       {first && (
-        <span className="block text-xs text-ink-muted">
+        <span className="block text-body-sm text-ink-muted">
           <Link to={`/athletes/${first.athlete.id}`} className="hover:underline">
             {athleteName(first.athlete)}
           </Link>{" "}
@@ -123,8 +125,8 @@ function SpreadChart({ apparatus }: { apparatus: ApparatusHighlights[] }) {
   }
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-4">
-      <h4 className="text-sm font-semibold">Spread of D and E scores in qualification</h4>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+      <h4 className="text-eyebrow text-ink-subtle uppercase">Spread of D and E scores in qualification</h4>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-ink-muted">
         <LegendItem symbol={<span className="h-px w-4 bg-line-strong" />}>Line: lowest to highest range</LegendItem>
         <LegendItem symbol={<span className="h-2.5 w-3 rounded-sm border border-ink-muted bg-line" />}>
           Box: the middle half of routines
@@ -183,11 +185,11 @@ function SpreadPanel({ panel }: { panel: Panel }) {
   const width = (from: number, to: number) => `${((to - from) / (high - low)) * 100}%`;
   return (
     <div className="min-w-0">
-      <span className="text-xs font-semibold text-ink-muted">{panel.label}</span>
+      <span className="text-body-sm font-semibold text-ink-muted">{panel.label}</span>
       <div className="mt-1 flex flex-col gap-1">
         {panel.spreads.map(({ apparatus, spread }) => (
           <div key={apparatus} className="grid grid-cols-[2rem_1fr_2.75rem] items-center gap-2">
-            <span className="text-xs font-semibold text-ink-muted">
+            <span className="text-body-sm font-semibold text-ink-muted">
               <ApparatusCode apparatus={apparatus} />
             </span>
             <div
@@ -217,12 +219,12 @@ function SpreadPanel({ panel }: { panel: Panel }) {
               )}
               <span className="absolute top-0.5 bottom-0.5 -ml-px w-0.5 bg-ink" style={{ left: at(spread.median) }} />
             </div>
-            <span className="text-right text-xs font-semibold tabular-nums">{formatScore(spread.median)}</span>
+            <span className="text-right text-body-sm font-semibold tabular-nums">{formatScore(spread.median)}</span>
           </div>
         ))}
         <div className="grid grid-cols-[2rem_1fr_2.75rem] gap-2" aria-hidden="true">
           <span />
-          <div className="relative h-4 text-[0.6875rem] text-ink-subtle tabular-nums">
+          <div className="relative h-4 text-tag font-normal text-ink-subtle tabular-nums">
             {ticks.map((tick) => (
               <span key={tick} className="absolute -translate-x-1/2" style={{ left: at(tick) }}>
                 {tick}

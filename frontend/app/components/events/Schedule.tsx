@@ -16,7 +16,7 @@ export function Schedule({ event }: { event: EventDetail }) {
   const ageCategories = new Set(event.divisions.map((division) => division.ageCategory));
   return (
     <section aria-labelledby="schedule" className="mt-8">
-      <h2 id="schedule" className="font-display text-lg font-bold">
+      <h2 id="schedule" className="font-display text-heading">
         Schedule
       </h2>
       <div className="mt-3 overflow-x-auto pb-1">
@@ -24,11 +24,11 @@ export function Schedule({ event }: { event: EventDetail }) {
           {days.map(({ day, items }) => (
             <li
               key={day}
-              className={`flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2.5 text-sm ${
+              className={`flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2.5 ${
                 items.length === 0 ? "bg-surface-sunken" : "bg-surface-raised shadow-card"
               }`}
             >
-              <span className="text-xs font-semibold text-ink-muted">{formatCompetitionDate(day)}</span>
+              <span className="text-eyebrow text-ink-subtle uppercase">{formatCompetitionDate(day)}</span>
               {items.length === 0 && <span className="text-ink-subtle">Rest day</span>}
               {items.map((item) => (
                 <span key={`${item.discipline}-${item.ageCategory}-${item.label}`} className="leading-snug">

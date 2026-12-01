@@ -28,7 +28,7 @@ export function ApparatusChipLabel({ apparatus, children }: { apparatus: Apparat
 
 /** A segmented switch (one of a few views, rounds or divisions): a sunken track whose selected segment is raised. */
 export const SEGMENTS = "inline-flex flex-wrap gap-1 rounded-lg bg-surface-sunken p-1";
-export const SEGMENT = "block whitespace-nowrap rounded-md px-2.5 py-1 text-sm";
+export const SEGMENT = "block whitespace-nowrap rounded-md px-2.5 py-1 text-body-sm";
 export const SEGMENT_ON = "bg-surface-raised font-semibold text-ink shadow-card";
 export const SEGMENT_OFF = "text-ink-muted hover:text-ink";
 

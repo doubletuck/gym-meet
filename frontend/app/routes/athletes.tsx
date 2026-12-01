@@ -55,7 +55,7 @@ export default function Athletes() {
 
   return (
     <>
-      <h1 className="font-display text-2xl font-bold">Athletes</h1>
+      <h1 className="font-display text-title">Athletes</h1>
       <AthleteFilterBar
         text={text}
         onTextChange={setText}
@@ -65,16 +65,16 @@ export default function Athletes() {
       />
       {!searching ? (
         countries.isError ? (
-          <p className="mt-4 text-sm text-ink-subtle">The countries couldn't be loaded. Try again in a moment.</p>
+          <p className="mt-4 text-body-sm text-ink-subtle">The countries couldn't be loaded. Try again in a moment.</p>
         ) : (
           countries.data && <CountryGrid countries={countries.data} filters={filters} />
         )
       ) : search.isError ? (
-        <p className="mt-4 text-sm text-ink-subtle">The search couldn't be run. Try again in a moment.</p>
+        <p className="mt-4 text-body-sm text-ink-subtle">The search couldn't be run. Try again in a moment.</p>
       ) : search.data === undefined ? (
-        <p className="mt-4 text-sm text-ink-subtle">Searching…</p>
+        <p className="mt-4 text-body-sm text-ink-subtle">Searching…</p>
       ) : search.data.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-subtle">{noMatch(filters)}</p>
+        <p className="mt-4 text-body-sm text-ink-subtle">{noMatch(filters)}</p>
       ) : (
         <>
           {filters.noc == null && facets.length > 1 && (
@@ -82,7 +82,7 @@ export default function Athletes() {
           )}
           <AthleteList athletes={search.data} />
           {filters.noc == null && search.data.length >= SEARCH_LIMIT && (
-            <p className="mt-3 text-sm text-ink-subtle">
+            <p className="mt-3 text-body-sm text-ink-subtle">
               Showing the first {SEARCH_LIMIT}. Type more of the name, or narrow to a country.
             </p>
           )}

@@ -194,7 +194,6 @@ export function ScoreTable({
     {
       header: "D",
       label: "Difficulty",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.difficulty,
@@ -203,7 +202,6 @@ export function ScoreTable({
     {
       header: "E",
       label: "Execution",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.execution,
@@ -214,7 +212,6 @@ export function ScoreTable({
           {
             header: "Bon",
             label: "Bonus",
-            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => row.routine.bonus,
@@ -225,7 +222,6 @@ export function ScoreTable({
     {
       header: "Pen",
       label: "Penalty",
-      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.routine.penalty,
@@ -352,7 +348,6 @@ export function VaultTable({
     {
       header: "D",
       label: "Difficulty",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.difficulty, Math.max),
@@ -361,7 +356,6 @@ export function VaultTable({
     {
       header: "E",
       label: "Execution",
-      tone: "part",
       align: "right",
       wide: true,
       sortValue: (row) => best(row, (routine) => routine.execution, Math.max),
@@ -372,7 +366,6 @@ export function VaultTable({
           {
             header: "Bon",
             label: "Bonus",
-            tone: "part",
             align: "right",
             wide: true,
             sortValue: (row) => best(row, (routine) => routine.bonus, Math.max),
@@ -383,7 +376,6 @@ export function VaultTable({
     {
       header: "Pen",
       label: "Penalty",
-      tone: "penalty",
       align: "right",
       wide: true,
       // Penalties are negative, so the largest deduction comes first
@@ -410,7 +402,7 @@ export function VaultTable({
           <>
             <span className="font-semibold">{formatScore(row.total)}</span>
             {row.combinedBonus ? (
-              <span className="hidden text-xs leading-5 text-ink-subtle sm:block" title="Combined bonus">
+              <span className="hidden text-score-part text-ink-subtle sm:block" title="Combined bonus">
                 {combinedBonus(row)}
               </span>
             ) : null}
@@ -481,7 +473,7 @@ function WithParts({ score, parts }: { score: ReactNode; parts: { part: number; 
     <>
       {score}
       {shown.map(({ part, score }) => (
-        <span key={part} className="block text-xs font-normal whitespace-nowrap text-ink-subtle">
+        <span key={part} className="block text-body-sm font-normal whitespace-nowrap text-ink-subtle">
           <abbr title={`Part ${part}`} className="no-underline">
             P{part}
           </abbr>{" "}
@@ -589,7 +581,6 @@ function penaltyColumn<T extends { sjPenalty: number | null }>(rows: T[]): Colum
     {
       header: "Pen.",
       label: "Penalty",
-      tone: "penalty",
       align: "right",
       wide: true,
       sortValue: (row) => row.sjPenalty,
@@ -664,7 +655,7 @@ export function TeamTable({
           <span className="font-medium">
             <Country noc={row.noc} />
           </span>
-          {row.round != null && <span className="ml-2 text-xs text-ink-subtle">Round {row.round}</span>}
+          {row.round != null && <span className="ml-2 text-body-sm text-ink-subtle">Round {row.round}</span>}
           <PhoneLine
             spoken
             items={apparatus.map(
@@ -679,7 +670,7 @@ export function TeamTable({
             to={`/athletes/${member.athlete.id}`}
             // The team's row toggles on a tap; following the link shouldn't
             onClick={(e) => e.stopPropagation()}
-            className="hover:text-berry hover:underline"
+            className="hover:underline"
           >
             {athleteName(member.athlete)}
           </Link>
