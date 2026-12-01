@@ -75,7 +75,7 @@
           "light": "#4b5366",
           "dark": "#a8afbf"
         },
-        "usage": "Secondary text: country, dates, venue, D/E sub-scores. On every surface."
+        "usage": "Secondary text: country, dates, venue, supporting text, score breakdowns under a score. On every surface."
       },
       {
         "name": "ink-subtle",
@@ -107,7 +107,7 @@
           "light": "#be185d",
           "dark": "#f472b6"
         },
-        "usage": "The accent: links, the active nav item, selected filter chips, focus ring, best-score highlight. Text on surface/surface-raised."
+        "usage": "The accent: action links, the active nav item, selected filter chips, focus ring, best-score highlight. Text on surface/surface-raised. Content links (names, titles) stay ink."
       },
       {
         "name": "berry-strong",
@@ -203,7 +203,7 @@
           "light": "#fdf0c8",
           "dark": "#3d2e06"
         },
-        "usage": "R1\u2013R4 badge: reserve."
+        "usage": "R1–R4 badge: reserve."
       },
       {
         "name": "reserve-text",
@@ -219,7 +219,7 @@
           "light": "#b42318",
           "dark": "#ff8a80"
         },
-        "usage": "Penalty and Superior Jury deductions, shown as \u22120.300. Text on every surface."
+        "usage": "Reserved for penalty and Superior Jury deductions (−0.300). The app prints deductions in ink for now. Text on every surface."
       },
       {
         "name": "app-fx",
@@ -300,29 +300,37 @@
         "styles": [
           {
             "name": "display",
-            "fontSize": "32px",
-            "lineHeight": "38px",
+            "fontSize": "28px",
+            "lineHeight": "34px",
             "fontWeight": 800,
             "letterSpacing": "-0.02em",
             "sample": "2026 World Championships",
-            "usage": "Event and athlete page title. One per page."
+            "usage": "A hero panel's title. Not used in the app yet."
           },
           {
             "name": "title",
-            "fontSize": "24px",
-            "lineHeight": "30px",
+            "fontSize": "22px",
+            "lineHeight": "28px",
             "fontWeight": 700,
             "letterSpacing": "-0.01em",
             "sample": "Women's All-Around Final",
-            "usage": "Competition title, section titles."
+            "usage": "Page title: the page's one h1 (an event, a competition, an athlete, a list page)."
           },
           {
             "name": "heading",
-            "fontSize": "18px",
+            "fontSize": "17px",
             "lineHeight": "24px",
             "fontWeight": 700,
             "sample": "Senior Women",
-            "usage": "Card and division headings."
+            "usage": "Section heading: Schedule, a division, Best of the meet, Medals, Personal Bests, Results."
+          },
+          {
+            "name": "card-title",
+            "fontSize": "16px",
+            "lineHeight": "22px",
+            "fontWeight": 700,
+            "sample": "Worlds 2026",
+            "usage": "A card's heading: an event card, an athlete's meet card, a Best of the meet panel."
           }
         ]
       },
@@ -331,29 +339,37 @@
         "family": "sans",
         "styles": [
           {
-            "name": "eyebrow",
-            "fontSize": "12px",
-            "lineHeight": "16px",
-            "fontWeight": 600,
-            "letterSpacing": "0.08em",
-            "sample": "WORLD CUP \u00b7 CHALLENGE",
-            "usage": "Uppercase label above a title: event level, month group. ink-subtle."
-          },
-          {
             "name": "body",
-            "fontSize": "15px",
-            "lineHeight": "22px",
+            "fontSize": "14px",
+            "lineHeight": "20px",
             "fontWeight": 400,
-            "sample": "Antwerp, Belgium \u00b7 19\u201326 Oct",
-            "usage": "Default text, gymnast names (at 500)."
+            "sample": "Antwerp, Belgium · 19–26 Oct",
+            "usage": "The page default: running text, table cells, competition rows, podium lines, gymnast names (at 500)."
           },
           {
             "name": "body-sm",
-            "fontSize": "13px",
-            "lineHeight": "18px",
+            "fontSize": "12px",
+            "lineHeight": "16px",
             "fontWeight": 400,
-            "sample": "United States \u00b7 4 routines",
-            "usage": "Country lines, meta, chips, phone sub-lines."
+            "sample": "United States · 4 routines",
+            "usage": "Supporting text: dates, places, counts, country lines, hints, chips, segments."
+          },
+          {
+            "name": "eyebrow",
+            "fontSize": "11px",
+            "lineHeight": "16px",
+            "fontWeight": 600,
+            "letterSpacing": "0.08em",
+            "sample": "WORLD CUP · CHALLENGE",
+            "usage": "Label in caps, ink-subtle: event level, month group, table header rows, schedule dates, chart titles."
+          },
+          {
+            "name": "tag",
+            "fontSize": "11px",
+            "lineHeight": "16px",
+            "fontWeight": 700,
+            "sample": "Q  R1  BB",
+            "usage": "Tags and badges: ApparatusTag, qualification marks, finish tags. Chart axis numbers at 400."
           }
         ]
       },
@@ -363,28 +379,36 @@
         "styles": [
           {
             "name": "score-hero",
-            "fontSize": "36px",
-            "lineHeight": "40px",
+            "fontSize": "32px",
+            "lineHeight": "36px",
             "fontWeight": 700,
             "letterSpacing": "-0.02em",
             "sample": "57.632",
-            "usage": "The one number a page is about (an athlete's best AA, a winning total). Always tabular figures: font-variant-numeric: tabular-nums."
+            "usage": "The one number a page is about. Not used in the app yet: personal-best tiles use score-stat. tabular-nums."
+          },
+          {
+            "name": "score-stat",
+            "fontSize": "22px",
+            "lineHeight": "28px",
+            "fontWeight": 700,
+            "sample": "14.833",
+            "usage": "Personal-best tiles, the all-around included. tabular-nums."
           },
           {
             "name": "score",
-            "fontSize": "15px",
-            "lineHeight": "22px",
+            "fontSize": "14px",
+            "lineHeight": "20px",
             "fontWeight": 600,
             "sample": "14.833",
-            "usage": "Final score in a table cell. Right-aligned, tabular-nums."
+            "usage": "Final score in a table cell: the only bold number in a row. Right-aligned, tabular-nums."
           },
           {
             "name": "score-part",
-            "fontSize": "13px",
-            "lineHeight": "18px",
+            "fontSize": "12px",
+            "lineHeight": "16px",
             "fontWeight": 400,
-            "sample": "6.200  8.633",
-            "usage": "D, E, bonus and penalty cells. ink-muted, right-aligned, tabular-nums."
+            "sample": "D 6.200  E 8.633",
+            "usage": "D, E, bonus and penalty under a score: a personal-best tile, the phone line, a combined bonus. In a table column they're body. ink-muted, tabular-nums."
           }
         ]
       }

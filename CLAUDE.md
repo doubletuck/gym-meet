@@ -36,7 +36,8 @@ The frontend follows the **Gym Meet Arena** design system. Before changing any s
 - Use the semantic Tailwind tokens (`bg-surface`, `text-ink-muted`, `border-line`, `text-berry`…) defined in `frontend/app/app.css`. Don't use raw Tailwind palette colors (`gray-*`, `blue-*`) or new hex values.
 - Every token carries its own dark value, so don't add `dark:` color variants.
 - Numbers that line up or get compared use `tabular-nums` and are right-aligned. Print scores to 3 decimals, and write deductions with a true minus (−0.300).
-- `berry` is the only accent: links, the active nav item, selected chips, focus rings, the best score, the highlighted athlete row.
+- `berry` is the only accent: action links, the active nav item, selected chips, focus rings, the best score, the highlighted athlete row. Content links (athlete, event and competition names) stay in their text color and underline on hover.
+- Text takes a role's size token (`text-title`, `text-heading`, `text-card-title`, `text-body`, `text-body-sm`, `text-eyebrow`, `text-tag`, `text-score*`), never Tailwind's own sizes (`text-sm`, `text-xs` …).
 - Headings use `font-display` (Manrope). Everything else uses Inter.
 
 ## Competition results data
