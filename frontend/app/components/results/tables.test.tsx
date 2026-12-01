@@ -37,6 +37,7 @@ function routine(overrides: Partial<Routine>): Routine {
 // Yeo's 2026 Worlds qualification vault: first on the single-vault list, second for the vault final
 const yeo: ScoreRow = {
   rank: 1,
+  rankStatus: "RANKED",
   bib: "525",
   athlete: { id: 1, surname: "Yeo", givenName: "Seojeong" },
   noc: "KOR",
@@ -238,6 +239,14 @@ describe("ScoreTable", () => {
     expect(screen.getByText("Did not start")).toBeInTheDocument();
     expect(screen.getByText("–")).toBeInTheDocument();
   });
+
+  it("says why a score has no rank: over the limit per country", () => {
+    // 2026 West Asia juniors' floor: a third Lebanese gymnast, left out of the title's placings
+    const thirdCompatriot: ScoreRow = { ...yeo, rank: null, rankStatus: "NOC_LIMIT", secondRoutine: null };
+    render(<ScoreTable apparatus="FX" scores={[thirdCompatriot]} qualification={false} />);
+
+    expect(screen.getByTitle(/over the limit per country/)).toHaveTextContent("NR");
+  });
 });
 
 describe("VaultTable", () => {
@@ -433,6 +442,7 @@ describe("StandingsTable", () => {
   it("lists each part's score under the combined total", () => {
     const row: ApparatusStandingRow = {
       rank: 1,
+      rankStatus: "RANKED",
       bib: "12",
       athlete: { id: 1, surname: "Hoopes", givenName: "Patrick" },
       noc: "USA",

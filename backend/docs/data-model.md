@@ -570,7 +570,7 @@ One row per team or gymnast in a ranking. All three carry:
 | rankingId | Long, FK → `Ranking` | No | The ranking it's a line of. |
 | totalScore | Double | Yes | The published total. |
 | rank | Integer | Yes | The published placement, tie-breaks included. |
-| rankStatus | RankStatus | Yes | Why it has a rank or none. |
+| rankStatus | RankStatus | Yes | Why it has a rank or none. An apparatus result's comes from its score's optional `Rank Status` (import-file-model.md): `RANKED` with a rank, the stated reason without one (`NOC_LIMIT`: a third compatriot left out of a final ranking, 2026 West Asia Championships), otherwise null. |
 | qualificationResult | QualificationResult | Yes | Q/R/NR, on a `QUALIFYING` ranking only. The two-per-country rule shows up as `NR`, never as a changed rank. |
 
 **`TeamResult`** adds `teamId` (FK → `Team`) and `sjPenalty` (a penalty on the team

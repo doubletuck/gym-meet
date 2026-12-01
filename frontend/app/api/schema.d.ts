@@ -317,6 +317,8 @@ export interface components {
     ScoreRow: {
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string|null} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
       bib: string | null;
       athlete: components["schemas"]["AthleteRef"];
       noc: string;
@@ -571,6 +573,8 @@ export interface components {
     ApparatusStandingRow: {
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string|null} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
       bib: string | null;
       athlete: components["schemas"]["AthleteRef"];
       noc: string;
@@ -652,6 +656,8 @@ export interface components {
       apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string|null} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
       routine: components["schemas"]["Routine"];
       secondRoutine: components["schemas"]["Routine"] | null;
       /** Format: double */
@@ -668,6 +674,8 @@ export interface components {
       apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
       /** Format: int32 */
       rank: number | null;
+      /** @enum {string|null} */
+      rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
       /** Format: double */
       total: number | null;
     };

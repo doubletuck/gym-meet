@@ -387,7 +387,7 @@ type Line = {
   score: ReactNode;
   rank?: number | null;
   /** Why there's no rank, where the results say */
-  rankStatus?: RankStatus;
+  rankStatus?: RankStatus | null;
   /** Whether the rank is a medal placing: the result the final awards medals for */
   medal?: boolean;
   qualification?: QualificationResult | null;
@@ -424,6 +424,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
             bonus: routine.bonus,
             score: <RoutineScore routine={routine} />,
             rank: score.rank,
+            rankStatus: score.rankStatus,
             medal: apparatusFinal,
             qualification: score.qualification,
           },
@@ -440,6 +441,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
       score: <RoutineScore routine={vaultRoutine} />,
       // The first vault's own ranking, which counts for team and all-around
       rank: number === 1 && championshipQualification ? score.rank : null,
+      rankStatus: number === 1 && championshipQualification ? score.rankStatus : null,
     });
     return {
       apparatus,
@@ -452,6 +454,8 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           bonus: score.combinedBonus,
           score: formatScore(score.total),
           rank: championshipQualification ? score.qualificationRank : score.rank,
+          // The qualifying rank has no status: its qualification mark says who went through
+          rankStatus: championshipQualification ? null : score.rankStatus,
           medal: apparatusFinal,
           qualification: score.qualification,
         },
@@ -471,6 +475,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           to: to(`combined-${standing.apparatus}`),
           score: formatScore(standing.total),
           rank: standing.rank,
+          rankStatus: standing.rankStatus,
           // A national championship's apparatus titles are decided on the combined results
           medal: competition.purposes.apparatus === "FINAL",
         },

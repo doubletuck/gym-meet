@@ -209,6 +209,9 @@ decisions that come up while parsing.
   results table and start list one numbering, the Entry List by NOC another). The results' bibs are
   written, each entry matched to the one bib the results print its name and NOC with (agreed with
   the user); the entry list's numbers aren't kept.
+- **A book with no bibs and no entry list** (2026 West Asia Championships, §5.25): bibs are
+  assigned in book order, MAG 101…, WAG 201…, in all-around ranking order (agreed with the user),
+  and each name is matched across tables by its printed name and federation.
 - **Entry list annotations** go in PARTICIPANTS' `Entry Status`: a
   `(reserve)` suffix on the name is dropped and the entry is `RESERVE`; an
   entry struck through on the list is `WITHDRAWN` (Senior Pan Americans WAG
@@ -289,6 +292,9 @@ decisions that come up while parsing.
   higher vault), but its finals share the rank on any equal total: MAG vault 3rd (MARSON and CERNA,
   12.934, vaults differing; its Tie Output page prints them so), high bar 6th (MIRANDA 3.100 + 8.100,
   RODRIGUES 3.000 + 8.100 + 0.1).
+  The West Asia Championships book (§5.25) prints tied totals with different ranks and a note under
+  the table giving the E scores that broke the tie (WAG juniors beam: ISMAIL 3rd, E 6.43, over GEHA,
+  E 5.13, both 8.63); those E scores are written, D blank.
   Where a better source publishes the tie-break the book leaves out
   (sporttech.io's export ranks equal totals by E score, while the Junior Pan
   Americans book prints them tied), take that rank and log it as a
@@ -297,6 +303,15 @@ decisions that come up while parsing.
 - Leave `Rank` blank where the source publishes none (a DNS row, US Day 2,
   a Team Final with no per-apparatus ranks).
 - The two-per-country rule never changes a rank; it shows as `NR`.
+- **A book that ranks everyone where the rules place two per country** (2026 West Asia Championships,
+  §5.25: one competition deciding every title, the book ranking all its athletes): the titles are
+  ranked with the limit, agreed with the user, on the event directives' "Maximum of 2 gymnasts per
+  federation may qualify to each apparatus final", FIG Technical Regulations 2026 Section 2 Art. 5.3.3
+  (all-around and apparatus finals, max. two per NF; the directives adopt the TR) and FIG's own
+  results, whose podiums skip the third compatriot. Applied all the way down
+  (`common.noc_limited_ranks`): a third compatriot unranked with Rank Status `NOC_LIMIT` (the `SCORES`
+  files' optional `Rank Status` on apparatus), the others ranked on; every change a `RANK` correction
+  citing those sources. The parser checks the ranks against the rule and the podiums against FIG's.
 
 - **Rank Status: why a ranking row has no rank** (`RANKING-*` only; import-file-model.md).
   `out.ranking` sets it by rule, in order: an hors concours entry (`HORS_CONCOURS`; a team all of
@@ -360,6 +375,14 @@ decisions that come up while parsing.
   MAKOVICKOVA: `0.3` printed unsigned under `SJ Pen.` between vault 1's score
   and the vault score, which is the average + 0.2 − 0.3; neither vault's own
   score includes it) goes in `Combined SJ Penalty`, written negative (§6).
+- **A wrong-attire deduction taken on every result** (2026 West Asia Championships, §5.25: a `*` on
+  the name and a note, "Wrong attire deduction 0.3 taken"): it is in each printed apparatus score,
+  off the two-vault average (each vault prints without it), and taken once off the all-around
+  total, which is the sum of the scores before it, less 0.3 (WAG juniors GEHA: 37.53, her printed
+  scores 36.93). Written as `SJ Penalty` `-0.3` on each non-vault score, `Combined SJ Penalty`
+  `-0.3` on vault and `SJ Penalty` `-0.3` on the all-around ranking (agreed with the user). The
+  importer checks an all-around total against the routine scores plus that one penalty, so it
+  warns for these athletes (GEHA: 36.63 against 37.53); the warning is expected.
 - **A score never goes below zero.** Where D + E + bonus − penalty is negative,
   the printed total is `0.000` and the components are kept as printed (African
   Championships MAG pommel horse MGBAKOBO: 1.000 + 4.300 − 6.000; WAG bars
@@ -383,7 +406,9 @@ decisions that come up while parsing.
   timestamps (tightly clustered within one of the known days) decide it
   (Europeans MAG SR finals: FX/PH/SR one day, VT/PB/HB the next).
 - **No schedule at all** (Cottbus): infer from print timestamps, say so in the
-  parser, and confirm with the user.
+  parser, and confirm with the user. With no timestamps either (West Asia Championships), the FIG
+  directives' provisional schedule (an asset on the FIG event page) gives the date, confirmed with
+  the user.
 
 ### 4.5 Vault
 
@@ -570,6 +595,9 @@ finals line judges lent by the women's panel print `WAG` as their federation
   `ZIM` on the entries by NOC page; written `ZIM`. Their junior book prints DR Congo as `RDC` (the
   French abbreviation, neither IOC nor ISO); written `COD`, agreed with the user. The Asian Games credit two Singaporean judges to
   `SIN` on the WAG qualification and team final sheets and to `SGP` on the finals sheets; written `SGP`.
+- **Codes that are neither IOC nor ISO**: the West Asia Championships print Lebanon as `LEB` and
+  Palestine as `PAL` (federations as `LGF (LEB)`, `PGF (PAL)`); written `LBN` and `PLE`, the codes
+  FIG's licences use, as `NOC` corrections.
 - The US Championships prints no NOC; participants are written as `USA`.
 - **Commonwealth Games Associations** are written as printed (agreed with the user): at the
   Commonwealth Games England, Scotland, Wales, Northern Ireland, the Isle of Man and Jersey compete
@@ -611,6 +639,7 @@ meet records it.
 | Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals) |
 | One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships |
 | Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
+| One competition deciding the all-around and apparatus titles, no team title | `NONE`, `C1`, `C1` | `C1` (vault in the two-attempt shape, its `Rank` the two-vault result's: it decides the vault title); `RANKING-FINAL-AA` of `C1`, and the scores' own ranks for the apparatus titles, each two per federation (§4.2) | West Asia Championships juniors |
 | Apparatus competition | `NONE`, `NONE`, `FINAL` | `C1` and `C3` per apparatus | Apparatus World Cups, World Challenge Cups |
 | Team and all-around finals, no apparatus finals | `FINAL`, `FINAL`, `NONE` | `C1` (one vault), `C4`, `C2` | Youth Olympic Games MAG and WAG |
 | Mixed team (`MIX`) | `FINAL`, `NONE`, `NONE` | No `C1` of its own: its `RANKING-QUAL-TEAM` rows of `C1` rank the men's and women's Competition I. `C4` in elimination rounds (`Round` 1, 2, 3, scores reset each round): rounds 1 and 2 `QUALIFYING`, the last `FINAL` (`out.ranking(..., last_round=3)`) | Youth Olympic Games (§5.23) |
@@ -2153,6 +2182,51 @@ vault, ESTRADA PEREZ after bars): written unranked, blank total (`INCOMPLETE`).
   `12.934`; the 0.0005 allowance of §5.22). WAG BOSSIO's vault 2 prints `0.000 0.000 0.0 0.000`
   (result 5.713): `INVALID_VAULT`.
 
+### 5.25 Organizer media book, typed text (West Asia Championships)
+
+The West Asia Gymnastics Union's media book from Amman (`18693-ResultsbookMedia.pdf`, 12 pages, every
+page with text, bilingual English/Arabic header): per discipline a six-page all-around report then a
+six-page apparatus report, each a run of small tables headed `<Group> • <APPARATUS>` (`FIG VAULT`,
+`BARS`, `BEAM`, `FLOOR`, `POMMEL HORSE`, `RINGS`, `PARALLEL BARS`, `HIGH BARS`, `ALL-AROUND`, `ALL-AROUND
+TEAM`), with an `Age Group:` line under each heading. Parser:
+[`parse_2026_west_asia_championships.py`](../tools/results-parsing/parse_2026_west_asia_championships.py).
+
+**What it prints**: rank, `Given Surname` in mixed case, the federation with the NOC in brackets
+(`JGF (JOR)`), and a total to two decimals; vault adds both vaults and their average to three
+(`FIG Vault`). No entry list, bibs, licences, birth years, D or E (except in a tie note), judges or
+schedule. Bibs are assigned (§4.1); licences come from FIG's list (§3 item 9), eight of eleven
+spelled without the book's hyphen (`ELOMAR` for El-Omar, `AL HARIRI`, `ALSQOUR`, `ALAMAD`), as
+`LICENCE` corrections. Names are split at the last word (every junior has two).
+
+**Structure** (§4.9). Each all-around total is the sum of the apparatus scores printed, so the
+apparatus results rank the all-around's routines: one competition, `C1`, deciding the all-around
+and apparatus titles (format `NONE`, `C1`, `C1`); dated 6 November from the FIG directives'
+provisional schedule (§4.4). The junior all-around counts vault 1, the vault title the average.
+Partial all-arounders are ranked as printed (WAG ISMAIL, beam and floor, 4th; MAG AL-AMAD, floor
+only, 7th).
+
+**Two per federation.** The book ranks every athlete; the titles are ranked two per federation
+(§4.2). FIG's results (`/api/sportevents/18693/results/?ageCategory=&category=`, behind the event's
+results page: the top three per title, totals only) give the podiums so: five of seven MAG junior
+titles differ from the book's top three (all-around bronze AL-SQOUR, not AL-HARIRI; floor AL-HARIRI;
+vault EL-OMAR; rings and high bar, three Lebanese each, no bronze). MAG juniors were two countries,
+so at most four are ranked per title; WAG juniors are unchanged (no country had three). 30 `RANK`
+corrections.
+
+**Groups below junior.** WAG Youth 12 and Youth 13 (each ranked on its own, with an `ALL-AROUND
+TEAM` ranking over both: best three per apparatus, the better vault, and no attire deduction), and
+MAG Pre-Junior 12, 13 and 14 (ranked by age, one to two athletes each) aren't written: the model has
+no age categories for them (§6 item 13). The youth all-around counts the better vault. The parser
+fails on any group it doesn't know.
+
+**Gotchas**
+
+- The wrong-attire deduction is taken differently per ranking (§4.3); the note under each table
+  names the starred athletes, and the parser checks the two agree, table by table.
+- Tie notes give the E scores that broke a tie (§4.2).
+- MAG pre-junior AL-HAFNAWI's vault 2 prints `0.00`, his result 5.015 (half): an invalid vault, if
+  the pre-juniors are ever written.
+
 ## 6. Open items
 
 1. **Invalid vault appearance.** FIG books print a plain `0.000` with D and E
@@ -2208,3 +2282,9 @@ vault, ESTRADA PEREZ after bars): written unranked, blank total (`INCOMPLETE`).
    Sebastian (VEN, 77) is on the qualification vault start list and in no vault report (the book has
    no first-vault list for MAG, and he is in neither the team nor the all-around report). No row is
    written. The FIG results system may have his vault (or a DNS).
+13. **Age groups below junior.** The 2026 West Asia Championships (§5.25) rank WAG Youth 12 and
+   Youth 13, with a youth team ranking over both, and MAG Pre-Junior 12, 13 and 14; only the juniors
+   are written. `AgeCategory` has no youth or pre-junior values, and youth groupings vary by meet
+   (single ages, 11–12, 13–14, …), so they need a model of their own (age categories with age groups
+   inside them, or meet-defined groups) before these results can be imported. The book is in the
+   event folder; the parser fails on any group it doesn't know, so it needs extending then.

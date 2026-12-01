@@ -80,6 +80,7 @@ class EventImporterTest {
     private static final String ASIAN_WAG = "asian/2026-ASIAN-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
     private static final String OCEANIA_MAG = "oceania/2026-OCEANIA-CHAMPIONSHIPS-MAG-SR-IMPORT.json";
     private static final String OCEANIA_WAG = "oceania/2026-OCEANIA-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
+    private static final String WEST_ASIA_MAG = "westasia/2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-IMPORT.json";
 
     @Autowired
     private EventImporter eventImporter;
@@ -770,6 +771,34 @@ class EventImporterTest {
     }
 
     @Test
+    void testImport_RankStatusOnAScore_LeavesItUnrankedForThatReason() {
+        // As at the 2026 West Asia Championships: Competition I decides the apparatus titles, two per country,
+        // and the book ranks everyone, so a third compatriot's score states why it has no rank
+        ImportReport report = importFixture(WEST_ASIA_MAG);
+
+        assertEquals(List.of(), report.getWarnings());
+        ApparatusResult alSqour = apparatusResult("Al-Sqour", Apparatus.FX);
+        assertNull(alSqour.getRank());
+        assertEquals(RankStatus.NOC_LIMIT, alSqour.getRankStatus());
+        assertEquals(RankingPurpose.FINAL, alSqour.getRanking().getPurpose());
+        ApparatusResult alHariri = apparatusResult("Al-Hariri", Apparatus.FX);
+        assertEquals(3, alHariri.getRank());
+        assertEquals(RankStatus.RANKED, alHariri.getRankStatus());
+        assertEquals(RankStatus.NOC_LIMIT, allAround("Al-Hariri", RankingPurpose.FINAL).getRankStatus());
+        assertEquals(3, allAround("Al-Sqour", RankingPurpose.FINAL).getRank());
+    }
+
+    @Test
+    void testImport_RankStatusOnARankedScore_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
+        Files.writeString(floor, Files.readString(floor).replace(",FX,3,,103,", ",FX,3,NOC_LIMIT,103,"));
+
+        ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(manifest, false));
+        assertTrue(e.getMessage().contains("Rank Status NOC_LIMIT is given with rank 3"), e.getMessage());
+    }
+
+    @Test
     void testImport_FinalsRankingTheQualificationsRoutines_TotalsCheckedAgainstThem(@TempDir Path dir)
             throws IOException {
         Path manifest = copyFixture(ASIAN_WAG, dir);
@@ -1024,6 +1053,13 @@ class EventImporterTest {
                 .filter(result -> result.getParticipant().getAthlete().getSurname().equals(surname)
                         && result.getRanking().getPurpose() == purpose)
                 .findFirst().orElseThrow(() -> new AssertionError("no " + purpose + " result for " + surname));
+    }
+
+    private ApparatusResult apparatusResult(String surname, Apparatus apparatus) {
+        return apparatusResultRepository.findAll().stream()
+                .filter(result -> result.getParticipant().getAthlete().getSurname().equals(surname)
+                        && result.getRanking().getApparatus() == apparatus)
+                .findFirst().orElseThrow(() -> new AssertionError("no " + apparatus + " result for " + surname));
     }
 
     private Score score(String surname, String givenName, CompetitionType type, Apparatus apparatus) {

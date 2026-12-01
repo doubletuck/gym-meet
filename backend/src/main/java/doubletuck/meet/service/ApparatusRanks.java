@@ -5,6 +5,7 @@ import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.Ranking;
+import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.domain.Score;
@@ -47,6 +48,20 @@ public final class ApparatusRanks {
      * Americans), a vault score has no placing of its own.
      */
     public Integer rank(Score score) {
+        ApparatusResult result = placing(score);
+        return result == null ? null : result.getRank();
+    }
+
+    /**
+     * Why the score's {@link #rank} is there or missing, from the same ranking; null where the source
+     * doesn't say. The qualifying rank has none: two per country leaves it, marking the qualification NR.
+     */
+    public RankStatus rankStatus(Score score) {
+        ApparatusResult result = placing(score);
+        return result == null ? null : result.getRankStatus();
+    }
+
+    private ApparatusResult placing(Score score) {
         ApparatusResult result = result(score, RankingPurpose.FINAL);
         if (result == null) {
             result = result(score, RankingPurpose.INFORMATIONAL);
@@ -54,7 +69,7 @@ public final class ApparatusRanks {
         if (result == null && score.getApparatus() != Apparatus.VT) {
             result = result(score, RankingPurpose.QUALIFYING);
         }
-        return result == null ? null : result.getRank();
+        return result;
     }
 
     public Integer qualificationRank(Score score) {

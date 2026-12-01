@@ -174,7 +174,7 @@ export function ScoreTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} />,
+      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
     },
     {
       header: "Gymnast",
@@ -309,7 +309,7 @@ export function VaultTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} />,
+      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
     },
     {
       header: "Gymnast",
@@ -742,7 +742,7 @@ export function StandingsTable({
     <ExpandableTable
       caption={`${APPARATUS_LABELS[apparatus]} combined standings`}
       columns={[
-        { header: "#", label: "Rank", cell: (row) => <Rank rank={row.rank} /> },
+        { header: "#", label: "Rank", cell: (row) => <Rank rank={row.rank} status={row.rankStatus} /> },
         { header: "Gymnast", cell: (row) => <Gymnast athlete={row.athlete} noc={row.noc} club={row.club} /> },
         {
           header: "Total",

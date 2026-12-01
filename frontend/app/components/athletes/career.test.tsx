@@ -201,6 +201,7 @@ describe("CareerResults", () => {
     return {
       apparatus,
       rank: null,
+      rankStatus: null,
       routine: routine(5.4, 8.5, 13.9),
       secondRoutine: null,
       combinedBonus: null,
@@ -481,7 +482,7 @@ describe("CareerResults", () => {
                 allAround: { rank: 5, rankStatus: "RANKED", total: 163.896, qualification: null, purpose: "FINAL" },
                 team: null,
                 scores: [],
-                apparatusStandings: [{ apparatus: "VT", rank: 12, total: 26.35 }],
+                apparatusStandings: [{ apparatus: "VT", rank: 12, rankStatus: "RANKED", total: 26.35 }],
               },
             ],
             {
@@ -514,7 +515,10 @@ describe("CareerResults", () => {
               }),
               allAround: { rank: null, rankStatus: "NOC_LIMIT", total: 52.1, qualification: null, purpose: "FINAL" },
               team: { noc: "ALG", rank: 2, rankStatus: "RANKED", total: 150.2, qualification: null, purpose: "FINAL" },
-              scores: [score("UB", { rank: 1, qualification: "Q" })],
+              scores: [
+                score("UB", { rank: 1, rankStatus: "RANKED", qualification: "Q" }),
+                score("BB", { rankStatus: "NOC_LIMIT" }),
+              ],
               apparatusStandings: [],
             },
           ]),
@@ -529,6 +533,7 @@ describe("CareerResults", () => {
     // First on bars qualifies for the final, which awards the medal
     expect(within(row(/Uneven Bars/)).queryByTitle(/medal/)).not.toBeInTheDocument();
     expect(within(row(/^All-Around/)).getByTitle(/over the limit per country/)).toHaveTextContent("NR");
+    expect(within(row(/Balance Beam/)).getByTitle(/over the limit per country/)).toHaveTextContent("NR");
   });
 
   it("shows the mixed team a member counted for, with its medal, though they competed in no final round", () => {

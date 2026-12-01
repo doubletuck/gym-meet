@@ -228,6 +228,25 @@ class CompetitionControllerTest {
     }
 
     @Test
+    void testFindResults_ApparatusRankedTwoPerCountry_ThirdCompatriotHasRankStatus() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WEST_ASIA_MAG);
+        Long competition = id(Discipline.MAG, CompetitionType.C1, null, null);
+
+        mockMvc.perform(get("/api/competitions/{id}/results", competition))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rank")
+                        .value(3))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rankStatus")
+                        .value("RANKED"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].rank")
+                        .value(contains(nullValue())))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].rankStatus")
+                        .value("NOC_LIMIT"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].scores[?(@.athlete.surname == 'Al-Sqour')].rankStatus")
+                        .value("NOC_LIMIT"));
+    }
+
+    @Test
     void testFindResults_Unknown_NotFound() throws Exception {
         mockMvc.perform(get("/api/competitions/{id}/results", -1)).andExpect(status().isNotFound());
     }

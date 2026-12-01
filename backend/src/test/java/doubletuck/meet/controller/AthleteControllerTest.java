@@ -183,6 +183,21 @@ class AthleteControllerTest {
     }
 
     @Test
+    void testFindAthlete_ApparatusUnrankedOverTheLimitPerCountry_HasRankStatus() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WEST_ASIA_MAG);
+
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Al-Sqour")))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rank")
+                        .value(contains(nullValue())))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rankStatus")
+                        .value("NOC_LIMIT"));
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Al-Hariri")))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rank").value(3))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rankStatus")
+                        .value("RANKED"));
+    }
+
+    @Test
     void testFindAthlete_TeamResultInEachCompetitionThatRanksTeams() throws Exception {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_MAG);
 

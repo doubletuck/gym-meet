@@ -97,7 +97,8 @@ class ScoreImporter {
             }
             score = scoreRepository.save(score);
             context.getScores().add(score);
-            context.getScorePlacings().add(new ImportContext.ScorePlacing(score, row.integer("Rank"),
+            Integer rank = row.integer("Rank");
+            context.getScorePlacings().add(new ImportContext.ScorePlacing(score, rank, rankStatus(row, rank),
                     row.integer("Qualification Rank"), row.code("Qualification", QualificationResult::find),
                     row.location()));
             // Optional: where the file states each score's team role, it isn't worked out from the totals
@@ -157,18 +158,20 @@ class ScoreImporter {
             }
             if (qualifiesForFinals && apparatus == Apparatus.VT) {
                 rank(context, group, competition, apparatus, purpose, placing -> true,
-                        ImportContext.ScorePlacing::rank, placing -> null,
+                        ImportContext.ScorePlacing::rank, ImportContext.ScorePlacing::rankStatus, placing -> null,
                         placing -> placing.score().getRoutine().getScore());
                 rank(context, group, competition, apparatus, RankingPurpose.QUALIFYING,
                         placing -> placing.qualificationRank() != null || placing.qualification() != null
                                 || placing.score().getSecondRoutine() != null,
-                        ImportContext.ScorePlacing::qualificationRank, ImportContext.ScorePlacing::qualification,
+                        ImportContext.ScorePlacing::qualificationRank, placing -> null,
+                        ImportContext.ScorePlacing::qualification,
                         placing -> placing.score().getTotalScore());
             } else {
                 rank(context, group, competition, apparatus, purpose, placing -> true,
                         placing -> purpose == RankingPurpose.QUALIFYING && placing.qualificationRank() != null
                                 ? placing.qualificationRank() : placing.rank(),
-                        ImportContext.ScorePlacing::qualification, placing -> placing.score().getTotalScore());
+                        ImportContext.ScorePlacing::rankStatus, ImportContext.ScorePlacing::qualification,
+                        placing -> placing.score().getTotalScore());
             }
         }
     }
@@ -197,6 +200,7 @@ class ScoreImporter {
     private void rank(ImportContext context, List<ImportContext.ScorePlacing> group, Competition competition,
             Apparatus apparatus, RankingPurpose purpose, Predicate<ImportContext.ScorePlacing> member,
             Function<ImportContext.ScorePlacing, Integer> rank,
+            Function<ImportContext.ScorePlacing, RankStatus> rankStatus,
             Function<ImportContext.ScorePlacing, QualificationResult> qualification,
             Function<ImportContext.ScorePlacing, Double> total) {
         List<ImportContext.ScorePlacing> members = group.stream().filter(member).toList();
@@ -210,10 +214,23 @@ class ScoreImporter {
             result.setParticipant(placing.score().getParticipant());
             result.setTotalScore(total.apply(placing));
             result.setRank(rank.apply(placing));
-            result.setRankStatus(result.getRank() != null ? RankStatus.RANKED : null);
+            result.setRankStatus(result.getRank() != null ? RankStatus.RANKED
+                    : rankStatus.apply(placing));
             result.setQualificationResult(purpose == RankingPurpose.QUALIFYING ? qualification.apply(placing) : null);
             apparatusResultRepository.save(result);
         }
+    }
+
+    /**
+     * The optional {@code Rank Status}: why a score's {@code Rank} is blank (a third compatriot left out of a
+     * final ranking the book prints in full, {@code NOC_LIMIT}). Blank, or {@code RANKED}, where it is ranked.
+     */
+    private static RankStatus rankStatus(CsvRow row, Integer rank) {
+        RankStatus status = row.code("Rank Status", RankStatus::find);
+        if (rank != null && status != null && status != RankStatus.RANKED) {
+            throw row.error("Rank Status " + status + " is given with rank " + rank);
+        }
+        return rank != null || status == RankStatus.RANKED ? null : status;
     }
 
     private Routine routine(CsvRow row, String attempt) {

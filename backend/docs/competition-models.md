@@ -54,6 +54,7 @@ titles that aren't held.
 | South American Youth Games | MAG JR, WAG JR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
 | US Championships | MAG JR16, JR17, SR; WAG JR, SR | — | Final (two days combined) | Final (two days combined) | G |
+| West Asia Championships | MAG JR, WAG JR | — | Final | Final | I |
 | Apparatus World Cups (Antalya, Baku, Cairo, Cottbus, Osijek) | MAG SR, WAG SR | — | — | Qual | H |
 | World Challenge Cups (Koper, Paris, Szombathely, Tashkent, Varna) | MAG SR, WAG SR | — | — | Qual | H |
 
@@ -69,6 +70,8 @@ Models:
 - **G.** The all-around is competed twice, on two days. The all-around and apparatus titles go
   to the combined totals. There is no team title.
 - **H.** Apparatus titles only.
+- **I.** One session decides the all-around and apparatus titles. There is no team title (for these
+  age categories) and nothing follows it.
 
 ## 3. How each is stored today
 
@@ -400,6 +403,7 @@ holds each gymnast's place in the all-around ranking. "One extra row per score" 
 | F | Oceania | C1 | C1: team `FINAL`, AA `FINAL` |
 | G | US | C1 part 1, C1 part 2, C1 | C1 parts: AA per day, `INFORMATIONAL`. C1 whole: AA `FINAL`, apparatus `FINAL` (combined) |
 | H | World Cups | C1, C3×n | none beyond the scores' own ranks |
+| I | West Asia | C1 | C1: AA `FINAL`, apparatus `FINAL` (the scores' own ranks), each two per country: the third compatriot `NOC_LIMIT` |
 
 ### 7.5 Files
 

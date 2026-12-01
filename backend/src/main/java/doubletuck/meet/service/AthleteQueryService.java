@@ -273,7 +273,7 @@ public class AthleteQueryService {
                                 .sorted(Comparator.comparingInt(result -> order.indexOf(
                                         result.getRanking().getApparatus())))
                                 .map(result -> new ApparatusStanding(result.getRanking().getApparatus(),
-                                        result.getRank(), result.getTotalScore()))
+                                        result.getRank(), result.getRankStatus(), result.getTotalScore()))
                                 .toList()));
 
                 for (Score score : competitionScores) {
@@ -332,7 +332,7 @@ public class AthleteQueryService {
     }
 
     private static ApparatusScore apparatusScore(Score score, ApparatusRanks ranks) {
-        return new ApparatusScore(score.getApparatus(), ranks.rank(score),
+        return new ApparatusScore(score.getApparatus(), ranks.rank(score), ranks.rankStatus(score),
                 CompetitionResultsService.routine(score.getRoutine()),
                 CompetitionResultsService.routine(score.getSecondRoutine()), score.getCombinedBonus(),
                 score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score));

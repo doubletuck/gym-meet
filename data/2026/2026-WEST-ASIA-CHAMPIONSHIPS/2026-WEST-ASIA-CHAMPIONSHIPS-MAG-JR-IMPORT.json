@@ -1,0 +1,35 @@
+{
+    "event" : {
+        "slug" : "2026-west-asia-championships-mag-jr",
+        "title" : "West Asian Artistic Gymnastics Championship 2026",
+        "shortName" : "West Asia Champs 2026",
+        "disciplines" : "MAG",
+        "ageCategory" : "JR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-11-06",
+        "endDate" : "2026-11-07",
+        "city" : "Amman",
+        "country" : "JOR",
+        "figEventNumber" : "18693",
+        "venue" : "Prince Rashed Hall",
+        "apparatusSuppliers" : "Spieth, Taishan Sports Equipment",
+        "teamFormat" : "NONE",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "C1"
+    },
+    "participants" : [
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-PARTICIPANTS.csv"
+    ],
+    "judges" : [],
+    "scores" : [
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv",
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-HB.csv",
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-PB.csv",
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-PH.csv",
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-SR.csv",
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-VT.csv"
+    ],
+    "rankings" : [
+        "2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-RANKING-FINAL-AA.csv"
+    ]
+}

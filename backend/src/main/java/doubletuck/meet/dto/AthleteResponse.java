@@ -107,6 +107,7 @@ public record AthleteResponse(
     public record ApparatusScore(
             Apparatus apparatus,
             @Nullable Integer rank,
+            @Nullable RankStatus rankStatus,
             Routine routine,
             @Nullable Routine secondRoutine,
             @Nullable Double combinedBonus,
@@ -115,6 +116,7 @@ public record AthleteResponse(
             @Nullable QualificationResult qualification) {
     }
 
-    public record ApparatusStanding(Apparatus apparatus, @Nullable Integer rank, @Nullable Double total) {
+    public record ApparatusStanding(Apparatus apparatus, @Nullable Integer rank, @Nullable RankStatus rankStatus,
+            @Nullable Double total) {
     }
 }

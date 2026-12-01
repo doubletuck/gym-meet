@@ -90,15 +90,35 @@ def mixed_judges_header():
     header = with_round(JUDGES)
     return header[:header.index('Apparatus')] + ['Panel'] + header[header.index('Apparatus'):]
 
-def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False):
+def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False, rank_status=False):
     """SCORES-* header: single-routine or two-attempt vault shape, with or without qualification columns.
     The vault shape's optional `Combined SJ Penalty` follows `Combined Bonus`; the optional `Team Role`
-    comes last; `rounds` adds `Round`."""
+    comes last; `rounds` adds `Round`; `rank_status` adds `Rank Status` after `Rank` (why a score's rank
+    is blank: a third compatriot left out of a final ranking the book prints in full)."""
     cols = VAULT if vault else ROUTINE
     if vault and combined_sj_penalty:
         cols = VAULT[:-1] + ['Combined SJ Penalty', 'Total']
-    header = SCORE_META + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else [])
+    meta = SCORE_META
+    if rank_status:
+        meta = meta[:meta.index('Rank') + 1] + ['Rank Status'] + meta[meta.index('Rank') + 1:]
+    header = meta + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else [])
     return with_round(header) if rounds else header
+
+
+def noc_limited_ranks(rows, limit=2):
+    """The ranks a final ranking gives when at most `limit` athletes per country are placed, from the
+    printed order of a book that ranks everyone: {bib: rank, or '' for an athlete left out}. Ranks run on
+    among those placed; a printed tie stays a tie."""
+    ordered = sorted((r for r in rows if r['Rank']), key=lambda r: int(r['Rank']))
+    placed, per_noc, ranks = [], collections.Counter(), {}
+    for r in ordered:
+        per_noc[r['NOC Code']] += 1
+        if per_noc[r['NOC Code']] > limit:
+            ranks[r['Bib']] = ''
+            continue
+        placed.append(r)
+        ranks[r['Bib']] = str(1 + sum(1 for p in placed if int(p['Rank']) < int(r['Rank'])))
+    return ranks
 
 # ---------------------------------------------------------------- corrections
 CORRECTIONS = ['File', 'Key', 'Field', 'Printed', 'Corrected', 'Category', 'Source', 'Note']

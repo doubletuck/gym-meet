@@ -67,7 +67,7 @@ The competition's `purposes` say which it is.
 | apparatus | List | `{discipline, apparatus, scores}` for each apparatus with scores, in Olympic order (MAG: FX, PH, SR, VT, PB, HB; WAG: VT, UB, BB, FX; a mixed competition: the men's, then the women's, since both have floor); `discipline` is the gymnasts'; `scores` is a list of [ScoreRow](#scorerow-object) ranked as published, unranked rows (e.g. did not start) last |
 | allAround | List | [AllAroundRow](#allaroundrow-object) objects ranked as published |
 | teams | List | [TeamRow](#teamrow-object) objects ranked as published |
-| apparatusStandings | List | `{apparatus, rows}`: a split competition's combined standings on each apparatus; each row is `{rank, bib, athlete, noc, club, total, parts}`, with `rank`, `bib`, `club` and `total` nullable, and `parts` the athlete's result on the apparatus in each part as `{part, score}` (for two vaults, their combination) |
+| apparatusStandings | List | `{apparatus, rows}`: a split competition's combined standings on each apparatus; each row is `{rank, rankStatus, bib, athlete, noc, club, total, parts}`, with `rank`, `rankStatus` (as on [ScoreRow](#scorerow-object)), `bib`, `club` and `total` nullable, and `parts` the athlete's result on the apparatus in each part as `{part, score}` (for two vaults, their combination) |
 
 ### CompetitionSummaryResponse Object
 
@@ -107,6 +107,7 @@ One athlete's result on one apparatus.
 | Field | Type | Description |
 |-------|------|-------------|
 | rank | Integer, nullable | Placement as published. In a championship qualification, vault is ranked on the first vault |
+| rankStatus | String, nullable | Why `rank` is there or missing, from the same ranking, as on [AllAroundRow](#allaroundrow-object) (`NOC_LIMIT`: a third compatriot left out of a title decided two per country, 2026 West Asia Championships); `null` where the results don't say. `qualificationRank` has none: the limit per country leaves it, marking `qualification` `NR` |
 | bib | String, nullable | Bib number |
 | athlete | Object | `{id, surname, givenName}`; names in written form ("Blakely", "McDonald") |
 | noc | String | The country the athlete competed for (IOC code) |

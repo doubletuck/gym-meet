@@ -21,6 +21,7 @@ final class ApiTestFixtures {
     static final String YOG_MAG = "yog/2026-YOUTH-OLYMPIC-GAMES-MAG-JR-IMPORT.json";
     static final String YOG_WAG = "yog/2026-YOUTH-OLYMPIC-GAMES-WAG-JR-IMPORT.json";
     static final String YOG_MIX = "yog/2026-YOUTH-OLYMPIC-GAMES-MIX-JR-IMPORT.json";
+    static final String WEST_ASIA_MAG = "westasia/2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-IMPORT.json";
 
     private ApiTestFixtures() {
     }

@@ -51,6 +51,8 @@ public record CompetitionResultsResponse(
      *
      * @param rank               placement on the apparatus as published; for vault in
      *                           qualification, on the first vault
+     * @param rankStatus         why the rank is there or missing (NOC_LIMIT: over the limit per
+     *                           country); null where the source doesn't say
      * @param club               the club the athlete entered for, where the entry list names one
      *                           (national meets)
      * @param secondRoutine      vault's second attempt, or null when only one was expected
@@ -62,6 +64,7 @@ public record CompetitionResultsResponse(
      */
     public record ScoreRow(
             @Nullable Integer rank,
+            @Nullable RankStatus rankStatus,
             @Nullable String bib,
             AthleteRef athlete,
             String noc,
@@ -154,11 +157,12 @@ public record CompetitionResultsResponse(
     }
 
     /**
-     * @param parts the athlete's result on the apparatus in each part of the competition: for two vaults, their
-     *              combination
+     * @param rankStatus as on {@link ScoreRow}
+     * @param parts      the athlete's result on the apparatus in each part of the competition: for two vaults,
+     *                   their combination
      */
-    public record ApparatusStandingRow(@Nullable Integer rank, @Nullable String bib, AthleteRef athlete, String noc,
-            @Nullable String club, @Nullable Double total, List<PartScore> parts) {
+    public record ApparatusStandingRow(@Nullable Integer rank, @Nullable RankStatus rankStatus, @Nullable String bib,
+            AthleteRef athlete, String noc, @Nullable String club, @Nullable Double total, List<PartScore> parts) {
     }
 
     public record PartScore(int part, @Nullable Double score) {

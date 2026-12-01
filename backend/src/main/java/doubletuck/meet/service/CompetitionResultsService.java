@@ -194,7 +194,7 @@ public class CompetitionResultsService {
 
     static ScoreRow scoreRow(Score score, ApparatusRanks ranks, TeamScoreRole teamRole) {
         Participant participant = score.getParticipant();
-        return new ScoreRow(ranks.rank(score), participant.getBibNumber(), athlete(participant), participant.getNoc(),
+        return new ScoreRow(ranks.rank(score), ranks.rankStatus(score), participant.getBibNumber(), athlete(participant), participant.getNoc(),
                 club(participant), routine(score.getRoutine()), routine(score.getSecondRoutine()), score.getCombinedBonus(),
                 score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score), teamRole);
     }
@@ -271,7 +271,7 @@ public class CompetitionResultsService {
                         .findFirst().stream()
                         .map(score -> new PartScore(part.number(), score.getTotalScore())))
                 .toList();
-        return new ApparatusStandingRow(result.getRank(), participant.getBibNumber(), athlete(participant),
+        return new ApparatusStandingRow(result.getRank(), result.getRankStatus(), participant.getBibNumber(), athlete(participant),
                 participant.getNoc(), club(participant), result.getTotalScore(), partScores);
     }
 
