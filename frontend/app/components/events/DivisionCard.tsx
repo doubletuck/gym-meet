@@ -157,7 +157,7 @@ function StandingLabel({ standing }: { standing: Standing }) {
 /** The medallists in order, a line each, alike: the medal discs tell the places apart. */
 function Podium({ standing }: { standing: Standing }) {
   return (
-    <ol className="mt-2 space-y-1 text-body-sm text-ink-muted">
+    <ol className="mt-2 space-y-1 text-body text-ink-muted">
       {standing.placings.map((placing) => (
         <li key={placingKey(placing)} className="flex items-center gap-2">
           <Placing rank={placing.rank} medal />
