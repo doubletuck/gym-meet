@@ -284,6 +284,11 @@ decisions that come up while parsing.
   D (MAG floor qualification: SAMPAIO and BRAJAO 13th; WAG floor RODRIGUES Gabriela and ESTOCO 9th;
   WAG First Vault list RODRIGUES Gabriela and FERNANDEZ 17th); vault on the higher vault (MAG
   qualification VILLAFAÑE 2nd over ARMIJO at 13.275). Its Tie-Break Output pages match the tables.
+  The South American Youth Games book (§5.24) does so in qualification (MAG First Vault list GODOY
+  and FERNANDEZ share 2nd on equal E and D, WAG GARCIA BERBEL and GARCES 1st; two-vault ties go to the
+  higher vault), but its finals share the rank on any equal total: MAG vault 3rd (MARSON and CERNA,
+  12.934, vaults differing; its Tie Output page prints them so), high bar 6th (MIRANDA 3.100 + 8.100,
+  RODRIGUES 3.000 + 8.100 + 0.1).
   Where a better source publishes the tie-break the book leaves out
   (sporttech.io's export ranks equal totals by E score, while the Junior Pan
   Americans book prints them tied), take that rank and log it as a
@@ -399,7 +404,8 @@ decisions that come up while parsing.
   American Games MAG): the other first vaults come from the team report (team members) and the
   all-around report (individuals), with `Rank` blank, as at the Junior Pan Americans. The reports'
   vault `(Rk)` is the two-vault table's rank, printed for the two-vault athletes only, so it isn't a
-  ranking of first vaults. WAG prints a First Vault list, read as a single-vault list.
+  ranking of first vaults. WAG prints a First Vault list, read as a single-vault list, and so do
+  both disciplines at the South American Youth Games (§5.24).
 - **One vault table, with an all-around report that ranks vault 1** (African
   Championships): the table ranks the two-vault athletes (`Qualification Rank`,
   Q/R) and lists the one-vault athletes after them, unranked; the all-around
@@ -472,6 +478,9 @@ decisions that come up while parsing.
   QIU Qiyuan (`NR`), both CHN. The South American Games print no `NR` either: MAG parallel bars
   ZABALA (`Q`, 1st) out for BARAJAS (3rd, COL's third), who won; WAG floor LIDE (`Q`) out for
   GUTIERREZ (12th, PAN's third). Both finals' start lists already name the replacement.
+  The South American Youth Games (§5.24) bring in the `R1` instead: MAG floor GODOY (`Q`) out for
+  SALCEDO, rings MARTÍNEZ (`Q`) out for ATENCIO, each qualifier competing in other finals that day;
+  the start lists already name the reserve, and the book gives no reason.
 - **A start list printed after a reserve came in renumbers the reserves left** (Central American
   and Caribbean Games WAG floor: SWABY RANGER `Q` out, HERRERA POLANCO `R1` in; the start list's
   reserves are the qualification's `R2` and `R3`, printed `R1` and `R2`). The table's markers are
@@ -492,7 +501,7 @@ decisions that come up while parsing.
 | `Time Judge`, `Time Judge 1`, `Time 1` | `T`, `T1`, `T1` |
 | `Line Judge`, `Line Judge 1`, `Line 1` | `L`, `L1`, `L1` |
 | `<Apparatus> Supervisor` (Superior Jury) | `SV`, with that apparatus |
-| `AS` / `SA` (Pan American, Cairo, African, Asian and Oceania Championships, Central American and Caribbean Games panel supervisor) | `SV`, with the panel's apparatus |
+| `AS` / `SA` (Pan American, Cairo, African, Asian and Oceania Championships, Central American and Caribbean Games, South American Youth Games WAG finals panel supervisor) | `SV`, with the panel's apparatus |
 | `Superior Jury: <name>  UPAG  Technical Delegate` / `President` (Central American and Caribbean Games, one per discipline on every judges page) | `TD` / `President`, apparatus blank, NOC from other meets (§4.7 below) |
 | The Oceania Championships' single Superior Jury (`SJ Gareth Brettell (OGU)` in the MAG sheet's title, `SUPERIOR JURY Allana Slater OGU (AUS)` on WAG's) | `TD`, apparatus blank (agreed with the user) |
 | `Reserve` printed in each panel (Oceania WAG: the same judge in all four) | `R`, with that panel's apparatus |
@@ -512,7 +521,7 @@ decisions that come up while parsing.
 | Reserves `R1`… / one unnumbered reserve | `R1`… / `R`, apparatus blank unless the source assigns one (Commonwealth Games finals: a day's reserves, one row for each of that day's finals) |
 | `<Apparatus> & <Apparatus> Supervisor` (Commonwealth Games Superior Jury) | `SV`, one row per apparatus |
 | `RES` / `RES 1`… printed inside a panel's column (Mediterranean Games, Baku) | `R` / `R1`…, with that panel's apparatus |
-| `PR` (South American Games Superior Jury, legend "President") | `President`, apparatus blank |
+| `PR` (South American Games and South American Youth Games Superior Jury, legend "President") | `President`, apparatus blank |
 | `Superior Jury - Vault & Uneven Bars`, `- Balance Beam & Floor Exercise`, each with its own `PR` (South American Games WAG finals) | `President`, one row per apparatus it names |
 | `L` beside an `L2` on one panel (South American Games WAG floor final) | `L1`, `L2` |
 
@@ -599,7 +608,7 @@ meet records it.
 | Team and apparatus finals, no all-around title | `FINAL`, `NONE`, `FINAL` | `C1`, `C4`, `C3` | none in 2026 |
 | All-around decided in Competition I | `FINAL`, `C1`, `FINAL` | `C1`, `C4`, `C3`; `RANKING-FINAL-AA` of `C1` (Asian Games: 24 ranked, two per country, the others unranked) | Europeans WAG seniors, Europeans MAG seniors (ranked from the C1 scores: the book prints only the medallists), Asian Games |
 | Team decided in Competition I, all-around final | `C1`, `FINAL`, `FINAL` | `C1`, `C2`, `C3`; `RANKING-FINAL-TEAM` of `C1` | Europeans MAG juniors, Senior Pan Americans, Mediterranean Games, Commonwealth Games, Central American and Caribbean Games |
-| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games (printed only as those finals) |
+| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals) |
 | One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships |
 | Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
 | Apparatus competition | `NONE`, `NONE`, `FINAL` | `C1` and `C3` per apparatus | Apparatus World Cups, World Challenge Cups |
@@ -2029,11 +2038,12 @@ unranked.
 - **Judges**: the Superior Jury is one `PR` (President) per sheet, but the WAG finals have two, one
   per pair of apparatus. Panels `D1 D2 E1-E4` (MAG) or `E1-E3` (WAG) in qualification, `E1-E6` (MAG)
   or `E1-E5` (WAG) in the finals, with line and time judges; the MAG parallel bars panels have a
-  `T` (checked on the rendered page). Judges whose World Gymnastics books (Worlds, Osijek World Cup)
-  give a fuller name are written so (`LI LIN WAY Jim Anthony`, `ALVARADO CLEMENTE Lisseth Amelia`,
-  `STAMATTI Fabian Audite`; `JUDGE_NAME` corrections). Those known only from the Pan American and CAC
-  books (`ABAD Juan José`, `ANTEQUERA ECHEVERRIA Walter`, `PEREZ CABALLERO Raul Antonio`) keep this
-  book's spelling.
+  `T` (checked on the rendered page). Judges whose World Gymnastics books (Worlds, Osijek World Cup,
+  Youth Olympic Games) give a fuller name are written so (`LI LIN WAY Jim Anthony`, `ALVARADO
+  CLEMENTE Lisseth Amelia`, `STAMATTI Fabian Audite`, `ANTEQUERA ECHEVARRIA Walter`, `STAGNARI VILLAR
+  Maximiliano`, the last two as the World Gymnastics database has them; `JUDGE_NAME` corrections).
+  Those known only from the Pan American and CAC books (`ABAD Juan José`, `PEREZ CABALLERO Raul
+  Antonio`) keep this book's spelling.
 - **Names** are printed short (`MEJIA Thomas`, other 2026 books `MEJIA Thomas Eden`;
   Brazilians by another surname: `BRAJAO Diogo` is the Worlds' `SOARES Diogo`, `ANDRADE Bernardo`
   `MIRANDA Bernardo`). They link by licence. Two licences carry another given name elsewhere:
@@ -2089,6 +2099,59 @@ apparatus each, scores reset (top 8, top 4 Q; places 9-12 and 5-8 printed in rou
 - **Draft EVENT.csv** (`fig_events.py`): the Games' dates (31 October-13 November) and a slug per
   discipline. All three rows share FIG event 18178, so they are one event, slug
   `2026-youth-olympic-games`, with each row's own gymnastics days.
+
+### 5.24 Games media book, bilingual Bornan print (South American Youth Games)
+
+The Panama 2026 Youth Games' artistic media book (`18562-ResultsbookMedia.pdf`, 108 pages, every page
+with text): front matter (schedule, entries, medallists by event, medal standings, pp. 2-8), MAG
+(pp. 9-62), WAG (pp. 63-107), juniors only. The South American Games' print (§5.22) with these
+differences; parser:
+[`parse_2026_south_american_youth_games.py`](../tools/results-parsing/parse_2026_south_american_youth_games.py).
+
+**Structure** (§4.9). Qualification ran over two days, each discipline's apparatus split across
+them (16 April MAG FX PH SR, WAG VT UB; 17 April the rest; C1 dated the 16th, §4.4), then every
+apparatus final on 18 April: `C1`, `C3`. The schedule lists the team and all-around at the end of
+qualification's last subdivision; their reports, titled Final, rank the qualification's routines,
+and the medallists are dated 17 April: `RANKING-FINAL-TEAM`/`-AA` of `C1` (format `C1`, `C1`,
+`FINAL`). Teams of up to five, four counting (MAG BRA, ARG, ECU with four, CHI; WAG BRA, URU, ARG,
+VEN, CHI, BOL). The all-around ranks the whole field, no limit per NOC (MAG 26, WAG 32 ranked),
+and prints `DNS` and a `DNF` total for an all-arounder who stopped (WAG SOARES DA SILVA CRUZ after
+vault, ESTRADA PEREZ after bars): written unranked, blank total (`INCOMPLETE`).
+
+| Report | Gives |
+|---|---|
+| Entry List by NOC (`C32A`, front matter and section) | the participants. Its bibs are the results' (unlike §5.22) |
+| Apparatus results (`C73`, no letter) | every qualification and final routine but the first vaults of one-vault athletes |
+| First Vault list (`Primer Salto`, the last page of the qualification vault report; MAG and WAG) | every first vault and its `Rank` (§4.5) |
+| Team (`C73.…TEAM…FNL`) and all-around (`C73.…1AA…FNL`) reports | the two final rankings; every routine cross-checked against the tables |
+| Judges Assignments (`C57A`, qualification and finals) | JUDGES |
+| Lists of Qualifiers (`C53`), start lists (`C51`), Tie-Break Output (`C77`), Medallists by Event (`C93`) and per final (`C92A`) | cross-checks only |
+
+**Gotchas**
+
+- **Long names wrap** in the tables (the rest of the name alone on the next line, or before the
+  `2` of vault 2), and in the team and all-around reports onto the E and rank lines, before the
+  `NOC - Country`. Start lists cut them short (`Benjamin Ni`): checked as a prefix of the entry.
+- **The team report's values are read in order**, not placed by column (pdftotext shifts a
+  member's line by the name's length): the tables say which routines a member did (MAG CHI ROSSEL:
+  FX, VT and HB only). Its `DNS` cells are placed by the header's `Score` columns. Bonus prints
+  `0.1` there and `0.100` in the all-around report, both on the rank line before the routine's rank.
+- **Vault (Rk) in the reports** is the two-vault table's rank, except for WAG SOARES DA SILVA CRUZ
+  `(18)` and ESTRADA PEREZ `(17)`, neither on the two-vault table nor matching their First Vault
+  ranks (29, 16). Checked as printed, not written.
+- **Judges panels are headed by icons** (§2.7), two by two in the legend's order (MAG FX PH / SR VT
+  / PB HB, WAG VT UB / BB FX), checked on the rendered pages. MAG has a Superior Jury `PR`; WAG
+  prints none, but its finals panels end with an `AS` (`SV`). Qualification panels are `D1 D2 E1 E2`
+  (MAG) or `E1`-`E6` (WAG) with line and time judges; MAG floor's numbering skips 5 (no `E3`
+  printed). The same judge sits on several panels a session. Spellings: HONORES `Víctor` on five
+  panels, `Victor` on two (written `Víctor`); ALVARADO, PADILLA, ANTEQUERA and STAGNARI as World
+  Gymnastics books print them (`JUDGE_NAME` corrections).
+- **Finals changes**: see §4.6 (two `R1`s in for MAG qualifiers). The finals start lists print two
+  finals side by side per header; WAG's page holds all four.
+- **The WAG Medallists by Event page has no footer code**; it is found by its title.
+- **Vault**: two-vault results are rounded (MAG final ROSSEL 13.6335 printed `13.633`, MARSON 12.9335
+  `12.934`; the 0.0005 allowance of §5.22). WAG BOSSIO's vault 2 prints `0.000 0.000 0.0 0.000`
+  (result 5.713): `INVALID_VAULT`.
 
 ## 6. Open items
 

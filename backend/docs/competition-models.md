@@ -51,6 +51,7 @@ titles that aren't held.
 | African Championships | MAG/WAG JR, SR | Final | Final | Qual | E |
 | Asian Championships | MAG/WAG JR, SR | Final | Final | Qual | E |
 | South American Games | MAG SR, WAG SR | Final | Final | Qual | E |
+| South American Youth Games | MAG JR, WAG JR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
 | US Championships | MAG JR16, JR17, SR; WAG JR, SR | — | Final (two days combined) | Final (two days combined) | G |
 | Apparatus World Cups (Antalya, Baku, Cairo, Cottbus, Osijek) | MAG SR, WAG SR | — | — | Qual | H |
@@ -104,6 +105,7 @@ competition, appear in one of several ways.
 | Europeans WAG JR, Pan Ams JR, African | E | whole field, partial all-arounds unranked | not visible: whole field ranked as printed | none |
 | Asian Championships | E | QUAL-AA: whole field ranked; FINAL-AA: only the 24 who counted | QUAL-AA: ranked, marked `NR`; FINAL-AA: left out | Q/R/NR on QUAL-AA, though no later AA round had routines |
 | South American Games | E | MAG 23 rows / 6 unranked; WAG 26 / 10 | listed with totals, rank blank (WAG via RANK corrections) | none |
+| South American Youth Games | E | MAG 26 rows, all ranked; WAG 34 / 2 unranked (`DNF`: started, then withdrew) | not visible: whole field ranked as printed | none |
 | Oceania | F | every all-arounder | none applied | none |
 
 Other things seen:
