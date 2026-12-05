@@ -549,6 +549,8 @@ decisions that come up while parsing.
 | `PR` (South American Games and South American Youth Games Superior Jury, legend "President") | `President`, apparatus blank |
 | `Superior Jury - Vault & Uneven Bars`, `- Balance Beam & Floor Exercise`, each with its own `PR` (South American Games WAG finals) | `President`, one row per apparatus it names |
 | `L` beside an `L2` on one panel (South American Games WAG floor final) | `L1`, `L2` |
+| `MAG Technical Delegate` heading the men's sheet; one `SUPERIOR JURY` name, no function, on the women's (American Cup) | `TD`, apparatus blank, NOC blank |
+| `Reserve` printed under the beam panel, a judge of that panel (American Cup: the beam `T1`) | `R`, with that panel's apparatus |
 
 **One spelling per judge.** The same judge is printed differently between
 meets (`GOULET` / `GOULET JR`, `LIN WAY, Jim` / `LI LIN WAY, Jim Anthony`)
@@ -570,7 +572,9 @@ Yazaira `PUR`, CAMACHO Esteban `CRC`, and so on), and so is the Asian
 Gymnastics Union's `AGU` and the Oceania Gymnastics Union's `OGU` where nothing better is known (the Asian Championships' Presidents;
 its apparatus supervisors' federations were looked up, §5.16; the Asian Games' supervisors are the same
 judges, given the same federations; its one `AGU` panel judge, D1 AMER Rima, is written `JOR`, as
-given by the user). A federation printed with a suffix (South American Games WAG qualification,
+given by the user). `Nat` for a nation (American Cup women's sheets, two line and time judges: a US national judge) is
+written `USA` as a `NOC` correction (BRILEY Eric, `USA` on the men's sheet; TREVETHAN Donnalyn, agreed
+with the user). A federation printed with a suffix (South American Games WAG qualification,
 LOPEZ Silvina `ARG-B`; `ARG` on the finals sheet) is written as the federation, a `NOC` correction.
 A federation printed with the union
 (`AUS / OGU`, `OGU (AUS)`) is written as the federation; the Oceania MAG Superior Jury's plain `OGU`
@@ -643,6 +647,7 @@ meet records it.
 | Apparatus competition | `NONE`, `NONE`, `FINAL` | `C1` and `C3` per apparatus | Apparatus World Cups, World Challenge Cups |
 | Team and all-around finals, no apparatus finals | `FINAL`, `FINAL`, `NONE` | `C1` (one vault), `C4`, `C2` | Youth Olympic Games MAG and WAG |
 | Mixed team (`MIX`) | `FINAL`, `NONE`, `NONE` | No `C1` of its own: its `RANKING-QUAL-TEAM` rows of `C1` rank the men's and women's Competition I. `C4` in elimination rounds (`Round` 1, 2, 3, scores reset each round): rounds 1 and 2 `QUALIFYING`, the last `FINAL` (`out.ranking(..., last_round=3)`) | Youth Olympic Games (§5.23) |
+| A meet that is only a mixed team | MIX `FINAL`, `NONE`, `NONE`; MAG and WAG `NONE`, `NONE`, `NONE` | MIX: `C4` rounds 1–3 as above, with no qualification ranking. MAG and WAG: only `PARTICIPANTS`, so the mixed slice finds its gymnasts | American Cup (§5.26; competition-models.md §8.6) |
 
 If a meet doesn't fit any of these, stop and discuss the model change first.
 
@@ -2226,6 +2231,52 @@ fails on any group it doesn't know.
 - Tie notes give the E scores that broke a tie (§4.2).
 - MAG pre-junior AL-HAFNAWI's vault 2 prints `0.00`, his result 5.015 (half): an invalid vault, if
   the pre-juniors are ever written.
+
+### 5.26 Organizer media book, ProScore print (American Cup)
+
+USA Gymnastics' media book from Las Vegas (`18480-ResultsbookMedia.pdf`, 23 pages, every page with
+text): ProScore reports (§5.2's printout, here with NOCs and FIG licences), a schedule, a medal list
+and FIG-layout judges sheets. Parser:
+[`parse_2026_american_cup.py`](../tools/results-parsing/parse_2026_american_cup.py).
+
+**Structure** (§4.9). A mixed team final in three elimination rounds, all on 7 March (one session on
+the schedule, p. 2), and nothing else (competition-models.md §8.6): MIX `C4` rounds 1–3; MAG and WAG
+only their entry lists.
+
+| Report | Gives |
+|---|---|
+| Gym Roster (pp. 3–4) | PARTICIPANTS: bib, `Given SURNAME`, FIG licence, `Men`/`Women` (the discipline); a count per NOC, checked. No birth years |
+| Medal Winners, Medal Count (pp. 5–6) | cross-check: the top three, each listing every gymnast who competed for it |
+| Apparatus Selection Verification (pp. 7–14, printed the day before) | cross-check: each gymnast's planned apparatus per round. Prints full names (`Isaac NUNEZ FARFAN`), checked by the surname's first word |
+| Rotation Schedule, one per round (pp. 15–17) | cross-check: who was up in each round |
+| Judges: the women's FIG-layout sheets (pp. 18–19), the men's "Judging Assignments" (p. 20) | JUDGES (below) |
+| Mixed Team Results, one per round (pp. 21–23) | SCORES-C4-<MAG\|WAG>-<APP> and the RANKING files |
+
+**Gotchas**
+
+- **Only each routine's final score is printed** (no D, E or penalties): `Status` `COMPLETED`, D and E
+  blank.
+- **The apparatus is the column**, headed by an icon with no text: men's floor, parallel bars, high
+  bar, women's bars, beam, floor. Read from word coordinates (`pdftotext -bbox`), a score's right edge
+  fixed on every page (352, 399, 447; 673, 721, 769). Every routine agrees with the selection pages.
+- **Tied totals print different ranks**: round 1 ESP and MEX, both 50.150, 4th and 5th (no tie-break
+  printed); written as printed (§4.2).
+- **Three licences with swapped digits** on the roster (TSUNOGAI 58510, FIG's for NELSON Kameron;
+  TIAN Zhuofan 58477; GUERRA Paulina 34987), `LICENCE` corrections from FIG's list. Bib 204 is
+  `Ana Luiza PIRES` everywhere but the rotation schedule (`LIMA`, FIG's name for her licence): written
+  LIMA, a `NAME` correction (agreed with the user). Other misprints only on cross-check pages:
+  `Zhoufan` (medals), `MOLDUAER`, `Sophiaa` (selection).
+- **Judges**: the women's sheets differ by round, one for rounds 1 and 3 and one for round 2 (GOMEZ
+  Julian and ESCOBAR GOMEZ Catalina Elena swap the beam `T1` and floor `E2`), so their rows carry
+  `Round`; the men's sheet covers every round (`Round` blank). A correction to one round's judge keys
+  the round after the competition (`C4 2 WAG FX L1`). The sheets are read by coordinates: a T or L
+  row's given name and nation sit up to 4pt off its label, so each goes to the nearest surname; the
+  text layer runs some surnames into the given name (`VILLALOBOSCarlos`, `FERREIRAEdgard`), split at
+  the column; some function labels use a Cyrillic `Е`; the men's T and L rows print `Given Surname` in
+  title case after the surname column (`Wieging Peter`), written upper-case. Judge IDs (one printed
+  `1E+05`) aren't kept.
+- **Draft EVENT.csv** (`fig_events.py`): a slug per discipline; the three rows (MIX added) share slug
+  `2026-american-cup` and FIG's title.
 
 ## 6. Open items
 

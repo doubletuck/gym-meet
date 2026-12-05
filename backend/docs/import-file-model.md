@@ -357,7 +357,9 @@ is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Di
   `SCORES-C4-<MAG|WAG>-<APP>` (the gymnast's discipline must be the file's). Rounds before the last
   rank in `RANKING-QUAL-TEAM` (with Q), the last in `RANKING-FINAL-TEAM`.
 - **Judges**: `Panel` names each judge's discipline; one sheet for every round is written with
-  `Round` blank.
+  `Round` blank, and a judge of one round only with that `Round` (2026 American Cup women's panels).
+- **A meet that is only a mixed team** (2026 American Cup): the MAG and WAG prefixes hold only their
+  `PARTICIPANTS`, with format `NONE`, `NONE`, `NONE`, and the mixed slice has no qualification ranking.
 
 ## `CORRECTIONS.csv`
 
@@ -374,7 +376,7 @@ files.
 | Column | Description |
 |---|---|
 | File | The corrected file's name without the event prefix and `.csv`, e.g. `MAG-JR-SCORES-C1-FX` or `WAG-JR-RANKING-FINAL-TEAM` |
-| Key | The row: its `Bib` as printed (`Bib Number` in `PARTICIPANTS`), a team ranking's `NOC Code`, or a judge's `Competition Apparatus Function` (`-` for a blank apparatus), e.g. `C1 FX E1`. In `JUDGES`, the judge's `Name` as printed instead corrects every row with that name. Keys match the rows as printed, before any correction |
+| Key | The row: its `Bib` as printed (`Bib Number` in `PARTICIPANTS`), a team ranking's `NOC Code`, or a judge's `Competition Apparatus Function` (`-` for a blank apparatus), e.g. `C1 FX E1`; a mixed team's judge with its round, if any, and `Panel` after the competition, e.g. `C4 2 WAG FX E2`. In `JUDGES`, the judge's `Name` as printed instead corrects every row with that name. Keys match the rows as printed, before any correction |
 | Field | The corrected column, by its header |
 | Printed | The value as the book prints it (blank when the book prints nothing) |
 | Corrected | The value written |

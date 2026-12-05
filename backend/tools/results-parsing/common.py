@@ -125,11 +125,13 @@ CORRECTIONS = ['File', 'Key', 'Field', 'Printed', 'Corrected', 'Category', 'Sour
 
 def row_key(name, row):
     """How a CORRECTIONS row names the row it corrects: the bib, a team ranking's NOC, or a judge's
-    `Competition Apparatus Function` (apparatus `-` when blank). A judge correction can instead name
-    the judge as printed, for every row with that name."""
+    `Competition Apparatus Function` (apparatus `-` when blank; a mixed team's with its `Panel` before it). A judge correction can instead name
+    the judge as printed, for every row with that name. A judge of one round of a competition held in
+    rounds has the round after the competition (`C4 2 WAG FX E2`)."""
     if 'JUDGES' in name:
+        rnd = f'{row["Round"]} ' if row.get('Round') else ''
         panel = f'{row["Panel"]} ' if row.get('Panel') else ''
-        return f'{row["Competition"]} {panel}{row["Apparatus"] or "-"} {row["Function"]}'
+        return f'{row["Competition"]} {rnd}{panel}{row["Apparatus"] or "-"} {row["Function"]}'
     return row.get('Bib') or row.get('Bib Number') or row['NOC Code']
 
 class Corrections:

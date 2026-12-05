@@ -625,6 +625,29 @@ Decided in step 6:
 | `TeamResultScore` | qualification: only each NOC's best score per apparatus, linked as counting; rounds: the pair's two scores |
 | Files | above, and no `PARTICIPANTS`: the gymnasts are the MAG and WAG entries, so the mixed manifest imports after theirs, and replacing either deletes it (import-process.md) |
 
+### 8.6 A meet that is only a mixed team (American Cup, Las Vegas 2026)
+
+The 2026 American Cup (`data/2026/2026-AMERICAN-CUP/`, §5.26 of the parsing doc) has no individual
+competition. Eight NOCs' mixed teams compete in three elimination rounds on 7 March: 8 teams, then 6,
+then 4, scores reset each round. In each round a team puts up two men and two women, one routine
+each, on the men's floor, parallel bars and high bar and the women's bars, beam and floor; its total
+is the sum of the four. Rounds 1 and 2 print Q on the top 6 and top 4, and places 7–8 and 5–6 for
+the teams they eliminate. Each gymnast does up to three routines (the selection pages plan one per
+round).
+
+Stored as the YOG mixed final without its qualification (agreed with the user):
+
+- **MIX SR**: `C4` rounds 1–3, rounds 1 and 2 `QUALIFYING` (Q), round 3 `FINAL`; format team `FINAL`,
+  AA and apparatus `NONE`. There is no `RANKING-QUAL-TEAM` of `C1`, as there is no Competition I.
+- **MAG SR and WAG SR**: only their `PARTICIPANTS` (the Gym Roster), with format `NONE`, `NONE`,
+  `NONE`, so the mixed slice finds its gymnasts by bib as at the YOG. They hold no competitions or
+  rankings. Gymnasts entered but never put up (BRA's PAES, planned for rounds 2 and 3, after BRA was
+  out) are entries with no results.
+- **Members and medallists**: the gymnasts who competed in any round, the members derived from the
+  score links. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
+- **One gymnast per discipline's apparatus per team per round**, which the importer needs to link
+  each apparatus total to its score; the parser checks it.
+
 ## 9. Terminology
 
 Decided. These are the terms for the new model. Sections 1–6 describe today's model and keep

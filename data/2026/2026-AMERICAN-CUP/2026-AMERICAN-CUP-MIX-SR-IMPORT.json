@@ -1,0 +1,36 @@
+{
+    "event" : {
+        "slug" : "2026-american-cup",
+        "title" : "American Cup 2026",
+        "shortName" : "American Cup 2026",
+        "disciplines" : "MIX",
+        "ageCategory" : "SR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-03-07",
+        "endDate" : "2026-03-07",
+        "city" : "Las Vegas",
+        "country" : "USA",
+        "figEventNumber" : "18480",
+        "venue" : "Lee's Family Forum",
+        "apparatusSuppliers" : "Spieth",
+        "teamFormat" : "FINAL",
+        "aaFormat" : "NONE",
+        "apparatusFormat" : "NONE"
+    },
+    "participants" : [],
+    "judges" : [
+        "2026-AMERICAN-CUP-MIX-SR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-AMERICAN-CUP-MIX-SR-SCORES-C4-MAG-FX.csv",
+        "2026-AMERICAN-CUP-MIX-SR-SCORES-C4-MAG-HB.csv",
+        "2026-AMERICAN-CUP-MIX-SR-SCORES-C4-MAG-PB.csv",
+        "2026-AMERICAN-CUP-MIX-SR-SCORES-C4-WAG-BB.csv",
+        "2026-AMERICAN-CUP-MIX-SR-SCORES-C4-WAG-FX.csv",
+        "2026-AMERICAN-CUP-MIX-SR-SCORES-C4-WAG-UB.csv"
+    ],
+    "rankings" : [
+        "2026-AMERICAN-CUP-MIX-SR-RANKING-FINAL-TEAM.csv",
+        "2026-AMERICAN-CUP-MIX-SR-RANKING-QUAL-TEAM.csv"
+    ]
+}
