@@ -18,7 +18,7 @@ export type CompetitionTab = {
   key: string;
   label: string;
   members: TabMember[];
-  date: string;
+  startDate: string;
   endDate: string | null;
 };
 
@@ -36,49 +36,55 @@ function tabLabel(name: string, shortName: string): string {
 
 /**
  * A division's results as tabs, in the order they're held: a ranking with no competition of its
- * own first, then each competition, with a meet's apparatus finals (or apparatus-format
- * qualification) as one tab, and a competition's rounds or parts as one tab.
+ * own first (a mixed team's qualification), then each competition, with a meet's apparatus finals
+ * (or apparatus-format qualification) as one tab, and a competition's rounds or parts as one tab. A
+ * split competition's combined standings, a ranking named like its parts, lead its parts' tab.
  */
 export function competitionTabs(division: Pick<DivisionCompetitions, "rankings" | "competitions">): CompetitionTab[] {
   const tabs = new Map<string, CompetitionTab>();
-  const add = (key: string, label: string, member: TabMember, date: string, endDate: string | null) => {
-    const tab = tabs.get(key) ?? { key, label, members: [], date, endDate: null };
+  const add = (key: string, label: string, member: TabMember, startDate: string, endDate: string | null) => {
+    const tab = tabs.get(key) ?? { key, label, members: [], startDate, endDate: null };
     tabs.set(key, tab);
     tab.members.push(member);
-    const last = [tab.endDate ?? tab.date, endDate ?? date].sort().at(-1)!;
-    tab.date = [tab.date, date].sort()[0];
-    tab.endDate = last > tab.date ? last : null;
+    const last = [tab.endDate ?? tab.startDate, endDate ?? startDate].sort().at(-1)!;
+    tab.startDate = [tab.startDate, startDate].sort()[0];
+    tab.endDate = last > tab.startDate ? last : null;
   };
 
-  for (const ranking of division.rankings) {
-    add(
-      `ranking-${ranking.slug}`,
-      ranking.name,
-      { slug: ranking.slug, apparatus: null, label: "" },
-      ranking.date,
-      ranking.endDate,
-    );
-  }
   for (const competition of division.competitions) {
-    const { slug, name, shortName, type, apparatus, round, part, date, endDate } = competition;
+    const { slug, name, shortName, type, apparatus, round, part, startDate, endDate } = competition;
     if (apparatus) {
       // Named for the apparatus as a whole, not its first ("Vault Qualification")
       const label = type === "C3" ? "Apparatus Finals" : shortName.replace(SUFFIX_NAME, "");
-      add(`${type}-apparatus`, label, { slug, apparatus, label: "" }, date, endDate);
+      add(`${type}-apparatus`, label, { slug, apparatus, label: "" }, startDate, endDate);
     } else {
       const label = round != null ? `Round ${round}` : part != null ? `Part ${part}` : "";
-      add(slug.replace(SUFFIX_SLUG, ""), tabLabel(name, shortName), { slug, apparatus: null, label }, date, endDate);
+      add(
+        slug.replace(SUFFIX_SLUG, ""),
+        tabLabel(name, shortName),
+        { slug, apparatus: null, label },
+        startDate,
+        endDate,
+      );
     }
   }
-  // A split competition's combined row, beside its parts
-  for (const tab of tabs.values()) {
-    if (tab.members.length > 1) {
-      tab.members
-        .filter((member) => !member.label && !member.apparatus)
-        .forEach((member) => (member.label = "Combined"));
+  const own: CompetitionTab[] = [];
+  for (const ranking of division.rankings) {
+    const member = { slug: ranking.slug, apparatus: null, label: "" };
+    const parts = tabs.get(ranking.slug);
+    if (parts) {
+      parts.members.unshift({ ...member, label: "Combined" });
+    } else {
+      own.push({
+        key: `ranking-${ranking.slug}`,
+        label: ranking.name,
+        members: [member],
+        startDate: ranking.startDate,
+        endDate: ranking.endDate,
+      });
     }
   }
-  return [...tabs.values()];
+  return [...own, ...tabs.values()];
 }
 
 /** The tab holding the competition. */

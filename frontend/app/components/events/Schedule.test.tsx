@@ -13,20 +13,20 @@ describe("Schedule", () => {
           event={event(
             [
               division([
-                competition({ slug: "qualification", name: "Qualification", date: "2026-10-18" }),
+                competition({ slug: "qualification", name: "Qualification", startDate: "2026-10-18" }),
                 competition({
                   slug: "vault-final",
                   name: "Vault Final",
                   type: "C3",
                   apparatus: "VT",
-                  date: "2026-10-24",
+                  startDate: "2026-10-24",
                 }),
                 competition({
                   slug: "bars-final",
                   name: "Bars Final",
                   type: "C3",
                   apparatus: "UB",
-                  date: "2026-10-24",
+                  startDate: "2026-10-24",
                 }),
               ]),
             ],

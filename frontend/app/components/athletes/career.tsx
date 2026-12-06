@@ -8,6 +8,7 @@ import type {
   Discipline,
   EntryCompetition,
   EntryMixedTeam,
+  EntryRanking,
   QualificationResult,
   RankStatus,
   Routine,
@@ -153,6 +154,7 @@ function columnsFor(entries: AthleteEntry[]): Columns {
       competitions.some(
         (entryCompetition) => entryCompetition.allAround?.qualification || entryCompetition.team?.qualification,
       ) ||
+      entries.some((entry) => entry.rankings.some((entryRanking) => entryRanking.allAround?.qualification)) ||
       entries.some((entry) => entry.mixedTeam?.results.some((result) => result.qualification)),
   };
 }
@@ -236,7 +238,7 @@ function EntryResults({
               )}
             </tr>
           </thead>
-          {roundsOf(entry).map((round) => (
+          {roundsOf(entry, athleteId).map((round) => (
             <tbody key={round.key}>
               <tr>
                 <th
@@ -244,29 +246,22 @@ function EntryResults({
                   colSpan={columnCount}
                   className="pt-3 pb-1 text-left text-body-sm font-semibold text-ink-muted"
                 >
-                  {round.competitions.length === 1 ? (
-                    <Link
-                      to={competitionPath(entry.event.slug, round.competitions[0].competition)}
-                      className="hover:underline"
-                    >
-                      {round.label}
-                    </Link>
+                  {round.page ? (
+                    <>
+                      <Link to={competitionPath(entry.event.slug, round.page)} className="hover:underline">
+                        {round.label}
+                      </Link>
+                      <span className="ml-2 font-normal text-ink-subtle">
+                        {formatCompetitionDate(round.page.startDate, round.page.endDate)}
+                      </span>
+                    </>
                   ) : (
                     round.label
                   )}
-                  {round.competitions.length === 1 && (
-                    <span className="ml-2 font-normal text-ink-subtle">
-                      {formatCompetitionDate(
-                        round.competitions[0].competition.date,
-                        round.competitions[0].competition.endDate,
-                      )}
-                    </span>
-                  )}
                 </th>
               </tr>
-              {round.competitions
-                .flatMap((entryCompetition) => linesOf(entry.event.slug, entryCompetition, athleteId))
-                .sort(byApparatus(round.competitions[0].competition.discipline))
+              {round.blocks
+                .sort(byApparatus(round.discipline))
                 .flatMap((block) => block.lines)
                 .map((line) => (
                   <ResultLine key={line.key} line={line} columns={columns} />
@@ -345,22 +340,31 @@ function ColumnHeader({ short, label }: { short: string; label: string }) {
   );
 }
 
-type Round = { key: string; label: string; competitions: EntryCompetition[] };
+type Round = {
+  key: string;
+  label: string;
+  /** The results page a round of one competition or ranking links to */
+  page?: Pick<EntryCompetition["competition"], "discipline" | "ageCategory" | "slug" | "startDate" | "endDate">;
+  discipline: Discipline;
+  /** When it ends, to put rounds in the order held */
+  lastDay: string;
+  blocks: Block[];
+};
 
 /**
- * An entry's competitions as rounds. A World Cup publishes each apparatus's
- * qualification as its own competition, and each apparatus final is a competition of
- * its own: each kind is one round here, so a World Cup reads like a
+ * An entry's competitions as rounds, then a split competition's combined standings after its parts.
+ * A World Cup publishes each apparatus's qualification as its own competition, and each apparatus
+ * final is a competition of its own: each kind is one round here, so a World Cup reads like a
  * championship.
  */
-function roundsOf(entry: AthleteEntry): Round[] {
-  const rounds = new Map<string, EntryCompetition[]>();
+function roundsOf(entry: AthleteEntry, athleteId: number): Round[] {
+  const grouped = new Map<string, EntryCompetition[]>();
   for (const entryCompetition of entry.competitions) {
     const { discipline, type, round, part } = entryCompetition.competition;
     const key = `${discipline}-${type}-${round ?? ""}-${part ?? ""}`;
-    rounds.set(key, [...(rounds.get(key) ?? []), entryCompetition]);
+    grouped.set(key, [...(grouped.get(key) ?? []), entryCompetition]);
   }
-  return [...rounds].map(([key, competitions]) => {
+  const rounds: Round[] = [...grouped].map(([key, competitions]) => {
     const { competition } = competitions[0];
     const label =
       competition.type === "C1" && competition.apparatus != null
@@ -371,8 +375,30 @@ function roundsOf(entry: AthleteEntry): Round[] {
             competition.discipline === "MIX"
             ? `Mixed ${competition.name}`
             : competition.name;
-    return { key, label, competitions };
+    return {
+      key,
+      label,
+      page: competitions.length === 1 ? competition : undefined,
+      discipline: competition.discipline,
+      lastDay: competitions
+        .map(({ competition }) => competition.endDate ?? competition.startDate)
+        .sort()
+        .at(-1)!,
+      blocks: competitions.flatMap((entryCompetition) => linesOf(entry.event.slug, entryCompetition, athleteId)),
+    };
   });
+  for (const entryRanking of entry.rankings) {
+    const { ranking } = entryRanking;
+    rounds.push({
+      key: `ranking-${ranking.id}`,
+      label: ranking.name,
+      page: ranking,
+      discipline: ranking.discipline,
+      lastDay: ranking.endDate ?? ranking.startDate,
+      blocks: combinedLinesOf(entry.event.slug, entryRanking, athleteId),
+    });
+  }
+  return rounds.sort((a, b) => a.lastDay.localeCompare(b.lastDay));
 }
 
 type LineKind = "apparatus" | "vault" | "last-vault" | "all-around" | "team";
@@ -400,11 +426,11 @@ type Block = { apparatus?: Apparatus; lines: Line[] };
  * result, then each vault under it. The all-around and the team come last.
  */
 function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteId: number): Block[] {
-  const { competition, scores, apparatusStandings, allAround, team } = entryCompetition;
+  const { competition, scores, allAround, team } = entryCompetition;
   const to = (view: string) => resultsPath(eventSlug, competition, view, athleteId);
   // Medals are awarded for a final ranking's places: the apparatus, all-around or team where its ranking is
-  // the final one (so not each apparatus in an all-around final). A split competition awards them on the
-  // combined results, not a part's.
+  // the final one (so not each apparatus in an all-around final). A split competition awards them on its
+  // combined standings, not a part's.
   const apparatusFinal = competition.purposes.apparatus === "FINAL";
   // A championship qualification ranks vault on the first vault, and the vault final on both
   const championshipQualification = ranksFirstVault(competition);
@@ -464,24 +490,6 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
       ],
     };
   });
-  for (const standing of apparatusStandings) {
-    blocks.push({
-      apparatus: standing.apparatus,
-      lines: [
-        {
-          key: `${competition.id}-combined-${standing.apparatus}`,
-          kind: "apparatus",
-          label: <ApparatusCode apparatus={standing.apparatus} />,
-          to: to(`combined-${standing.apparatus}`),
-          score: formatScore(standing.total),
-          rank: standing.rank,
-          rankStatus: standing.rankStatus,
-          // A national championship's apparatus titles are decided on the combined results
-          medal: competition.purposes.apparatus === "FINAL",
-        },
-      ],
-    });
-  }
   if (allAround) {
     blocks.push({
       lines: [
@@ -512,6 +520,46 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           rankStatus: team.rankStatus,
           medal: team.purpose === "FINAL",
           qualification: team.qualification,
+        },
+      ],
+    });
+  }
+  return blocks;
+}
+
+/** A split competition's combined standings as lines: each apparatus, then the all-around. */
+function combinedLinesOf(eventSlug: string, entryRanking: EntryRanking, athleteId: number): Block[] {
+  const { ranking, apparatusStandings, allAround } = entryRanking;
+  const to = (view: string) => resultsPath(eventSlug, ranking, view, athleteId);
+  const blocks: Block[] = apparatusStandings.map((standing) => ({
+    apparatus: standing.apparatus,
+    lines: [
+      {
+        key: `${ranking.id}-${standing.apparatus}`,
+        kind: "apparatus",
+        label: <ApparatusCode apparatus={standing.apparatus} />,
+        to: to(standing.apparatus),
+        score: formatScore(standing.total),
+        rank: standing.rank,
+        rankStatus: standing.rankStatus,
+        // A national championship's apparatus titles are decided on the combined results
+        medal: ranking.purpose === "FINAL",
+      },
+    ],
+  }));
+  if (allAround) {
+    blocks.push({
+      lines: [
+        {
+          key: `${ranking.id}-AA`,
+          kind: "all-around",
+          label: <Abbreviation short="AA" label="All-Around" spoken />,
+          to: to("all-around"),
+          score: formatScore(allAround.total),
+          rank: allAround.rank,
+          rankStatus: allAround.rankStatus,
+          medal: allAround.purpose === "FINAL",
+          qualification: allAround.qualification,
         },
       ],
     });

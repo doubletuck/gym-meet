@@ -32,7 +32,7 @@ export function scheduleOf(event: EventDetail): ScheduleDay[] | null {
 function itemsOn(day: string, competitions: CompetitionSummary[]): ScheduleItem[] {
   const items: ScheduleItem[] = [];
   for (const competition of competitions) {
-    if (competition.date !== day || isWholeOfParts(competition, competitions)) {
+    if (competition.startDate !== day) {
       continue;
     }
     if (competition.apparatus != null) {
@@ -57,20 +57,6 @@ function itemsOn(day: string, competitions: CompetitionSummary[]): ScheduleItem[
 
 function divisionOf(competition: CompetitionSummary) {
   return { discipline: competition.discipline, ageCategory: competition.ageCategory };
-}
-
-// A split competition's combined row: its parts are what's held on each day
-function isWholeOfParts(competition: CompetitionSummary, competitions: CompetitionSummary[]): boolean {
-  return (
-    competition.part == null &&
-    competitions.some(
-      (other) =>
-        other.part != null &&
-        other.type === competition.type &&
-        other.apparatus === competition.apparatus &&
-        other.round === competition.round,
-    )
-  );
 }
 
 /** Every calendar day from start to end, inclusive: "2026-10-17", "2026-10-18", … */

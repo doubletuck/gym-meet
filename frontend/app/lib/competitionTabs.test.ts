@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { RankingSummary } from "~/api/types";
-import { competition, division } from "~/test/fixtures";
+import { competition, division, ranking } from "~/test/fixtures";
 import { competitionTabs, memberFor, tabOf } from "./competitionTabs";
 
 const finals = (["VT", "UB", "BB", "FX"] as const).map((apparatus, index) =>
@@ -11,7 +10,7 @@ const finals = (["VT", "UB", "BB", "FX"] as const).map((apparatus, index) =>
     shortName: "Final",
     type: "C3",
     apparatus,
-    date: index < 2 ? "2026-10-24" : "2026-10-25",
+    startDate: index < 2 ? "2026-10-24" : "2026-10-25",
   }),
 );
 
@@ -19,14 +18,14 @@ describe("competitionTabs", () => {
   it("makes a tab of each competition, and one of the apparatus finals", () => {
     const tabs = competitionTabs(
       division([
-        competition({ slug: "qualification", name: "Qualification", date: "2026-10-18", endDate: "2026-10-19" }),
-        competition({ slug: "team-final", name: "Team Final", type: "C4", date: "2026-10-21" }),
+        competition({ slug: "qualification", name: "Qualification", startDate: "2026-10-18", endDate: "2026-10-19" }),
+        competition({ slug: "team-final", name: "Team Final", type: "C4", startDate: "2026-10-21" }),
         competition({
           slug: "all-around-final",
           name: "All-Around Final",
           shortName: "AA Final",
           type: "C2",
-          date: "2026-10-23",
+          startDate: "2026-10-23",
         }),
         ...finals,
       ]),
@@ -38,8 +37,8 @@ describe("competitionTabs", () => {
       "All-Around Final",
       "Apparatus Finals",
     ]);
-    expect(tabs[0]).toMatchObject({ key: "qualification", date: "2026-10-18", endDate: "2026-10-19" });
-    expect(tabs[3]).toMatchObject({ key: "C3-apparatus", date: "2026-10-24", endDate: "2026-10-25" });
+    expect(tabs[0]).toMatchObject({ key: "qualification", startDate: "2026-10-18", endDate: "2026-10-19" });
+    expect(tabs[3]).toMatchObject({ key: "C3-apparatus", startDate: "2026-10-24", endDate: "2026-10-25" });
     expect(tabs[3].members.map((member) => member.apparatus)).toEqual(["VT", "UB", "BB", "FX"]);
   });
 
@@ -83,56 +82,63 @@ describe("competitionTabs", () => {
   });
 
   it("puts a mixed team's qualification first and its final's rounds in one tab", () => {
-    const ranking: RankingSummary = {
-      id: 1,
+    const qualification = ranking({
       slug: "qualification",
       name: "Qualification",
       discipline: "MIX",
       ageCategory: "JR",
       type: "TEAM",
       purpose: "QUALIFYING",
-      date: "2026-11-07",
+      startDate: "2026-11-07",
       endDate: "2026-11-08",
-    };
+    });
     const rounds = [1, 2, 3].map((round) =>
       competition({
         slug: `team-final-round-${round}`,
         name: `Team Final, Round ${round}`,
         type: "C4",
         round,
-        date: "2026-11-11",
+        startDate: "2026-11-11",
       }),
     );
 
-    const tabs = competitionTabs(division(rounds, [ranking], { discipline: "MIX", ageCategory: "JR" }));
+    const tabs = competitionTabs(division(rounds, [qualification], { discipline: "MIX", ageCategory: "JR" }));
 
     expect(tabs.map((tab) => tab.label)).toEqual(["Qualification", "Team Final"]);
     expect(tabs[1].members.map((member) => member.label)).toEqual(["Round 1", "Round 2", "Round 3"]);
     expect(tabs[1].endDate).toBeNull();
   });
 
-  it("puts a split competition's combined row beside its parts", () => {
+  it("puts a split competition's combined standings before its parts, in their tab", () => {
     const name = "All-Around and Apparatus Final";
-    const [tab] = competitionTabs(
-      division([
-        competition({ slug: "all-around-and-apparatus-final", name, shortName: "Final", endDate: "2026-08-09" }),
-        competition({
-          slug: "all-around-and-apparatus-final-part-1",
-          name: `${name}, Part 1`,
-          part: 1,
-          date: "2026-08-07",
-        }),
-        competition({
-          slug: "all-around-and-apparatus-final-part-2",
-          name: `${name}, Part 2`,
-          part: 2,
-          date: "2026-08-09",
-        }),
-      ]),
+    const tabs = competitionTabs(
+      division(
+        [
+          competition({ slug: "qualification", name: "Qualification", startDate: "2026-08-05" }),
+          competition({
+            slug: "all-around-and-apparatus-final-part-1",
+            name: `${name}, Part 1`,
+            part: 1,
+            startDate: "2026-08-07",
+          }),
+          competition({
+            slug: "all-around-and-apparatus-final-part-2",
+            name: `${name}, Part 2`,
+            part: 2,
+            startDate: "2026-08-09",
+          }),
+        ],
+        [ranking({ slug: "all-around-and-apparatus-final", name, startDate: "2026-08-07", endDate: "2026-08-09" })],
+      ),
     );
 
-    expect(tab.label).toBe(name);
-    expect(tab.members.map((member) => member.label)).toEqual(["Combined", "Part 1", "Part 2"]);
+    expect(tabs.map((tab) => tab.label)).toEqual(["Qualification", name]);
+    expect(tabs[1].members.map((member) => [member.slug, member.label])).toEqual([
+      ["all-around-and-apparatus-final", "Combined"],
+      ["all-around-and-apparatus-final-part-1", "Part 1"],
+      ["all-around-and-apparatus-final-part-2", "Part 2"],
+    ]);
+    expect(tabs[1]).toMatchObject({ startDate: "2026-08-07", endDate: "2026-08-09" });
   });
 });
 

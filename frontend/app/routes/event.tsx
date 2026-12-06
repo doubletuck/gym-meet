@@ -39,6 +39,7 @@ export default function Event({ params }: Route.ComponentProps) {
           <DivisionCard
             key={`${division.discipline}-${division.ageCategory}`}
             eventSlug={event.slug}
+            eventTitle={event.title}
             division={division}
           />
         ))}

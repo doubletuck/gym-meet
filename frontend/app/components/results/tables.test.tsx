@@ -623,20 +623,19 @@ describe("standingsApparatus", () => {
       round: null,
       part: null,
       purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
-      date: "2026-06-25",
+      startDate: "2026-06-25",
       endDate: null,
     },
     apparatus: [],
     allAround: [],
     teams: [],
-    apparatusStandings: [],
     ...overrides,
   });
 
   it("takes the score tables' apparatus", () => {
-    expect(standingsApparatus(results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [] }] }))).toEqual([
-      { discipline: "WAG", apparatus: "BB" },
-    ]);
+    expect(
+      standingsApparatus("WAG", results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [] }] })),
+    ).toEqual([{ discipline: "WAG", apparatus: "BB" }]);
   });
 
   it("without score tables, takes the apparatus the standings have scores on, in Olympic order", () => {
@@ -653,11 +652,16 @@ describe("standingsApparatus", () => {
       apparatusScores: { FX: 13.233, BB: 14.933, UB: 14.4, VT: 13.733 },
       parts: [],
     };
-    expect(standingsApparatus(results({ allAround: [row] }))).toEqual([
+    expect(standingsApparatus("WAG", results({ allAround: [row] }))).toEqual([
       { discipline: "WAG", apparatus: "VT" },
       { discipline: "WAG", apparatus: "UB" },
       { discipline: "WAG", apparatus: "BB" },
       { discipline: "WAG", apparatus: "FX" },
     ]);
+  });
+
+  it("without score tables, takes a split competition's combined apparatus standings", () => {
+    const combined = { ...results({}), apparatusStandings: [{ apparatus: "FX" as const, rows: [] }] };
+    expect(standingsApparatus("MAG", combined)).toEqual([{ discipline: "MAG", apparatus: "FX" }]);
   });
 });

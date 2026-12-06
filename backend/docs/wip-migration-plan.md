@@ -211,7 +211,28 @@ The plan as written:
 - **Tests:** controller and service tests updated. `MixedTeamApiTest` keeps passing unchanged
   where the API shape is unchanged.
 
-### Phase 4: Front end
+### Phase 4: Front end (done, 2026-12-06)
+
+What was done, beyond the plan below:
+- **Types regenerated** from the phase 3 API (they were last generated before phase 1): `date` is
+  `startDate`, the event's `figEventNumber` is the division's, divisions carry `title` and
+  `rankingOutcomes`, athlete entries carry `rankings`.
+- **A split competition's combined standings** are a ranking page: its tab opens on "Combined", then
+  each part, under the slug the whole row had. The page shows the team and all-around with each
+  part's scores, and an apparatus view for each combined apparatus standing (`?view=FX`, the key a
+  part uses too, so switching between them keeps the apparatus). The event's division card lists it
+  before its parts with its field and podium, from `rankingOutcomes`.
+- **Athlete page:** an athlete in a division and in the mixed team has one entry for the meet, its
+  rounds in the order they end; a split competition's combined standings follow its parts.
+- **Division titles:** a division's card shows its own title where it isn't the event's. Nothing on
+  the page shows the FIG event number, so it moved with no change to the page.
+- **`Competition.name`:** the API already names a competition by it, so the page needs nothing.
+- **Tests:** tabs, schedule, division card (combined standings, division title), athlete page
+  (parts then combined standings) and `standingsApparatus` updated or added. 143 tests pass.
+- **Checked in the browser** against `gymmeet_v2`: the US Championships' event, combined and part
+  pages, Fred Richard's and Yang Lanbin's athlete pages, the YOG mixed qualification.
+
+The plan as written:
 
 - Regenerate the API types, and fix what the type check reports: an event's FIG number per
   division, competition dates as a range.
