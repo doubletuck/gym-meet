@@ -1,0 +1,147 @@
+# WIP: Migration plan, data model v1 → v2
+
+How to move the code and the database from the model as implemented
+([data-model-v1.md](data-model-v1.md)) to the target model ([data-model.md](data-model.md)),
+decided in the [data design review](wip-data-design-review.md).
+
+## Starting point
+
+- **No deployed database.** Every database is a local one, built by Flyway and filled by importing
+  the files under `data/` ([development-run.md](development-run.md)). If nothing in it was entered
+  by hand, the migration needs no data-conversion SQL: build the new schema, then re-import.
+- **The front end is already per division.** Its routes are `/events/:eventSlug` and
+  `/events/:eventSlug/:discipline/:ageCategory`, so a merged Euros page and its four divisions fit
+  the existing URLs. Only the event slugs of merged meets change.
+- **Size.** About 140 Java files. `Participant` is used in 22 main and 11 test files, `EventFormat`
+  in 5 and 2, and `Judge` in 5 and 4. The rest of the change is a different key: division instead
+  of event, discipline and age category.
+- **The import files stay as they are for now.** They are redesigned after the model is in place
+  (agreed in the review). The importer maps today's files onto the new model, and a few file
+  changes are unavoidable (phase 5).
+
+## Decisions
+
+All five agreed on 2026-12-06, as recommended.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Is the local database disposable: can every row be rebuilt by re-importing `data/`? Anything created or edited through the event API (`POST`/`PUT /api/events`) would be lost. | Yes, if nothing was entered by hand. Otherwise, list what was. |
+| 2 | Flyway: add a `V12` that drops and rebuilds the changed tables, or **squash** `V1`–`V11` into a new `V1` of the v2 schema? | **Squash.** With no deployed database, the history only records the path to v1. A clean `V1` is the readable schema, and every local database is rebuilt anyway (`flyway:clean`). |
+| 3 | Merged events: how does the importer know which divisions belong to one meet? | **A shared `Slug`, plus a new optional `Event Title` column in `EVENT.csv`** (blank: the division's `Title`). The importer finds the event by slug, and the division by discipline and age category. The FIG event number no longer identifies an event. |
+| 4 | API: keep the response shapes, or change them with the model? | **Keep them where possible.** Change only what the model changes: `figEventNumber` moves from event to division, a competition's `date` becomes `startDate`/`endDate`, and the event list holds merged meets. Regenerate the front end's types (`npm run api:types`). |
+| 5 | Work on a branch? | **Yes, `model-v2`** off `development`, merged when phase 6 passes. Each phase is a commit with every test passing. |
+
+## Phases
+
+Each phase ends with `mvn -q test` (and, from phase 4, `npm test` and `npm run typecheck`)
+passing.
+
+### Phase 0: Snapshot
+
+Before any change, record what the current database holds, so the result can be compared.
+
+- A script (scratch, not committed) that writes, per event, discipline and age category, the
+  counts of competitions, participants, scores, rankings, each result type, team result scores
+  and judges, plus every result's total and rank.
+- Run it on a database freshly imported from `data/` at the current commit.
+
+### Phase 1: Schema and entities
+
+- **Flyway:** the v2 schema (decision 2): `event`, `event_division` (replaces `event_format`),
+  `competition`, `division_entrant` (replaces `participant`), `score`, `ranking`, `team`, the
+  result tables, `team_result_score`, `judge` and `competition_judge`, `club`, `athlete`,
+  `athlete_name_variant`, `import_run`.
+- **Entities:**
+  - New: `EventDivision` (entity; the repository record of the same name is renamed),
+    `DivisionEntrant`, `CompetitionJudge`.
+  - Changed: `Event`, `Competition`, `Score`, `Ranking`, `Team`, the results, `TeamResultScore`,
+    `Judge`.
+  - Removed: `EventFormat`, `Participant`.
+- **Repositories** follow the entities. Queries keyed by `(event, discipline, ageCategory)` take a
+  division.
+- **Tests:** the repository tests are rewritten for the new entities, including the
+  `NULLS NOT DISTINCT` keys of `competition` and `competition_judge`.
+
+### Phase 2: Importer
+
+Maps today's files onto the new model.
+
+| File | v2 mapping |
+|---|---|
+| `EVENT.csv` / manifest | Event by `Slug` (decision 3), created with `Event Title` or `Title`. Division by discipline and age category: `Title`, `FIG Event Number`, dates, formats. `rules` stays null until written. |
+| `PARTICIPANTS` | One `DivisionEntrant` per row, in the manifest's division. |
+| A mixed division without `PARTICIPANTS` (YOG) | A MIX entrant is created for each MAG or WAG entrant (same bib) whose scores the mixed team uses, copying bib, NOC and club. |
+| `SCORES` | `entrantId`: the entrant in the competition's division. `subdivision` and `startOrder` null (not in the files yet). |
+| `RANKING` | Ranking per division. A mixed qualification still ranks the MAG and WAG `C1`. Combined totals of parts rank the parts directly: no whole-row competition is created. |
+| Team links | As today, plus `DivisionEntrant.teamId` from the score links (no roster column yet). `countedScore` null. |
+| `JUDGES` | `Judge` found by surname and given name, or created. `CompetitionJudge` per row, with the row's NOC. |
+| Competition dates | `startDate` from the files, `endDate` the same. Two-day competitions are corrected when the files carry an end date. |
+
+- `FormatChecker` reads the formats from the division.
+- `ResultReconciler` (mixed links, the best score per apparatus) is unchanged in behaviour.
+- Replacing a division's import replaces its own rows only. A MIX division that depends on a
+  MAG or WAG division is handled as today.
+- **Tests:** `EventImporterTest`, `MixedTeamImportTest` and the rest updated. New tests cover a
+  merged meet (two manifests, one slug, one event, two divisions), mixed entrants created from MAG
+  and WAG entrants, and one `Judge` across two competitions.
+
+### Phase 3: Services and API
+
+- `CompetitionService`, `EventQueryService`, `CompetitionResultsService`,
+  `RankingResultsService`, `AthleteQueryService`, highlights and naming: read through divisions
+  and entrants.
+- **Whole row removed:** `SplitRound` and the US Championships' combined pages read the combined
+  rankings of the parts.
+- **Competition names:** use `Competition.name` when set, and the ranking-based name otherwise.
+- **Event API (`POST`/`PUT`):** the request carries the event's own fields. Divisions are created
+  by import (or a later endpoint).
+- **Docs:** `api/*.md` updated for every changed field.
+- **Tests:** controller and service tests updated. `MixedTeamApiTest` keeps passing unchanged
+  where the API shape is unchanged.
+
+### Phase 4: Front end
+
+- Regenerate the API types, and fix what the type check reports: an event's FIG number per
+  division, competition dates as a range.
+- An event page lists several divisions with their own titles (Euros: "37th Senior European
+  Championships" beside "36th Senior European Championships").
+- Show `Competition.name` where present.
+
+### Phase 5: Data
+
+- **`EVENT.csv`:** one shared `Slug` and an `Event Title` for the meets that merge: the 2026 Euros,
+  Asian, African, Oceania and Pan American Championships. Fill missing `Slug` columns (US
+  Championships, World Cups).
+- **American Cup:** re-parse, so its gymnasts are entered in the MIX division (its PARTICIPANTS in
+  the MIX manifest, each row keeping its athlete's discipline). The MAG and WAG manifests, which
+  only held entry lists, go.
+- **Re-import everything** into a clean database.
+- **Compare with the phase 0 snapshot.** Expected differences:
+  - Fewer events (the merges).
+  - Mixed entrants added.
+  - Judge rows split into judges and seats (the seat count equals the old judge-row count).
+  - No whole-row competitions.
+
+  Every score, total and rank should otherwise be the same. Explain each difference that isn't
+  one of these.
+
+### Phase 6: Documentation and close-out
+
+- `data-model.md` drops its "not implemented" status. `data-model-v1.md` and the WIP review are
+  deleted, or moved to an archive folder if you'd rather keep them.
+- `import-process.md`, `import-file-model.md`, `competition-models.md`,
+  `instructions-results-parsing.md` and the parse-results skill: describe v2 (the skill points back
+  to `data-model.md`).
+- `CLAUDE.md`'s docs table updated.
+- Merge `model-v2` into `development`.
+
+## After the migration
+
+- **Import file redesign:** files that say everything the model can hold: rosters (`teamId`),
+  subdivision and start order, competition end dates, `match` and `name`, `countedScore`, and the
+  division's `rules`.
+- **FIG judges:** a tool, like `fig_athletes.py`, that fills `figJudgeId`, birth date, discipline,
+  category and NOC from FIG's judges database.
+- **DTB Mixed Cup and Swiss Cup:** parse them, the first meets to use `match`, `name` and
+  `countedScore`.
+- **Rules summaries** for the mixed divisions already imported (YOG, American Cup).
