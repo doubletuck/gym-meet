@@ -19,13 +19,16 @@ public record ImportManifest(
         List<String> rankings) {
 
     /**
-     * @param slug            the event's address; optional, see EventImporter for the default
+     * @param slug            the event's address, shared by a meet's divisions; optional, see EventImporter for
+     *                        the default
+     * @param eventTitle      the meet's title, where its divisions have their own ({@code title}); optional
      * @param teamFormat      where the team title was decided: {@code C1}, {@code FINAL} or {@code NONE}
      * @param aaFormat        likewise the all-around title
      * @param apparatusFormat likewise the apparatus titles
      */
     public record ManifestEvent(
             String slug,
+            String eventTitle,
             String title,
             String shortName,
             String disciplines,

@@ -120,7 +120,37 @@ or re-applied:
 Every other index and unique key is declared on its entity (`@Index`, `@UniqueConstraint`) and
 matches the database.
 
-### Phase 2: Importer
+### Phase 2: Importer (done, 2026-12-06)
+
+What was done, beyond the plan below:
+- **Events by slug.** A manifest's event is the one with its slug (the manifest's, or its prefix's), or
+  a new one. A manifest whose dates don't overlap that event's is an error (two meets given one slug).
+  The FIG event number and the title-and-dates match no longer find an event; a different title only
+  warns. The manifest's optional `eventTitle` (EVENT.csv `Event Title`, copied by `common.py`) titles
+  a new event.
+- **Six meets given one slug.** The 2026 Asian Games, Central American and Caribbean Games,
+  Commonwealth Games, South American Games, South American Youth Games and West Asia Championships
+  were one event each only through their shared FIG number; their EVENT.csv rows and manifests had a
+  slug per division (`2026-asian-games-mag-sr`). Both rows now carry the meet's (`2026-asian-games`),
+  so they stay one event, now under that address. `fig_events.py` drafts the folder's slug on every row.
+- **Mixed entrants** as planned, for the 2026 Youth Olympic Games and American Cup.
+- **Team members:** an entrant gets its team where the links show it: a counting score, or a role the
+  file states (`COUNTING` or `DROPPED`). A member whose scores were all dropped, worked out from the
+  totals, gets none, and nor does anyone in a NOC where no group fitted. "team members" in the report.
+- **Moved to phase 3: no whole-row competition.** The services and the split-competition API tests
+  (US Championships, imported through the importer) need the whole row, so it goes with them.
+- **Not needed:** `FormatChecker` already read the division (phase 1), and `JudgeImporter` already
+  found judges by name (phase 1). No file carries an end date yet, so every competition's ends the
+  day it starts.
+- **Tests:** `EventImporterTest` (merged meet with `eventTitle`, same slug on other dates fails,
+  another title warns, team members) and `MixedTeamImportTest` (mixed entrants, final-round scores on
+  them, removed with the division). 349 tests pass.
+- **Checked against real data** (`gymmeet_v2`, rebuilt): every count equals the phase 0 snapshot's
+  (35 events, 430 competitions, 17,934 scores, 6,870 seats …), with the same one warning, except
+  4,099 entrants: the 3,981 plus 118 mixed (YOG 78, American Cup 40). 1,926 entrants are on a team;
+  every team has members, and every score's entrant is in its competition's division.
+
+The plan as written:
 
 Maps today's files onto the new model.
 
@@ -148,8 +178,10 @@ Maps today's files onto the new model.
 - `CompetitionService`, `EventQueryService`, `CompetitionResultsService`,
   `RankingResultsService`, `AthleteQueryService`, highlights and naming: read through divisions
   and entrants.
-- **Whole row removed:** `SplitRound` and the US Championships' combined pages read the combined
-  rankings of the parts.
+- **Whole row removed** (moved from phase 2): the importer no longer creates a split competition's
+  whole row; its combined rankings rank the parts directly, the reconciler checks combined totals
+  against the parts, and a judge without a part sits on every part. `SplitRound` and the US
+  Championships' combined pages read the combined rankings of the parts.
 - **Competition names:** use `Competition.name` when set, and the ranking-based name otherwise.
 - **Event API (`POST`/`PUT`):** the request carries the event's own fields (done in phase 1:
   `figEventNumber` removed). Divisions are created by import (or a later endpoint).
@@ -169,7 +201,7 @@ Maps today's files onto the new model.
 
 - **`EVENT.csv`:** one shared `Slug` and an `Event Title` for the meets that merge: the 2026 Euros,
   Asian, African, Oceania and Pan American Championships. Fill missing `Slug` columns (US
-  Championships, World Cups).
+  Championships, World Cups). (Six meets already one event got their shared slug in phase 2.)
 - **American Cup:** re-parse, so its gymnasts are entered in the MIX division (its PARTICIPANTS in
   the MIX manifest, each row keeping its athlete's discipline). The MAG and WAG manifests, which
   only held entry lists, go.

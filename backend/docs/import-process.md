@@ -59,27 +59,24 @@ A manifest covers one discipline and age category of a competition (e.g. the
 anywhere in its files rolls back everything from that manifest, and the error
 names the file and line.
 
-1. **Event and division.** The event is found by the FIG event number of one of its divisions,
-   or when there is none, by title and overlapping dates; created if not found. Two manifests sharing an event (the
-   2026 Worlds' MAG and WAG) therefore import into one `Event`. A meet's
-   disciplines can run on different days under one title (the 2026 US
-   Championships: MAG 6–8 August, WAG 7–9 August), so a manifest that matches
-   on title and overlapping dates widens the event's dates to cover its own, as does one
-   matching on FIG event number (the 2026 Youth Olympic Games: MAG 7–10, WAG 8–10, the
-   mixed team 7–11 November).
+1. **Event and division.** The event is found by its slug, or created. Manifests sharing a slug
+   are one meet: the 2026 Worlds' MAG and WAG import into one `Event`, each as an
+   `EventDivision`. The slug is the manifest's `slug`, when it has one (lowercase words
+   separated by hyphens). Without one, it is the manifest's prefix without the discipline
+   and age category, lowercased: `2026-WORLD-CHAMPIONSHIPS-WAG-SR-IMPORT.json` gives
+   `2026-world-championships`. The FIG event number doesn't identify the event: each
+   division keeps its own.
+   A new event takes the manifest's `eventTitle`, or its `title` when there is none (a meet
+   whose divisions have titles of their own, such as "37th Senior European Championships"
+   beside "36th Junior European Championships", names itself in `eventTitle`). An existing event
+   whose title differs from that is reported as a warning, and keeps its own.
+   A meet's divisions can run on different days (the 2026 US Championships: MAG 6–8 August,
+   WAG 7–9 August; the 2026 Youth Olympic Games: MAG 7–10, WAG 8–10, the mixed team
+   7–11 November), so a manifest widens its event's dates to cover its own ("event dates
+   widened"). A manifest whose dates don't overlap the event's at all is an error: the
+   same slug for two meets is a mistake in the files.
    Every manifest needs a `shortName`; an existing event takes the
-   manifest's when it differs ("event short names updated"). Databases from
-   before short names start with each event's title cut to 40 characters,
-   until its manifests are imported again.
-   More than one event matching is an error. A new event's slug is
-   the manifest's `slug`, when it has one: the 2026 European Championships are
-   four events (one per discipline and age category, each with its own FIG
-   number) in one folder, so each manifest names its own, e.g.
-   `2026-european-championships-wag-sr`. A slug another event already has is an
-   error. Without one, the slug is the manifest's prefix without the discipline
-   and age category, lowercased: `2026-WORLD-CHAMPIONSHIPS-WAG-SR-IMPORT.json`
-   gives `2026-world-championships`. When another event already has that slug,
-   the discipline is added (`2026-world-championships-wag`). The manifest's
+   manifest's when it differs ("event short names updated"). The manifest's
    `teamFormat`, `aaFormat` and `apparatusFormat` (each `C1`, `FINAL` or
    `NONE`; required) say where each title was decided. They are stored on the manifest's
    `EventDivision` (one per event, discipline and age category), with its `title`, FIG event
@@ -87,8 +84,11 @@ names the file and line.
 2. **Entrants.** Each entry-list row is matched to an `Athlete` (below) and
    entered into the division (a `DivisionEntrant`). A club is found or created by name within the
    entrant's NOC. Some entry lists print a country's NOC only on its first
-   row; it carries down to the rows below. A mixed team has no entry list: its gymnasts
-   are the entrants of the same event and age category's MAG and WAG divisions, by bib.
+   row; it carries down to the rows below. A mixed team has no entry list: its files name
+   its gymnasts by their bibs in the same event and age category's MAG and WAG divisions.
+   Each gymnast whose score the mixed team uses (a routine in its final rounds, or a
+   Competition I score counting toward its qualification) gets an entrant of the mixed division,
+   copying the bib, NOC, club and entry status, and their final-round scores belong to it.
 3. **Scores.** Each row creates a `Score`, and the first score of a competition
    creates the `Competition` (see [Competitions](#competitions)). A `!` before a D
    score is stripped and sets `difficultyInquiry`. The itemized US bonus columns
@@ -264,6 +264,11 @@ scores and reports any that don't agree as a warning:
   team total is then checked against the sum of its published apparatus totals
   plus any team penalty (`SJ Penalty`). Each team ranking is worked out on its
   own, including a final ranking of the qualification's routines.
+- **Team members.** An entrant is recorded as on the team (`DivisionEntrant.team`) where the
+  links show it: one of their scores counted, or the scores file states their role as `COUNTING`
+  or `DROPPED`. A member none of whose scores counted, worked out from the totals, isn't recorded,
+  and nor is anyone where every score was left counting because no group fitted. A mixed team's
+  members are the gymnasts whose scores counted, through their entrants of the mixed division.
 - **All-around totals** against the sum of the athlete's scores in the ranked
   competition, plus any penalty on the result (`SJ Penalty`); for a split
   competition's whole row, against the sum of the parts' totals. A published
@@ -278,7 +283,8 @@ different dates, and judges for a competition with no scores are also reported.
 
 With `--import.replace`, a discipline and age category already in the event is
 emptied and imported again: its rankings with their results and team score links, its
-competitions with their scores and judges' seats, its entrants and its teams. The division itself
+competitions with their scores and judges' seats, its entrants (a mixed division's included) and its
+teams. The division itself
 is kept and takes the manifest's title, FIG event number, dates and formats.
 Athletes and clubs are kept, so the reimport matches them again. Other
 disciplines and age categories sharing the event aren't touched, with one exception: a mixed team

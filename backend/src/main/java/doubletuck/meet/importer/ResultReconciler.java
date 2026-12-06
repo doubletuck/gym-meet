@@ -7,6 +7,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Score;
+import doubletuck.meet.domain.Team;
 import doubletuck.meet.domain.TeamContributionRole;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamResultScore;
@@ -32,7 +33,7 @@ import java.util.stream.Collectors;
  * Checks the imported scores against the published totals, which are stored as
  * published rather than recomputed. Along the way it records how each score
  * figured in each team result, working it out from the team totals where the
- * results files don't state each score's team role.
+ * results files don't state each score's team role, and which entrants were on each team.
  */
 @Component
 class ResultReconciler {
@@ -85,6 +86,9 @@ class ResultReconciler {
      * <p>Where the scores file states the team roles, nothing is worked out: the
      * counting scores are only checked against the published totals, and an
      * individual's score isn't linked.
+     *
+     * <p>An entrant is recorded as on the team where that is known: their score counted, or the
+     * file states their role. A member none of whose scores counted isn't.
      */
     private void linkTeamScores(ImportContext context, TeamResult team, List<ImportContext.PublishedTeamTotal> totals) {
         String noc = team.getTeam().getNoc();
@@ -143,6 +147,7 @@ class ResultReconciler {
         }
         Set<Score> countedScores = counted;
         link(context, team, onTotals, countedScores::contains);
+        countedScores.forEach(score -> joinTeam(context, team, score));
         onTotals.stream().filter(score -> !countedScores.contains(score))
                 .forEach(score -> context.getReport().count("scores not counting toward team"));
     }
@@ -154,7 +159,7 @@ class ResultReconciler {
      * a final round, its gymnast's one routine there. Only counting scores are linked, since a
      * mixed team's members are the gymnasts whose scores counted (competition-models.md §8.4).
      * Where two of its gymnasts tie for the best, both count (2026 Youth Olympic Games, GER men's
-     * floor).
+     * floor). Each is recorded as on the team, through their entrant of the mixed division.
      */
     private void linkMixedTeamScores(ImportContext context, TeamResult team,
             List<ImportContext.PublishedTeamTotal> totals) {
@@ -181,6 +186,21 @@ class ResultReconciler {
                 context.getReport().count("tied counting scores", counting.size());
             }
             link(context, team, counting, score -> true);
+            counting.forEach(score -> joinTeam(context, team, score));
+        }
+    }
+
+    /** Records the score's athlete as on the team, through their entrant of the team's division. */
+    private static void joinTeam(ImportContext context, TeamResult teamResult, Score score) {
+        DivisionEntrant entrant = context.divisionEntrant(score.getEntrant());
+        Team team = teamResult.getTeam();
+        if (entrant.getTeam() == null) {
+            entrant.setTeam(team);
+            context.getReport().count("team members");
+        } else if (!entrant.getTeam().getId().equals(team.getId())) {
+            context.getReport().warn("bib " + entrant.getBibNumber() + " has scores on the "
+                    + entrant.getTeam().getName() + " and " + team.getName() + " teams; kept on "
+                    + entrant.getTeam().getName());
         }
     }
 
@@ -237,6 +257,7 @@ class ResultReconciler {
                 .toList();
         link(context, team, members,
                 score -> stated.getOrDefault(score, TeamScoreRole.COUNTING) == TeamScoreRole.COUNTING);
+        members.forEach(score -> joinTeam(context, team, score));
         for (ImportContext.PublishedTeamTotal total : totals) {
             double counted = members.stream()
                     .filter(score -> score.getApparatus() == total.apparatus()

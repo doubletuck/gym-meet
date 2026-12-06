@@ -153,20 +153,14 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SameTitleOverlappingDates_SharesOneEventSpanningBoth(@TempDir Path dir) throws IOException {
+    void testImport_SameSlugOverlappingDates_SharesOneEventSpanningBoth(@TempDir Path dir) throws IOException {
         Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
         Files.writeString(seniors, Files.readString(seniors)
                 .replace("\"endDate\": \"2026-03-01\"", "\"endDate\": \"2026-03-02\""));
+        giveSlug(seniors, "mini");
         eventImporter.importManifest(seniors, false);
-        // Juniors from the 2nd to the 3rd
-        Path juniors = writeMinimalMeet(dir.resolve("juniors"), "5.5", "101");
-        for (Path file : List.of(juniors, juniors.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
-                juniors.resolveSibling("MINI-MAG-SR-SCORES-C1-FX.csv"))) {
-            Files.writeString(file, Files.readString(file).replace("2026-03-01", "2026-03-02")
-                    .replace("\"ageCategory\": \"SR\"", "\"ageCategory\": \"JR\"").replace(",SR,", ",JR,")
-                    .replace("\"endDate\": \"2026-03-02\"", "\"endDate\": \"2026-03-03\"")
-                    .replace("DE VRIES", "JANSEN").replace("BAKKER", "VISSER"));
-        }
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        giveSlug(juniors, "mini");
 
         ImportReport report = eventImporter.importManifest(juniors, false);
 
@@ -175,6 +169,48 @@ class EventImporterTest {
         assertEquals(LocalDate.of(2026, 3, 1), events.get(0).getStartDate());
         assertEquals(LocalDate.of(2026, 3, 3), events.get(0).getEndDate());
         assertEquals(1, report.getCount("event dates widened"));
+        assertEquals(2, divisionRepository.findByEvent(events.get(0)).size());
+    }
+
+    @Test
+    void testImport_MergedMeet_EventTitledByEventTitle_DivisionsByTheirOwn(@TempDir Path dir) throws IOException {
+        Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
+        Files.writeString(seniors, Files.readString(seniors)
+                .replace("\"endDate\": \"2026-03-01\"", "\"endDate\": \"2026-03-02\""));
+        giveSlug(seniors, "mini");
+        giveEventTitle(seniors, "Mini Championships", "37th Senior Mini Meet");
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        giveSlug(juniors, "mini");
+        giveEventTitle(juniors, "Mini Championships", "36th Junior Mini Meet");
+
+        eventImporter.importManifest(seniors, false);
+        ImportReport report = eventImporter.importManifest(juniors, false);
+
+        Event event = eventRepository.findBySlug("mini").orElseThrow();
+        assertEquals("Mini Championships", event.getTitle());
+        assertEquals(List.of("36th Junior Mini Meet", "37th Senior Mini Meet"), divisionRepository.findByEvent(event)
+                .stream().map(EventDivision::getTitle).sorted().toList());
+        assertTrue(report.getWarnings().isEmpty(), report.getWarnings().toString());
+    }
+
+    @Test
+    void testImport_SameSlugAnotherTitle_SharesTheEventAndWarns(@TempDir Path dir) throws IOException {
+        Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
+        Files.writeString(seniors, Files.readString(seniors)
+                .replace("\"endDate\": \"2026-03-01\"", "\"endDate\": \"2026-03-02\""));
+        giveSlug(seniors, "mini");
+        eventImporter.importManifest(seniors, false);
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        giveSlug(juniors, "mini");
+        Files.writeString(juniors, Files.readString(juniors).replace("\"title\": \"Mini Meet\"",
+                "\"title\": \"Junior Mini Meet\""));
+
+        ImportReport report = eventImporter.importManifest(juniors, false);
+
+        assertEquals(1, eventRepository.count());
+        assertEquals("Mini Meet", eventRepository.findAll().get(0).getTitle());
+        assertTrue(report.getWarnings().stream().anyMatch(warning -> warning.contains("different title")),
+                report.getWarnings().toString());
     }
 
     @Test
@@ -245,7 +281,7 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SlugTakenByAnotherEvent_AddsTheDiscipline(@TempDir Path dir) throws IOException {
+    void testImport_SameDerivedSlugOtherDates_Fails(@TempDir Path dir) throws IOException {
         eventImporter.importManifest(writeMinimalMeet(dir.resolve("first"), "5.5", "101"), false);
         Path second = writeMinimalMeet(dir.resolve("second"), "5.5", "101");
         for (Path file : List.of(second, second.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
@@ -253,10 +289,9 @@ class EventImporterTest {
             Files.writeString(file, Files.readString(file).replace("2026-03-01", "2026-04-01"));
         }
 
-        eventImporter.importManifest(second, false);
-
-        assertEquals(List.of("mini", "mini-mag"), eventRepository.findAll().stream().map(Event::getSlug).sorted()
-                .toList());
+        ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(second, false));
+        assertTrue(e.getMessage().contains("the event with slug mini (Mini Meet, 2026-03-01 to 2026-03-01) doesn't "
+                + "overlap the manifest's dates"), e.getMessage());
     }
 
     @Test
@@ -279,7 +314,7 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SlugGivenInTheManifest_TakenByAnotherEvent_IsRejected(@TempDir Path dir) throws IOException {
+    void testImport_SlugGivenInTheManifest_TakenByAnEventOnOtherDates_IsRejected(@TempDir Path dir) throws IOException {
         Path first = writeMinimalMeet(dir.resolve("first"), "5.5", "101");
         giveSlug(first, "mini-meet");
         eventImporter.importManifest(first, false);
@@ -291,7 +326,8 @@ class EventImporterTest {
         giveSlug(second, "mini-meet");
 
         ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(second, false));
-        assertTrue(e.getMessage().contains("already has the slug mini-meet"), e.getMessage());
+        assertTrue(e.getMessage().contains("give the manifest its own slug"), e.getMessage());
+        assertEquals(1, eventRepository.count());
     }
 
     @Test
@@ -411,6 +447,25 @@ class EventImporterTest {
         assertEquals(TeamScoreRole.DROPPED, teamRole(score("Murabito", "Luca", CompetitionType.C1, Apparatus.FX)));
         assertEquals(TeamScoreRole.COUNTING, teamRole(score("Langenegger", "Florian", CompetitionType.C1, Apparatus.FX)));
         assertEquals(List.of(), report.getWarnings());
+    }
+
+    @Test
+    void testImport_TeamMembersWorkedOutFromTheTotals_RecordedOnTheirEntrants() {
+        importFixture(EUROPEANS_MAG);
+
+        DivisionEntrant langenegger = score("Langenegger", "Florian", CompetitionType.C1, Apparatus.FX).getEntrant();
+        assertEquals("SUI", langenegger.getTeam().getNoc());
+        assertEquals(langenegger.getDivision().getId(), langenegger.getTeam().getDivision().getId());
+        // An individual's scores never count, so nothing says he was on the team
+        assertNull(score("Murabito", "Luca", CompetitionType.C1, Apparatus.FX).getEntrant().getTeam());
+    }
+
+    @Test
+    void testImport_TeamMembersStatedInTheScoresFile_RecordedOnTheirEntrants() {
+        importFixture(OCEANIA_MAG);
+
+        // On the team on some apparatus, the country's individual on others
+        assertEquals("AUS", score("Malik", "Ritam", CompetitionType.C1, Apparatus.FX).getEntrant().getTeam().getNoc());
     }
 
     @Test
@@ -1141,6 +1196,24 @@ class EventImporterTest {
     private static void giveSlug(Path manifest, String slug) throws IOException {
         Files.writeString(manifest, Files.readString(manifest)
                 .replace("\"title\": \"Mini Meet\"", "\"slug\": \"%s\", \"title\": \"Mini Meet\"".formatted(slug)));
+    }
+
+    private static void giveEventTitle(Path manifest, String eventTitle, String title) throws IOException {
+        Files.writeString(manifest, Files.readString(manifest).replace("\"title\": \"Mini Meet\"",
+                "\"eventTitle\": \"%s\", \"title\": \"%s\"".formatted(eventTitle, title)));
+    }
+
+    // The minimal meet's juniors, from the 2nd to the 3rd
+    private static Path writeMinimalJuniors(Path dir) throws IOException {
+        Path juniors = writeMinimalMeet(dir, "5.5", "101");
+        for (Path file : List.of(juniors, juniors.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
+                juniors.resolveSibling("MINI-MAG-SR-SCORES-C1-FX.csv"))) {
+            Files.writeString(file, Files.readString(file).replace("2026-03-01", "2026-03-02")
+                    .replace("\"ageCategory\": \"SR\"", "\"ageCategory\": \"JR\"").replace(",SR,", ",JR,")
+                    .replace("\"endDate\": \"2026-03-02\"", "\"endDate\": \"2026-03-03\"")
+                    .replace("DE VRIES", "JANSEN").replace("BAKKER", "VISSER"));
+        }
+        return juniors;
     }
 
     // Two NED athletes, the NOC printed only on the first, and one floor score

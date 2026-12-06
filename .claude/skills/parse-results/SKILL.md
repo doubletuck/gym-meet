@@ -23,7 +23,8 @@ something is ambiguous; never guess a value, a date or a mapping silently.
 ## 1. Survey the source
 
 1. Confirm the inputs: the PDF(s) in `data/<year>/<EVENT>/` and `<EVENT>-EVENT.csv`
-   (one row per discipline and age category: Prefix, Slug, Title, Short Name, Disciplines, Age Category,
+   (one row per discipline and age category: Prefix, Slug (the same on every row of the meet), an optional
+   Event Title (the meet's, where its rows' titles differ), Title, Short Name, Disciplines, Age Category,
    Level, dates, City, IOC country code, Venue, FIG event number, Apparatus Suppliers, and the
    Team / AA / Apparatus Format: where each title was decided, `C1`, `FINAL` or `NONE`).
    For a FIG event, `backend/tools/results-sourcing/fig_events.py fetch` fills the folder

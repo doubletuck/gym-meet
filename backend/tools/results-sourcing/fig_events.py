@@ -144,7 +144,8 @@ def level_group(detail):
 
 def draft_event_rows(folder, details):
     """EVENT.csv rows for a meet folder from its FIG event records. Title is FIG's and Short
-    Name is left blank; both follow conventions parse-results checks with the user."""
+    Name is left blank; both follow conventions parse-results checks with the user. Every row
+    takes the folder's slug: the divisions are one event."""
     rows = {}
     for d in details:
         for disc, age in categories(d):
@@ -156,7 +157,7 @@ def draft_event_rows(folder, details):
                 raise SystemExit(f'{prefix}: FIG events {rows[prefix]["FIG Event Number"]} and {d["id"]} '
                                  'both cover it; draft EVENT.csv by hand')
             rows[prefix] = {
-                'Prefix': prefix, 'Slug': prefix.lower(), 'Title': d['title'].strip(), 'Short Name': '',
+                'Prefix': prefix, 'Slug': folder.lower(), 'Title': d['title'].strip(), 'Short Name': '',
                 'Disciplines': disc, 'Age Category': age, 'Level': LEVELS.get(level_name(d), ''),
                 'Start Date': d['startEvent'], 'End Date': d['endEvent'],
                 'City': city_name(d['city']['name']), 'Country': d['city']['country']['code'],

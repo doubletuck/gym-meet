@@ -20,6 +20,7 @@ import doubletuck.meet.domain.Team;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamScoreRole;
 import doubletuck.meet.repository.CompetitionRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.TeamRepository;
 import doubletuck.meet.service.CompetitionService;
@@ -77,8 +78,12 @@ class ImportContext {
     private final CompetitionRepository competitionRepository;
     private final RankingRepository rankingRepository;
     private final TeamRepository teamRepository;
+    private final DivisionEntrantRepository entrantRepository;
 
+    // By bib: the division's entrants, or a mixed division's MAG and WAG entrants, whose bibs its files give
     private final Map<String, DivisionEntrant> entrantsByBib = new HashMap<>();
+    // A mixed division's own entrants, by athlete id, created from the MAG and WAG entrants as their scores are used
+    private final Map<Long, DivisionEntrant> mixedEntrants = new HashMap<>();
     // A mixed division's MAG and WAG divisions of the same event and age category
     private final List<EventDivision> siblingDivisions = new ArrayList<>();
     private final Map<CompetitionKey, Competition> competitions = new LinkedHashMap<>();
@@ -96,7 +101,8 @@ class ImportContext {
 
     ImportContext(Path directory, ImportManifest manifest, EventDivision division, ImportReport report,
             CompetitionService competitionService, CompetitionRepository competitionRepository,
-            RankingRepository rankingRepository, TeamRepository teamRepository) {
+            RankingRepository rankingRepository, TeamRepository teamRepository,
+            DivisionEntrantRepository entrantRepository) {
         this.directory = directory;
         this.manifest = manifest;
         this.event = division.getEvent();
@@ -108,6 +114,7 @@ class ImportContext {
         this.competitionRepository = competitionRepository;
         this.rankingRepository = rankingRepository;
         this.teamRepository = teamRepository;
+        this.entrantRepository = entrantRepository;
     }
 
     Path file(String name) {
@@ -131,7 +138,29 @@ class ImportContext {
             report.warn(row.location() + ": NOC " + noc + " differs from bib " + bib + "'s entry NOC "
                     + entrant.getNoc());
         }
-        return entrant;
+        return divisionEntrant(entrant);
+    }
+
+    /**
+     * The athlete's entrant in this division. A mixed division has no entry list: its entrant is created
+     * from the gymnast's MAG or WAG entrant the first time the mixed team uses one of their scores,
+     * with the same bib, NOC and club.
+     */
+    DivisionEntrant divisionEntrant(DivisionEntrant entrant) {
+        if (!isMixed() || entrant.getDivision().getId().equals(division.getId())) {
+            return entrant;
+        }
+        return mixedEntrants.computeIfAbsent(entrant.getAthlete().getId(), athleteId -> {
+            DivisionEntrant mixed = new DivisionEntrant();
+            mixed.setDivision(division);
+            mixed.setAthlete(entrant.getAthlete());
+            mixed.setBibNumber(entrant.getBibNumber());
+            mixed.setNoc(entrant.getNoc());
+            mixed.setClub(entrant.getClub());
+            mixed.setEntryStatus(entrant.getEntryStatus());
+            report.count("entrants");
+            return entrantRepository.save(mixed);
+        });
     }
 
     /**

@@ -4,19 +4,24 @@ import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.CompetitionJudge;
 import doubletuck.meet.domain.JudgeFunction;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
+import doubletuck.meet.domain.Score;
 import doubletuck.meet.domain.TeamContributionRole;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamResultScore;
 import doubletuck.meet.repository.CompetitionRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
 import doubletuck.meet.repository.CompetitionJudgeRepository;
 import doubletuck.meet.repository.JudgeRepository;
 import doubletuck.meet.repository.RankingRepository;
+import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamResultRepository;
 import doubletuck.meet.repository.TeamResultScoreRepository;
 import doubletuck.meet.service.CompetitionService;
@@ -81,6 +86,15 @@ class MixedTeamImportTest {
     @Autowired
     private CompetitionJudgeRepository seatRepository;
 
+    @Autowired
+    private EventDivisionRepository divisionRepository;
+
+    @Autowired
+    private DivisionEntrantRepository entrantRepository;
+
+    @Autowired
+    private ScoreRepository scoreRepository;
+
     @Test
     void testImport_OneEventWithThreeDivisions_SpanningTheirDays() {
         for (String manifest : List.of(MAG, WAG, MIX)) {
@@ -142,6 +156,35 @@ class MixedTeamImportTest {
     }
 
     @Test
+    void testImport_GymnastsTheMixedTeamUsed_EnteredInTheMixedDivisionOnTheirTeam() {
+        importAll();
+        List<DivisionEntrant> chinese = mixedEntrants().stream().filter(entrant -> entrant.getNoc().equals("CHN"))
+                .toList();
+
+        // The gymnasts whose scores counted in qualification or a final round; LI and ZHAO, entered by the
+        // MAG and WAG manifests but never counting, aren't
+        assertEquals(List.of("113", "211", "212", "213"), chinese.stream().map(DivisionEntrant::getBibNumber)
+                .sorted().toList());
+        assertTrue(chinese.stream().allMatch(entrant -> entrant.getTeam().getNoc().equals("CHN")
+                && entrant.getTeam().getDivision().getDiscipline() == Discipline.MIX));
+        DivisionEntrant yang = chinese.stream().filter(entrant -> entrant.getBibNumber().equals("113")).findFirst()
+                .orElseThrow();
+        assertEquals(Discipline.MAG, yang.getAthlete().getDiscipline());
+        assertEquals(2, entrantRepository.findByAthlete(yang.getAthlete()).size());
+    }
+
+    @Test
+    void testImport_FinalRoundScores_BelongToMixedEntrants_QualificationScoresToTheMenAndWomen() {
+        importAll();
+
+        for (Score score : scoreRepository.findAll()) {
+            assertEquals(score.getCompetition().getDivision().getId(), score.getEntrant().getDivision().getId());
+        }
+        assertTrue(scoreRepository.findAll().stream()
+                .anyMatch(score -> score.getEntrant().getDivision().getDiscipline() == Discipline.MIX));
+    }
+
+    @Test
     void testImport_OneJudgesSheetServesEveryRound_PanelsByDiscipline() {
         importAll();
         List<CompetitionJudge> judges = seatRepository.findAll().stream()
@@ -198,10 +241,19 @@ class MixedTeamImportTest {
         assertTrue(rankingRepository.findAll().stream()
                 .noneMatch(ranking -> ranking.getDiscipline() == Discipline.MIX));
         assertEquals(ImportLog.State.REMOVED, importLog.status(fixture(MIX)).state());
+        assertTrue(entrantRepository.findAll().stream()
+                .noneMatch(entrant -> entrant.getDivision().getDiscipline() == Discipline.MIX));
 
         eventImporter.importManifest(fixture(MIX), false);
         assertEquals(ImportLog.State.UP_TO_DATE, importLog.status(fixture(MIX)).state());
         assertEquals(AgeCategory.JR, mixedRanking(RankingPurpose.QUALIFYING, CompetitionType.C1).getAgeCategory());
+        assertFalse(mixedEntrants().isEmpty());
+    }
+
+    private List<DivisionEntrant> mixedEntrants() {
+        Event event = eventRepository.findBySlug("2026-youth-olympic-games").orElseThrow();
+        return entrantRepository.findByDivision(divisionRepository.findByEventAndDisciplineAndAgeCategory(event,
+                Discipline.MIX, AgeCategory.JR).orElseThrow());
     }
 
     private void importAll() {

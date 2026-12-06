@@ -138,10 +138,10 @@ public class EventImporter {
         division = divisionRepository.save(division);
 
         ImportContext context = new ImportContext(manifestFile.getParent(), manifest, division, report,
-                competitionService, competitionRepository, rankingRepository, teamRepository);
+                competitionService, competitionRepository, rankingRepository, teamRepository, entrantRepository);
         if (context.isMixed()) {
-            // A mixed team's gymnasts are the entrants of its MAG and WAG divisions, entered by their own
-            // manifests
+            // A mixed team's gymnasts are entered in the MAG and WAG divisions by their own manifests; its scores
+            // name them by those bibs, and each gets an entrant of the mixed division (ImportContext.divisionEntrant)
             if (!manifest.participants().isEmpty()) {
                 throw new ImportException(manifestFile.getFileName() + ": a mixed team has no participants file; "
                         + "its gymnasts are the MAG and WAG entries");
@@ -164,44 +164,33 @@ public class EventImporter {
         return report;
     }
 
+    /**
+     * The event the manifest's division belongs to, found by its slug, or created. Divisions sharing a
+     * slug are one meet (2026 Youth Olympic Games: the MAG, WAG and mixed team manifests).
+     */
     private Event resolveEvent(ImportManifest.ManifestEvent source, Path manifestFile, Discipline discipline,
             AgeCategory ageCategory, ImportReport report) {
-        String figEventNumber = figEventNumber(source);
-        if (figEventNumber != null) {
-            List<Event> events = divisionRepository.findByFigEventNumber(figEventNumber).stream()
-                    .map(EventDivision::getEvent)
-                    .distinct()
-                    .toList();
-            if (events.size() > 1) {
-                throw new ImportException(manifestFile.getFileName() + ": " + events.size()
-                        + " events have divisions with FIG event number " + figEventNumber);
+        String slug = slug(source.slug(), manifestFile, discipline, ageCategory);
+        String title = eventTitle(source);
+        Event event = eventRepository.findBySlug(slug).orElse(null);
+        if (event != null) {
+            if (source.startDate().isAfter(event.getEndDate()) || source.endDate().isBefore(event.getStartDate())) {
+                throw new ImportException(manifestFile.getFileName() + ": the event with slug " + slug + " ("
+                        + event.getTitle() + ", " + event.getStartDate() + " to " + event.getEndDate()
+                        + ") doesn't overlap the manifest's dates; give the manifest its own slug");
             }
-            Event event = events.isEmpty() ? null : events.getFirst();
-            if (event != null) {
-                if (!event.getTitle().equalsIgnoreCase(source.title())) {
-                    report.warn("existing event " + event.getId() + " (" + event.getTitle()
-                            + ") matched by FIG event number has a different title than the manifest");
-                }
-                // Its disciplines can start on different days (2026 Youth Olympic Games: MAG 7 November,
-                // WAG 8 November, the mixed team final 11 November)
-                return updateShortName(widenDates(event, source, report), source, report);
+            if (!event.getTitle().equalsIgnoreCase(title)) {
+                report.warn("existing event " + event.getId() + " (" + event.getTitle() + ") with slug " + slug
+                        + " has a different title than the manifest's, " + title);
             }
-        } else {
-            List<Event> overlapping = eventRepository
-                    .findByTitleIgnoreCaseAndStartDateLessThanEqualAndEndDateGreaterThanEqual(source.title(),
-                            source.endDate(), source.startDate());
-            if (overlapping.size() > 1) {
-                throw new ImportException(manifestFile.getFileName() + ": " + overlapping.size()
-                        + " events titled " + source.title() + " overlap the manifest's dates");
-            }
-            if (!overlapping.isEmpty()) {
-                return updateShortName(widenDates(overlapping.getFirst(), source, report), source, report);
-            }
+            // Its divisions can start on different days (2026 Youth Olympic Games: MAG 7 November,
+            // WAG 8 November, the mixed team final 11 November)
+            return updateShortName(widenDates(event, source, report), source, report);
         }
 
-        Event event = new Event();
-        event.setSlug(newSlug(source.slug(), manifestFile, discipline, ageCategory));
-        event.setTitle(source.title());
+        event = new Event();
+        event.setSlug(slug);
+        event.setTitle(title);
         event.setShortName(source.shortName().trim());
         event.setStartDate(source.startDate());
         event.setEndDate(source.endDate());
@@ -212,6 +201,12 @@ public class EventImporter {
         event.setLevel(required(EventLevel.find(source.level()), "level", source.level(), manifestFile));
         report.count("events created");
         return eventRepository.save(event);
+    }
+
+    /** The meet's title: {@code eventTitle} where its divisions have titles of their own, else the division's. */
+    private static String eventTitle(ImportManifest.ManifestEvent source) {
+        return source.eventTitle() == null || source.eventTitle().isBlank() ? source.title()
+                : source.eventTitle().trim();
     }
 
     private static String figEventNumber(ImportManifest.ManifestEvent source) {
@@ -229,9 +224,8 @@ public class EventImporter {
     }
 
     /**
-     * A meet's disciplines can run on different days under one title -- the
-     * 2026 US Championships' MAG on 6-8 August and WAG on 7-9 August -- so the
-     * event comes to span all of them.
+     * A meet's divisions can run on different days -- the 2026 US Championships' MAG on 6-8 August and
+     * WAG on 7-9 August -- so the event comes to span all of them.
      */
     private Event widenDates(Event event, ImportManifest.ManifestEvent source, ImportReport report) {
         if (source.startDate().isBefore(event.getStartDate()) || source.endDate().isAfter(event.getEndDate())) {
@@ -247,34 +241,24 @@ public class EventImporter {
     }
 
     /**
-     * The new event's slug: the manifest's, when it gives one -- the 2026 European
-     * Championships are four events in one folder, each named in its manifest.
-     * Otherwise its manifest's prefix without the discipline and age category, so
-     * 2026-WORLD-CHAMPIONSHIPS-WAG-SR-IMPORT.json gives 2026-world-championships.
-     * When another event already has that, the discipline is added.
+     * The event's slug: the manifest's, when it gives one. Otherwise its manifest's prefix without the
+     * discipline and age category, so 2026-WORLD-CHAMPIONSHIPS-WAG-SR-IMPORT.json gives
+     * 2026-world-championships.
      */
-    private String newSlug(String given, Path manifestFile, Discipline discipline, AgeCategory ageCategory) {
+    private static String slug(String given, Path manifestFile, Discipline discipline, AgeCategory ageCategory) {
         String fileName = manifestFile.getFileName().toString();
-        String slug;
         if (given != null && !given.isBlank()) {
-            slug = given.trim();
+            String slug = given.trim();
             if (!slug.matches(Event.SLUG_PATTERN)) {
                 throw new ImportException(fileName + ": slug " + slug + " isn't lowercase words separated by hyphens");
             }
-        } else {
-            String suffix = "-" + discipline.name() + "-" + ageCategory.name() + "-IMPORT.JSON";
-            if (!fileName.toUpperCase().endsWith(suffix)) {
-                throw new ImportException(fileName + ": manifest name doesn't end in " + suffix);
-            }
-            slug = fileName.substring(0, fileName.length() - suffix.length()).toLowerCase();
-            if (eventRepository.findBySlug(slug).isPresent()) {
-                slug = slug + "-" + discipline.name().toLowerCase();
-            }
+            return slug;
         }
-        if (eventRepository.findBySlug(slug).isPresent()) {
-            throw new ImportException(fileName + ": another event already has the slug " + slug);
+        String suffix = "-" + discipline.name() + "-" + ageCategory.name() + "-IMPORT.JSON";
+        if (!fileName.toUpperCase().endsWith(suffix)) {
+            throw new ImportException(fileName + ": manifest name doesn't end in " + suffix);
         }
-        return slug;
+        return fileName.substring(0, fileName.length() - suffix.length()).toLowerCase();
     }
 
     /**

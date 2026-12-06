@@ -50,7 +50,7 @@ class DraftEventTest(unittest.TestCase):
         self.assertEqual([r['Prefix'] for r in rows], ['2026-ASIAN-GAMES-MAG-SR', '2026-ASIAN-GAMES-WAG-SR',
                                                        '2026-ASIAN-GAMES-WAG-JR'])
         r = rows[0]
-        self.assertEqual(r['Slug'], '2026-asian-games-mag-sr')
+        self.assertEqual({r['Slug'] for r in rows}, {'2026-asian-games'})
         self.assertEqual(r['Title'], '20th Asian Games Aichi-Nagoya 2026')
         self.assertEqual(r['Short Name'], '')
         self.assertEqual(r['Level'], 'CONTINENTAL_GAMES')

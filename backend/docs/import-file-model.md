@@ -109,8 +109,9 @@ One row per discipline+age sub-event making up the competition.
 | Column | Description | Entity Mapping |
 |---|---|---|
 | Prefix | The `<PREFIX>` used to name every other file for this sub-event | |
-| Slug | Optional. The event's address on the site, lowercase words separated by hyphens (`2026-european-championships-wag-sr`). Needed when one folder holds several events, as the 2026 European Championships do; without it, the slug comes from the prefix (see [import-process.md](import-process.md)) | `Event.slug` |
-| Title | The sub-event's official title | `EventDivision.title`, and a new event's `Event.title` |
+| Slug | Optional. The event's address on the site, lowercase words separated by hyphens (`2026-asian-games`). Rows sharing a slug are one event, each row a division of it; without it, the slug comes from the prefix (see [import-process.md](import-process.md)). Give every row of a meet the same slug: rows with different slugs are different events | `Event.slug` |
+| Event Title | Optional. The meet's title, where its divisions have titles of their own (the 2026 European Championships: "37th Senior European Championships" beside "36th Junior European Championships"). Blank: the row's `Title`. Copied to the manifest as `eventTitle` | a new event's `Event.title` |
+| Title | The sub-event's official title | `EventDivision.title`, and a new event's `Event.title` when there is no `Event Title` |
 | Short Name | The name readers use, then the year, at most 40 characters; the same for every event in the folder: `Euros 2026`, `Worlds 2026`, `Pan Ams 2026`, `African Champs 2026`, `Oceania Champs 2026`, `US Champs 2026`, `Baku WC 2026` (Apparatus World Cup), `Paris WCC 2026` (World Challenge Cup) | `Event.shortName` |
 | Discipline | The discipline of this sub-event covers | `EventDivision.discipline` |
 | Age Category | Age category of this sub-event: [AgeCategory](../src/main/java/doubletuck/meet/domain/AgeCategory.java) | |
@@ -349,6 +350,8 @@ is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Di
 
 - **No `PARTICIPANTS` file.** Its gymnasts are the event's MAG and WAG entries, found by bib, so its
   manifest is imported after theirs (the importer orders it last, and fails on a bib they don't have).
+  The importer enters each gymnast whose score the mixed team uses in the mixed division, copying
+  their MAG or WAG entry.
 - **Qualification with no routines of its own**: `RANKING-QUAL-TEAM` rows of `C1` rank the MAG and WAG
   Competition I. Each apparatus total is the NOC's best score on it; the importer links that score as
   counting (both, where two gymnasts tie), and no other, since the members are the gymnasts whose

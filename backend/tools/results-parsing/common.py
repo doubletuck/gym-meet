@@ -292,10 +292,12 @@ class Output:
                    (('teamFormat', 'Team Format'), ('aaFormat', 'AA Format'), ('apparatusFormat', 'Apparatus Format'))}
         if not all(formats.values()):
             raise SystemExit(f'{prefix}: EVENT.csv needs Team Format, AA Format and Apparatus Format')
-        # An optional Slug names the event's address, for a folder holding several events
+        # An optional Slug names the event's address, shared by a meet's divisions; an optional Event Title
+        # names the meet where its divisions have titles of their own
         slug = {'slug': event['Slug']} if event.get('Slug') else {}
+        event_title = {'eventTitle': event['Event Title']} if event.get('Event Title') else {}
         manifest = {
-            'event': {**slug, 'title': event['Title'], 'shortName': event['Short Name'],
+            'event': {**slug, **event_title, 'title': event['Title'], 'shortName': event['Short Name'],
                       'disciplines': event['Disciplines'],
                       'ageCategory': event['Age Category'], 'level': event['Level'],
                       'startDate': event['Start Date'], 'endDate': event['End Date'], 'city': event['City'],
