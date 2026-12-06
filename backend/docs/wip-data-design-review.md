@@ -12,6 +12,9 @@ Each level covers:
 - **Options**: pros and cons.
 - **Verdict**: keep, tweak or redesign, and what would change in the database.
 
+**Done.** All seven sections are decided and folded into [data-model.md](data-model.md). The model as
+implemented is kept in [data-model-v1.md](data-model-v1.md).
+
 Mixed teams are the main test, but not the only one. The rules research is in
 [wip-mixed-team-decisions.md](wip-mixed-team-decisions.md); this review replaces that file's
 decisions once it is done.

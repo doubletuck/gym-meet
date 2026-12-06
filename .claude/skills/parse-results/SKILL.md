@@ -11,7 +11,7 @@ the accumulated knowledge live in the repo — read them, don't work from memory
 - `backend/docs/import-file-model.md` — every file, column and database mapping (the target).
 - `backend/docs/instructions-results-parsing.md` — techniques (§2), required checks (§3),
   conventions (§4), and notes per source format (§5). Read §5's matching section in full.
-- `backend/docs/data-model.md` — entities, especially `Competition`, `Ranking`, `Score` and `EventFormat`.
+- `backend/docs/data-model-v1.md` — entities as implemented, especially `Competition`, `Ranking`, `Score` and `EventFormat` (`data-model.md` is the target model, not implemented yet).
 - `backend/docs/competition-models.md` — how each way a meet is run maps onto competitions and rankings (§2: every meet so far).
 - `backend/tools/results-parsing/` — `common.py` (shared helpers), `contact_sheet.py`
   (map a scanned book), `ocr_pages.swift` + `ocr_draft.py` (OCR drafts of scanned tables,
@@ -111,7 +111,7 @@ parser must exit non-zero on any failure. Then:
   that affects the file or database structures, each with a recommendation.
 - Update `instructions-results-parsing.md` with what this source taught: extend the matching
   §5 section (or add one for a new format), add any new convention to §4, and keep §6 open
-  items current. Update `import-file-model.md` / `data-model.md` if columns or meanings changed.
+  items current. Update `import-file-model.md` / `data-model-v1.md` if columns or meanings changed.
 - If the meets list (`data/<year>/<year>-ARTISTIC-GYMNASTICS-MEETS.csv`) lists this meet, make
   sure its `Folder` names the event folder and set its Status to `Parsed` (or run
   `fig_events.py sync`, which sets it from the folder).
