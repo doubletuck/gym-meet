@@ -606,6 +606,7 @@ for disc in ('MAG', 'WAG'):
 
     NAMES.clear()
 
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 checks.finish()

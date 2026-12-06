@@ -74,7 +74,9 @@ names the file and line.
    WAG 7–9 August; the 2026 Youth Olympic Games: MAG 7–10, WAG 8–10, the mixed team
    7–11 November), so a manifest widens its event's dates to cover its own ("event dates
    widened"). A manifest whose dates don't overlap the event's at all is an error: the
-   same slug for two meets is a mistake in the files.
+   same slug for two meets is a mistake in the files. A manifest whose `eventTitle` is the
+   event's title is the same meet however its dates fall: the 2026 European Championships
+   held the women's championships on 13–16 August and the men's on 19–23 August.
    Every manifest needs a `shortName`; an existing event takes the
    manifest's when it differs ("event short names updated"). The manifest's
    `teamFormat`, `aaFormat` and `apparatusFormat` (each `C1`, `FINAL` or
@@ -84,8 +86,10 @@ names the file and line.
 2. **Entrants.** Each entry-list row is matched to an `Athlete` (below) and
    entered into the division (a `DivisionEntrant`). A club is found or created by name within the
    entrant's NOC. Some entry lists print a country's NOC only on its first
-   row; it carries down to the rows below. A mixed team has no entry list: its files name
-   its gymnasts by their bibs in the same event and age category's MAG and WAG divisions.
+   row; it carries down to the rows below. A mixed team with an entry list of its own (a meet
+   that is only a mixed team: the 2026 American Cup) enters its gymnasts from it, each with
+   their own discipline, `MAG` or `WAG` (a row giving `MIX` is an error). Otherwise its files
+   name its gymnasts by their bibs in the same event and age category's MAG and WAG divisions.
    Each gymnast whose score the mixed team uses (a routine in its final rounds, or a
    Competition I score counting toward its qualification) gets an entrant of the mixed division,
    copying the bib, NOC, club and entry status, and their final-round scores belong to it.

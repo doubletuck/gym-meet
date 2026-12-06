@@ -229,6 +229,33 @@ class MixedTeamImportTest {
     }
 
     @Test
+    void testImport_OnlyAMixedTeam_EntersItsGymnastsFromItsOwnParticipants(@TempDir Path dir) throws IOException {
+        onlyTheMixedTeam(dir);
+
+        eventImporter.importManifest(dir.resolve(MIX), false);
+
+        assertEquals(1, divisionRepository.count());
+        List<DivisionEntrant> entrants = mixedEntrants();
+        DivisionEntrant yang = entrants.stream().filter(entrant -> entrant.getBibNumber().equals("113"))
+                .findFirst().orElseThrow();
+        assertEquals(Discipline.MAG, yang.getAthlete().getDiscipline());
+        assertTrue(entrants.stream().anyMatch(entrant -> entrant.getAthlete().getDiscipline() == Discipline.WAG));
+        assertTrue(scoreRepository.findAll().stream()
+                .allMatch(score -> score.getEntrant().getDivision().getDiscipline() == Discipline.MIX));
+    }
+
+    @Test
+    void testImport_OnlyAMixedTeam_GymnastEnteredAsMixed_Fails(@TempDir Path dir) throws IOException {
+        onlyTheMixedTeam(dir);
+        Path participants = dir.resolve(MIX_PARTICIPANTS);
+        Files.writeString(participants, Files.readString(participants).replaceFirst(",MAG,JR,", ",MIX,JR,"));
+
+        ImportException e = assertThrows(ImportException.class,
+                () -> eventImporter.importManifest(dir.resolve(MIX), false));
+        assertTrue(e.getMessage().contains("entered with their own discipline"), e.getMessage());
+    }
+
+    @Test
     void testImport_ReplacingTheWomen_RemovesTheMixedTeamToImportAgain() {
         importAll();
 
@@ -248,6 +275,24 @@ class MixedTeamImportTest {
         assertEquals(ImportLog.State.UP_TO_DATE, importLog.status(fixture(MIX)).state());
         assertEquals(AgeCategory.JR, mixedRanking(RankingPurpose.QUALIFYING, CompetitionType.C1).getAgeCategory());
         assertFalse(mixedEntrants().isEmpty());
+    }
+
+    private static final String MIX_PARTICIPANTS = "2026-YOUTH-OLYMPIC-GAMES-MIX-JR-PARTICIPANTS.csv";
+
+    /**
+     * The fixtures as a meet that is only a mixed team (the 2026 American Cup): the men's and women's entry
+     * lists as the mixed team's own, and only its final rounds.
+     */
+    private void onlyTheMixedTeam(Path dir) throws IOException {
+        copyFixtures(dir);
+        List<String> men = Files.readAllLines(dir.resolve("2026-YOUTH-OLYMPIC-GAMES-MAG-JR-PARTICIPANTS.csv"));
+        List<String> women = Files.readAllLines(dir.resolve("2026-YOUTH-OLYMPIC-GAMES-WAG-JR-PARTICIPANTS.csv"));
+        Files.write(dir.resolve(MIX_PARTICIPANTS),
+                java.util.stream.Stream.concat(men.stream(), women.stream().skip(1)).toList());
+        Path manifest = dir.resolve(MIX);
+        Files.writeString(manifest, Files.readString(manifest)
+                .replace("\"participants\" : []", "\"participants\" : [\"" + MIX_PARTICIPANTS + "\"]")
+                .replace(",\n        \"2026-YOUTH-OLYMPIC-GAMES-MIX-JR-RANKING-QUAL-TEAM.csv\"", ""));
     }
 
     private List<DivisionEntrant> mixedEntrants() {

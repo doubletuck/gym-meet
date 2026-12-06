@@ -1,6 +1,7 @@
 package doubletuck.meet.importer;
 
 import doubletuck.meet.domain.Club;
+import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.EntryStatus;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.repository.ClubRepository;
@@ -44,7 +45,7 @@ class EntrantImporter {
 
         LocalDate birthDate = row.date("Birth Date");
         Integer birthYear = birthDate != null ? Integer.valueOf(birthDate.getYear()) : row.integer("Birth Year");
-        AthleteMatcher.Candidate candidate = new AthleteMatcher.Candidate(context.getDiscipline(),
+        AthleteMatcher.Candidate candidate = new AthleteMatcher.Candidate(discipline(context, row),
                 row.requiredText("Surname"), row.requiredText("Given Name"), row.text("FIG License"), birthDate,
                 birthYear != null ? birthYear.shortValue() : null);
         AthleteMatcher.Match match = athleteMatcher.match(candidate, row.location());
@@ -70,6 +71,18 @@ class EntrantImporter {
         entrant = entrantRepository.save(entrant);
         context.getEntrantsByBib().put(bib, entrant);
         context.getReport().count("entrants");
+    }
+
+    // A mixed team's entry list names each gymnast's own discipline
+    private static Discipline discipline(ImportContext context, CsvRow row) {
+        if (!context.isMixed()) {
+            return context.getDiscipline();
+        }
+        Discipline discipline = row.requiredCode("Discipline", Discipline::find);
+        if (discipline == Discipline.MIX) {
+            throw row.error("a mixed team's gymnast is entered with their own discipline, MAG or WAG");
+        }
+        return discipline;
     }
 
     private Club club(CsvRow row, String noc) {

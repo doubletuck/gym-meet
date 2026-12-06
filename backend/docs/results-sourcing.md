@@ -141,6 +141,7 @@ the folder that holds those FIG events, if any.
 | Column | Drafted from |
 |---|---|
 | Prefix, Slug | `<FOLDER>-<DISCIPLINE>-<AGE>`, and the folder's name lowercased: every row is a division of one event |
+| Event Title | Left blank. Fill it in, the same on every row, where the meet's divisions have titles of their own (import-file-model.md) |
 | Title | FIG's title, as is. Check it against the book and the conventions of existing rows |
 | Short Name | Left blank: it follows the naming convention in import-file-model.md |
 | Disciplines, Age Category | FIG's MAG/WAG categories (`Senior` → `SR`, `Junior` and `Junior (WCh)` → `JR`). A category with no import age category, such as `Youth`, gets no row; `fetch` reports it |

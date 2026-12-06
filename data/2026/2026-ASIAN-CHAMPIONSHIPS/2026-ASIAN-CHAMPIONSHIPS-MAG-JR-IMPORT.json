@@ -1,6 +1,7 @@
 {
     "event" : {
-        "slug" : "2026-asian-championships-mag-jr",
+        "slug" : "2026-asian-championships",
+        "eventTitle" : "2026 Asian Championships",
         "title" : "19th Junior Asian Championships",
         "shortName" : "Asian Champs 2026",
         "disciplines" : "MAG",

@@ -296,6 +296,32 @@ class EventImporterTest {
     }
 
     @Test
+    void testImport_SameSlugOtherDates_SameEventTitle_SharesOneEventSpanningBoth(@TempDir Path dir)
+            throws IOException {
+        Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
+        giveSlug(seniors, "mini");
+        giveEventTitle(seniors, "Mini Championships", "36th Senior Mini Meet");
+        eventImporter.importManifest(seniors, false);
+        // Another division a week later: the juniors, on the 9th and 10th
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        for (Path file : List.of(juniors, juniors.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
+                juniors.resolveSibling("MINI-MAG-SR-SCORES-C1-FX.csv"))) {
+            Files.writeString(file, Files.readString(file).replace("2026-03-02", "2026-03-09")
+                    .replace("2026-03-03", "2026-03-10"));
+        }
+        giveSlug(juniors, "mini");
+        giveEventTitle(juniors, "Mini Championships", "36th Junior Mini Meet");
+
+        eventImporter.importManifest(juniors, false);
+
+        Event event = eventRepository.findBySlug("mini").orElseThrow();
+        assertEquals(1, eventRepository.count());
+        assertEquals(LocalDate.of(2026, 3, 1), event.getStartDate());
+        assertEquals(LocalDate.of(2026, 3, 10), event.getEndDate());
+        assertEquals(2, divisionRepository.findByEvent(event).size());
+    }
+
+    @Test
     void testImport_SlugGivenInTheManifest_IsUsed(@TempDir Path dir) throws IOException {
         Path manifest = writeMinimalMeet(dir, "5.5", "101");
         giveSlug(manifest, "mini-meet-mag-sr");

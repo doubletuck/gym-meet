@@ -1,6 +1,7 @@
 {
     "event" : {
-        "slug" : "2026-oceania-championships-jr",
+        "slug" : "2026-oceania-championships",
+        "eventTitle" : "2026 Oceania Championships",
         "title" : "Junior Oceania Championships",
         "shortName" : "Oceania Champs 2026",
         "disciplines" : "MAG",

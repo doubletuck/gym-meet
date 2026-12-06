@@ -58,7 +58,7 @@ UNKNOWN_SUPPLIER = 'Not Known at the moment'
 FIG_EVENTS_COLUMNS = ['FIG Event', 'Title', 'Priority', 'Status', 'Start Date', 'End Date', 'City', 'Country',
                       'Venue', 'Level', 'FIG Group', 'Categories', 'Apparatus Suppliers', 'FIG Status',
                       'Results Book', 'Digital Results', 'Folder', 'Meet']
-EVENT_COLUMNS = ['Prefix', 'Slug', 'Title', 'Short Name', 'Disciplines', 'Age Category', 'Level',
+EVENT_COLUMNS = ['Prefix', 'Slug', 'Event Title', 'Title', 'Short Name', 'Disciplines', 'Age Category', 'Level',
                  'Start Date', 'End Date', 'City', 'Country', 'Venue', 'FIG Event Number',
                  'Apparatus Suppliers', 'Team Format', 'AA Format', 'Apparatus Format']
 # Statuses sync derives from a meet folder, least advanced first; any other Status is set by
@@ -157,7 +157,9 @@ def draft_event_rows(folder, details):
                 raise SystemExit(f'{prefix}: FIG events {rows[prefix]["FIG Event Number"]} and {d["id"]} '
                                  'both cover it; draft EVENT.csv by hand')
             rows[prefix] = {
-                'Prefix': prefix, 'Slug': folder.lower(), 'Title': d['title'].strip(), 'Short Name': '',
+                # Event Title names the meet only where its divisions have titles of their own
+                'Prefix': prefix, 'Slug': folder.lower(), 'Event Title': '', 'Title': d['title'].strip(),
+                'Short Name': '',
                 'Disciplines': disc, 'Age Category': age, 'Level': LEVELS.get(level_name(d), ''),
                 'Start Date': d['startEvent'], 'End Date': d['endEvent'],
                 'City': city_name(d['city']['name']), 'Country': d['city']['country']['code'],
@@ -480,7 +482,7 @@ def draft_event_csv(event_csv, folder, details):
         print(f'{name}: no rows to add')
         return
     write_csv(event_csv, header, existing + new)
-    blanks = sorted({c for r in new for c in EVENT_COLUMNS if not r[c]})
+    blanks = sorted({c for r in new for c in EVENT_COLUMNS if not r[c] and c != 'Event Title'})
     print(f'{name}: drafted {", ".join(r["Prefix"] for r in new)}. Review Title, and Start/End Date '
           f'(FIG\'s span for the whole event); fill in: {", ".join(blanks) or "nothing"}')
 

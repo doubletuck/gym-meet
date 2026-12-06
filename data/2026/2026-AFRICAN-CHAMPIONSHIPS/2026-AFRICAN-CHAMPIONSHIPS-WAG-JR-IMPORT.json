@@ -1,6 +1,7 @@
 {
     "event" : {
-        "slug" : "2026-african-championships-jr",
+        "slug" : "2026-african-championships",
+        "eventTitle" : "2026 African Championships",
         "title" : "19th Junior African Artistic Championships",
         "shortName" : "African Champs 2026",
         "disciplines" : "WAG",

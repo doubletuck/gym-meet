@@ -1,27 +1,27 @@
-Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Apparatus,Rank,Bib,Name,NOC Code,Status,D,E,B,Penalty,SJ Penalty,Total,Qualification,Qualification Rank
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,1,20,GODOY PAREDES Domenick Ismael,ECU,COMPLETED,3.700,8.300,,,,12.000,Q,1
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,2,11,SOUSA SILVA Diogo Augusto,BRA,COMPLETED,3.100,8.750,,,,11.850,Q,2
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,3,10,RODRIGUES FERNANDES Matheus,BRA,COMPLETED,2.800,8.800,,,,11.600,Q,3
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,4,3,FERNANDEZ DE LANDA Benjamin Nicolas,ARG,COMPLETED,3.400,8.200,,,,11.600,Q,4
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,5,9,PASSOS ARAUJO Rafael,BRA,COMPLETED,3.100,8.350,,,,11.450,,5
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,6,4,MANOLI Benicio,ARG,COMPLETED,3.100,8.300,,,,11.400,Q,6
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,7,19,CERNA ROBLEDO Esteban Mariano,ECU,COMPLETED,3.100,8.200,,,,11.300,Q,7
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,8,7,MARSON CAPELLA Tiago,BRA,COMPLETED,2.700,8.500,,,,11.200,,8
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,9,1,AITA Lucas,ARG,COMPLETED,3.300,7.900,,,,11.200,,9
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,10,14,MARTÍNEZ JARA Matías Felipe,CHI,COMPLETED,3.000,8.150,,,,11.150,Q,10
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,11,24,CARBAJAL ZEVALLOS Daniel Alberto,PER,COMPLETED,3.000,8.100,,,,11.100,Q,11
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,12,23,ATENCIO PICARDO Leonardo Cesar,PER,COMPLETED,2.800,8.100,,,,10.900,R1,12
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,13,21,PERALTA CEDEÑO Josue Alexander,ECU,COMPLETED,2.900,8.000,,,,10.900,,13
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,13,17,RAMOS LOPEZ Matias,COL,COMPLETED,2.900,8.000,,,,10.900,R2,13
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,15,27,ISAVA BOLIVAR Caleb Josue,VEN,COMPLETED,3.200,7.650,,,,10.850,,15
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,16,8,MIRANDA RAIMUNDO PEREIRA Jose Luis,BRA,COMPLETED,2.400,8.350,,,,10.750,,16
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,17,16,SCHMITTNER ALARCÓN Eduar Alexander,CHI,COMPLETED,2.500,8.250,,,,10.750,,17
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,18,22,SILVA AGUILAR Francisco Josue,ECU,COMPLETED,3.000,7.750,,,,10.750,,18
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,19,18,SALCEDO VILLA Maximiliano,COL,COMPLETED,2.900,7.700,,,,10.600,,19
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,20,2,DI PASQUALE Julián,ARG,COMPLETED,2.200,8.550,,-0.3,,10.450,,20
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,21,26,LI CAMINO Nicolas,PER,COMPLETED,2.200,8.450,,-0.3,,10.350,,21
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,22,28,HERNANDEZ BENTANCOR Diego,URU,COMPLETED,1.700,8.200,,-0.3,,9.600,,22
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,23,6,LEIGUE CESPEDES Yerick Zair,BOL,COMPLETED,2.300,7.400,,-0.3,,9.400,,23
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,24,12,ESPINA ROZAS Juan Eduardo,CHI,COMPLETED,3.000,6.100,,,,9.100,,24
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,25,13,LÓPEZ ESCOBAR Martín Alonso,CHI,COMPLETED,2.300,6.700,,-0.3,,8.700,,25
-IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,26,5,PENDINO Joaquín,ARG,COMPLETED,1.900,7.600,,-3.3,,6.200,,26
+Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Apparatus,Rank,Bib,Name,NOC Code,Status,D,E,B,Penalty,SJ Penalty,Total,Qualification,Qualification Rank,Team Role
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,1,20,GODOY PAREDES Domenick Ismael,ECU,COMPLETED,3.700,8.300,,,,12.000,Q,1,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,2,11,SOUSA SILVA Diogo Augusto,BRA,COMPLETED,3.100,8.750,,,,11.850,Q,2,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,3,10,RODRIGUES FERNANDES Matheus,BRA,COMPLETED,2.800,8.800,,,,11.600,Q,3,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,4,3,FERNANDEZ DE LANDA Benjamin Nicolas,ARG,COMPLETED,3.400,8.200,,,,11.600,Q,4,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,5,9,PASSOS ARAUJO Rafael,BRA,COMPLETED,3.100,8.350,,,,11.450,,5,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,6,4,MANOLI Benicio,ARG,COMPLETED,3.100,8.300,,,,11.400,Q,6,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,7,19,CERNA ROBLEDO Esteban Mariano,ECU,COMPLETED,3.100,8.200,,,,11.300,Q,7,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,8,7,MARSON CAPELLA Tiago,BRA,COMPLETED,2.700,8.500,,,,11.200,,8,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,9,1,AITA Lucas,ARG,COMPLETED,3.300,7.900,,,,11.200,,9,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,10,14,MARTÍNEZ JARA Matías Felipe,CHI,COMPLETED,3.000,8.150,,,,11.150,Q,10,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,11,24,CARBAJAL ZEVALLOS Daniel Alberto,PER,COMPLETED,3.000,8.100,,,,11.100,Q,11,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,12,23,ATENCIO PICARDO Leonardo Cesar,PER,COMPLETED,2.800,8.100,,,,10.900,R1,12,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,13,21,PERALTA CEDEÑO Josue Alexander,ECU,COMPLETED,2.900,8.000,,,,10.900,,13,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,13,17,RAMOS LOPEZ Matias,COL,COMPLETED,2.900,8.000,,,,10.900,R2,13,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,15,27,ISAVA BOLIVAR Caleb Josue,VEN,COMPLETED,3.200,7.650,,,,10.850,,15,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,16,8,MIRANDA RAIMUNDO PEREIRA Jose Luis,BRA,COMPLETED,2.400,8.350,,,,10.750,,16,DROPPED
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,17,16,SCHMITTNER ALARCÓN Eduar Alexander,CHI,COMPLETED,2.500,8.250,,,,10.750,,17,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,18,22,SILVA AGUILAR Francisco Josue,ECU,COMPLETED,3.000,7.750,,,,10.750,,18,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,19,18,SALCEDO VILLA Maximiliano,COL,COMPLETED,2.900,7.700,,,,10.600,,19,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,20,2,DI PASQUALE Julián,ARG,COMPLETED,2.200,8.550,,-0.3,,10.450,,20,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,21,26,LI CAMINO Nicolas,PER,COMPLETED,2.200,8.450,,-0.3,,10.350,,21,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,22,28,HERNANDEZ BENTANCOR Diego,URU,COMPLETED,1.700,8.200,,-0.3,,9.600,,22,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,23,6,LEIGUE CESPEDES Yerick Zair,BOL,COMPLETED,2.300,7.400,,-0.3,,9.400,,23,
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,24,12,ESPINA ROZAS Juan Eduardo,CHI,COMPLETED,3.000,6.100,,,,9.100,,24,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,25,13,LÓPEZ ESCOBAR Martín Alonso,CHI,COMPLETED,2.300,6.700,,-0.3,,8.700,,25,COUNTING
+IV Juegos Sudamericanos de la Juventud,MAG,JR,2026-04-16,C1,,SR,26,5,PENDINO Joaquín,ARG,COMPLETED,1.900,7.600,,-3.3,,6.200,,26,DROPPED

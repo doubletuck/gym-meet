@@ -623,7 +623,7 @@ Decided in step 6:
 | Discipline `MIX` | `Competition`, `Ranking`, `Team`, `EventFormat` (team `FINAL`, AA and apparatus `NONE`) |
 | `Competition.round` | `C4` rounds 1–3 on 11 November; rounds 1–2 `QUALIFYING` (Q), round 3 `FINAL` |
 | `TeamResultScore` | qualification: only each NOC's best score per apparatus, linked as counting; rounds: the pair's two scores |
-| Files | above, and no `PARTICIPANTS`: the gymnasts are the MAG and WAG entries, so the mixed manifest imports after theirs, and replacing either deletes it (import-process.md) |
+| Files | above, and no `PARTICIPANTS`: the gymnasts are the MAG and WAG entries, so the mixed manifest imports after theirs, and replacing either deletes it (import-process.md). A meet that is only a mixed team has its own `PARTICIPANTS` (§8.6) |
 
 ### 8.6 A meet that is only a mixed team (American Cup, Las Vegas 2026)
 
@@ -639,10 +639,11 @@ Stored as the YOG mixed final without its qualification (agreed with the user):
 
 - **MIX SR**: `C4` rounds 1–3, rounds 1 and 2 `QUALIFYING` (Q), round 3 `FINAL`; format team `FINAL`,
   AA and apparatus `NONE`. There is no `RANKING-QUAL-TEAM` of `C1`, as there is no Competition I.
-- **MAG SR and WAG SR**: only their `PARTICIPANTS` (the Gym Roster), with format `NONE`, `NONE`,
-  `NONE`, so the mixed slice finds its gymnasts by bib as at the YOG. They hold no competitions or
-  rankings. Gymnasts entered but never put up (BRA's PAES, planned for rounds 2 and 3, after BRA was
-  out) are entries with no results.
+- **Its gymnasts**: the MIX slice's own `PARTICIPANTS` (the Gym Roster), each row with the gymnast's
+  discipline, `MAG` or `WAG`. There are no MAG or WAG slices: until 2026-12 (migration phase 5) the
+  MAG and WAG prefixes held only the entry lists, as empty divisions. Gymnasts entered but never put
+  up (BRA's PAES, planned for rounds 2 and 3, after BRA was out) are entrants with no results, and
+  are on no team until the files carry rosters.
 - **Members and medallists**: the gymnasts who competed in any round, the members derived from the
   score links. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
 - **One gymnast per discipline's apparatus per team per round**, which the importer needs to link

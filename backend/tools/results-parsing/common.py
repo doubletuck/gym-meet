@@ -274,8 +274,10 @@ class Output:
 
     def participants_of(self, prefix):
         """The PARTICIPANTS rows written for the prefix, or the file already in the folder. A mixed slice
-        has no entry list of its own: its gymnasts are the men's and women's."""
-        if '-MIX-' in prefix:
+        with no entry list of its own has the men's and women's gymnasts (a meet that is only a mixed team,
+        the 2026 American Cup, has one)."""
+        own = os.path.join(self.dir, f'{prefix}-PARTICIPANTS.csv')
+        if '-MIX-' in prefix and prefix not in self.participants and not os.path.exists(own):
             return self.participants_of(prefix.replace('-MIX-', '-MAG-')) + \
                 self.participants_of(prefix.replace('-MIX-', '-WAG-'))
         if prefix not in self.participants:
@@ -283,6 +285,58 @@ class Output:
             with open(path, encoding='utf-8') as f:
                 self.participants[prefix] = list(csv.DictReader(f))
         return self.participants[prefix]
+
+    def team_roles(self, prefix, members):
+        """Adds `Team Role` to the prefix's Competition I SCORES files, from who the book's team report
+        lists on each team (`members`: {NOC: bibs}), so a member none of whose scores counted is on the
+        team too. Call it once the prefix's SCORES files and its team ranking of C1 are written.
+
+        For each NOC with a row in that ranking: a member's score is `COUNTING` where it is one of the
+        fewest top members' scores adding up to the team's printed `<APP> Total` (on vault, the first
+        vault), else `DROPPED`; anyone else's is `INDIVIDUAL`. Other NOCs' rows stay blank. Raises if
+        a ranked team has no members, or a total can't be made from its members' scores."""
+        files = sorted(os.listdir(self.dir))
+        team_files = [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-RANKING-(QUAL|FINAL)-TEAM\.csv', f)]
+        totals = {}  # NOC -> {apparatus: total}
+        for name in team_files:
+            with open(os.path.join(self.dir, name), encoding='utf-8') as f:
+                for r in csv.DictReader(f):
+                    if r['Competition'] == 'C1' and not r['Part']:
+                        totals[r['NOC Code']] = {k.removesuffix(' Total'): v for k, v in r.items()
+                                                 if k.endswith(' Total') and v}
+        if not totals:
+            raise SystemExit(f'{prefix}: no team ranking of C1 to take the team roles from')
+        members = {noc: set(bibs) for noc, bibs in members.items()}
+        for noc in totals:
+            if not members.get(noc):
+                raise SystemExit(f'{prefix}: team {noc} is ranked, but no members were given')
+        for name in [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-SCORES-C1-[A-Z]{{2}}\.csv', f)]:
+            path = os.path.join(self.dir, name)
+            with open(path, encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                header = [h for h in reader.fieldnames if h != 'Team Role'] + ['Team Role']
+                rows = list(reader)
+            apparatus = rows[0]['Apparatus'] if rows else ''
+            score = 'Total1' if 'Total1' in header else 'Total'
+            for noc, team_totals in totals.items():
+                on_team = [r for r in rows if r['NOC Code'] == noc and r['Bib'] in members[noc]]
+                ranked = sorted((r for r in on_team if r[score]), key=lambda r: -D(r[score]))
+                counted, needed = Decimal(0), 0
+                target = team_totals.get(apparatus)
+                if target is not None:
+                    while needed < len(ranked) and counted != D(target):
+                        counted += D(ranked[needed][score])
+                        needed += 1
+                    if counted != D(target):
+                        raise SystemExit(f'{name}: {noc} team members\' scores make no total of {target}')
+                counting = {id(r) for r in ranked[:needed]}
+                for r in rows:
+                    if r['NOC Code'] == noc:
+                        r['Team Role'] = ('COUNTING' if id(r) in counting else
+                                          'DROPPED' if r['Bib'] in members[noc] else 'INDIVIDUAL')
+            for r in rows:
+                r.setdefault('Team Role', '')
+            self.csv(name, header, rows, correct=False)
 
     def manifest(self, prefix, event):
         """`<prefix>-IMPORT.json`: the EVENT.csv row, its formats included, plus every file written for

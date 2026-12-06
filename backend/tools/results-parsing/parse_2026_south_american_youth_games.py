@@ -889,6 +889,7 @@ def run(disc):
     competed = {r for rows in results.values() for r in rows} | set(fv)
     print(f'  {disc}: {len(competed & set(NAMES[disc]))} of {len(NAMES[disc])} entries have results; '
           f'none: {sorted(set(NAMES[disc]) - competed)}')
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 for disc in ('MAG', 'WAG'):

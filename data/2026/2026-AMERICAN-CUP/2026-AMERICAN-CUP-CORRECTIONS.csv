@@ -1,9 +1,9 @@
 File,Key,Field,Printed,Corrected,Category,Source,Note
-MAG-SR-PARTICIPANTS,702,FIG License,58510,58150,LICENCE,FIG athlete database,"TSUNOGAI Tomoharu (JPN): the roster prints 58510, FIG's licence for NELSON Kameron (USA); FIG lists TSUNOGAI as 58150, born 2006-04-22, the licence the 2026 Asian Games entry list prints"
-WAG-SR-PARTICIPANTS,606,FIG License,58477,58447,LICENCE,FIG athlete database,"TIAN Zhuofan (CHN): 58477 is no FIG licence; FIG lists TIAN Zhuofan as 58447 (digits swapped)"
-WAG-SR-PARTICIPANTS,506,FIG License,34987,34957,LICENCE,FIG athlete database,"GUERRA Paulina (MEX): 34987 is no FIG licence; FIG lists GUERRA Paulina as 34957 (digits swapped), the licence her other 2026 meets print"
-WAG-SR-PARTICIPANTS,204,Name,PIRES Ana Luiza,LIMA Ana Luiza,NAME,"rotation schedule, FIG athlete database","The roster, apparatus selection and results print PIRES; the rotation schedule (p. 15) prints LIMA, and her printed licence 44804 is LIMA Ana Luiza in FIG's records (agreed with the user)"
-WAG-SR-PARTICIPANTS,204,Surname,PIRES,LIMA,NAME,"rotation schedule, FIG athlete database",As above
+MIX-SR-PARTICIPANTS,702,FIG License,58510,58150,LICENCE,FIG athlete database,"TSUNOGAI Tomoharu (JPN): the roster prints 58510, FIG's licence for NELSON Kameron (USA); FIG lists TSUNOGAI as 58150, born 2006-04-22, the licence the 2026 Asian Games entry list prints"
+MIX-SR-PARTICIPANTS,606,FIG License,58477,58447,LICENCE,FIG athlete database,"TIAN Zhuofan (CHN): 58477 is no FIG licence; FIG lists TIAN Zhuofan as 58447 (digits swapped)"
+MIX-SR-PARTICIPANTS,506,FIG License,34987,34957,LICENCE,FIG athlete database,"GUERRA Paulina (MEX): 34987 is no FIG licence; FIG lists GUERRA Paulina as 34957 (digits swapped), the licence her other 2026 meets print"
+MIX-SR-PARTICIPANTS,204,Name,PIRES Ana Luiza,LIMA Ana Luiza,NAME,"rotation schedule, FIG athlete database","The roster, apparatus selection and results print PIRES; the rotation schedule (p. 15) prints LIMA, and her printed licence 44804 is LIMA Ana Luiza in FIG's records (agreed with the user)"
+MIX-SR-PARTICIPANTS,204,Surname,PIRES,LIMA,NAME,"rotation schedule, FIG athlete database",As above
 MIX-SR-JUDGES,C4 1 WAG FX L1,NOC Code,Nat,USA,NOC,other panels,"BRILEY Eric: the women's sheets print 'Nat' (a national judge); the men's sheet (p. 20) gives the same judge, ID 87773, as USA"
 MIX-SR-JUDGES,C4 2 WAG FX L1,NOC Code,Nat,USA,NOC,other panels,As above
 MIX-SR-JUDGES,C4 3 WAG FX L1,NOC Code,Nat,USA,NOC,other panels,As above

@@ -4,9 +4,9 @@ Usage (needs poppler's pdftotext on PATH):
 
     python3 -I parse_2026_american_cup.py data/2026/2026-AMERICAN-CUP/18480-ResultsbookMedia.pdf
 
-Writes the MAG and WAG seniors' PARTICIPANTS (the meet has no individual competition, so that is all
-they hold), the mixed team's JUDGES / SCORES-C4-* / RANKING-* CSVs, and an IMPORT.json per prefix,
-next to the PDF, reading event metadata from the EVENT.csv already there. Exits non-zero if any
+Writes the mixed team's PARTICIPANTS (the meet has no individual competition, so its gymnasts are
+entered in the mixed division only, each row with the gymnast's own discipline), JUDGES / SCORES-C4-* /
+RANKING-* CSVs and IMPORT.json, next to the PDF, reading event metadata from the EVENT.csv already there. Exits non-zero if any
 self-check fails (docs/instructions-results-parsing.md §3; this source format is §5.26).
 
 A ProScore media book (§5.2's printout family, here with NOCs and FIG licences). The meet is a mixed
@@ -29,12 +29,10 @@ checks = common.Checks()
 err = checks.err
 EVENT_PREFIX = '2026-AMERICAN-CUP'
 AGE = 'SR'
-PREFIX = {d: f'{EVENT_PREFIX}-{d}-{AGE}' for d in ('MAG', 'WAG', 'MIX')}
-corrections = common.Corrections(OUT, EVENT_PREFIX, [f'{d}-{AGE}' for d in ('MAG', 'WAG', 'MIX')], err)
+PREFIX = {'MIX': f'{EVENT_PREFIX}-MIX-{AGE}'}
+corrections = common.Corrections(OUT, EVENT_PREFIX, [f'MIX-{AGE}'], err)
 out = common.Output(OUT, corrections)
 EVENTS = common.read_events(OUT, EVENT_PREFIX)
-if len({EVENTS[p]['Title'] for p in PREFIX.values()}) != 1:
-    raise SystemExit('EVENT.csv rows are expected to share a title')
 # The Competition Schedule (page 2): one session, 7 March, 6:00-8:30pm, all three rounds
 COMPETITION_DATE = '2026-03-07'
 ROUNDS = 3
@@ -96,24 +94,20 @@ def participants():
             elif re.match(r'\d{3}\s', s):
                 err(f'roster: unread row {s!r}')
     if len(ENTRIES) != 43: err(f'roster: {len(ENTRIES)} entries, expected 43')
-    for disc in ('MAG', 'WAG'):
-        ev = event(disc)
-        rows = []
-        # Roster order: by NOC, the women then the men; Order runs through each discipline's entries
-        for bib, e in ENTRIES.items():
-            if e['Discipline'] != disc:
-                continue
-            surname, given = split_given_first(e['Printed'])
-            if not surname or not given: err(f'roster bib {bib}: name split {e["Printed"]!r}')
-            rows.append({'Event Name': ev['Title'], 'Discipline': disc, 'Age Category': AGE,
-                         'Event Start Date': ev['Start Date'], 'Order': str(len(rows) + 1), 'NOC Code': e['NOC'],
-                         'Bib Number': bib, 'FIG License': e['Licence'], 'Name': f'{surname} {given}',
-                         'Surname': surname, 'Given Name': given, 'Birth Year': '', 'Birth Date': ''})
-        out.csv(f'{PREFIX[disc]}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
-        # The written name (after corrections) is every results row's name
-        for r in rows:
-            ENTRIES[r['Bib Number']]['Name'] = r['Name']
-        out.manifest(PREFIX[disc], ev)
+    ev = event('MIX')
+    rows = []
+    # Roster order: by NOC, the women then the men; each row keeps the gymnast's own discipline
+    for bib, e in ENTRIES.items():
+        surname, given = split_given_first(e['Printed'])
+        if not surname or not given: err(f'roster bib {bib}: name split {e["Printed"]!r}')
+        rows.append({'Event Name': ev['Title'], 'Discipline': e['Discipline'], 'Age Category': AGE,
+                     'Event Start Date': ev['Start Date'], 'Order': str(len(rows) + 1), 'NOC Code': e['NOC'],
+                     'Bib Number': bib, 'FIG License': e['Licence'], 'Name': f'{surname} {given}',
+                     'Surname': surname, 'Given Name': given, 'Birth Year': '', 'Birth Date': ''})
+    out.csv(f'{PREFIX["MIX"]}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    # The written name (after corrections) is every results row's name
+    for r in rows:
+        ENTRIES[r['Bib Number']]['Name'] = r['Name']
 
 def check_entry(ctx, bib, printed, noc=None, disc=None):
     """A bib printed elsewhere in the book matches its roster entry: the name as the roster prints it

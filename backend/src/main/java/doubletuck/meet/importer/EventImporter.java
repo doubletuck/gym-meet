@@ -139,13 +139,10 @@ public class EventImporter {
 
         ImportContext context = new ImportContext(manifestFile.getParent(), manifest, division, report,
                 competitionService, competitionRepository, rankingRepository, teamRepository, entrantRepository);
-        if (context.isMixed()) {
+        if (context.isMixed() && manifest.participants().isEmpty()) {
             // A mixed team's gymnasts are entered in the MAG and WAG divisions by their own manifests; its scores
-            // name them by those bibs, and each gets an entrant of the mixed division (ImportContext.divisionEntrant)
-            if (!manifest.participants().isEmpty()) {
-                throw new ImportException(manifestFile.getFileName() + ": a mixed team has no participants file; "
-                        + "its gymnasts are the MAG and WAG entries");
-            }
+            // name them by those bibs, and each gets an entrant of the mixed division (ImportContext.divisionEntrant).
+            // A meet that is only a mixed team (2026 American Cup) enters them in the mixed division itself.
             divisionRepository.findByEvent(event).stream()
                     .filter(sibling -> sibling.getAgeCategory() == ageCategory
                             && sibling.getDiscipline() != Discipline.MIX)
@@ -174,7 +171,11 @@ public class EventImporter {
         String title = eventTitle(source);
         Event event = eventRepository.findBySlug(slug).orElse(null);
         if (event != null) {
-            if (source.startDate().isAfter(event.getEndDate()) || source.endDate().isBefore(event.getStartDate())) {
+            // A meet whose divisions are held a week apart (2026 European Championships: women 13-16 August,
+            // men 19-23) says so by its Event Title; otherwise other dates mean two meets given one slug
+            boolean sameMeet = source.eventTitle() != null && event.getTitle().equalsIgnoreCase(title);
+            if (!sameMeet && (source.startDate().isAfter(event.getEndDate())
+                    || source.endDate().isBefore(event.getStartDate()))) {
                 throw new ImportException(manifestFile.getFileName() + ": the event with slug " + slug + " ("
                         + event.getTitle() + ", " + event.getStartDate() + " to " + event.getEndDate()
                         + ") doesn't overlap the manifest's dates; give the manifest its own slug");

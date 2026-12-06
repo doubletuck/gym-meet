@@ -209,7 +209,7 @@ qualifies for apparatus finals.
 | Total | ✓ | ✓ | ✓ | ✓ | Blank when `Status` is `DNS` | `Score.routine.score` (and `Score.totalScore`, which equals it for a single routine) |
 | Qualification | ✓ | | | | `Q`/`R1`–`R4`/`NR`/blank, matching `QualificationResult` exactly. Only where the apparatus format is `FINAL` (there's a further competition to qualify into); anywhere else the import fails. Sources that number the qualifiers (`Q1`…`Q8`, sporttech.io) are written as `Q`. Where the qualification table prints no markers but the final's start list names the finalists and ordered reserves (2026 Cottbus World Cup), they're taken from the start list | `ApparatusResult.qualificationResult` in the double-vault (`QUALIFYING`) ranking |
 | Qualification Rank | ✓ | | | | Placement in the ranking that decides the apparatus final. On every non-vault apparatus that's the same ranking as `Rank`, so the value is always equal to `Rank` — written out anyway so every `C1` file pairs `Qualification` with its own rank, vault included. Like `Qualification`, only where the apparatus format is `FINAL` | `ApparatusResult.rank` in the qualification's `QUALIFYING` apparatus ranking |
-| Team Role | ✓ | | ✓ | ✓ | **Optional**, last column, on any `SCORES` file (vault's too). What the score did for its country's team: `COUNTING` (one of the scores making up the team's apparatus total), `DROPPED` (a team member's score left out of it) or `INDIVIDUAL` (an athlete competing as an individual on this apparatus, e.g. a team's fifth athlete up for World Championships qualification only). Written where a source says who was up for the team on each apparatus (2026 Oceania Championships, from the Elevien results site). A missing column, or a NOC whose cells are all blank, means the importer works the roles out from the team summary's apparatus totals. Blank on a `DNS` row with no team role known | `TeamResultScore.role` (`INDIVIDUAL`: no link) |
+| Team Role | ✓ | | ✓ | ✓ | **Optional**, last column, on any `SCORES` file (vault's too). What the score did for its country's team: `COUNTING` (one of the scores making up the team's apparatus total), `DROPPED` (a team member's score left out of it) or `INDIVIDUAL` (an athlete competing as an individual on this apparatus, e.g. a team's fifth athlete up for World Championships qualification only). Written where a source says who was up for the team on each apparatus (2026 Oceania Championships, from the Elevien results site), or where the book lists each team's gymnasts: then a member's best scores adding up to the team's apparatus total are `COUNTING`, the member's others `DROPPED` (a `DNS` too), and the NOC's other athletes `INDIVIDUAL` (`common.Output.team_roles`; the 2026 Worlds, Europeans, Asian, African and Pan American Championships, Commonwealth, Mediterranean, Central American and Caribbean, and South American Youth Games, and the YOG). A missing column, or a NOC whose cells are all blank, means the importer works the roles out from the team summary's apparatus totals. Blank on a `DNS` row with no team role known | `TeamResultScore.role` (`INDIVIDUAL`: no link) |
 
 ### Vault, double-attempt shape (`C1` and `C3` only)
 
@@ -348,10 +348,12 @@ blank, and `Purpose` is `FINAL` (the apparatus format is `C1`).
 A mixed team (the Youth Olympic Games: one NOC's men and women together; competition-models.md §8)
 is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Disciplines` `MIX`.
 
-- **No `PARTICIPANTS` file.** Its gymnasts are the event's MAG and WAG entries, found by bib, so its
+- **Its gymnasts.** At a meet with MAG and WAG competitions too (the YOG), the mixed slice has no
+  `PARTICIPANTS` file: its gymnasts are the event's MAG and WAG entries, found by bib, so its
   manifest is imported after theirs (the importer orders it last, and fails on a bib they don't have).
   The importer enters each gymnast whose score the mixed team uses in the mixed division, copying
-  their MAG or WAG entry.
+  their MAG or WAG entry. At a meet that is only a mixed team, the mixed slice has its own
+  `PARTICIPANTS`, each row with the gymnast's own `Discipline`, `MAG` or `WAG` (below).
 - **Qualification with no routines of its own**: `RANKING-QUAL-TEAM` rows of `C1` rank the MAG and WAG
   Competition I. Each apparatus total is the NOC's best score on it; the importer links that score as
   counting (both, where two gymnasts tie), and no other, since the members are the gymnasts whose
@@ -361,8 +363,9 @@ is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Di
   rank in `RANKING-QUAL-TEAM` (with Q), the last in `RANKING-FINAL-TEAM`.
 - **Judges**: `Panel` names each judge's discipline; one sheet for every round is written with
   `Round` blank, and a judge of one round only with that `Round` (2026 American Cup women's panels).
-- **A meet that is only a mixed team** (2026 American Cup): the MAG and WAG prefixes hold only their
-  `PARTICIPANTS`, with format `NONE`, `NONE`, `NONE`, and the mixed slice has no qualification ranking.
+- **A meet that is only a mixed team** (2026 American Cup): one slice, `MIX`, with its own
+  `PARTICIPANTS` (the whole entry list, gymnasts never put up included) and no qualification ranking.
+  There are no MAG or WAG slices.
 
 ## `CORRECTIONS.csv`
 

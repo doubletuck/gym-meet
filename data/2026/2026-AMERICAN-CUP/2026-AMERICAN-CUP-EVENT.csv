@@ -1,4 +1,2 @@
-Prefix,Slug,Title,Short Name,Disciplines,Age Category,Level,Start Date,End Date,City,Country,Venue,FIG Event Number,Apparatus Suppliers,Team Format,AA Format,Apparatus Format
-2026-AMERICAN-CUP-MAG-SR,2026-american-cup,American Cup 2026,American Cup 2026,MAG,SR,INTERNATIONAL_TOURNAMENTS,2026-03-07,2026-03-07,Las Vegas,USA,Lee's Family Forum,18480,Spieth,NONE,NONE,NONE
-2026-AMERICAN-CUP-WAG-SR,2026-american-cup,American Cup 2026,American Cup 2026,WAG,SR,INTERNATIONAL_TOURNAMENTS,2026-03-07,2026-03-07,Las Vegas,USA,Lee's Family Forum,18480,Spieth,NONE,NONE,NONE
-2026-AMERICAN-CUP-MIX-SR,2026-american-cup,American Cup 2026,American Cup 2026,MIX,SR,INTERNATIONAL_TOURNAMENTS,2026-03-07,2026-03-07,Las Vegas,USA,Lee's Family Forum,18480,Spieth,FINAL,NONE,NONE
+Prefix,Slug,Event Title,Title,Short Name,Disciplines,Age Category,Level,Start Date,End Date,City,Country,Venue,FIG Event Number,Apparatus Suppliers,Team Format,AA Format,Apparatus Format
+2026-AMERICAN-CUP-MIX-SR,2026-american-cup,,American Cup 2026,American Cup 2026,MIX,SR,INTERNATIONAL_TOURNAMENTS,2026-03-07,2026-03-07,Las Vegas,USA,Lee's Family Forum,18480,Spieth,FINAL,NONE,NONE

@@ -647,7 +647,7 @@ meet records it.
 | Apparatus competition | `NONE`, `NONE`, `FINAL` | `C1` and `C3` per apparatus | Apparatus World Cups, World Challenge Cups |
 | Team and all-around finals, no apparatus finals | `FINAL`, `FINAL`, `NONE` | `C1` (one vault), `C4`, `C2` | Youth Olympic Games MAG and WAG |
 | Mixed team (`MIX`) | `FINAL`, `NONE`, `NONE` | No `C1` of its own: its `RANKING-QUAL-TEAM` rows of `C1` rank the men's and women's Competition I. `C4` in elimination rounds (`Round` 1, 2, 3, scores reset each round): rounds 1 and 2 `QUALIFYING`, the last `FINAL` (`out.ranking(..., last_round=3)`) | Youth Olympic Games (§5.23) |
-| A meet that is only a mixed team | MIX `FINAL`, `NONE`, `NONE`; MAG and WAG `NONE`, `NONE`, `NONE` | MIX: `C4` rounds 1–3 as above, with no qualification ranking. MAG and WAG: only `PARTICIPANTS`, so the mixed slice finds its gymnasts | American Cup (§5.26; competition-models.md §8.6) |
+| A meet that is only a mixed team | MIX `FINAL`, `NONE`, `NONE` | MIX: `C4` rounds 1–3 as above, with no qualification ranking, and its own `PARTICIPANTS`, each row with the gymnast's discipline. No MAG or WAG slices | American Cup (§5.26; competition-models.md §8.6) |
 
 If a meet doesn't fit any of these, stop and discuss the model change first.
 
@@ -656,8 +656,19 @@ score's `Team Role` (`COUNTING`, `DROPPED`, `INDIVIDUAL`; import-file-model.md) 
 ranking's apparatus totals as the sums of the `COUNTING` scores, checked against the printed team
 total. A team's line-up can change by apparatus (2026 Oceania Championships: five a team, four up on
 each apparatus, the fifth an individual competing for World Championships qualification), which the
-importer can't work out from totals alone. Without such a source, leave the column out and give
-the apparatus totals the source prints.
+importer can't work out from totals alone.
+
+Where the book lists each team's gymnasts (a team results page naming them under the team's line,
+as FIG books do), call `out.team_roles(prefix, {NOC: [bibs]})` after writing the C1 scores and team
+ranking, before the manifest. For each `C1` team ranking's apparatus totals it marks the fewest of the
+members' best scores adding up to the total `COUNTING`, the members' other scores `DROPPED` (a `DNS`
+too, so a member who started nothing is still on the team), and the NOC's other athletes
+`INDIVIDUAL`; it fails when a ranked team has no members or no set of its members' scores makes its
+total. Without it, the importer works the roles out from the totals, and can't tell a member whose
+scores were all dropped from an individual, so it records neither on the team. The 2026 meets whose
+books list the teams all call it; the Asian Games, South American Games and West Asia
+Championships don't need to (the totals already find every member). Without either source, leave
+the column out and give the apparatus totals the source prints.
 
 ## 5. Source formats
 
@@ -667,7 +678,8 @@ A concatenation of reports, each stamped with a footer like
 `GARM1APFX-------------QUAL--------_73I 1.0  <timestamp>  Page 1/5`.
 Parsers: [`parse_2026_world_championships.py`](../tools/results-parsing/parse_2026_world_championships.py)
 (the 2026 Europeans files predate the parsers and were built by hand, except the men's all-around
-rankings, which
+rankings, every division's `Team Role` column (from the books' "Team Results" pages, which list each
+team's gymnasts by name) and the manifests, which
 [`parse_2026_european_championships.py`](../tools/results-parsing/parse_2026_european_championships.py)
 writes in the current standard). The juniors' final ranking is read from its "All-Around Results"
 report. The senior men's book prints no all-around ranking, only the medallists, dated on
@@ -2240,12 +2252,12 @@ and FIG-layout judges sheets. Parser:
 [`parse_2026_american_cup.py`](../tools/results-parsing/parse_2026_american_cup.py).
 
 **Structure** (§4.9). A mixed team final in three elimination rounds, all on 7 March (one session on
-the schedule, p. 2), and nothing else (competition-models.md §8.6): MIX `C4` rounds 1–3; MAG and WAG
-only their entry lists.
+the schedule, p. 2), and nothing else (competition-models.md §8.6): MIX `C4` rounds 1–3, and the MIX
+slice's own entry list. There are no MAG or WAG slices.
 
 | Report | Gives |
 |---|---|
-| Gym Roster (pp. 3–4) | PARTICIPANTS: bib, `Given SURNAME`, FIG licence, `Men`/`Women` (the discipline); a count per NOC, checked. No birth years |
+| Gym Roster (pp. 3–4) | `MIX-SR-PARTICIPANTS`: bib, `Given SURNAME`, FIG licence, `Men`/`Women` (each row's `Discipline`, `MAG` or `WAG`); a count per NOC, checked. No birth years |
 | Medal Winners, Medal Count (pp. 5–6) | cross-check: the top three, each listing every gymnast who competed for it |
 | Apparatus Selection Verification (pp. 7–14, printed the day before) | cross-check: each gymnast's planned apparatus per round. Prints full names (`Isaac NUNEZ FARFAN`), checked by the surname's first word |
 | Rotation Schedule, one per round (pp. 15–17) | cross-check: who was up in each round |
@@ -2275,7 +2287,7 @@ only their entry lists.
   the column; some function labels use a Cyrillic `Е`; the men's T and L rows print `Given Surname` in
   title case after the surname column (`Wieging Peter`), written upper-case. Judge IDs (one printed
   `1E+05`) aren't kept.
-- **Draft EVENT.csv** (`fig_events.py`): a slug per discipline; the three rows (MIX added) share slug
+- **Draft EVENT.csv** (`fig_events.py`): a row per discipline; replaced by the one MIX row, with slug
   `2026-american-cup` and FIG's title.
 
 ## 6. Open items

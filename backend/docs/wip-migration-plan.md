@@ -240,7 +240,56 @@ The plan as written:
   Championships" beside "36th Senior European Championships").
 - Show `Competition.name` where present.
 
-### Phase 5: Data
+### Phase 5: Data (done, 2026-12-06)
+
+What was done, beyond the plan below:
+- **Slugs and Event Titles.** Every 2026 EVENT.csv now has `Slug` (the folder's name lowercased) and
+  `Event Title` columns. `Event Title` is filled for the five merged meets: "2026 African
+  Championships", "2026 Asian Championships", "2026 European Championships", "2026 Oceania
+  Championships", "2026 Pan American Championships". `fig_events.py` drafts it blank. The unparsed
+  meets' rows got the same columns, so their slugs are normalised too (International Gymnix has two
+  titles and no Event Title yet).
+- **Same meet on other dates.** The Euros held the women's championships on 13–16 August and the
+  men's on 19–23 August, so their manifests' dates don't overlap. A manifest whose `eventTitle` is
+  the event's title is now the same meet whatever its dates (`EventImporter`).
+- **American Cup:** one MIX manifest with its own PARTICIPANTS. The importer takes a mixed slice's own
+  entry list when it has one, each row with the gymnast's discipline (`MIX` is an error), and loads the
+  MAG and WAG siblings only when it has none.
+- **Team roles:** `common.Output.team_roles(prefix, members)` writes the `Team Role` column from the
+  book's team lists. It is called by the Worlds, Asian, African and Pan American (junior and senior)
+  Championships, the Commonwealth, Mediterranean, Central American and Caribbean, and South
+  American Youth Games, and the YOG parsers, and by the Euros parser, which reads each book's "Team
+  Results" pages and now also writes the Euros WAG manifests. A member's `DNS` is `DROPPED`, so a
+  member who started nothing is on the team. The Asian Games, South American Games and West Asia
+  needed no hook: the totals already found every member. Every parser, run twice, writes
+  identical files.
+- **Tests:** `EventImporterTest` (same Event Title on other dates shares one event),
+  `MixedTeamImportTest` (a meet that is only a mixed team enters its gymnasts from its own
+  PARTICIPANTS; a gymnast entered as `MIX` fails), `test_fig_events` (blank Event Title drafted).
+- **Compared with the phase 0 snapshot** (`gymmeet_v2` rebuilt, 65 manifests, the same one known
+  warning). Scores (17,934, same sums), all-around results (2,138), apparatus results (17,423), team
+  results (547), rankings (799), athletes (1,950), clubs and name variants are unchanged. The
+  differences:
+  - **26 events, not 35:** African, Oceania and Pan American Championships 2 → 1, Asian 4 → 1,
+    Europeans 2 → 1 (in v1 the WAG manifests already shared the MAG ones' events).
+  - **4,059 entrants, not 3,981 participants:** 78 YOG mixed entrants. The American Cup's 43 are
+    now MIX entrants, not MAG and WAG (phase 2 had 40 mixed beside them: 3 were never put up).
+  - **6,870 seats** for the 6,870 judge rows, by 993 judges.
+  - **425 competitions, not 430:** the US Championships' five whole-row competitions are gone, so their
+    31 combined rankings link to both parts (831 ranking links, not 800).
+  - **8,913 team score links, not 8,850:** 97 more `DROPPED` links (team members whose scores were left
+    out, and the not-started routines of members who scratched), and 34 fewer (individuals' scores
+    v1 linked as `DROPPED`: 30 at the Euros MAG seniors, 4 at the African WAG seniors). Four pairs of
+    tied scores (11.8, 12.3, 12.7, 10.766) swapped `COUNTING` and `DROPPED`; the tie is arbitrary.
+  - **Team members:** no entrant now has team links without being on their division's team (117 in
+    phase 2). The three American Cup gymnasts never put up (PAES, WEISBERG, ANDREW) are on no team
+    until the files carry rosters.
+  - **Ten athletes named differently**, all American Cup gymnasts: an athlete takes the name of the
+    first book that creates them, and the mixed manifest now imports last, so they take another
+    meet's spelling (Bouças, Nuñez Farfan, Rojas Quintero, Guerra Valdez, Gómez).
+  - Every API page answers (2,384 requests, 1,901 athletes).
+
+The plan as written:
 
 - **`EVENT.csv`:** one shared `Slug` and an `Event Title` for the meets that merge: the 2026 Euros,
   Asian, African, Oceania and Pan American Championships. Fill missing `Slug` columns (US

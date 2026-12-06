@@ -17,7 +17,9 @@
         "aaFormat" : "NONE",
         "apparatusFormat" : "NONE"
     },
-    "participants" : [],
+    "participants" : [
+        "2026-AMERICAN-CUP-MIX-SR-PARTICIPANTS.csv"
+    ],
     "judges" : [
         "2026-AMERICAN-CUP-MIX-SR-JUDGES.csv"
     ],

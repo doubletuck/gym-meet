@@ -331,6 +331,7 @@ def team_report(disc, aa):
             r[f'{app} Total'] = total
         rows.append(r)
     out.ranking(PREFIX[disc], 'TEAM', hdr, rows, EVENTS[PREFIX[disc]])
+    return teams
 
 # ---------------------------------------------------------------- qualification
 def qualification(mk):
@@ -509,12 +510,13 @@ for disc in ('MAG', 'WAG'):
     athletes = aa_report(disc)
     aa = {a['bib']: a for a in athletes}
     summary_aa(disc, athletes, 'QUAL')
-    team_report(disc, aa)
+    teams = team_report(disc, aa)
     for app in APPS[disc]:
         marks = qual_vault(disc, aa) if app == 'VT' else qual_app(disc, app, aa)
         final(disc, app, marks)
     aa_final(disc, athletes)
     sporttech.crosscheck(OUT, PREFIX[disc], SPORTTECH, EXPORT_TITLE[disc], ROUND_OF_DATE, noc_of, err)
+    out.team_roles(PREFIX[disc], {t['NOC']: list(t['athletes']) for t in teams})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 corrections.finish()

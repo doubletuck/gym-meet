@@ -1,6 +1,7 @@
 {
     "event" : {
-        "slug" : "2026-oceania-championships-sr",
+        "slug" : "2026-oceania-championships",
+        "eventTitle" : "2026 Oceania Championships",
         "title" : "Senior Oceania Championships",
         "shortName" : "Oceania Champs 2026",
         "disciplines" : "WAG",

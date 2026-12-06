@@ -130,8 +130,9 @@ class ImportContext {
         String bib = row.requiredText("Bib");
         DivisionEntrant entrant = entrantsByBib.get(bib);
         if (entrant == null) {
-            throw row.error("bib " + bib + (isMixed() ? " is not a MAG or WAG entry of the event; import the MAG "
-                    + "and WAG manifests first" : " is not in the participants file"));
+            throw row.error("bib " + bib + (isMixed() && manifest.participants().isEmpty()
+                    ? " is not a MAG or WAG entry of the event; import the MAG and WAG manifests first"
+                    : " is not in the participants file"));
         }
         String noc = row.text("NOC Code");
         if (noc != null && !noc.equals(entrant.getNoc())) {

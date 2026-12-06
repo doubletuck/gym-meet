@@ -22,6 +22,12 @@ in the current standard (docs/import-file-model.md):
   score (the first vault on vault), ranked by their sum. The parser leaves a tie unranked; the
   event's CORRECTIONS.csv breaks it (`TIE_BREAK`). Checks: the medallists are ranks 1-3, every bib
   is in the entry list, and after corrections every row is ranked, in order.
+- The `Team Role` column of every division's `SCORES-C1-*` files, men's and women's (the women's book,
+  `2026-EUROPEAN-CHAMPIONSHIPS-WAG-RESULTS.pdf`, is read from the same folder). The "Team Results"
+  pages of each book's qualification list each team's gymnasts by name under the team's line; a name
+  is matched to its bib in the C1 scores of the team's NOC. Checks: every team of the C1 team
+  ranking is on those pages, and every name listed is found.
+- The WAG SR and WAG JR manifests, so that they carry the EVENT.csv rows as they stand.
 """
 import csv, os, re, sys
 
@@ -212,5 +218,49 @@ checks.check_rank_order('MAG SR all-around', senior_rows)
 ranks = [int(r['Rank']) for r in senior_rows if r['Rank']]
 if len(ranks) != len(set(ranks)):
     err('MAG SR all-around: a place is shared after corrections')
+
+
+# ---------------------------------------------------------------- team members, from the Team Results pages
+TEAM_LINE = re.compile(r'^\s*(\d+)?\s+\S.*?\s{2,}([A-Z][A-Z0-9]{2,3})\s+\d+\.\d{3}\s')
+
+
+def team_members(book, prefix, age):
+    """{NOC: bibs} from the book's "Team Results" pages of the age group's qualification."""
+    names = {}  # NOC -> {name: bib}, from the C1 scores
+    for name in os.listdir(OUT):
+        if name.startswith(f'{prefix}-SCORES-C1-'):
+            with open(os.path.join(OUT, name), encoding='utf-8') as f:
+                for r in csv.DictReader(f):
+                    names.setdefault(r['NOC Code'], {})[r['Name']] = r['Bib']
+    members, noc = {}, None
+    for text in common.pdf_pages(book):
+        head = ' '.join(text.split('\n')[:12])
+        if 'Team Results' not in head or age not in head or 'Qualification' not in head:
+            continue
+        for line in text.split('\n'):
+            m = TEAM_LINE.match(line)
+            if m:
+                noc = m.group(2)
+                members.setdefault(noc, [])
+                continue
+            words = line.strip()
+            if noc and words and not re.match(r'^[-\d.]', words):
+                found = [bib for name, bib in names.get(noc, {}).items()
+                         if re.match(rf'{re.escape(name)}(\s|$)', words)]
+                if len(found) == 1:
+                    members[noc].append(found[0])
+                elif re.match(r"^[A-Z][A-Z'\-]+( [A-Z][A-Z'\-]+)* [A-Z][a-z]", words):
+                    err(f'{prefix} team {noc}: {words!r} is not one of its C1 gymnasts')
+    return members
+
+
+for disc, book in (('MAG', PDF), ('WAG', os.path.join(os.path.dirname(os.path.abspath(PDF)),
+                                                      f'{EVENT}-WAG-RESULTS.pdf'))):
+    for age, label in (('SR', 'SENIORS'), ('JR', 'JUNIORS')):
+        prefix = f'{EVENT}-{disc}-{age}'
+        out.team_roles(prefix, team_members(book, prefix, label))
+        if disc == 'WAG':
+            out.manifest(prefix, events[prefix])
+
 corrections.finish()
 checks.finish()
