@@ -46,8 +46,8 @@ passing.
   `61af478`: 67 of 67 manifests, 35 events, 17,934 scores, 6,870 judge rows. One warning, already
   known from the book: West Asia Championships WAG JR, bib 203's C1 all-around total 37.53 differs
   from the sum of its scores, 36.630. Keep this database until phase 5 has been compared.
-- **Script:** [`backend/tools/migration/snapshot_v1.sh`](../../tools/migration/snapshot_v1.sh) writes
-  `snapshot-v1/*.csv` (git-ignored; regenerate with the script):
+- **Script:** `backend/tools/migration/snapshot_v1.sh` (removed after the migration; it is in commit
+  `8c0f2ec`) wrote `snapshot-v1/*.csv` (git-ignored):
   - divisions and their formats
   - counts per division
   - competitions

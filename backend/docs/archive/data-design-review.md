@@ -20,7 +20,7 @@ Each level covers:
 implemented is kept in [data-model-v1.md](data-model-v1.md).
 
 Mixed teams are the main test, but not the only one. The rules research is in
-[wip-mixed-team-decisions.md](../wip-mixed-team-decisions.md); this review replaces that file's
+[mixed-team-decisions.md](mixed-team-decisions.md); this review replaces that file's
 decisions once it is done.
 
 ```mermaid
@@ -296,7 +296,7 @@ are stored nowhere:
 | Source | TR edition | TR 2027, YOG rules, meet directives | No |
 
 For MAG and WAG the rules are nearly always the TR's, so the gap rarely matters. Mixed meets are
-different: each has its own rules (see [the comparison](../wip-mixed-team-decisions.md#what-world-gymnastics-rules-say)).
+different: each has its own rules (see [the comparison](mixed-team-decisions.md#what-world-gymnastics-rules-say)).
 Without the rules recorded, an archived mixed meet shows *what* happened but not *why*, for
 example why a dropped score was dropped.
 

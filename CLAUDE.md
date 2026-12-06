@@ -67,4 +67,4 @@ If changes to the code changes, then any documentation that refers to the change
 | backend/docs/api/api-ranking.md | The Ranking API: a ranking with no competition of its own, such as a mixed team's qualification. |
 | backend/docs/api/api-athlete.md | The Athlete API: athlete search and an athlete's career. |
 | frontend/README.md | Running, testing and the layout of the front end. |
-| backend/docs/archive/ | Historical: the v1 data model, the data design review that replaced it, and the plan of the migration to v2 (completed December 2026). |
+| backend/docs/archive/ | Historical: the v1 data model, the mixed team rules and first proposals, the data design review that replaced them, and the plan of the migration to v2 (completed December 2026). |
