@@ -8,15 +8,21 @@ describe("scheduleOf", () => {
     [
       division(
         [
-          competition({ slug: "qualification", name: "Qualification", discipline: "MAG", date: "2026-10-17" }),
-          competition({ slug: "team-final", name: "Team Final", discipline: "MAG", type: "C4", date: "2026-10-20" }),
+          competition({ slug: "qualification", name: "Qualification", discipline: "MAG", startDate: "2026-10-17" }),
+          competition({
+            slug: "team-final",
+            name: "Team Final",
+            discipline: "MAG",
+            type: "C4",
+            startDate: "2026-10-20",
+          }),
           competition({
             slug: "fx",
             name: "FX Final",
             discipline: "MAG",
             type: "C3",
             apparatus: "FX",
-            date: "2026-10-24",
+            startDate: "2026-10-24",
           }),
           competition({
             slug: "ph",
@@ -24,7 +30,7 @@ describe("scheduleOf", () => {
             discipline: "MAG",
             type: "C3",
             apparatus: "PH",
-            date: "2026-10-24",
+            startDate: "2026-10-24",
           }),
           competition({
             slug: "vt",
@@ -32,15 +38,15 @@ describe("scheduleOf", () => {
             discipline: "MAG",
             type: "C3",
             apparatus: "VT",
-            date: "2026-10-25",
+            startDate: "2026-10-25",
           }),
         ],
         [],
         { discipline: "MAG" },
       ),
       division([
-        competition({ slug: "qualification", name: "Qualification", date: "2026-10-18" }),
-        competition({ slug: "ub", name: "UB Final", type: "C3", apparatus: "UB", date: "2026-10-24" }),
+        competition({ slug: "qualification", name: "Qualification", startDate: "2026-10-18" }),
+        competition({ slug: "ub", name: "UB Final", type: "C3", apparatus: "UB", startDate: "2026-10-24" }),
       ]),
     ],
     { startDate: "2026-10-17", endDate: "2026-10-25" },
@@ -61,13 +67,12 @@ describe("scheduleOf", () => {
     expect([wag.discipline, wag.competitions.length]).toEqual(["WAG", 1]);
   });
 
-  it("lists a split competition's parts, not its combined row", () => {
+  it("lists a split competition's parts, each on its day", () => {
     const us = event(
       [
         division([
-          competition({ slug: "final", name: "All-Around Final", date: "2026-08-07", endDate: "2026-08-09" }),
-          competition({ slug: "final-part-1", name: "All-Around Final, Part 1", part: 1, date: "2026-08-07" }),
-          competition({ slug: "final-part-2", name: "All-Around Final, Part 2", part: 2, date: "2026-08-09" }),
+          competition({ slug: "final-part-1", name: "All-Around Final, Part 1", part: 1, startDate: "2026-08-07" }),
+          competition({ slug: "final-part-2", name: "All-Around Final, Part 2", part: 2, startDate: "2026-08-09" }),
         ]),
       ],
       { startDate: "2026-08-06", endDate: "2026-08-09" },

@@ -25,7 +25,6 @@ class EventRepositoryTest {
     @BeforeEach
     void setUp() {
         testEvent = new Event();
-        testEvent.setFigEventNumber("FIG-2026-EURO");
         testEvent.setTitle("2026 European Championships");
         testEvent.setShortName("Test");
         testEvent.setSlug("2026-european-championships");
@@ -44,7 +43,6 @@ class EventRepositoryTest {
         Optional<Event> found = eventRepository.findById(testEvent.getId());
 
         assertTrue(found.isPresent());
-        assertEquals("FIG-2026-EURO", found.get().getFigEventNumber());
         assertEquals("2026 European Championships", found.get().getTitle());
         assertEquals(LocalDate.of(2026, 4, 20), found.get().getStartDate());
         assertEquals(LocalDate.of(2026, 4, 26), found.get().getEndDate());
@@ -53,21 +51,6 @@ class EventRepositoryTest {
         assertEquals("Schleyerhalle", found.get().getVenue());
         assertEquals("Spieth", found.get().getApparatusSuppliers());
         assertEquals(EventLevel.CONTINENTAL_CHAMPIONSHIPS, found.get().getLevel());
-    }
-
-    @Test
-    void testFindByFigEventNumber_Found() {
-        Optional<Event> found = eventRepository.findByFigEventNumber("FIG-2026-EURO");
-
-        assertTrue(found.isPresent());
-        assertEquals(testEvent.getId(), found.get().getId());
-    }
-
-    @Test
-    void testFindByFigEventNumber_WrongNumber_NotFound() {
-        Optional<Event> found = eventRepository.findByFigEventNumber("NO-SUCH-EVENT");
-
-        assertTrue(found.isEmpty());
     }
 
     @Test

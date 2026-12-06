@@ -1,0 +1,78 @@
+{
+ "id": 18603,
+ "status": "approved",
+ "title": "XXXth Tournoi International",
+ "minisiteUrl": null,
+ "city": {
+  "name": "COMBS LA VILLE",
+  "country": {
+   "name": "France",
+   "code": "FRA"
+  }
+ },
+ "startEvent": "2026-10-31",
+ "endEvent": "2026-11-01",
+ "disciplines": [
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Junior",
+     "minAge": 14,
+     "maxAge": 15
+    }
+   ]
+  }
+ ],
+ "venue": "Gymnase Salvador Allende",
+ "capacity": null,
+ "locContact": "Sandrine Mathieu",
+ "locUrl": "http://www.ffgym.fr",
+ "locEmails": [
+  "smathieu.ffgym@gmail.com",
+  "tournoi@cacv-gym.com"
+ ],
+ "figContact": [],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Gymnova"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "WAG_2026_Itl-Events_Combs-la-Ville_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_22281"
+  },
+  {
+   "title": "2_All forms-en",
+   "filename": "WAG_2026_Itl-Events_Combs-la-Ville_All forms.zip",
+   "url": "../../asset.php?id=fidb_22282"
+  },
+  {
+   "title": "3_Apparatus list",
+   "filename": "WAG_2026_Itl-Events_Combs-la-Ville_List of apparatus.pdf",
+   "url": "../../asset.php?id=fidb_22283"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18603 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_24466"
+  }
+ ]
+}

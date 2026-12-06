@@ -26,9 +26,9 @@ import lombok.ToString;
 @ToString
 @Entity
 @Table(name = "all_around_result", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_all_around_result", columnNames = { "ranking_id", "participant_id" })
+        @UniqueConstraint(name = "uk_all_around_result", columnNames = { "ranking_id", "entrant_id" })
 }, indexes = {
-        @Index(name = "ix_all_around_result_participant", columnList = "participant_id")
+        @Index(name = "ix_all_around_result_entrant", columnList = "entrant_id")
 })
 public class AllAroundResult extends BaseEntity {
 
@@ -38,10 +38,10 @@ public class AllAroundResult extends BaseEntity {
     @ToString.Exclude
     private Ranking ranking;
 
-    @NotNull(message = "Participant is required")
+    @NotNull(message = "Entrant is required")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "participant_id", nullable = false, foreignKey = @ForeignKey(name = "fk_all_around_result_participant"))
-    private Participant participant;
+    @JoinColumn(name = "entrant_id", nullable = false, foreignKey = @ForeignKey(name = "fk_all_around_result_entrant"))
+    private DivisionEntrant entrant;
 
     @Column(name = "total_score")
     private Double totalScore;

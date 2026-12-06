@@ -4,8 +4,11 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.CompetitionJudge;
 import doubletuck.meet.domain.Judge;
 import doubletuck.meet.domain.JudgeFunction;
+import doubletuck.meet.domain.PersonName;
+import doubletuck.meet.repository.CompetitionJudgeRepository;
 import doubletuck.meet.repository.JudgeRepository;
 import doubletuck.meet.service.CompetitionNaming;
 import org.springframework.stereotype.Component;
@@ -14,14 +17,19 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Imports {@code JUDGES.csv}, attaching each judge to the competition(s) their round and apparatus identify. */
+/**
+ * Imports {@code JUDGES.csv}: each row is an official's seat on the competition(s) its round and
+ * apparatus identify. The official is found by name, or created.
+ */
 @Component
 class JudgeImporter {
 
     private final JudgeRepository judgeRepository;
+    private final CompetitionJudgeRepository competitionJudgeRepository;
 
-    JudgeImporter(JudgeRepository judgeRepository) {
+    JudgeImporter(JudgeRepository judgeRepository, CompetitionJudgeRepository competitionJudgeRepository) {
         this.judgeRepository = judgeRepository;
+        this.competitionJudgeRepository = competitionJudgeRepository;
     }
 
     void importFile(ImportContext context, String fileName) {
@@ -39,23 +47,32 @@ class JudgeImporter {
             }
 
             JudgeFunction function = row.requiredCode("Function", JudgeFunction::find);
-            String surname = row.requiredText("Surname");
-            String givenName = row.requiredText("Given Name");
+            Judge judge = judge(context, row.requiredText("Surname"), row.requiredText("Given Name"));
             for (Competition competition : competitions) {
-                Judge judge = new Judge();
-                judge.setCompetition(competition);
-                judge.setDiscipline(panel);
-                judge.setApparatus(apparatus);
-                judge.setFunction(function);
-                judge.setSurname(surname);
-                judge.setGivenName(givenName);
-                judge.setNocCode(row.text("NOC Code"));
-                judgeRepository.save(judge);
-                context.getReport().count("judges");
+                CompetitionJudge seat = new CompetitionJudge();
+                seat.setCompetition(competition);
+                seat.setJudge(judge);
+                seat.setDiscipline(panel);
+                seat.setApparatus(apparatus);
+                seat.setFunction(function);
+                seat.setNoc(row.text("NOC Code"));
+                competitionJudgeRepository.save(seat);
+                context.getReport().count("judge seats");
             }
         }
         competitionsWithoutScores.forEach(competition -> context.getReport().warn(fileName + ": judges for "
                 + competition + " were skipped because no scores were imported for that competition"));
+    }
+
+    private Judge judge(ImportContext context, String surname, String givenName) {
+        return judgeRepository.findBySurnameAndGivenName(PersonName.normalize(surname), PersonName.normalize(givenName))
+                .orElseGet(() -> {
+                    Judge judge = new Judge();
+                    judge.setSurname(surname);
+                    judge.setGivenName(givenName);
+                    context.getReport().count("judges created");
+                    return judgeRepository.save(judge);
+                });
     }
 
     /**

@@ -59,35 +59,40 @@ A manifest covers one discipline and age category of a competition (e.g. the
 anywhere in its files rolls back everything from that manifest, and the error
 names the file and line.
 
-1. **Event and format.** Found by FIG event number, or when there is none, by title and
-   overlapping dates; created if not found. Two manifests sharing an event (the
-   2026 Worlds' MAG and WAG) therefore import into one `Event`. A meet's
-   disciplines can run on different days under one title (the 2026 US
-   Championships: MAG 6–8 August, WAG 7–9 August), so a manifest that matches
-   on title and overlapping dates widens the event's dates to cover its own, as does one
-   matching on FIG event number (the 2026 Youth Olympic Games: MAG 7–10, WAG 8–10, the
-   mixed team 7–11 November).
+1. **Event and division.** The event is found by its slug, or created. Manifests sharing a slug
+   are one meet: the 2026 Worlds' MAG and WAG import into one `Event`, each as an
+   `EventDivision`. The slug is the manifest's `slug`, when it has one (lowercase words
+   separated by hyphens). Without one, it is the manifest's prefix without the discipline
+   and age category, lowercased: `2026-WORLD-CHAMPIONSHIPS-WAG-SR-IMPORT.json` gives
+   `2026-world-championships`. The FIG event number doesn't identify the event: each
+   division keeps its own.
+   A new event takes the manifest's `eventTitle`, or its `title` when there is none (a meet
+   whose divisions have titles of their own, such as "37th Senior European Championships"
+   beside "36th Junior European Championships", names itself in `eventTitle`). An existing event
+   whose title differs from that is reported as a warning, and keeps its own.
+   A meet's divisions can run on different days (the 2026 US Championships: MAG 6–8 August,
+   WAG 7–9 August; the 2026 Youth Olympic Games: MAG 7–10, WAG 8–10, the mixed team
+   7–11 November), so a manifest widens its event's dates to cover its own ("event dates
+   widened"). A manifest whose dates don't overlap the event's at all is an error: the
+   same slug for two meets is a mistake in the files. A manifest whose `eventTitle` is the
+   event's title is the same meet however its dates fall: the 2026 European Championships
+   held the women's championships on 13–16 August and the men's on 19–23 August.
    Every manifest needs a `shortName`; an existing event takes the
-   manifest's when it differs ("event short names updated"). Databases from
-   before short names start with each event's title cut to 40 characters,
-   until its manifests are imported again.
-   More than one event matching is an error. A new event's slug is
-   the manifest's `slug`, when it has one: the 2026 European Championships are
-   four events (one per discipline and age category, each with its own FIG
-   number) in one folder, so each manifest names its own, e.g.
-   `2026-european-championships-wag-sr`. A slug another event already has is an
-   error. Without one, the slug is the manifest's prefix without the discipline
-   and age category, lowercased: `2026-WORLD-CHAMPIONSHIPS-WAG-SR-IMPORT.json`
-   gives `2026-world-championships`. When another event already has that slug,
-   the discipline is added (`2026-world-championships-wag`). The manifest's
+   manifest's when it differs ("event short names updated"). The manifest's
    `teamFormat`, `aaFormat` and `apparatusFormat` (each `C1`, `FINAL` or
-   `NONE`; required) are stored as the slice's `EventFormat`: where each title
-   was decided. The files are checked against it (see [Checks](#checks)).
-2. **Participants.** Each entry-list row is matched to an `Athlete` (below) and
-   entered into the event. A club is found or created by name within the
-   participant's NOC. Some entry lists print a country's NOC only on its first
-   row; it carries down to the rows below. A mixed team has no entry list: its gymnasts
-   are the event's MAG and WAG participants, by bib.
+   `NONE`; required) say where each title was decided. They are stored on the manifest's
+   `EventDivision` (one per event, discipline and age category), with its `title`, FIG event
+   number and dates; the files are checked against them (see [Checks](#checks)).
+2. **Entrants.** Each entry-list row is matched to an `Athlete` (below) and
+   entered into the division (a `DivisionEntrant`). A club is found or created by name within the
+   entrant's NOC. Some entry lists print a country's NOC only on its first
+   row; it carries down to the rows below. A mixed team with an entry list of its own (a meet
+   that is only a mixed team: the 2026 American Cup) enters its gymnasts from it, each with
+   their own discipline, `MAG` or `WAG` (a row giving `MIX` is an error). Otherwise its files
+   name its gymnasts by their bibs in the same event and age category's MAG and WAG divisions.
+   Each gymnast whose score the mixed team uses (a routine in its final rounds, or a
+   Competition I score counting toward its qualification) gets an entrant of the mixed division,
+   copying the bib, NOC, club and entry status, and their final-round scores belong to it.
 3. **Scores.** Each row creates a `Score`, and the first score of a competition
    creates the `Competition` (see [Competitions](#competitions)). A `!` before a D
    score is stripped and sets `difficultyInquiry`. The itemized US bonus columns
@@ -99,9 +104,11 @@ names the file and line.
    `Round` and `Part` identify (see [Rankings](#rankings)); a mixed team's `C1`
    ranking ranks the MAG and WAG Competition I together. Then the competitions and
    rankings are checked against the format.
-5. **Judges.** Attached to the competition their `Competition` and apparatus identify; with
-   no `Round` in a competition held in rounds, to every round. A mixed team's judges keep
-   their panel's discipline (`Panel`).
+5. **Judges.** Each row is an official's seat (`CompetitionJudge`) on the competition its
+   `Competition` and apparatus identify; with no `Round` in a competition held in rounds, on
+   every round. The official (`Judge`) is found by surname and given name, or created, so one
+   official holds seats across competitions and meets. A seat keeps the row's NOC, and in a
+   mixed team's competition its panel's discipline (`Panel`).
 6. **Reconciling.** The imported scores are checked against the published
    totals (see [Checks](#checks)).
 
@@ -117,22 +124,25 @@ the competition is held one per apparatus:
 - **Everything else** (championship Competition I, team and all-around finals)
   — one competition covering every apparatus.
 
-The competition's date is the `Competition Start Date` of its scores. A split
-competition's whole row (part blank), which holds only combined standings, is
-created from the rankings and dated on its first part. Any other ranking row ranks
-a competition whose scores must already be imported: a final ranking of `C1`
+The competition's start date is the `Competition Start Date` of its scores, and it ends the
+same day (no file gives an end date yet). A split competition is a competition per part; its
+combined standings (rows with `Part` blank) are rankings of all its parts, and no competition is
+created for them. Every ranking row ranks competitions whose scores must already be imported:
+a final ranking of `C1`
 (2026 Asian Championships and South American Games: the team and all-around titles;
 2026 Asian Games: the all-around title; 2026 Oceania Championships: both) creates
 no competition of its own.
 
 A judge with no apparatus (Superior Jury) in a competition held one per apparatus
 is attached to each of those competitions: the finals' Superior Jury presides over
-every apparatus final.
+every apparatus final. A judge of a split competition sits on every part.
 
 ### Rankings
 
 Each ranking is one competition's routines ranked for one purpose
-([data-model.md](data-model.md) §5), created the first time a row needs it:
+([data-model.md](data-model.md) §5), created the first time a row needs it. A split competition's
+combined standings rank all its parts, and a mixed team's qualification the men's and women's
+Competition I:
 
 | File content | Ranking |
 |---|---|
@@ -141,7 +151,7 @@ Each ranking is one competition's routines ranked for one purpose
 | `RANKING-QUAL-<X>` rows | `QUALIFYING` team or all-around ranking (Q/R/NR kept) |
 | `RANKING-FINAL-<X>` rows | `FINAL` ranking; Q/R/NR on one fails the import |
 | A split competition's part rows (`Part` set) | `INFORMATIONAL`: the day's standings decide nothing |
-| `RANKING-FINAL-<APP>` rows (US) | `FINAL` apparatus ranking of the whole row |
+| `RANKING-FINAL-<APP>` rows (US) | `FINAL` apparatus ranking of all the parts |
 | Score `Rank`/`Qualification Rank`/`Qualification`, `C1` with apparatus format `FINAL`, not vault | one `QUALIFYING` apparatus ranking (the two columns always agree) |
 | Same, vault | `Rank`: an `INFORMATIONAL` single-vault list of every vaulter on the first vault; `Qualification Rank` + `Qualification`: a `QUALIFYING` double-vault list of those who vaulted twice |
 | Score `Rank`, `C1` (not a part) with apparatus format `C1` | `FINAL` apparatus ranking |
@@ -261,24 +271,31 @@ scores and reports any that don't agree as a warning:
   team total is then checked against the sum of its published apparatus totals
   plus any team penalty (`SJ Penalty`). Each team ranking is worked out on its
   own, including a final ranking of the qualification's routines.
+- **Team members.** An entrant is recorded as on the team (`DivisionEntrant.team`) where the
+  links show it: one of their scores counted, or the scores file states their role as `COUNTING`
+  or `DROPPED`. A member none of whose scores counted, worked out from the totals, isn't recorded,
+  and nor is anyone where every score was left counting because no group fitted. A mixed team's
+  members are the gymnasts whose scores counted, through their entrants of the mixed division.
 - **All-around totals** against the sum of the athlete's scores in the ranked
   competition, plus any penalty on the result (`SJ Penalty`); for a split
-  competition's whole row, against the sum of the parts' totals. A published
+  competition's combined total, against the sum of the parts' totals. A published
   `0.000` for an athlete with no scores that day is not reported.
 - **Combined apparatus totals** (split competitions) against the sum of the parts'
   `Score.totalScore`.
 
-A score's NOC differing from its participant's, a competition's scores having
+A score's NOC differing from its entrant's, a competition's scores having
 different dates, and judges for a competition with no scores are also reported.
 
 ## Importing again
 
 With `--import.replace`, a discipline and age category already in the event is
-deleted and imported again: its format, its rankings with their results and team score links,
-its teams, and its competitions with their scores and judges, then the event's participants of that discipline left with no results at all.
+emptied and imported again: its rankings with their results and team score links, its
+competitions with their scores and judges' seats, its entrants (a mixed division's included) and its
+teams. The division itself
+is kept and takes the manifest's title, FIG event number, dates and formats.
 Athletes and clubs are kept, so the reimport matches them again. Other
 disciplines and age categories sharing the event aren't touched, with one exception: a mixed team
 (`MIX`) ranks its age category's MAG and WAG Competition I and uses their gymnasts, so replacing
-either deletes the mixed slice too, reports it, and records it in the import log as removed. Import
+either deletes the mixed division too, reports it, and records it in the import log as removed. Import
 its manifest again afterwards. Importing a folder does this in order: a mixed team's manifest is
 imported after the event's others.

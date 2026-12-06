@@ -11,7 +11,7 @@ the accumulated knowledge live in the repo — read them, don't work from memory
 - `backend/docs/import-file-model.md` — every file, column and database mapping (the target).
 - `backend/docs/instructions-results-parsing.md` — techniques (§2), required checks (§3),
   conventions (§4), and notes per source format (§5). Read §5's matching section in full.
-- `backend/docs/data-model.md` — entities, especially `Competition`, `Ranking`, `Score` and `EventFormat`.
+- `backend/docs/data-model.md` — the entities, especially `EventDivision` (the formats), `Competition`, `Ranking`, `Score` and `TeamResultScore`; §8 lists what the import files don't fill yet.
 - `backend/docs/competition-models.md` — how each way a meet is run maps onto competitions and rankings (§2: every meet so far).
 - `backend/tools/results-parsing/` — `common.py` (shared helpers), `contact_sheet.py`
   (map a scanned book), `ocr_pages.swift` + `ocr_draft.py` (OCR drafts of scanned tables,
@@ -23,7 +23,8 @@ something is ambiguous; never guess a value, a date or a mapping silently.
 ## 1. Survey the source
 
 1. Confirm the inputs: the PDF(s) in `data/<year>/<EVENT>/` and `<EVENT>-EVENT.csv`
-   (one row per discipline and age category: Prefix, Slug, Title, Short Name, Disciplines, Age Category,
+   (one row per discipline and age category: Prefix, Slug (the same on every row of the meet), an optional
+   Event Title (the meet's, where its rows' titles differ), Title, Short Name, Disciplines, Age Category,
    Level, dates, City, IOC country code, Venue, FIG event number, Apparatus Suppliers, and the
    Team / AA / Apparatus Format: where each title was decided, `C1`, `FINAL` or `NONE`).
    For a FIG event, `backend/tools/results-sourcing/fig_events.py fetch` fills the folder
@@ -83,6 +84,9 @@ tests, docs) only once the user agrees.
 - Write scores with `'Competition': common.COMPETITION[<the book's report name>]` and standings with
   `out.ranking(prefix, kind, header, rows, event_row)`: it names the RANKING file, sets each row's
   Purpose from the format and its Rank Status by rule, so never name a ranking file by hand.
+- Where the book lists each team's gymnasts, write the C1 scores' `Team Role` with
+  `out.team_roles(prefix, {NOC: [bibs]})` after the scores and team ranking (parsing doc §4.9,
+  Team roles): without it, a member whose scores were all dropped isn't recorded on the team.
 - Write each prefix's `<PREFIX>-IMPORT.json` with `out.manifest(prefix, event_row)` after its
   CSVs: it copies the EVENT.csv row, formats included, and lists every file written for that prefix.
 

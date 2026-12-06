@@ -46,14 +46,16 @@ Fields marked nullable may be `null`; every field is always present.
 
 Which parts are filled depends on the competition:
 
-| Competition | apparatus | allAround | teams | apparatusStandings |
-|---|:-:|:-:|:-:|:-:|
-| Competition I at a championship | every apparatus | ✓ | ✓ | |
-| Team final | every apparatus | | ✓ | |
-| All-Around final | every apparatus | ✓ | | |
-| Apparatus final, or apparatus-format Competition I (World Cup) | one apparatus | | | |
-| A split competition's part (US Championships' Day 1, Day 2) | every apparatus | ✓ | | |
-| A split competition's combined row | | ✓ | | ✓ |
+| Competition | apparatus | allAround | teams |
+|---|:-:|:-:|:-:|
+| Competition I at a championship | every apparatus | ✓ | ✓ |
+| Team final | every apparatus | | ✓ |
+| All-Around final | every apparatus | ✓ | |
+| Apparatus final, or apparatus-format Competition I (World Cup) | one apparatus | | |
+| A split competition's part (US Championships' Day 1, Day 2) | every apparatus | ✓ | |
+
+A split competition's combined standings, which rank all its parts, are a ranking page of their own
+([api-ranking.md](api-ranking.md)).
 
 Where a competition's routines are ranked more than once for one title, `allAround` and
 `teams` show the ranking that decided the most: the final placings over the
@@ -67,7 +69,6 @@ The competition's `purposes` say which it is.
 | apparatus | List | `{discipline, apparatus, scores}` for each apparatus with scores, in Olympic order (MAG: FX, PH, SR, VT, PB, HB; WAG: VT, UB, BB, FX; a mixed competition: the men's, then the women's, since both have floor); `discipline` is the gymnasts'; `scores` is a list of [ScoreRow](#scorerow-object) ranked as published, unranked rows (e.g. did not start) last |
 | allAround | List | [AllAroundRow](#allaroundrow-object) objects ranked as published |
 | teams | List | [TeamRow](#teamrow-object) objects ranked as published |
-| apparatusStandings | List | `{apparatus, rows}`: a split competition's combined standings on each apparatus; each row is `{rank, bib, athlete, noc, club, total, parts}`, with `rank`, `bib`, `club` and `total` nullable, and `parts` the athlete's result on the apparatus in each part as `{part, score}` (for two vaults, their combination) |
 
 ### CompetitionSummaryResponse Object
 
@@ -75,22 +76,23 @@ The competition's `purposes` say which it is.
 |-------|------|-------------|
 | id | Long | Competition ID |
 | slug | String | Unique within the event, discipline and age category (see [Names](#names-and-slugs)): `qualification`, `team-final`, `all-around-final`, `<apparatus>-final` (e.g. `beam-final`), `<apparatus>-qualification` at an apparatus-format meet, or from the name for a Competition I that qualified no one (`team-and-all-around-final`); an elimination round adds `-round-<n>`, a split competition's parts `-part-<n>` |
-| name | String | The competition's name, from its rankings (see [Names](#names-and-slugs)), e.g. "Qualification", "Balance Beam Final", "Team and All-Around Final · Apparatus Qualification" |
+| name | String | The competition's name: its stored name where it has one, otherwise from its rankings (see [Names](#names-and-slugs)), e.g. "Qualification", "Balance Beam Final", "Team and All-Around Final · Apparatus Qualification" |
 | shortName | String | As briefly as a tile under an apparatus can put it: "Qualification" (a Competition I that qualified anyone), "Final", "AA Final", "Team Final"; with ", Part <n>" for a part |
 | discipline | String | `MAG`, `WAG` or `MIX` |
 | ageCategory | String | `SR`, `JR`, `JR16` or `JR17` |
 | type | String | `C1` (Competition I, which every entrant takes part in), `C2` (all-around final), `C3` (an apparatus final) or `C4` (team final) |
 | apparatus | String, nullable | The apparatus, for an apparatus final or apparatus-format Competition I |
 | round | Integer, nullable | An elimination round within the competition, scores reset each round (Youth Olympic Games' mixed team final); `null` otherwise |
-| part | Integer, nullable | The part of a split competition; `null` for an ordinary competition or a split competition's combined row |
+| part | Integer, nullable | The part of a split competition; `null` otherwise |
 | purposes | Object | `{team, allAround, apparatus}`: what the competition's rankings of each type are for, `QUALIFYING` (picks who goes to a later competition; Q/R/NR marks), `FINAL` (the title's final placings and medals) or `INFORMATIONAL` (decides nothing, e.g. qualification's single-vault list, a part's daily standings); each nullable, `null` where the competition has no ranking of that type. Where its routines are ranked more than once for a title, the purpose deciding the most |
-| date | LocalDate | The day the competition was held; for a split competition's combined row, its first part's |
-| endDate | LocalDate, nullable | For a split competition's combined row whose parts were held on different days, the last part's day; otherwise `null` |
+| startDate | LocalDate | The day the competition started |
+| endDate | LocalDate, nullable | The day it ended, when that is after `startDate` (a competition held over two days); otherwise `null` |
 
 #### Names and slugs
 
 A competition is named from its rankings, so no competition is called a final it
-wasn't, or a qualification it wasn't:
+wasn't, or a qualification it wasn't. A competition with a stored name (none yet) takes that as its
+`name`; its `shortName` and `slug` are still worked out as below.
 
 | Competition | Name | Slug |
 |---|---|---|
@@ -98,7 +100,7 @@ wasn't, or a qualification it wasn't:
 | Competition I with no final ranking (Worlds) | "Qualification"; at an apparatus-format meet "Vault Qualification" | `qualification`, `vault-qualification` |
 | Competition I with final and qualifying rankings | The titles it decided, then what it qualified for: "Team and All-Around Final · Apparatus Qualification" (South American Games), "All-Around Final · Team and Apparatus Qualification" (Asian Games), "Team Final · All-Around and Apparatus Qualification" (Commonwealth Games) | `qualification` |
 | Competition I with final rankings only | "Team and All-Around Final" (Oceania), "All-Around and Apparatus Final" (US Championships) | from the name: `team-and-all-around-final` |
-| A part | Its whole competition's name, then ", Part <n>" | the whole's, then `-part-<n>` |
+| A part | Its combined standings' name (named as a competition would be from the combined rankings, e.g. "All-Around and Apparatus Final"), then ", Part <n>" | theirs, then `-part-<n>` |
 
 ### ScoreRow Object
 
@@ -107,6 +109,7 @@ One athlete's result on one apparatus.
 | Field | Type | Description |
 |-------|------|-------------|
 | rank | Integer, nullable | Placement as published. In a championship qualification, vault is ranked on the first vault |
+| rankStatus | String, nullable | Why `rank` is there or missing, from the same ranking, as on [AllAroundRow](#allaroundrow-object) (`NOC_LIMIT`: a third compatriot left out of a title decided two per country, 2026 West Asia Championships); `null` where the results don't say. `qualificationRank` has none: the limit per country leaves it, marking `qualification` `NR` |
 | bib | String, nullable | Bib number |
 | athlete | Object | `{id, surname, givenName}`; names in written form ("Blakely", "McDonald") |
 | noc | String | The country the athlete competed for (IOC code) |
@@ -146,8 +149,8 @@ One athlete's result on one apparatus.
 | total | Double, nullable | All-around total as published |
 | sjPenalty | Double, nullable | Penalty on the result as a whole (negative), already deducted from `total` |
 | qualification | String, nullable | Qualification to the all-around final, where the ranking qualifies to one |
-| apparatusScores | Map | Score on each apparatus in this competition, keyed by apparatus code. For a split competition's combined row, the sum of the parts' scores, over the parts the athlete competed the apparatus in (one part's score alone when they skipped it in the other): the combined apparatus standings can't stand in, since vault's is the two-vault title, not the all-around's one vault a day |
-| parts | List | For a split competition's combined row, the athlete's result in each part they took part in, as `{part, total, apparatusScores}`; otherwise empty |
+| apparatusScores | Map | Score on each apparatus in this competition, keyed by apparatus code. In a split competition's combined standings ([api-ranking.md](api-ranking.md)), the sum of the parts' scores, over the parts the athlete competed the apparatus in (one part's score alone when they skipped it in the other): the combined apparatus standings can't stand in, since vault's is the two-vault title, not the all-around's one vault a day |
+| parts | List | In a split competition's combined standings, the athlete's result in each part they took part in, as `{part, total, apparatusScores}`; otherwise empty |
 
 ### TeamRow Object
 

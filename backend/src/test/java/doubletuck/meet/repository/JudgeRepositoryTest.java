@@ -1,14 +1,8 @@
 package doubletuck.meet.repository;
 
-import doubletuck.meet.domain.AgeCategory;
-import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.EventLevel;
 import doubletuck.meet.domain.Judge;
-import doubletuck.meet.domain.JudgeFunction;
-import doubletuck.meet.domain.Competition;
-import doubletuck.meet.domain.CompetitionType;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +11,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,168 +21,92 @@ class JudgeRepositoryTest {
     @Autowired
     private JudgeRepository judgeRepository;
 
-    @Autowired
-    private CompetitionRepository competitionRepository;
-
-    @Autowired
-    private EventRepository eventRepository;
-
-    private Competition testCompetition;
     private Judge testJudge;
 
     @BeforeEach
     void setUp() {
-        Event event = new Event();
-        event.setTitle("2026 European Championships");
-        event.setShortName("Test");
-        event.setSlug("2026-european-championships");
-        event.setStartDate(LocalDate.of(2026, 8, 13));
-        event.setEndDate(LocalDate.of(2026, 8, 18));
-        event.setCity("Stuttgart");
-        event.setCountryCode("GER");
-        event.setLevel(EventLevel.CONTINENTAL_CHAMPIONSHIPS);
-        event = eventRepository.save(event);
-
-        testCompetition = new Competition();
-        testCompetition.setEvent(event);
-        testCompetition.setDate(LocalDate.of(2026, 8, 13));
-        testCompetition.setType(CompetitionType.C1);
-        testCompetition.setDiscipline(Discipline.WAG);
-        testCompetition.setAgeCategory(AgeCategory.SR);
-        testCompetition = competitionRepository.save(testCompetition);
-
-        testJudge = new Judge();
-        testJudge.setCompetition(testCompetition);
-        testJudge.setApparatus(Apparatus.VT);
-        testJudge.setFunction(JudgeFunction.D1);
-        testJudge.setGivenName("Anca");
-        testJudge.setSurname("MIHAILESCU GRIGORAS");
-        testJudge.setNocCode("ROU");
-        testJudge = judgeRepository.save(testJudge);
+        testJudge = judgeRepository.save(judge("MIHAILESCU GRIGORAS", "Anca"));
     }
 
     @Test
     void testSave_PersistsAllFields() {
-        Optional<Judge> found = judgeRepository.findById(testJudge.getId());
+        testJudge.setFigJudgeId("1234");
+        testJudge.setBirthDate(LocalDate.of(1970, 3, 4));
+        testJudge.setDiscipline(Discipline.WAG);
+        testJudge.setCategory(1);
+        testJudge.setNoc("ROU");
+        judgeRepository.saveAndFlush(testJudge);
 
-        assertTrue(found.isPresent());
-        assertEquals(testCompetition.getId(), found.get().getCompetition().getId());
-        assertEquals(Apparatus.VT, found.get().getApparatus());
-        assertEquals(JudgeFunction.D1, found.get().getFunction());
-        assertEquals("Anca", found.get().getGivenName());
+        Judge found = judgeRepository.findById(testJudge.getId()).orElseThrow();
+
         // Saved as printed in FIG capitals, stored in written form
-        assertEquals("Mihailescu Grigoras", found.get().getSurname());
-        assertEquals("ROU", found.get().getNocCode());
+        assertEquals("Mihailescu Grigoras", found.getSurname());
+        assertEquals("Anca", found.getGivenName());
+        assertEquals("1234", found.getFigJudgeId());
+        assertEquals(LocalDate.of(1970, 3, 4), found.getBirthDate());
+        assertEquals(Discipline.WAG, found.getDiscipline());
+        assertEquals(1, found.getCategory());
+        assertEquals("ROU", found.getNoc());
     }
 
     @Test
-    void testSave_NocCodeNotThreeLetters_Succeeds() {
-        Judge presidentJudge = new Judge();
-        presidentJudge.setCompetition(testCompetition);
-        presidentJudge.setFunction(JudgeFunction.PRESIDENT);
-        presidentJudge.setGivenName("Mairead Geraldine");
-        presidentJudge.setSurname("KAVANAGH");
-        presidentJudge.setNocCode("EG");
-        presidentJudge = judgeRepository.save(presidentJudge);
+    void testSave_OnlyNames_Succeeds() {
+        Judge found = judgeRepository.findById(testJudge.getId()).orElseThrow();
 
-        Optional<Judge> found = judgeRepository.findById(presidentJudge.getId());
-
-        assertTrue(found.isPresent());
-        assertEquals("EG", found.get().getNocCode());
-        assertNull(found.get().getApparatus());
+        assertNull(found.getFigJudgeId());
+        assertNull(found.getDiscipline());
+        assertNull(found.getCategory());
+        assertNull(found.getNoc());
     }
 
     @Test
-    void testSave_WithoutNocCode_Succeeds() {
-        Judge supervisor = new Judge();
-        supervisor.setCompetition(testCompetition);
-        supervisor.setApparatus(Apparatus.FX);
-        supervisor.setFunction(JudgeFunction.SV);
-        supervisor.setGivenName("Yoon Soo");
-        supervisor.setSurname("HAN");
-        supervisor = judgeRepository.saveAndFlush(supervisor);
-
-        Optional<Judge> found = judgeRepository.findById(supervisor.getId());
-
-        assertTrue(found.isPresent());
-        assertNull(found.get().getNocCode());
+    void testFindBySurnameAndGivenName_AsStored() {
+        assertEquals(testJudge.getId(),
+                judgeRepository.findBySurnameAndGivenName("Mihailescu Grigoras", "Anca").orElseThrow().getId());
+        assertTrue(judgeRepository.findBySurnameAndGivenName("Mihailescu Grigoras", "Ana").isEmpty());
     }
 
     @Test
-    void testFindByCompetition_ReturnsAllJudgesForCompetition() {
-        Judge secondJudge = new Judge();
-        secondJudge.setCompetition(testCompetition);
-        secondJudge.setApparatus(Apparatus.UB);
-        secondJudge.setFunction(JudgeFunction.D1);
-        secondJudge.setGivenName("Christine");
-        secondJudge.setSurname("FRAUENKNECHT");
-        secondJudge.setNocCode("LIE");
-        judgeRepository.save(secondJudge);
+    void testFindByFigJudgeId() {
+        testJudge.setFigJudgeId("1234");
+        judgeRepository.saveAndFlush(testJudge);
 
-        List<Judge> found = judgeRepository.findByCompetition(testCompetition);
-
-        assertEquals(2, found.size());
+        assertEquals(testJudge.getId(), judgeRepository.findByFigJudgeId("1234").orElseThrow().getId());
     }
 
     @Test
-    void testFindByCompetitionId_MatchesFindByCompetition() {
-        List<Judge> found = judgeRepository.findByCompetitionId(testCompetition.getId());
-
-        assertEquals(1, found.size());
-        assertEquals(testJudge.getId(), found.get(0).getId());
+    void testCreate_FailsBecauseDuplicateName() {
+        assertThrows(DataIntegrityViolationException.class,
+                () -> judgeRepository.saveAndFlush(judge("MIHAILESCU GRIGORAS", "Anca")));
     }
 
     @Test
-    void testFindByCompetition_MultipleMembersShareFunctionAndNullApparatus() {
-        Judge member1 = new Judge();
-        member1.setCompetition(testCompetition);
-        member1.setFunction(JudgeFunction.MEMBER);
-        member1.setGivenName("Maria");
-        member1.setSurname("COCUZZA");
-        member1.setNocCode("EG");
-        judgeRepository.save(member1);
+    void testCreate_FailsBecauseDuplicateFigJudgeId() {
+        testJudge.setFigJudgeId("1234");
+        judgeRepository.saveAndFlush(testJudge);
+        Judge other = judge("SACCHI", "Donatella");
+        other.setFigJudgeId("1234");
 
-        Judge member2 = new Judge();
-        member2.setCompetition(testCompetition);
-        member2.setFunction(JudgeFunction.MEMBER);
-        member2.setGivenName("Fabienne");
-        member2.setSurname("RINGLER");
-        member2.setNocCode("EG");
-        judgeRepository.save(member2);
-
-        List<Judge> found = judgeRepository.findByCompetition(testCompetition);
-
-        assertEquals(3, found.size());
+        assertThrows(DataIntegrityViolationException.class, () -> judgeRepository.saveAndFlush(other));
     }
 
     @Test
-    void testCreate_FailsBecauseDuplicateCompetitionWideJudge() {
-        Judge president = new Judge();
-        president.setCompetition(testCompetition);
-        president.setFunction(JudgeFunction.PRESIDENT);
-        president.setGivenName("Donatella");
-        president.setSurname("SACCHI");
-        judgeRepository.saveAndFlush(president);
-
-        Judge duplicate = new Judge();
-        duplicate.setCompetition(testCompetition);
-        duplicate.setFunction(JudgeFunction.PRESIDENT);
-        duplicate.setGivenName("Donatella");
-        duplicate.setSurname("SACCHI");
-
-        assertThrows(DataIntegrityViolationException.class, () -> judgeRepository.saveAndFlush(duplicate));
+    void testCreate_SeveralWithoutFigJudgeId_Succeeds() {
+        assertDoesNotThrow(() -> judgeRepository.saveAndFlush(judge("SACCHI", "Donatella")));
     }
 
     @Test
-    void testCreate_FailsBecauseDuplicateCompetitionApparatusFunctionAndName() {
-        Judge duplicate = new Judge();
-        duplicate.setCompetition(testCompetition);
-        duplicate.setApparatus(Apparatus.VT);
-        duplicate.setFunction(JudgeFunction.D1);
-        duplicate.setGivenName("Anca");
-        duplicate.setSurname("MIHAILESCU GRIGORAS");
-        duplicate.setNocCode("ROU");
+    void testCreate_FailsBecauseCategoryOutOfRange() {
+        Judge judge = judge("SACCHI", "Donatella");
+        judge.setCategory(5);
 
-        assertThrows(DataIntegrityViolationException.class, () -> judgeRepository.saveAndFlush(duplicate));
+        assertThrows(ConstraintViolationException.class, () -> judgeRepository.saveAndFlush(judge));
+    }
+
+    private static Judge judge(String surname, String givenName) {
+        Judge judge = new Judge();
+        judge.setSurname(surname);
+        judge.setGivenName(givenName);
+        return judge;
     }
 }

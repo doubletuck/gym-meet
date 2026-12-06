@@ -1,10 +1,10 @@
 package doubletuck.meet.controller;
 
 import doubletuck.meet.domain.Athlete;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.importer.EventImporter;
 import doubletuck.meet.repository.AthleteRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -43,7 +43,7 @@ class AthleteControllerTest {
     private AthleteRepository athleteRepository;
 
     @Autowired
-    private ParticipantRepository participantRepository;
+    private DivisionEntrantRepository entrantRepository;
 
     @Test
     void testSearch_MatchesEveryWordInAnyOrderIgnoringCase() throws Exception {
@@ -183,6 +183,21 @@ class AthleteControllerTest {
     }
 
     @Test
+    void testFindAthlete_ApparatusUnrankedOverTheLimitPerCountry_HasRankStatus() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WEST_ASIA_MAG);
+
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Al-Sqour")))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rank")
+                        .value(contains(nullValue())))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rankStatus")
+                        .value("NOC_LIMIT"));
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Al-Hariri")))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rank").value(3))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[?(@.apparatus == 'FX')].rankStatus")
+                        .value("RANKED"));
+    }
+
+    @Test
     void testFindAthlete_TeamResultInEachCompetitionThatRanksTeams() throws Exception {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_MAG);
 
@@ -228,10 +243,16 @@ class AthleteControllerTest {
         mockMvc.perform(get("/api/athletes/{id}", athleteId("Moldauer")))
                 .andExpect(jsonPath("$.entries[0].club").value("U of Oklahoma"))
                 .andExpect(jsonPath("$.entries[0].competitions[*].competition.slug",
-                        contains("all-around-and-apparatus-final", "all-around-and-apparatus-final-part-1",
-                                "all-around-and-apparatus-final-part-2")))
-                .andExpect(jsonPath("$.entries[0].competitions[0].allAround.total").value(163.896))
-                .andExpect(jsonPath("$.entries[0].competitions[0].apparatusStandings[?(@.apparatus == 'FX')].total")
+                        contains("all-around-and-apparatus-final-part-1", "all-around-and-apparatus-final-part-2")))
+                // Each day's own all-around, not the combined total
+                .andExpect(jsonPath("$.entries[0].competitions[0].allAround.total").value(81.773))
+                .andExpect(jsonPath("$.entries[0].competitions[0].allAround.purpose").value("INFORMATIONAL"))
+                // The combined standings: a ranking page of their own
+                .andExpect(jsonPath("$.entries[0].rankings", hasSize(1)))
+                .andExpect(jsonPath("$.entries[0].rankings[0].ranking.slug").value("all-around-and-apparatus-final"))
+                .andExpect(jsonPath("$.entries[0].rankings[0].allAround.total").value(163.896))
+                .andExpect(jsonPath("$.entries[0].rankings[0].allAround.purpose").value("FINAL"))
+                .andExpect(jsonPath("$.entries[0].rankings[0].apparatusStandings[?(@.apparatus == 'FX')].total")
                         .value(26.7))
                 .andExpect(jsonPath("$.allAroundBest.total").value(82.123))
                 .andExpect(jsonPath("$.allAroundBest.competition.slug")
@@ -256,13 +277,13 @@ class AthleteControllerTest {
 
     // As though the athlete had entered the Asian Championships for another country
     private void enteredAsianChampionshipsFor(String surname, String noc) {
-        Participant asian = participantRepository.findAll().stream()
+        DivisionEntrant asian = entrantRepository.findAll().stream()
                 .filter(p -> p.getAthlete().getSurname().equals(surname))
                 .filter(p -> p.getEvent().getSlug().contains("asian"))
                 .findFirst()
                 .orElseThrow();
         asian.setNoc(noc);
-        participantRepository.saveAndFlush(asian);
+        entrantRepository.saveAndFlush(asian);
     }
 
     private Long athleteId(String surname) {

@@ -81,13 +81,12 @@ class RankingRepositoryTest {
     }
 
     @Test
-    void testFindByEventAndDisciplineAndAgeCategory_OnlyThatSlice() {
+    void testFindByDivision_OnlyThatDivision() {
         Ranking women = data.ranking(RankingType.AA, null, RankingPurpose.FINAL, qualification);
         data.ranking(RankingType.AA, null, RankingPurpose.FINAL,
                 data.competition(event, CompetitionType.C1, Discipline.MAG));
 
-        List<Ranking> found = rankingRepository.findByEventAndDisciplineAndAgeCategory(event, Discipline.WAG,
-                AgeCategory.SR);
+        List<Ranking> found = rankingRepository.findByDivision(data.division(event, Discipline.WAG));
 
         assertEquals(List.of(women.getId()), found.stream().map(Ranking::getId).toList());
     }

@@ -5,7 +5,7 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -19,7 +19,6 @@ import doubletuck.meet.dto.CompetitionResultsResponse;
 import doubletuck.meet.dto.CompetitionResultsResponse.AllAroundRow;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusScores;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusStandingRow;
-import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusStandings;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusTotal;
 import doubletuck.meet.dto.CompetitionResultsResponse.AthleteRef;
 import doubletuck.meet.dto.CompetitionResultsResponse.PartResult;
@@ -94,19 +93,9 @@ public class CompetitionResultsService {
         List<ApparatusColumn> columns = CompetitionNaming.columns(competition.getDiscipline());
         List<Score> scores = scoreRepository.findResultsByCompetition(competition);
         List<Ranking> rankings = CompetitionNaming.own(rankingRepository.findByCompetition(competition), competition);
-        List<Competition> division = competitionRepository.findByEventAndDisciplineAndAgeCategory(
-                competition.getEvent(), competition.getDiscipline(), competition.getAgeCategory());
+        List<Competition> division = competitionRepository.findByDivision(competition.getDivision());
         CompetitionSummaries summaries = new CompetitionSummaries(division,
-                rankingRepository.findByEventAndDisciplineAndAgeCategory(competition.getEvent(),
-                        competition.getDiscipline(), competition.getAgeCategory()));
-        List<Competition> partCompetitions = SplitRound.parts(competition, division);
-        List<Part> parts = partCompetitions.stream()
-                .map(part -> new Part(part.getPart(), scoreRepository.findResultsByCompetition(part),
-                        CompetitionNaming.preferred(CompetitionNaming.own(rankingRepository.findByCompetition(part),
-                                part), RankingType.AA)
-                                .map(allAroundResultRepository::findResultsByRanking).orElse(List.of())))
-                .toList();
-
+                rankingRepository.findByDivision(competition.getDivision()));
         List<Ranking> apparatusRankings = rankings.stream()
                 .filter(ranking -> ranking.getType() == RankingType.APPARATUS).toList();
         List<ApparatusResult> apparatusResults = apparatusRankings.isEmpty() ? List.of()
@@ -149,8 +138,8 @@ public class CompetitionResultsService {
         List<AllAroundRow> allAround = CompetitionNaming.preferred(rankings, RankingType.AA)
                 .map(allAroundResultRepository::findResultsByRanking).orElse(List.of()).stream()
                 .sorted(byRank(AllAroundResult::getRank, AllAroundResult::getTotalScore,
-                        result -> athlete(result.getParticipant())))
-                .map(result -> allAroundRow(result, scores, parts, order))
+                        result -> athlete(result.getEntrant())))
+                .map(result -> allAroundRow(result, scores, List.of(), order))
                 .toList();
 
         List<TeamRow> teams = new ArrayList<>(teamResults.stream()
@@ -161,22 +150,10 @@ public class CompetitionResultsService {
             teams.addAll(eliminated(competition, division, teams, columns));
         }
 
-        // Only a split competition's whole row holds combined apparatus standings; elsewhere a
-        // competition's apparatus rankings are its scores' own placings, shown with the scores
-        List<ApparatusStandings> apparatusStandings = partCompetitions.isEmpty() ? List.of() : order.stream()
-                .map(app -> new ApparatusStandings(app, apparatusResults.stream()
-                        .filter(result -> result.getRanking().getApparatus() == app)
-                        .sorted(byRank(ApparatusResult::getRank, ApparatusResult::getTotalScore,
-                                result -> athlete(result.getParticipant())))
-                        .map(result -> standingRow(result, app, parts))
-                        .toList()))
-                .filter(list -> !list.rows().isEmpty())
-                .toList();
-
         return new CompetitionResultsResponse(
                 new CompetitionResultsResponse.EventRef(competition.getEvent().getSlug(),
                         competition.getEvent().getTitle()),
-                summaries.of(competition), apparatus, allAround, teams, apparatusStandings);
+                summaries.of(competition), apparatus, allAround, teams);
     }
 
     /**
@@ -193,9 +170,9 @@ public class CompetitionResultsService {
     }
 
     static ScoreRow scoreRow(Score score, ApparatusRanks ranks, TeamScoreRole teamRole) {
-        Participant participant = score.getParticipant();
-        return new ScoreRow(ranks.rank(score), participant.getBibNumber(), athlete(participant), participant.getNoc(),
-                club(participant), routine(score.getRoutine()), routine(score.getSecondRoutine()), score.getCombinedBonus(),
+        DivisionEntrant entrant = score.getEntrant();
+        return new ScoreRow(ranks.rank(score), ranks.rankStatus(score), entrant.getBibNumber(), athlete(entrant), entrant.getNoc(),
+                club(entrant), routine(score.getRoutine()), routine(score.getSecondRoutine()), score.getCombinedBonus(),
                 score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score), teamRole);
     }
 
@@ -209,22 +186,27 @@ public class CompetitionResultsService {
     }
 
     /** A part of a split competition, with its scores and all-around results. */
-    private record Part(int number, List<Score> scores, List<AllAroundResult> allAround) {
+    record Part(int number, List<Score> scores, List<AllAroundResult> allAround) {
     }
 
-    private static AllAroundRow allAroundRow(AllAroundResult result, List<Score> scores, List<Part> parts,
+    /**
+     * @param scores the scores of the competition the result ranks; none for combined standings, whose
+     *               apparatus scores are the sum of the parts', where the athlete competed in every part
+     * @param parts  for combined standings, the split competition's parts; otherwise none
+     */
+    static AllAroundRow allAroundRow(AllAroundResult result, List<Score> scores, List<Part> parts,
             List<Apparatus> order) {
-        Participant participant = result.getParticipant();
-        Map<Apparatus, Double> apparatusScores = apparatusScores(participant, scores, order);
+        DivisionEntrant entrant = result.getEntrant();
+        Map<Apparatus, Double> apparatusScores = apparatusScores(entrant, scores, order);
         List<PartResult> partResults = new ArrayList<>();
         for (Part part : parts) {
             Double total = part.allAround().stream()
-                    .filter(other -> other.getParticipant().equals(participant))
+                    .filter(other -> other.getEntrant().equals(entrant))
                     .map(AllAroundResult::getTotalScore)
                     .filter(Objects::nonNull)
                     .findFirst()
                     .orElse(null);
-            Map<Apparatus, Double> partScores = apparatusScores(participant, part.scores(), order);
+            Map<Apparatus, Double> partScores = apparatusScores(entrant, part.scores(), order);
             if (total != null || !partScores.isEmpty()) {
                 partResults.add(new PartResult(part.number(), total, partScores));
             }
@@ -240,39 +222,39 @@ public class CompetitionResultsService {
                 }
             }
         }
-        return new AllAroundRow(result.getRank(), result.getRankStatus(), participant.getBibNumber(), athlete(participant),
-                participant.getNoc(), club(participant), result.getTotalScore(), result.getSjPenalty(),
+        return new AllAroundRow(result.getRank(), result.getRankStatus(), entrant.getBibNumber(), athlete(entrant),
+                entrant.getNoc(), club(entrant), result.getTotalScore(), result.getSjPenalty(),
                 result.getQualificationResult(), apparatusScores, partResults);
     }
 
-    private static Map<Apparatus, Double> apparatusScores(Participant participant, List<Score> scores,
+    private static Map<Apparatus, Double> apparatusScores(DivisionEntrant entrant, List<Score> scores,
             List<Apparatus> order) {
         Map<Apparatus, Double> apparatusScores = new LinkedHashMap<>();
-        order.forEach(app -> routineScore(participant, app, scores)
+        order.forEach(app -> routineScore(entrant, app, scores)
                 .ifPresent(score -> apparatusScores.put(app, score)));
         return apparatusScores;
     }
 
-    private static Optional<Double> routineScore(Participant participant, Apparatus apparatus, List<Score> scores) {
+    private static Optional<Double> routineScore(DivisionEntrant entrant, Apparatus apparatus, List<Score> scores) {
         return scores.stream()
-                .filter(score -> score.getParticipant().equals(participant) && score.getApparatus() == apparatus)
+                .filter(score -> score.getEntrant().equals(entrant) && score.getApparatus() == apparatus)
                 .map(score -> score.getRoutine().getScore())
                 .filter(Objects::nonNull)
                 .findFirst();
     }
 
     /** Each part's score is the result the apparatus is decided on: for two vaults, their combination. */
-    private static ApparatusStandingRow standingRow(ApparatusResult result, Apparatus apparatus, List<Part> parts) {
-        Participant participant = result.getParticipant();
+    static ApparatusStandingRow standingRow(ApparatusResult result, Apparatus apparatus, List<Part> parts) {
+        DivisionEntrant entrant = result.getEntrant();
         List<PartScore> partScores = parts.stream()
                 .flatMap(part -> part.scores().stream()
-                        .filter(score -> score.getParticipant().equals(participant)
+                        .filter(score -> score.getEntrant().equals(entrant)
                                 && score.getApparatus() == apparatus && score.getTotalScore() != null)
                         .findFirst().stream()
                         .map(score -> new PartScore(part.number(), score.getTotalScore())))
                 .toList();
-        return new ApparatusStandingRow(result.getRank(), participant.getBibNumber(), athlete(participant),
-                participant.getNoc(), club(participant), result.getTotalScore(), partScores);
+        return new ApparatusStandingRow(result.getRank(), result.getRankStatus(), entrant.getBibNumber(), athlete(entrant),
+                entrant.getNoc(), club(entrant), result.getTotalScore(), partScores);
     }
 
     /**
@@ -309,7 +291,7 @@ public class CompetitionResultsService {
     /** Whether the score is on the column's apparatus, by a gymnast of its discipline. */
     static boolean isIn(Score score, ApparatusColumn column) {
         return score.getApparatus() == column.apparatus()
-                && score.getParticipant().getAthlete().getDiscipline() == column.discipline();
+                && score.getEntrant().getAthlete().getDiscipline() == column.discipline();
     }
 
     /**
@@ -338,11 +320,11 @@ public class CompetitionResultsService {
 
     /** The team's gymnasts in bib order, each with their scores in the result, in the columns' order. */
     private static List<TeamMember> members(List<TeamResultScore> contributions, List<ApparatusColumn> columns) {
-        Map<Participant, List<TeamResultScore>> byGymnast = contributions.stream()
-                .collect(Collectors.groupingBy(link -> link.getScore().getParticipant(), LinkedHashMap::new,
+        Map<DivisionEntrant, List<TeamResultScore>> byGymnast = contributions.stream()
+                .collect(Collectors.groupingBy(link -> link.getScore().getEntrant(), LinkedHashMap::new,
                         Collectors.toList()));
         return byGymnast.entrySet().stream()
-                .sorted(Comparator.comparing((Map.Entry<Participant, List<TeamResultScore>> entry) ->
+                .sorted(Comparator.comparing((Map.Entry<DivisionEntrant, List<TeamResultScore>> entry) ->
                                 entry.getKey().getBibNumber(), Comparator.nullsLast(BIB_ORDER))
                         .thenComparing(entry -> entry.getKey().getAthlete().getSurname()))
                 .map(entry -> new TeamMember(athlete(entry.getKey()), entry.getKey().getNoc(), columns.stream()
@@ -366,17 +348,17 @@ public class CompetitionResultsService {
         return sum.setScale(3, RoundingMode.HALF_UP).doubleValue();
     }
 
-    private static String club(Participant participant) {
-        return participant.getClub() == null ? null : participant.getClub().getName();
+    private static String club(DivisionEntrant entrant) {
+        return entrant.getClub() == null ? null : entrant.getClub().getName();
     }
 
-    static AthleteRef athlete(Participant participant) {
-        return new AthleteRef(participant.getAthlete().getId(), participant.getAthlete().getSurname(),
-                participant.getAthlete().getGivenName());
+    static AthleteRef athlete(DivisionEntrant entrant) {
+        return new AthleteRef(entrant.getAthlete().getId(), entrant.getAthlete().getSurname(),
+                entrant.getAthlete().getGivenName());
     }
 
     /** As published: by rank, unranked rows (e.g. did not start) last, ordered by total then name. */
-    private static <T> Comparator<T> byRank(Function<T, Integer> rank, Function<T, Double> total,
+    static <T> Comparator<T> byRank(Function<T, Integer> rank, Function<T, Double> total,
             Function<T, AthleteRef> athlete) {
         return Comparator.comparing(rank, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(total, Comparator.nullsLast(Comparator.reverseOrder()))

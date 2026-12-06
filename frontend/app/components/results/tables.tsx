@@ -8,7 +8,9 @@ import type {
   Routine,
   ScoreRow,
   CompetitionResults,
+  Discipline,
   MemberScore,
+  RankingResults,
   TeamMember,
   TeamRow,
 } from "~/api/types";
@@ -174,7 +176,7 @@ export function ScoreTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} />,
+      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
     },
     {
       header: "Gymnast",
@@ -309,7 +311,7 @@ export function VaultTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} />,
+      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
     },
     {
       header: "Gymnast",
@@ -742,7 +744,7 @@ export function StandingsTable({
     <ExpandableTable
       caption={`${APPARATUS_LABELS[apparatus]} combined standings`}
       columns={[
-        { header: "#", label: "Rank", cell: (row) => <Rank rank={row.rank} /> },
+        { header: "#", label: "Rank", cell: (row) => <Rank rank={row.rank} status={row.rankStatus} /> },
         { header: "Gymnast", cell: (row) => <Gymnast athlete={row.athlete} noc={row.noc} club={row.club} /> },
         {
           header: "Total",
@@ -764,18 +766,21 @@ function athleteRow(athleteId: number | undefined) {
   return athleteId == null ? undefined : (row: { athlete: { id: number } }) => row.athlete.id === athleteId;
 }
 
+/** The standings and scores of a competition's page, or of a ranking listed as a page of its own. */
+type StandingsResults = Pick<CompetitionResults, "apparatus" | "allAround" | "teams"> &
+  Partial<Pick<RankingResults, "apparatusStandings">>;
+
 /**
- * The apparatus columns of a competition's team and all-around standings: its
- * score tables', else a split competition's combined standings', else, for
+ * The apparatus columns of a page's team and all-around standings: its score
+ * tables', else a split competition's combined apparatus standings', else, for
  * standings ranking another competition's routines (which have no score tables of
  * their own), those its rows have scores on, in Olympic order.
  */
-export function standingsApparatus(results: CompetitionResults): ApparatusColumn[] {
-  const { discipline } = results.competition;
+export function standingsApparatus(discipline: Discipline, results: StandingsResults): ApparatusColumn[] {
   if (results.apparatus.length) {
     return results.apparatus.map(({ discipline, apparatus }) => ({ discipline, apparatus }));
   }
-  if (results.apparatusStandings.length) {
+  if (results.apparatusStandings?.length) {
     return results.apparatusStandings.map(({ apparatus }) => ({ discipline, apparatus }));
   }
   const scored = new Set([

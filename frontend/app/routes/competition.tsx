@@ -4,7 +4,7 @@ import { data, Link, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/competition";
 import { competitionResultsQuery, eventQuery, queryClient, rankingResultsQuery } from "~/api/client";
-import type { Apparatus, CompetitionResults, RankingResults } from "~/api/types";
+import type { Apparatus, CompetitionResults } from "~/api/types";
 import {
   AllAroundTable,
   ScoreTable,
@@ -89,11 +89,6 @@ function viewsOf(results: CompetitionResults, rankedOnFirstVault: boolean, mixed
           ]
         : []),
     ]),
-    ...results.apparatusStandings.map(({ apparatus }) => ({
-      key: `combined-${apparatus}`,
-      label: <ApparatusCode apparatus={apparatus} />,
-      apparatus,
-    })),
   ];
 }
 
@@ -216,17 +211,25 @@ function SourceNote({ eventTitle }: { eventTitle: string }) {
 }
 
 /**
- * A ranking with no competition of its own: a mixed team's qualification, its teams and the scores
- * that counted toward them, from the men's and women's Competition I.
+ * A ranking listed as a page of its own. A mixed team's qualification: its teams and the scores
+ * that counted toward them, from the men's and women's Competition I. A split competition's
+ * combined standings: its team and all-around, each row with its parts, and its apparatus standings.
  */
 function Ranking({ id, title, eventSlug }: { id: number; title: string; eventSlug: string }) {
   const { data: results } = useSuspenseQuery(rankingResultsQuery(id));
   const { ranking } = results;
-  const columns = rankingColumns(results);
+  const columns = standingsApparatus(ranking.discipline, results);
   const mixed = isMixed(columns);
-  const views = [
+  const qualification = ranking.purpose === "QUALIFYING";
+  const views: View[] = [
     ...(results.teams.length ? [{ key: "teams", label: "Team" }] : []),
-    ...columns.map((column) => apparatusView(column, mixed)),
+    ...(results.allAround.length
+      ? [{ key: "all-around", label: <Abbreviation short="AA" label="All-Around" spoken /> }]
+      : []),
+    ...results.apparatus.map((column) => apparatusView(column, mixed)),
+    ...results.apparatusStandings.map(({ apparatus }) =>
+      apparatusView({ discipline: ranking.discipline, apparatus }, false),
+    ),
   ];
   const { current, athleteId } = useViews(views);
   return (
@@ -237,15 +240,24 @@ function Ranking({ id, title, eventSlug }: { id: number; title: string; eventSlu
         title={title}
         discipline={ranking.discipline}
         ageCategory={ranking.ageCategory}
-        date={ranking.date}
+        date={ranking.startDate}
         endDate={ranking.endDate}
         view={current?.key ?? null}
         athleteId={athleteId}
       />
       <ViewNav views={views} current={current} athleteId={athleteId} />
       <div className="mt-4">
+        {!current && <p className="text-ink-muted">No results have been published for these standings.</p>}
         {current?.key === "teams" && (
-          <TeamTable rows={results.teams} apparatus={columns} qualification={ranking.purpose === "QUALIFYING"} />
+          <TeamTable rows={results.teams} apparatus={columns} qualification={qualification} />
+        )}
+        {current?.key === "all-around" && (
+          <AllAroundTable
+            rows={results.allAround}
+            apparatus={columns.map((column) => column.apparatus)}
+            qualification={qualification}
+            athleteId={athleteId}
+          />
         )}
         {results.apparatus
           .filter((list) => columnKey(list, mixed) === current?.key)
@@ -259,14 +271,15 @@ function Ranking({ id, title, eventSlug }: { id: number; title: string; eventSlu
               athleteId={athleteId}
             />
           ))}
+        {results.apparatusStandings
+          .filter(({ apparatus }) => apparatus === current?.key)
+          .map(({ apparatus, rows }) => (
+            <StandingsTable key={apparatus} apparatus={apparatus} rows={rows} athleteId={athleteId} />
+          ))}
       </div>
       <SourceNote eventTitle={results.event.title} />
     </>
   );
-}
-
-function rankingColumns(results: RankingResults): ApparatusColumn[] {
-  return results.apparatus.map(({ discipline, apparatus }) => ({ discipline, apparatus }));
 }
 
 function Competition({ id, title, eventSlug }: { id: number; title: string; eventSlug: string }) {
@@ -281,7 +294,7 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
     apparatus: purposes.apparatus === "QUALIFYING",
   };
   const rankedOnFirstVault = ranksFirstVault(competition);
-  const columns = standingsApparatus(results);
+  const columns = standingsApparatus(competition.discipline, results);
   const mixed = isMixed(columns);
   const views = viewsOf(results, rankedOnFirstVault, mixed);
   const { current, athleteId } = useViews(views);
@@ -294,7 +307,7 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
         title={title}
         discipline={competition.discipline}
         ageCategory={competition.ageCategory}
-        date={competition.date}
+        date={competition.startDate}
         endDate={competition.endDate}
         view={current?.key ?? null}
         athleteId={athleteId}
@@ -351,11 +364,6 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
                 athleteId={athleteId}
               />
             ))}
-        {results.apparatusStandings
-          .filter(({ apparatus }) => `combined-${apparatus}` === current?.key)
-          .map(({ apparatus, rows }) => (
-            <StandingsTable key={apparatus} apparatus={apparatus} rows={rows} athleteId={athleteId} />
-          ))}
       </div>
 
       <SourceNote eventTitle={results.event.title} />

@@ -2,11 +2,18 @@
 
 Base path: `/api/rankings`
 
-The results of a ranking with no competition of its own in its division, shown as a page of its
-own. So far the only kind is a mixed team's qualification (the 2026 Youth Olympic Games): it has no
-routines of its own, and ranks each NOC's best men's and women's Competition I scores. A ranking's id
-comes from its event's [EventDetailResponse](api-event.md#eventdetailresponse-object) (a division's
-`rankings`). A competition's own rankings are read with its results
+The results of a ranking shown as a page of its own. There are two kinds:
+
+- **A mixed team's qualification** (the 2026 Youth Olympic Games): a ranking with no competition of
+  its own in its division. It has no routines of its own, and ranks each NOC's best men's and women's
+  Competition I scores.
+- **A split competition's combined standings** (the US Championships' two-day all-around): the
+  rankings of all its parts together, which decided the titles. Its combined all-around, team and
+  apparatus rankings share one page, listed by and read through its all-around ranking (else its team
+  ranking, else its first apparatus ranking in Olympic order).
+
+A ranking's id comes from its event's [EventDetailResponse](api-event.md#eventdetailresponse-object)
+(a division's `rankings`). A competition's own rankings are read with its results
 ([Competition API](api-competition.md)).
 
 Public, cached and revalidated like the [Event API](api-event.md)'s `GET` endpoints.
@@ -28,7 +35,7 @@ Public, cached and revalidated like the [Event API](api-event.md)'s `GET` endpoi
 | Status | Description |
 |--------|-------------|
 | 200 OK | Returns [RankingResultsResponse](#rankingresultsresponse-object) |
-| 404 Not Found | No such ranking, or one that is a competition's own (read it with the competition's results) |
+| 404 Not Found | No such ranking, or one that isn't a page of its own: a competition's own (read it with the competition's results), or a split competition's combined ranking other than the one listing its page |
 
 ---
 
@@ -42,19 +49,21 @@ Fields marked nullable may be `null`; every field is always present.
 |-------|------|-------------|
 | event | Object | `{slug, title}` of the ranking's event |
 | ranking | [RankingSummaryResponse](#rankingsummaryresponse-object) | The ranking itself |
-| teams | List | [TeamRow](api-competition.md#teamrow-object) objects ranked as published; a mixed team's apparatus totals are its best score on each discipline's apparatus |
-| apparatus | List | `{discipline, apparatus, scores}`, as on a competition's results: the scores counting toward the teams, from the competitions ranked, each discipline's apparatus in Olympic order (the men's, then the women's). Each [ScoreRow](api-competition.md#scorerow-object) has no `rank` (its placing belongs to its own competition) and `teamRole` `COUNTING` |
+| teams | List | [TeamRow](api-competition.md#teamrow-object) objects ranked as published; a mixed team's apparatus totals are its best score on each discipline's apparatus. Combined standings: the combined team ranking's, where there is one |
+| apparatus | List | A mixed team's qualification: `{discipline, apparatus, scores}`, as on a competition's results: the scores counting toward the teams, from the competitions ranked, each discipline's apparatus in Olympic order (the men's, then the women's). Each [ScoreRow](api-competition.md#scorerow-object) has no `rank` (its placing belongs to its own competition) and `teamRole` `COUNTING`. Empty for combined standings: the scores are on each part's page |
+| allAround | List | Combined standings: [AllAroundRow](api-competition.md#allaroundrow-object) objects of the combined all-around ranked as published, each with the athlete's result in each part (`parts`); otherwise empty |
+| apparatusStandings | List | Combined standings: `{apparatus, rows}`, the combined standings on each apparatus in Olympic order; each row is `{rank, rankStatus, bib, athlete, noc, club, total, parts}`, with `rank`, `rankStatus` (as on [ScoreRow](api-competition.md#scorerow-object)), `bib`, `club` and `total` nullable, and `parts` the athlete's result on the apparatus in each part as `{part, score}` (for two vaults, their combination). Otherwise empty |
 
 ### RankingSummaryResponse Object
 
 | Field | Type | Description |
 |-------|------|-------------|
 | id | Long | Ranking ID |
-| slug | String | `qualification` for a qualifying ranking, `final` otherwise; unique within the event, discipline and age category, with its competitions' slugs |
-| name | String | "Qualification" or "Final" |
-| discipline | String | `MIX` so far |
+| slug | String | Unique within the event, discipline and age category, with its competitions' slugs. A mixed team's: `qualification` for a qualifying ranking, `final` otherwise. Combined standings': named as a competition is from the combined rankings ([Names](api-competition.md#names-and-slugs)), e.g. `all-around-and-apparatus-final`; their parts' slugs add `-part-<n>` |
+| name | String | A mixed team's: "Qualification" or "Final". Combined standings': as a competition's, e.g. "All-Around and Apparatus Final" |
+| discipline | String | `MAG`, `WAG` or `MIX` |
 | ageCategory | String | `SR`, `JR`, `JR16` or `JR17` |
-| type | String | `TEAM` so far |
-| purpose | String | `QUALIFYING`, `FINAL` or `INFORMATIONAL` |
-| date | LocalDate | The first day of the competitions it ranks (the men's Competition I, 7 November) |
-| endDate | LocalDate, nullable | Their last day, when later (the women's, 8 November); otherwise `null` |
+| type | String | The listed ranking's: `TEAM` for a mixed team's qualification; `AA` for combined standings with an all-around |
+| purpose | String | The listed ranking's: `QUALIFYING`, `FINAL` or `INFORMATIONAL` |
+| startDate | LocalDate | The first day of the competitions it ranks (the men's Competition I, 7 November) |
+| endDate | LocalDate, nullable | Their last day, when later (the women's, 8 November; the US Championships' second day); otherwise `null` |

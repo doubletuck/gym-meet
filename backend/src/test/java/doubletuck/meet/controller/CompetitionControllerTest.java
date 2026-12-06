@@ -3,9 +3,11 @@ package doubletuck.meet.controller;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.importer.EventImporter;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.CompetitionRepository;
+import doubletuck.meet.repository.RankingRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,6 +44,9 @@ class CompetitionControllerTest {
 
     @Autowired
     private ScoreRepository scoreRepository;
+
+    @Autowired
+    private RankingRepository rankingRepository;
 
     @Test
     void testFindResults_ApparatusFinalRankedAsPublished() throws Exception {
@@ -123,18 +128,44 @@ class CompetitionControllerTest {
     }
 
     @Test
-    void testFindResults_SplitCompetitionCombinedStandings() throws Exception {
+    void testFindResults_SplitCompetition_NoCombinedCompetition() {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
-        Long whole = id(Discipline.MAG, CompetitionType.C1, null, null);
 
-        mockMvc.perform(get("/api/competitions/{id}/results", whole))
+        // Only the parts: the combined standings are rankings of both
+        assertThat(competitionRepository.findAll()).allMatch(competition -> competition.getPart() != null);
+    }
+
+    @Test
+    void testFindEvent_SplitCompetition_CombinedStandingsListedAsARankingPageWithTheirChampions() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
+
+        mockMvc.perform(get("/api/events/2026-us-championships"))
+                .andExpect(jsonPath("$.divisions[0].competitions[*].slug", contains(
+                        "all-around-and-apparatus-final-part-1", "all-around-and-apparatus-final-part-2")))
+                .andExpect(jsonPath("$.divisions[0].rankings[*].slug", contains("all-around-and-apparatus-final")))
+                .andExpect(jsonPath("$.divisions[0].rankings[0].id").value(combinedAllAround()))
+                .andExpect(jsonPath("$.divisions[0].rankingOutcomes[0].rankingId").value(combinedAllAround()))
+                .andExpect(jsonPath("$.divisions[0].rankingOutcomes[0].participation.athletes").isNumber())
+                // The fixture's all-around is cut down to athletes outside the top three; the apparatus medallists
+                // are in it
+                .andExpect(jsonPath("$.divisions[0].rankingOutcomes[0].standings[0].purpose").value("FINAL"))
+                .andExpect(jsonPath("$.divisions[0].rankingOutcomes[0].standings[?(@.type == 'APPARATUS')]",
+                        not(empty())));
+    }
+
+    @Test
+    void testFindRankingResults_SplitCompetitionCombinedStandings() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
+
+        mockMvc.perform(get("/api/rankings/{id}/results", combinedAllAround()))
+                .andExpect(status().isOk())
                 // Competition I decided every title: it's named a final
-                .andExpect(jsonPath("$.competition.slug").value("all-around-and-apparatus-final"))
-                .andExpect(jsonPath("$.competition.name").value("All-Around and Apparatus Final"))
-                .andExpect(jsonPath("$.competition.shortName").value("Final"))
-                .andExpect(jsonPath("$.competition.purposes.allAround").value("FINAL"))
-                .andExpect(jsonPath("$.competition.purposes.team").value(nullValue()))
+                .andExpect(jsonPath("$.ranking.slug").value("all-around-and-apparatus-final"))
+                .andExpect(jsonPath("$.ranking.name").value("All-Around and Apparatus Final"))
+                .andExpect(jsonPath("$.ranking.type").value("AA"))
+                .andExpect(jsonPath("$.ranking.purpose").value("FINAL"))
                 .andExpect(jsonPath("$.apparatus", empty()))
+                .andExpect(jsonPath("$.teams", empty()))
                 .andExpect(jsonPath("$.allAround[0].athlete.surname").value("Moldauer"))
                 .andExpect(jsonPath("$.allAround[0].total").value(163.896))
                 .andExpect(jsonPath("$.apparatusStandings[?(@.apparatus == 'PH')].rows[?(@.athlete.surname == "
@@ -142,13 +173,12 @@ class CompetitionControllerTest {
     }
 
     @Test
-    void testFindResults_SplitCompetitionCombinedRow_HasEachPart() throws Exception {
+    void testFindRankingResults_SplitCompetitionCombinedStandings_HaveEachPart() throws Exception {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
-        Long whole = id(Discipline.MAG, CompetitionType.C1, null, null);
 
-        mockMvc.perform(get("/api/competitions/{id}/results", whole))
-                .andExpect(jsonPath("$.competition.date").value("2026-08-06"))
-                .andExpect(jsonPath("$.competition.endDate").value("2026-08-08"))
+        mockMvc.perform(get("/api/rankings/{id}/results", combinedAllAround()))
+                .andExpect(jsonPath("$.ranking.startDate").value("2026-08-06"))
+                .andExpect(jsonPath("$.ranking.endDate").value("2026-08-08"))
                 // Each part's scores summed, as the combined floor standings publish it
                 .andExpect(jsonPath("$.allAround[0].apparatusScores.FX").value(26.7))
                 // Vault's standings are the two-vault title, so its sum is the only combined all-around vault
@@ -164,21 +194,30 @@ class CompetitionControllerTest {
     }
 
     @Test
-    void testFindResults_SplitCompetitionCombinedRow_ApparatusSkippedInAPart_ShowsTheOtherPartAlone()
+    void testFindRankingResults_SplitCompetitionCombinedStandings_ApparatusSkippedInAPart_ShowsTheOtherPartAlone()
             throws Exception {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
-        Long whole = id(Discipline.MAG, CompetitionType.C1, null, null);
         Long partTwo = id(Discipline.MAG, CompetitionType.C1, null, 2);
         // As if Moldauer hadn't vaulted on day 2
         scoreRepository.delete(scoreRepository.findByCompetitionId(partTwo).stream()
                 .filter(score -> score.getApparatus() == Apparatus.VT
-                        && score.getParticipant().getAthlete().getSurname().equals("Moldauer"))
+                        && score.getEntrant().getAthlete().getSurname().equals("Moldauer"))
                 .findFirst().orElseThrow());
 
-        mockMvc.perform(get("/api/competitions/{id}/results", whole))
+        mockMvc.perform(get("/api/rankings/{id}/results", combinedAllAround()))
                 .andExpect(jsonPath("$.allAround[0].apparatusScores.VT").value(13.75))
                 .andExpect(jsonPath("$.allAround[0].parts[0].apparatusScores.VT").value(13.75))
                 .andExpect(jsonPath("$.allAround[0].parts[1].apparatusScores.VT").doesNotExist());
+    }
+
+    @Test
+    void testFindRankingResults_SplitCompetitionsCombinedApparatusRanking_NotAPageOfItsOwn() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
+        Long combinedFloor = rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getCompetitions().size() > 1 && ranking.getApparatus() == Apparatus.FX)
+                .findFirst().orElseThrow().getId();
+
+        mockMvc.perform(get("/api/rankings/{id}/results", combinedFloor)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -188,7 +227,7 @@ class CompetitionControllerTest {
 
         mockMvc.perform(get("/api/competitions/{id}/results", partOne))
                 .andExpect(jsonPath("$.competition.endDate").value(nullValue()))
-                // Named after the whole competition; its own rankings decide nothing
+                // Named after the combined standings; its own rankings decide nothing
                 .andExpect(jsonPath("$.competition.slug").value("all-around-and-apparatus-final-part-1"))
                 .andExpect(jsonPath("$.competition.name").value("All-Around and Apparatus Final, Part 1"))
                 .andExpect(jsonPath("$.competition.purposes.allAround").value("INFORMATIONAL"))
@@ -228,8 +267,34 @@ class CompetitionControllerTest {
     }
 
     @Test
+    void testFindResults_ApparatusRankedTwoPerCountry_ThirdCompatriotHasRankStatus() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WEST_ASIA_MAG);
+        Long competition = id(Discipline.MAG, CompetitionType.C1, null, null);
+
+        mockMvc.perform(get("/api/competitions/{id}/results", competition))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rank")
+                        .value(3))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rankStatus")
+                        .value("RANKED"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].rank")
+                        .value(contains(nullValue())))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].rankStatus")
+                        .value("NOC_LIMIT"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].scores[?(@.athlete.surname == 'Al-Sqour')].rankStatus")
+                        .value("NOC_LIMIT"));
+    }
+
+    @Test
     void testFindResults_Unknown_NotFound() throws Exception {
         mockMvc.perform(get("/api/competitions/{id}/results", -1)).andExpect(status().isNotFound());
+    }
+
+    // The page of a split competition's combined standings: its combined all-around ranking
+    private Long combinedAllAround() {
+        return rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getCompetitions().size() > 1 && ranking.getType() == RankingType.AA)
+                .findFirst().orElseThrow().getId();
     }
 
     private Long id(Discipline discipline, CompetitionType type, Apparatus apparatus, Integer part) {

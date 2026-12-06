@@ -1,5 +1,8 @@
 package doubletuck.meet.service;
 
+import doubletuck.meet.domain.AgeCategory;
+import doubletuck.meet.domain.TestDivisions;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
@@ -75,25 +78,32 @@ class CompetitionNamingTest {
     }
 
     @Test
-    void testNames_Parts_NamedAfterTheirWhole() {
-        // US Championships: the whole's rankings decide the titles, each day's decide nothing
-        Competition whole = competition(CompetitionType.C1, null, null);
+    void testNames_Parts_NamedAfterTheirCombinedStandings() {
+        // US Championships: the combined rankings of both days decide the titles, each day's decide nothing
         Competition day1 = competition(CompetitionType.C1, null, 1);
         Competition day2 = competition(CompetitionType.C1, null, 2);
-        List<Competition> competitions = List.of(whole, day1, day2);
-        List<Ranking> rankings = List.of(ranking(RankingType.AA, FINAL, whole),
-                ranking(RankingType.APPARATUS, FINAL, whole), ranking(RankingType.AA, INFORMATIONAL, day1),
-                ranking(RankingType.AA, INFORMATIONAL, day2));
+        List<Competition> competitions = List.of(day1, day2);
+        Ranking combinedAllAround = ranking(RankingType.AA, FINAL, day1, day2);
+        List<Ranking> rankings = List.of(combinedAllAround, ranking(RankingType.APPARATUS, FINAL, day1, day2),
+                ranking(RankingType.AA, INFORMATIONAL, day1), ranking(RankingType.AA, INFORMATIONAL, day2));
 
         Map<Competition, RankingPurposes> purposes = CompetitionNaming.purposes(competitions, rankings);
-        Map<Competition, Names> names = CompetitionNaming.names(competitions, purposes);
+        Map<Competition, Names> names = CompetitionNaming.names(competitions, rankings, purposes);
 
         assertEquals(new RankingPurposes(null, INFORMATIONAL, null), purposes.get(day1));
         assertEquals(new Names("All-Around and Apparatus Final", "Final", "all-around-and-apparatus-final"),
-                names.get(whole));
+                CompetitionNaming.combinedNames(combinedAllAround, rankings));
         assertEquals(new Names("All-Around and Apparatus Final, Part 1", "Final, Part 1",
                 "all-around-and-apparatus-final-part-1"), names.get(day1));
         assertEquals("all-around-and-apparatus-final-part-2", names.get(day2).slug());
+    }
+
+    @Test
+    void testNames_StoredName_ReplacesTheNameOnly() {
+        Competition bronze = competition(CompetitionType.C4, null, null);
+        bronze.setName("Bronze Final");
+
+        assertNames("Bronze Final", "Team Final", "team-final", bronze);
     }
 
     @Test
@@ -109,7 +119,7 @@ class CompetitionNamingTest {
     }
 
     @Test
-    void testOrder_TypesThenOlympicApparatusThenCombinedBeforeParts() {
+    void testOrder_TypesThenOlympicApparatusThenParts() {
         List<String> ordered = Stream.of(
                         competition(CompetitionType.C3, Apparatus.HB, null),
                         competition(CompetitionType.C3, Apparatus.FX, null),
@@ -143,7 +153,7 @@ class CompetitionNamingTest {
     private static Ranking ranking(RankingType type, RankingPurpose purpose, Competition... competitions) {
         Ranking ranking = new Ranking();
         ranking.setId(nextId++);
-        ranking.setDiscipline(Discipline.MAG);
+        ranking.setDivision(DIVISION);
         ranking.setType(type);
         ranking.setPurpose(purpose);
         ranking.getCompetitions().addAll(new ArrayList<>(List.of(competitions)));
@@ -151,6 +161,7 @@ class CompetitionNamingTest {
     }
 
     private static final Event EVENT = new Event();
+    private static final EventDivision DIVISION = TestDivisions.of(EVENT, Discipline.MAG, AgeCategory.SR);
 
     static {
         EVENT.setId(1L);
@@ -158,8 +169,7 @@ class CompetitionNamingTest {
 
     private static Competition competition(CompetitionType type, Apparatus apparatus, Integer part) {
         Competition competition = new Competition();
-        competition.setEvent(EVENT);
-        competition.setDiscipline(Discipline.MAG);
+        competition.setDivision(DIVISION);
         competition.setType(type);
         competition.setApparatus(apparatus);
         competition.setPart(part);

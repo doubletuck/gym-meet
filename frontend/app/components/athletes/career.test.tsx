@@ -13,6 +13,7 @@ import type {
   EntryCompetition,
   Routine,
 } from "~/api/types";
+import { formatCompetitionDate } from "~/lib/format";
 import { APPARATUS_LABELS } from "~/lib/labels";
 import { CareerResults, PersonalBests } from "./career";
 
@@ -61,7 +62,7 @@ function competition(
     round: null,
     part: null,
     purposes: PURPOSES[type],
-    date: "2026-10-18",
+    startDate: "2026-10-18",
     endDate: null,
     ...overrides,
   };
@@ -201,6 +202,7 @@ describe("CareerResults", () => {
     return {
       apparatus,
       rank: null,
+      rankStatus: null,
       routine: routine(5.4, 8.5, 13.9),
       secondRoutine: null,
       combinedBonus: null,
@@ -218,6 +220,7 @@ describe("CareerResults", () => {
       club: null,
       entryStatus: "COMPETITOR",
       competitions,
+      rankings: [],
       mixedTeam: null,
       ...overrides,
     };
@@ -250,7 +253,6 @@ describe("CareerResults", () => {
                   qualification: "Q",
                 }),
               ],
-              apparatusStandings: [],
             },
           ]),
         ])}
@@ -288,28 +290,24 @@ describe("CareerResults", () => {
                 allAround: null,
                 team: null,
                 scores: [score("VT", { rank: 2 })],
-                apparatusStandings: [],
               },
               {
                 competition: competition("uneven-bars-qualification", "C1", "UB"),
                 allAround: null,
                 team: null,
                 scores: [score("UB", { rank: 3, qualification: "Q" })],
-                apparatusStandings: [],
               },
               {
                 competition: competition("vault-final", "C3", "VT"),
                 allAround: null,
                 team: null,
                 scores: [score("VT", { rank: 4 })],
-                apparatusStandings: [],
               },
               {
                 competition: competition("uneven-bars-final", "C3", "UB"),
                 allAround: null,
                 team: null,
                 scores: [score("UB", { rank: 1 })],
-                apparatusStandings: [],
               },
             ],
             { event: cup },
@@ -343,7 +341,6 @@ describe("CareerResults", () => {
                 purpose: "QUALIFYING",
               },
               scores: [sixth("UB", 1)],
-              apparatusStandings: [],
             },
             {
               competition: competition("team-final", "C4"),
@@ -357,14 +354,12 @@ describe("CareerResults", () => {
                 purpose: "FINAL",
               },
               scores: [score("UB")],
-              apparatusStandings: [],
             },
             {
               competition: competition("all-around-final", "C2"),
               allAround: { rank: 1, rankStatus: "RANKED", total: 85.998, qualification: null, purpose: "FINAL" },
               team: null,
               scores: [sixth("UB", 1), sixth("BB", 3)],
-              apparatusStandings: [],
             },
           ]),
         ])}
@@ -402,7 +397,6 @@ describe("CareerResults", () => {
                 score("BB", { routine: { ...routine(5.8, 7.9, 13.3), penalty: -0.1, sjPenalty: -0.3 } }),
                 score("FX", { routine: { ...routine(5.3, 7.9, 13.3), bonus: 0.1 } }),
               ],
-              apparatusStandings: [],
             },
           ]),
         ])}
@@ -433,7 +427,6 @@ describe("CareerResults", () => {
               allAround: null,
               team: null,
               scores: [score("UB")],
-              apparatusStandings: [],
             },
           ]),
         ])}
@@ -449,7 +442,6 @@ describe("CareerResults", () => {
       allAround: null,
       team: null,
       scores: [score("UB")],
-      apparatusStandings: [],
     };
     render(
       <CareerResults
@@ -465,41 +457,65 @@ describe("CareerResults", () => {
     expect(earlier).toHaveTextContent(/AIN|Individual Neutral/);
   });
 
-  it("shows a split competition's combined apparatus standings", () => {
+  it("shows a split competition's parts, then its combined standings with the medals", () => {
+    const name = "All-Around and Apparatus Final";
+    const part = (number: number, startDate: string): EntryCompetition => ({
+      competition: competition(`all-around-and-apparatus-final-part-${number}`, "C1", null, {
+        name: `${name}, Part ${number}`,
+        shortName: `Final, Part ${number}`,
+        discipline: "MAG",
+        part: number,
+        purposes: { team: null, allAround: "INFORMATIONAL", apparatus: "INFORMATIONAL" },
+        startDate,
+      }),
+      allAround: { rank: 4, rankStatus: "RANKED", total: 82.0, qualification: null, purpose: "INFORMATIONAL" },
+      team: null,
+      scores: [score("VT", { rank: 10, total: 13.2 })],
+    });
     render(
       <CareerResults
         athlete={athlete([
-          entry(
-            [
+          entry([part(2, "2026-08-08"), part(1, "2026-08-06")], {
+            event: { ...worlds, slug: "2026-us-championships", title: "US Championships" },
+            noc: "USA",
+            club: "U of Oklahoma",
+            rankings: [
               {
-                competition: competition("all-around-and-apparatus-final", "C1", null, {
-                  name: "All-Around and Apparatus Final",
-                  shortName: "Final",
+                ranking: {
+                  id: 574,
+                  slug: "all-around-and-apparatus-final",
+                  name,
                   discipline: "MAG",
-                  purposes: { team: null, allAround: "FINAL", apparatus: "FINAL" },
-                }),
-                allAround: { rank: 5, rankStatus: "RANKED", total: 163.896, qualification: null, purpose: "FINAL" },
-                team: null,
-                scores: [],
-                apparatusStandings: [{ apparatus: "VT", rank: 12, total: 26.35 }],
+                  ageCategory: "SR",
+                  type: "AA",
+                  purpose: "FINAL",
+                  startDate: "2026-08-06",
+                  endDate: "2026-08-08",
+                },
+                allAround: { rank: 3, rankStatus: "RANKED", total: 163.896, qualification: null, purpose: "FINAL" },
+                apparatusStandings: [{ apparatus: "VT", rank: 12, rankStatus: "RANKED", total: 26.35 }],
               },
             ],
-            {
-              event: { ...worlds, slug: "2026-us-championships", title: "US Championships" },
-              noc: "USA",
-              club: "U of Oklahoma",
-            },
-          ),
+          }),
         ])}
       />,
     );
 
     expect(screen.getByText(/U of Oklahoma/)).toBeInTheDocument();
-    expect(row(/^Vault/)).toHaveTextContent("26.35012");
-    expect(within(row(/^Vault/)).getByRole("link")).toHaveAttribute(
+    expect(roundHeaders().map((header) => header.textContent)).toEqual([
+      `${name}, Part 1Thu 6 Aug`,
+      `${name}, Part 2Sat 8 Aug`,
+      `${name}${formatCompetitionDate("2026-08-06", "2026-08-08")}`,
+    ]);
+    const combinedVault = screen.getAllByRole("row", { name: /^Vault/ }).at(-1)!;
+    expect(combinedVault).toHaveTextContent("26.35012");
+    expect(within(combinedVault).getByRole("link")).toHaveAttribute(
       "href",
-      "/events/2026-us-championships/mag/sr/all-around-and-apparatus-final?view=combined-VT&athlete=7",
+      "/events/2026-us-championships/mag/sr/all-around-and-apparatus-final?view=VT&athlete=7",
     );
+    const medals = screen.getAllByTitle(/medal/);
+    expect(medals).toHaveLength(1);
+    expect(medals[0]).toHaveTextContent("3, bronze medal");
   });
 
   it("gives medals for titles Competition I decided, and says why a result has no rank", () => {
@@ -514,8 +530,10 @@ describe("CareerResults", () => {
               }),
               allAround: { rank: null, rankStatus: "NOC_LIMIT", total: 52.1, qualification: null, purpose: "FINAL" },
               team: { noc: "ALG", rank: 2, rankStatus: "RANKED", total: 150.2, qualification: null, purpose: "FINAL" },
-              scores: [score("UB", { rank: 1, qualification: "Q" })],
-              apparatusStandings: [],
+              scores: [
+                score("UB", { rank: 1, rankStatus: "RANKED", qualification: "Q" }),
+                score("BB", { rankStatus: "NOC_LIMIT" }),
+              ],
             },
           ]),
         ])}
@@ -529,6 +547,7 @@ describe("CareerResults", () => {
     // First on bars qualifies for the final, which awards the medal
     expect(within(row(/Uneven Bars/)).queryByTitle(/medal/)).not.toBeInTheDocument();
     expect(within(row(/^All-Around/)).getByTitle(/over the limit per country/)).toHaveTextContent("NR");
+    expect(within(row(/Balance Beam/)).getByTitle(/over the limit per country/)).toHaveTextContent("NR");
   });
 
   it("shows the mixed team a member counted for, with its medal, though they competed in no final round", () => {

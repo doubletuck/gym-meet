@@ -34,24 +34,16 @@ import java.util.Set;
 @ToString
 @Entity
 @Table(name = "ranking", indexes = {
-        @Index(name = "ix_ranking_event", columnList = "event_id")
+        @Index(name = "ix_ranking_division", columnList = "division_id")
 })
 public class Ranking extends BaseEntity {
 
-    @NotNull(message = "Event is required")
+    // The division whose title or stage it ranks; its competitions can be in other divisions
+    @NotNull(message = "Division is required")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "event_id", nullable = false, foreignKey = @ForeignKey(name = "fk_ranking_event"))
-    private Event event;
-
-    @NotNull(message = "Discipline is required")
-    @Column(name = "discipline_code", nullable = false, length = 3)
-    @Enumerated(EnumType.STRING)
-    private Discipline discipline;
-
-    @NotNull(message = "Age category is required")
-    @Column(name = "age_category_code", nullable = false, length = 10)
-    @Enumerated(EnumType.STRING)
-    private AgeCategory ageCategory;
+    @JoinColumn(name = "division_id", nullable = false, foreignKey = @ForeignKey(name = "fk_ranking_division"))
+    @ToString.Exclude
+    private EventDivision division;
 
     @NotNull(message = "Type is required")
     @Column(name = "type_code", nullable = false, length = 10)
@@ -74,4 +66,16 @@ public class Ranking extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "competition_id", foreignKey = @ForeignKey(name = "fk_ranking_competition_competition")))
     @ToString.Exclude
     private Set<Competition> competitions = new LinkedHashSet<>();
+
+    public Event getEvent() {
+        return division.getEvent();
+    }
+
+    public Discipline getDiscipline() {
+        return division.getDiscipline();
+    }
+
+    public AgeCategory getAgeCategory() {
+        return division.getAgeCategory();
+    }
 }

@@ -1,6 +1,7 @@
 {
     "event" : {
-        "slug" : "2026-asian-championships-wag-sr",
+        "slug" : "2026-asian-championships",
+        "eventTitle" : "2026 Asian Championships",
         "title" : "13th Senior Asian Championships",
         "shortName" : "Asian Champs 2026",
         "disciplines" : "WAG",

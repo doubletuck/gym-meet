@@ -27,6 +27,6 @@ public interface AthleteRepository extends JpaRepository<Athlete, Long> {
     List<Athlete> findByNameLike(String pattern);
 
     /** Athletes who have entered a meet for a country whose code is like {@code nocPattern}. */
-    @Query("select distinct p.athlete from Participant p where p.noc like :nocPattern")
+    @Query("select distinct e.athlete from DivisionEntrant e where e.noc like :nocPattern")
     List<Athlete> findEnteredForNocLike(String nocPattern);
 }

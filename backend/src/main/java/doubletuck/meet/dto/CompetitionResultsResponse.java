@@ -15,22 +15,19 @@ import java.util.Map;
 /**
  * A competition's results as published. Which parts are filled depends on the
  * competition: an apparatus final has one {@code apparatus} list; a Competition I
- * at a championship has every apparatus plus {@code allAround} and {@code teams};
- * a split competition's combined row has {@code allAround} and
- * {@code apparatusStandings} but no scores of its own.
+ * at a championship has every apparatus plus {@code allAround} and {@code teams}.
+ * A split competition's combined standings are a ranking page ({@link RankingResultsResponse}).
  *
  * @param apparatus  each apparatus's scores in Olympic order, ranked as published
  * @param allAround  all-around standings
  * @param teams      team standings
- * @param apparatusStandings a split competition's combined standings on each apparatus
  */
 public record CompetitionResultsResponse(
         EventRef event,
         CompetitionSummaryResponse competition,
         List<ApparatusScores> apparatus,
         List<AllAroundRow> allAround,
-        List<TeamRow> teams,
-        List<ApparatusStandings> apparatusStandings) {
+        List<TeamRow> teams) {
 
     public record EventRef(String slug, String title) {
     }
@@ -51,6 +48,8 @@ public record CompetitionResultsResponse(
      *
      * @param rank               placement on the apparatus as published; for vault in
      *                           qualification, on the first vault
+     * @param rankStatus         why the rank is there or missing (NOC_LIMIT: over the limit per
+     *                           country); null where the source doesn't say
      * @param club               the club the athlete entered for, where the entry list names one
      *                           (national meets)
      * @param secondRoutine      vault's second attempt, or null when only one was expected
@@ -62,6 +61,7 @@ public record CompetitionResultsResponse(
      */
     public record ScoreRow(
             @Nullable Integer rank,
+            @Nullable RankStatus rankStatus,
             @Nullable String bib,
             AthleteRef athlete,
             String noc,
@@ -92,11 +92,10 @@ public record CompetitionResultsResponse(
      * @param club            as on {@link ScoreRow}
      * @param sjPenalty       a penalty on the result as a whole (negative), already deducted from the total
      * @param rankStatus      why the result has a rank, or why it has none
-     * @param apparatusScores each apparatus's score in this competition, for those the athlete scored on; for
-     *                        a split competition's combined row, the sum of the parts' scores, over the parts
-     *                        the athlete competed it in
-     * @param parts           for a split competition's combined row, the athlete's result in each part;
-     *                        otherwise empty
+     * @param apparatusScores each apparatus's score in this competition, for those the athlete scored on; in
+     *                        combined standings, the sum of the parts' scores, where the athlete competed in
+     *                        every part
+     * @param parts           in combined standings, the athlete's result in each part; otherwise empty
      */
     public record AllAroundRow(
             @Nullable Integer rank,
@@ -154,11 +153,12 @@ public record CompetitionResultsResponse(
     }
 
     /**
-     * @param parts the athlete's result on the apparatus in each part of the competition: for two vaults, their
-     *              combination
+     * @param rankStatus as on {@link ScoreRow}
+     * @param parts      the athlete's result on the apparatus in each part of the split competition: for two
+     *                   vaults, their combination
      */
-    public record ApparatusStandingRow(@Nullable Integer rank, @Nullable String bib, AthleteRef athlete, String noc,
-            @Nullable String club, @Nullable Double total, List<PartScore> parts) {
+    public record ApparatusStandingRow(@Nullable Integer rank, @Nullable RankStatus rankStatus, @Nullable String bib,
+            AthleteRef athlete, String noc, @Nullable String club, @Nullable Double total, List<PartScore> parts) {
     }
 
     public record PartScore(int part, @Nullable Double score) {

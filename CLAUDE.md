@@ -54,10 +54,10 @@ If changes to the code changes, then any documentation that refers to the change
 
 | document | description |
 | --- | --- |
-| backend/docs/data-model.md | The class structures that form and contain the data. |
+| backend/docs/data-model.md | The data model: events and their divisions, entrants, competitions, scores, rankings, teams and judges, as the schema, importer, services and front end implement it; what changed from v1, and what the import files don't fill yet. |
 | backend/docs/competition-models.md | How each way a meet is run (what its first competition decided) maps onto competitions and rankings: the design behind the model, and the rollout of its changes. |
-| backend/docs/import-file-model.md | The columns and descriptions of the CSV files (SCORES, JUDGES, PARTICIPANTS, SUMMARY, EVENT) used to import competition data. |
-| backend/docs/import-process.md | How the importer loads those CSV files into the database: running it, session and athlete matching rules, and the checks it reports. |
+| backend/docs/import-file-model.md | The columns and descriptions of the CSV files (EVENT, PARTICIPANTS, JUDGES, SCORES, RANKING, CORRECTIONS) and manifests used to import competition data. |
+| backend/docs/import-process.md | How the importer loads those CSV files into the database: running it, event, division and athlete matching rules, and the checks it reports. |
 | backend/docs/results-sourcing.md | How meets are tracked (meets list, FIG events list, meet folders) and the script that syncs the FIG calendar and downloads results books; the athlete reference files and the script that keeps FIG's athlete licenses. |
 | backend/docs/instructions-results-parsing.md | How results PDFs are turned into those CSV files: techniques, required checks, conventions, and notes per source format. |
 | backend/docs/development-setup.md | Setting up the local development environment. |
@@ -67,5 +67,4 @@ If changes to the code changes, then any documentation that refers to the change
 | backend/docs/api/api-ranking.md | The Ranking API: a ranking with no competition of its own, such as a mixed team's qualification. |
 | backend/docs/api/api-athlete.md | The Athlete API: athlete search and an athlete's career. |
 | frontend/README.md | Running, testing and the layout of the front end. |
-
-
+| backend/docs/archive/ | Historical: the v1 data model, the mixed team rules and first proposals, the data design review that replaced them, and the plan of the migration to v2 (completed December 2026). |

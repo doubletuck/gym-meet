@@ -2,10 +2,11 @@
 
 Base path: `/api/events`
 
-Gymnastics competitions, where `Event` is the named competition (e.g.
-"54th Artistic Gymnastics World Championships"). An `Event` is the primary
-record to which `Participant`s and `Competition`s are related. Its results are
-read through the [Competition API](api-competition.md).
+Gymnastics meets, where `Event` is the named meet (e.g. "2026 European
+Championships"). An event is made up of divisions, one per discipline and age
+category, each with its own title, dates, entrants, competitions and rankings
+([data-model.md](../data-model.md)). Its results are read through the
+[Competition API](api-competition.md) and the [Ranking API](api-ranking.md).
 
 The `GET` endpoints are public. Their responses may be cached for 5 minutes
 (`Cache-Control: max-age=300, public`) and carry an `ETag`, so a client
@@ -105,7 +106,6 @@ Creates a new event. Requires a login.
 **Validation**
 
 - The `slug` must be unique across events.
-- When present, the `figEventNumber` must be unique across events.
 - The pair `title` + `startDate` must be unique.
 
 **Responses**
@@ -114,14 +114,13 @@ Creates a new event. Requires a login.
 |--------|-------------|
 | 201 Created | Event created; returns the new [EventResponse](#eventresponse-object) |
 | 401 Unauthorized | Not logged in |
-| 409 Conflict | An event with the same `slug`, `figEventNumber`, or `title` + `startDate` already exists |
+| 409 Conflict | An event with the same `slug`, or `title` + `startDate`, already exists |
 
 ---
 
 ### PUT /api/events/{id}
 
-Updates an existing event. Requires a login. Replaces `figEventNumber`,
-`slug`, `title`, `shortName`, `startDate`, `endDate`, `city`, `countryCode`, `venue`,
+Updates an existing event. Requires a login. Replaces `slug`, `title`, `shortName`, `startDate`, `endDate`, `city`, `countryCode`, `venue`,
 `apparatusSuppliers`, and `level`.
 
 **Path Parameters**
@@ -135,7 +134,7 @@ Updates an existing event. Requires a login. Replaces `figEventNumber`,
 **Validation**
 
 - Same duplicate checks as create: the update is rejected if it would make this
-  event's `slug`, `figEventNumber`, or `title` + `startDate` match a
+  event's `slug`, or `title` + `startDate`, match a
   *different* existing event.
 
 **Responses**
@@ -145,7 +144,7 @@ Updates an existing event. Requires a login. Replaces `figEventNumber`,
 | 200 OK | Event updated; returns the updated [EventResponse](#eventresponse-object) |
 | 401 Unauthorized | Not logged in |
 | 404 Not Found | No event with the given ID |
-| 409 Conflict | The update would duplicate another existing event's `slug`, `figEventNumber`, or `title` + `startDate` |
+| 409 Conflict | The update would duplicate another existing event's `slug`, or `title` + `startDate` |
 
 ---
 
@@ -166,7 +165,7 @@ Deletes an event by ID. Requires a login.
 | 204 No Content | Event deleted |
 | 401 Unauthorized | Not logged in |
 | 404 Not Found | No event with the given ID |
-| 409 Conflict | The event still has dependent `Competition` or `Participant` records and cannot be deleted |
+| 409 Conflict | The event still has divisions (`EventDivision` records, created by importing) and cannot be deleted |
 
 ---
 
@@ -196,9 +195,8 @@ Returned by `GET /api/events/{slug}`. The fields of
 | Field | Type | Description |
 |-------|------|-------------|
 | venue | String | Venue or arena name, or `null` |
-| figEventNumber | String | FIG-assigned event code, or `null` |
 | apparatusSuppliers | String | Equipment manufacturer(s), or `null` |
-| divisions | List | `{discipline, ageCategory, rankings, competitions, participation, outcomes}`, where `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's rankings with no competition of their own (a mixed team's qualification, which ranks the men's and women's Competition I), held before its competitions, and `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds, and a split competition's combined row before its parts, since it holds the result the competition is decided on |
+| divisions | List | `{discipline, ageCategory, title, figEventNumber, rankings, competitions, participation, outcomes, rankingOutcomes}`, where `title` is the division's title as published (the men's and women's divisions of one meet can differ: "37th Senior European Championships" and "36th Senior European Championships"), `figEventNumber` is FIG's event number for the division, or `null` for one FIG didn't sanction, `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, `rankingOutcomes` one [RankingOutcome](#rankingoutcome-object) per ranking page, in the same order as `rankings`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's ranking pages, by date: a mixed team's qualification, which ranks the men's and women's Competition I, and a split competition's combined standings (the US Championships' two-day all-around), which rank all its parts. `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds and parts |
 
 **Example** (abridged)
 
@@ -212,25 +210,26 @@ Returned by `GET /api/events/{slug}`. The fields of
   "countryCode": "NED",
   "venue": "Rotterdam Ahoy",
   "level": "WORLD_CHAMPIONSHIPS",
-  "figEventNumber": "17247",
   "apparatusSuppliers": "Spieth",
   "divisions": [
     {
       "discipline": "WAG",
       "ageCategory": "SR",
+      "title": "54th Artistic Gymnastics World Championships",
+      "figEventNumber": "17247",
       "rankings": [],
       "competitions": [
         {
           "id": 15, "slug": "qualification", "name": "Qualification", "shortName": "Qualification",
           "discipline": "WAG", "ageCategory": "SR", "type": "C1", "apparatus": null, "round": null, "part": null,
           "purposes": { "team": "QUALIFYING", "allAround": "QUALIFYING", "apparatus": "QUALIFYING" },
-          "date": "2026-10-18", "endDate": null
+          "startDate": "2026-10-18", "endDate": null
         },
         {
           "id": 11, "slug": "beam-final", "name": "Balance Beam Final", "shortName": "Final",
           "discipline": "WAG", "ageCategory": "SR", "type": "C3", "apparatus": "BB", "round": null, "part": null,
           "purposes": { "team": null, "allAround": null, "apparatus": "FINAL" },
-          "date": "2026-10-25", "endDate": null
+          "startDate": "2026-10-25", "endDate": null
         }
       ]
     }
@@ -254,8 +253,16 @@ Who competed. Athletes and nations count those with a completed routine.
 | Field | Type | Description |
 |-------|------|-------------|
 | competitionId | Long | The competition, as listed in `competitions` |
-| participation | [Participation](#participation-object) | Who competed in it. A split competition's combined row counts its parts' routines |
+| participation | [Participation](#participation-object) | Who competed in it |
 | standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
+
+### RankingOutcome Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| rankingId | Long | The ranking page, as listed in `rankings` |
+| participation | [Participation](#participation-object), nullable | Combined standings: who competed in the split competition's parts. `null` for a mixed team's qualification, whose gymnasts competed in the men's and women's Competition I |
+| standings | List | As on [CompetitionOutcome](#competitionoutcome-object), from all the combined rankings of a split competition (the US Championships' all-around and apparatus champions); a mixed team's qualification lists its leader |
 
 ### Standing Object
 
@@ -323,7 +330,6 @@ Returned by the `POST` and `PUT` endpoints.
 | Field | Type | Description |
 |-------|------|-------------|
 | id | Long | Unique identifier. |
-| figEventNumber | String | FIG-assigned event code, or `null` for non-FIG events |
 | slug | String | The event's name in addresses |
 | title | String | Event name |
 | shortName | String | A few words for where the title won't fit, e.g. `Euros 2026` |
@@ -343,7 +349,6 @@ Request body for `POST /api/events` and `PUT /api/events/{id}`.
 
 | Field | Type | Required | Constraints | Description |
 |-------|------|----------|-------------|-------------|
-| figEventNumber | String | No | Max 20 characters | FIG-assigned event code, or no value for non-FIG events |
 | slug | String | Yes | Max 100 characters; lowercase words separated by hyphens | The event's name in addresses |
 | title | String | Yes | Max 200 characters | Event name |
 | shortName | String | Yes | Max 40 characters | For where the title won't fit: the name readers use, then the year, e.g. `Euros 2026`, `Worlds 2026`, `Baku WC 2026`. The events of one competition share it |
@@ -359,7 +364,6 @@ Request body for `POST /api/events` and `PUT /api/events/{id}`.
 
 ```json
 {
-  "figEventNumber": "FIG-2026-EURO",
   "slug": "2026-european-championships",
   "title": "2026 European Championships",
   "shortName": "Euros 2026",

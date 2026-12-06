@@ -16,7 +16,14 @@ it before the model change. The rules settled here move into
 | 5 | API and front end aligned with the model: "session" becomes "competition" (`/api/competitions/{id}/results`); `round` becomes `type` (`C1`–`C4`); names, short names and slugs come from the rankings, with each ranking type's purpose in `purposes`; `rankStatus` on team and all-around results, shown as a code (HC, NR, INC, DNF, –) where the rank is blank; Q marks and medals follow the ranking's purpose | Done ([api-competition.md](api/api-competition.md)) |
 | 6 | Youth Olympic Games, mixed team included: `parse_2026_youth_olympic_games.py`; one event with MAG, WAG and MIX divisions; a mixed slice with no entry list, its qualification a ranking over the MAG and WAG Competition I, its final in `C4` rounds 1–3; `Round` and (judges) `Panel` columns; `Judge.discipline` (V11); the qualification as a ranking page (`/api/rankings/{id}/results`), round 3 reading back through the rounds, members' careers sharing the medal | Done (§8.5) |
 
-Sections 1–6 describe the model before step 1.
+| 7 | Data model v2 ([data-model.md](data-model.md)): an event made of divisions, entrants per division with their team, judges and their seats, a ranking with competitions of its own (a split competition's combined standings rank its parts, with no whole-row competition), a meet that is only a mixed team entered in its MIX division | Done (December 2026) |
+
+Sections 1–6 describe the model before step 1 and keep its terms. Sections 7 and 8 record the
+design as it was decided, step by step; the entities as they stand are in
+[data-model.md](data-model.md), which supersedes them where they differ: `EventDivision` holds the
+format (§7's `EventFormat`), a `DivisionEntrant` is an athlete's entry in one division (§7's
+`Participant`, per event) and records their team, and a `CompetitionJudge` is a judge's seat on a
+panel.
 
 ## 1. Terms
 
@@ -51,8 +58,10 @@ titles that aren't held.
 | African Championships | MAG/WAG JR, SR | Final | Final | Qual | E |
 | Asian Championships | MAG/WAG JR, SR | Final | Final | Qual | E |
 | South American Games | MAG SR, WAG SR | Final | Final | Qual | E |
+| South American Youth Games | MAG JR, WAG JR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
 | US Championships | MAG JR16, JR17, SR; WAG JR, SR | — | Final (two days combined) | Final (two days combined) | G |
+| West Asia Championships | MAG JR, WAG JR | — | Final | Final | I |
 | Apparatus World Cups (Antalya, Baku, Cairo, Cottbus, Osijek) | MAG SR, WAG SR | — | — | Qual | H |
 | World Challenge Cups (Koper, Paris, Szombathely, Tashkent, Varna) | MAG SR, WAG SR | — | — | Qual | H |
 
@@ -68,6 +77,8 @@ Models:
 - **G.** The all-around is competed twice, on two days. The all-around and apparatus titles go
   to the combined totals. There is no team title.
 - **H.** Apparatus titles only.
+- **I.** One session decides the all-around and apparatus titles. There is no team title (for these
+  age categories) and nothing follows it.
 
 ## 3. How each is stored today
 
@@ -104,6 +115,7 @@ competition, appear in one of several ways.
 | Europeans WAG JR, Pan Ams JR, African | E | whole field, partial all-arounds unranked | not visible: whole field ranked as printed | none |
 | Asian Championships | E | QUAL-AA: whole field ranked; FINAL-AA: only the 24 who counted | QUAL-AA: ranked, marked `NR`; FINAL-AA: left out | Q/R/NR on QUAL-AA, though no later AA round had routines |
 | South American Games | E | MAG 23 rows / 6 unranked; WAG 26 / 10 | listed with totals, rank blank (WAG via RANK corrections) | none |
+| South American Youth Games | E | MAG 26 rows, all ranked; WAG 34 / 2 unranked (`DNF`: started, then withdrew) | not visible: whole field ranked as printed | none |
 | Oceania | F | every all-arounder | none applied | none |
 
 Other things seen:
@@ -270,6 +282,7 @@ Only the finals pair up one to one, and that is the case today's model was built
 
 ### 7.3 Entity diagram (proposed)
 
+As proposed for step 1, before v2; [data-model.md](data-model.md) has the entities as they stand.
 Bold relationships are new. `Event`, `Athlete`, `Club`, `Judge` and `ImportRun` are unchanged
 and partly omitted.
 
@@ -396,8 +409,9 @@ holds each gymnast's place in the all-around ranking. "One extra row per score" 
 | E | SA Games, African | C1, C3×n | C1: **team `FINAL`, AA `FINAL`** |
 | E | Asian Championships | C1, C3×n | C1: team and AA `FINAL` only; the printed qualifying rankings aren't stored (§7.6) |
 | F | Oceania | C1 | C1: team `FINAL`, AA `FINAL` |
-| G | US | C1 part 1, C1 part 2, C1 | C1 parts: AA per day, `INFORMATIONAL`. C1 whole: AA `FINAL`, apparatus `FINAL` (combined) |
+| G | US | C1 part 1, C1 part 2 | C1 parts: AA per day, `INFORMATIONAL`. Both parts: AA `FINAL`, apparatus `FINAL` (combined; until v2, a whole `C1` held them) |
 | H | World Cups | C1, C3×n | none beyond the scores' own ranks |
+| I | West Asia | C1 | C1: AA `FINAL`, apparatus `FINAL` (the scores' own ranks), each two per country: the third compatriot `NOC_LIMIT` |
 
 ### 7.5 Files
 
@@ -607,22 +621,47 @@ Decided in step 6:
    competition: `GET /api/rankings/{id}/results` (api-ranking.md).
 8. **A tie for a mixed team's best score counts both**: GER men's floor (CSUKA and MIHAI, 12.366).
    The team's apparatus total shown is then the best counting score, not the sum.
-9. **Mixed judges keep their panel's discipline** (`Judge.discipline`, V11): the men's and women's
+9. **Mixed judges keep their panel's discipline** (`CompetitionJudge.discipline`): the men's and women's
    floor panels judge the same competition. The one finals sheet is recorded against each round.
 
 ### 8.5 As implemented
 
 | Need (§8.3) | Where |
 |---|---|
-| Discipline `MIX` | `Competition`, `Ranking`, `Team`, `EventFormat` (team `FINAL`, AA and apparatus `NONE`) |
+| Discipline `MIX` | `EventDivision` (team `FINAL`, AA and apparatus `NONE`), whose competitions, rankings and teams are the mixed team's |
+| Mixed team members | a `DivisionEntrant` of the MIX division for each gymnast whose score the team uses, on the NOC's team (`DivisionEntrant.team`); their final-round scores belong to it |
 | `Competition.round` | `C4` rounds 1–3 on 11 November; rounds 1–2 `QUALIFYING` (Q), round 3 `FINAL` |
 | `TeamResultScore` | qualification: only each NOC's best score per apparatus, linked as counting; rounds: the pair's two scores |
-| Files | above, and no `PARTICIPANTS`: the gymnasts are the MAG and WAG entries, so the mixed manifest imports after theirs, and replacing either deletes it (import-process.md) |
+| Files | above, and no `PARTICIPANTS`: the gymnasts are the MAG and WAG entries, so the mixed manifest imports after theirs, and replacing either deletes it (import-process.md). A meet that is only a mixed team has its own `PARTICIPANTS` (§8.6) |
+
+### 8.6 A meet that is only a mixed team (American Cup, Las Vegas 2026)
+
+The 2026 American Cup (`data/2026/2026-AMERICAN-CUP/`, §5.26 of the parsing doc) has no individual
+competition. Eight NOCs' mixed teams compete in three elimination rounds on 7 March: 8 teams, then 6,
+then 4, scores reset each round. In each round a team puts up two men and two women, one routine
+each, on the men's floor, parallel bars and high bar and the women's bars, beam and floor; its total
+is the sum of the four. Rounds 1 and 2 print Q on the top 6 and top 4, and places 7–8 and 5–6 for
+the teams they eliminate. Each gymnast does up to three routines (the selection pages plan one per
+round).
+
+Stored as the YOG mixed final without its qualification (agreed with the user):
+
+- **MIX SR**: `C4` rounds 1–3, rounds 1 and 2 `QUALIFYING` (Q), round 3 `FINAL`; format team `FINAL`,
+  AA and apparatus `NONE`. There is no `RANKING-QUAL-TEAM` of `C1`, as there is no Competition I.
+- **Its gymnasts**: the MIX slice's own `PARTICIPANTS` (the Gym Roster), each row with the gymnast's
+  discipline, `MAG` or `WAG`. There are no MAG or WAG slices: until the v2 migration (December 2026) the
+  MAG and WAG prefixes held only the entry lists, as empty divisions. Gymnasts entered but never put
+  up (BRA's PAES, planned for rounds 2 and 3, after BRA was out) are entrants with no results, and
+  are on no team until the files carry rosters.
+- **Members and medallists**: the gymnasts who competed in any round, the members derived from the
+  score links. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
+- **One gymnast per discipline's apparatus per team per round**, which the importer needs to link
+  each apparatus total to its score; the parser checks it.
 
 ## 9. Terminology
 
-Decided. These are the terms for the new model. Sections 1–6 describe today's model and keep
-today's terms. The renames land together with the model change, in one migration.
+Decided, and in use since the model change (data model v2, December 2026). Sections 1–6 describe
+the model before it and keep its terms.
 
 ### 9.1 Competitions
 

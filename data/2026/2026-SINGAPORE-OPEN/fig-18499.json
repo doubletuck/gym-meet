@@ -1,0 +1,107 @@
+{
+ "id": 18499,
+ "status": "approved",
+ "title": "Singapore Open 2026",
+ "minisiteUrl": null,
+ "city": {
+  "name": "SINGAPORE",
+  "country": {
+   "name": "Singapore",
+   "code": "SGP"
+  }
+ },
+ "startEvent": "2026-06-05",
+ "endEvent": "2026-06-07",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Junior",
+     "minAge": 14,
+     "maxAge": 18
+    },
+    {
+     "name": "Senior",
+     "minAge": 18,
+     "maxAge": 99
+    }
+   ]
+  },
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Junior",
+     "minAge": 14,
+     "maxAge": 15
+    },
+    {
+     "name": "Senior",
+     "minAge": 16,
+     "maxAge": 99
+    }
+   ]
+  }
+ ],
+ "venue": "Bishan Sports Hall",
+ "capacity": 2000,
+ "locContact": "Alex Ho",
+ "locUrl": "https://www.singaporegymnastics.org.sg/home",
+ "locEmails": [
+  "mne@singaporegymnastics.org.sg"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Spieth"
+  },
+  {
+   "name": "Taishan Sports Equipment"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": "<p data-start=\"227\" data-end=\"628\"><strong data-start=\"227\" data-end=\"250\">Singapore Open 2026</strong> is a premier international gymnastics competition that brings together elite athletes from across the region to showcase excellence, dedication, and competitive spirit. Hosted in Singapore, the event features high-level performances across all four disciplines: Women&rsquo;s Artistic Gymnastics (WAG), Men&rsquo;s Artistic Gymnastics (MAG), Rhythmic Gymnastics (RG), and Trampoline (TRA).</p>\r\n<p>&nbsp;</p>\r\n<p data-start=\"630\" data-end=\"1023\">The competition provides athletes with the opportunity to compete on an international platform, gain valuable competitive experience, and achieve official rankings, while fostering regional collaboration and sporting excellence. For athletes, coaches, officials, and spectators alike, Singapore Open 2026 promises an exciting celebration of gymnastics marked by skill, artistry, and precision.</p>",
+ "files": [
+  {
+   "title": "1_Directives-en (update 4 June)",
+   "filename": "ART_2026_Itl-Events_Singapore-Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_22693"
+  },
+  {
+   "title": "2_all forms-en",
+   "filename": "ART_2026_Itl-Events_Singapore-All forms.zip",
+   "url": "../../asset.php?id=fidb_21581"
+  },
+  {
+   "title": "3_Apparatus list (update 4 June)",
+   "filename": "ART_2026_Itl-Events_Singapore-Apparaus list.pdf",
+   "url": "../../asset.php?id=fidb_22694"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18499 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_22968"
+  }
+ ]
+}

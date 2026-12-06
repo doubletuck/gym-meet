@@ -6,7 +6,7 @@ import doubletuck.meet.domain.BonusDetail;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -65,11 +65,11 @@ class ScoreImporter {
             if (row.date("Competition Start Date") == null) {
                 throw row.error("'Competition Start Date' is required");
             }
-            Participant participant = context.participant(row);
+            DivisionEntrant entrant = context.entrant(row);
             if (fileDiscipline != null) {
-                if (participant.getAthlete().getDiscipline() != fileDiscipline) {
-                    throw row.error("bib " + participant.getBibNumber() + " is a "
-                            + participant.getAthlete().getDiscipline() + " gymnast in a " + fileDiscipline + " file");
+                if (entrant.getAthlete().getDiscipline() != fileDiscipline) {
+                    throw row.error("bib " + entrant.getBibNumber() + " is a "
+                            + entrant.getAthlete().getDiscipline() + " gymnast in a " + fileDiscipline + " file");
                 }
                 if (!CompetitionNaming.apparatusOrder(fileDiscipline).contains(apparatus)) {
                     throw row.error(apparatus + " isn't a " + fileDiscipline + " apparatus");
@@ -79,7 +79,7 @@ class ScoreImporter {
                     row.date("Competition Start Date"), row);
 
             Score score = new Score();
-            score.setParticipant(participant);
+            score.setEntrant(entrant);
             score.setCompetition(competition);
             score.setApparatus(apparatus);
             // The two-attempt vault shape suffixes each attempt's columns with 1 or 2
@@ -97,7 +97,8 @@ class ScoreImporter {
             }
             score = scoreRepository.save(score);
             context.getScores().add(score);
-            context.getScorePlacings().add(new ImportContext.ScorePlacing(score, row.integer("Rank"),
+            Integer rank = row.integer("Rank");
+            context.getScorePlacings().add(new ImportContext.ScorePlacing(score, rank, rankStatus(row, rank),
                     row.integer("Qualification Rank"), row.code("Qualification", QualificationResult::find),
                     row.location()));
             // Optional: where the file states each score's team role, it isn't worked out from the totals
@@ -141,9 +142,9 @@ class ScoreImporter {
         for (List<ImportContext.ScorePlacing> group : groups.values()) {
             Competition competition = group.getFirst().score().getCompetition();
             Apparatus apparatus = group.getFirst().score().getApparatus();
-            RankingPurpose purpose = rankPurpose(context.getFormat().getApparatusFormat(), competition, apparatus);
+            RankingPurpose purpose = rankPurpose(context.getDivision().getApparatusFormat(), competition, apparatus);
             boolean qualifiesForFinals = competition.getType() == CompetitionType.C1 && competition.getPart() == null
-                    && context.getFormat().getApparatusFormat() == TitleFormat.FINAL;
+                    && context.getDivision().getApparatusFormat() == TitleFormat.FINAL;
             if (!qualifiesForFinals) {
                 group.stream()
                         .filter(placing -> placing.qualificationRank() != null || placing.qualification() != null)
@@ -151,24 +152,26 @@ class ScoreImporter {
                         .ifPresent(placing -> {
                             throw new ImportException(placing.location() + ": 'Qualification' or "
                                     + "'Qualification Rank' is filled, but this competition qualifies no one to an "
-                                    + "apparatus final (apparatus format " + context.getFormat().getApparatusFormat()
+                                    + "apparatus final (apparatus format " + context.getDivision().getApparatusFormat()
                                     + ")");
                         });
             }
             if (qualifiesForFinals && apparatus == Apparatus.VT) {
                 rank(context, group, competition, apparatus, purpose, placing -> true,
-                        ImportContext.ScorePlacing::rank, placing -> null,
+                        ImportContext.ScorePlacing::rank, ImportContext.ScorePlacing::rankStatus, placing -> null,
                         placing -> placing.score().getRoutine().getScore());
                 rank(context, group, competition, apparatus, RankingPurpose.QUALIFYING,
                         placing -> placing.qualificationRank() != null || placing.qualification() != null
                                 || placing.score().getSecondRoutine() != null,
-                        ImportContext.ScorePlacing::qualificationRank, ImportContext.ScorePlacing::qualification,
+                        ImportContext.ScorePlacing::qualificationRank, placing -> null,
+                        ImportContext.ScorePlacing::qualification,
                         placing -> placing.score().getTotalScore());
             } else {
                 rank(context, group, competition, apparatus, purpose, placing -> true,
                         placing -> purpose == RankingPurpose.QUALIFYING && placing.qualificationRank() != null
                                 ? placing.qualificationRank() : placing.rank(),
-                        ImportContext.ScorePlacing::qualification, placing -> placing.score().getTotalScore());
+                        ImportContext.ScorePlacing::rankStatus, ImportContext.ScorePlacing::qualification,
+                        placing -> placing.score().getTotalScore());
             }
         }
     }
@@ -197,6 +200,7 @@ class ScoreImporter {
     private void rank(ImportContext context, List<ImportContext.ScorePlacing> group, Competition competition,
             Apparatus apparatus, RankingPurpose purpose, Predicate<ImportContext.ScorePlacing> member,
             Function<ImportContext.ScorePlacing, Integer> rank,
+            Function<ImportContext.ScorePlacing, RankStatus> rankStatus,
             Function<ImportContext.ScorePlacing, QualificationResult> qualification,
             Function<ImportContext.ScorePlacing, Double> total) {
         List<ImportContext.ScorePlacing> members = group.stream().filter(member).toList();
@@ -207,13 +211,26 @@ class ScoreImporter {
         for (ImportContext.ScorePlacing placing : members) {
             ApparatusResult result = new ApparatusResult();
             result.setRanking(ranking);
-            result.setParticipant(placing.score().getParticipant());
+            result.setEntrant(placing.score().getEntrant());
             result.setTotalScore(total.apply(placing));
             result.setRank(rank.apply(placing));
-            result.setRankStatus(result.getRank() != null ? RankStatus.RANKED : null);
+            result.setRankStatus(result.getRank() != null ? RankStatus.RANKED
+                    : rankStatus.apply(placing));
             result.setQualificationResult(purpose == RankingPurpose.QUALIFYING ? qualification.apply(placing) : null);
             apparatusResultRepository.save(result);
         }
+    }
+
+    /**
+     * The optional {@code Rank Status}: why a score's {@code Rank} is blank (a third compatriot left out of a
+     * final ranking the book prints in full, {@code NOC_LIMIT}). Blank, or {@code RANKED}, where it is ranked.
+     */
+    private static RankStatus rankStatus(CsvRow row, Integer rank) {
+        RankStatus status = row.code("Rank Status", RankStatus::find);
+        if (rank != null && status != null && status != RankStatus.RANKED) {
+            throw row.error("Rank Status " + status + " is given with rank " + rank);
+        }
+        return rank != null || status == RankStatus.RANKED ? null : status;
     }
 
     private Routine routine(CsvRow row, String attempt) {

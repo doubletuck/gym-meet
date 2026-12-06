@@ -8,9 +8,10 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.EventFormat;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.EventDivision;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -19,6 +20,7 @@ import doubletuck.meet.domain.Team;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamScoreRole;
 import doubletuck.meet.repository.CompetitionRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.TeamRepository;
 import doubletuck.meet.service.CompetitionService;
@@ -36,9 +38,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * State shared by the steps importing one manifest: the event and slice
- * (discipline + age category) being imported, its format, and the participants,
- * competitions, rankings and results created so far.
+ * State shared by the steps importing one manifest: the division (discipline + age category of an
+ * event) being imported, and the entrants, competitions, rankings and results created so far.
  */
 @Getter
 class ImportContext {
@@ -51,9 +52,12 @@ class ImportContext {
             String location) {
     }
 
-    /** A score's placings as its SCORES row gives them, turned into apparatus rankings once all are read. */
-    record ScorePlacing(Score score, Integer rank, Integer qualificationRank, QualificationResult qualification,
-            String location) {
+    /**
+     * A score's placings as its SCORES row gives them, turned into apparatus rankings once all are read.
+     * {@code rankStatus} is why {@code rank} is blank, where the row says (the optional {@code Rank Status}).
+     */
+    record ScorePlacing(Score score, Integer rank, RankStatus rankStatus, Integer qualificationRank,
+            QualificationResult qualification, String location) {
     }
 
     private record CompetitionKey(CompetitionType type, Apparatus apparatus, Integer round, Integer part) {
@@ -68,14 +72,20 @@ class ImportContext {
     private final Event event;
     private final Discipline discipline;
     private final AgeCategory ageCategory;
-    private final EventFormat format;
+    private final EventDivision division;
     private final ImportReport report;
     private final CompetitionService competitionService;
     private final CompetitionRepository competitionRepository;
     private final RankingRepository rankingRepository;
     private final TeamRepository teamRepository;
+    private final DivisionEntrantRepository entrantRepository;
 
-    private final Map<String, Participant> participantsByBib = new HashMap<>();
+    // By bib: the division's entrants, or a mixed division's MAG and WAG entrants, whose bibs its files give
+    private final Map<String, DivisionEntrant> entrantsByBib = new HashMap<>();
+    // A mixed division's own entrants, by athlete id, created from the MAG and WAG entrants as their scores are used
+    private final Map<Long, DivisionEntrant> mixedEntrants = new HashMap<>();
+    // A mixed division's MAG and WAG divisions of the same event and age category
+    private final List<EventDivision> siblingDivisions = new ArrayList<>();
     private final Map<CompetitionKey, Competition> competitions = new LinkedHashMap<>();
     private final Map<RankingKey, Ranking> rankings = new LinkedHashMap<>();
     private final Map<String, Team> teams = new HashMap<>();
@@ -89,20 +99,22 @@ class ImportContext {
     private final List<ApparatusResult> apparatusResults = new ArrayList<>();
     private final List<PublishedTeamTotal> publishedTeamTotals = new ArrayList<>();
 
-    ImportContext(Path directory, ImportManifest manifest, EventFormat format, ImportReport report,
+    ImportContext(Path directory, ImportManifest manifest, EventDivision division, ImportReport report,
             CompetitionService competitionService, CompetitionRepository competitionRepository,
-            RankingRepository rankingRepository, TeamRepository teamRepository) {
+            RankingRepository rankingRepository, TeamRepository teamRepository,
+            DivisionEntrantRepository entrantRepository) {
         this.directory = directory;
         this.manifest = manifest;
-        this.event = format.getEvent();
-        this.discipline = format.getDiscipline();
-        this.ageCategory = format.getAgeCategory();
-        this.format = format;
+        this.event = division.getEvent();
+        this.discipline = division.getDiscipline();
+        this.ageCategory = division.getAgeCategory();
+        this.division = division;
         this.report = report;
         this.competitionService = competitionService;
         this.competitionRepository = competitionRepository;
         this.rankingRepository = rankingRepository;
         this.teamRepository = teamRepository;
+        this.entrantRepository = entrantRepository;
     }
 
     Path file(String name) {
@@ -114,19 +126,42 @@ class ImportContext {
         return discipline == Discipline.MIX;
     }
 
-    Participant participant(CsvRow row) {
+    DivisionEntrant entrant(CsvRow row) {
         String bib = row.requiredText("Bib");
-        Participant participant = participantsByBib.get(bib);
-        if (participant == null) {
-            throw row.error("bib " + bib + (isMixed() ? " is not a MAG or WAG entry of the event; import the MAG "
-                    + "and WAG manifests first" : " is not in the participants file"));
+        DivisionEntrant entrant = entrantsByBib.get(bib);
+        if (entrant == null) {
+            throw row.error("bib " + bib + (isMixed() && manifest.participants().isEmpty()
+                    ? " is not a MAG or WAG entry of the event; import the MAG and WAG manifests first"
+                    : " is not in the participants file"));
         }
         String noc = row.text("NOC Code");
-        if (noc != null && !noc.equals(participant.getNoc())) {
+        if (noc != null && !noc.equals(entrant.getNoc())) {
             report.warn(row.location() + ": NOC " + noc + " differs from bib " + bib + "'s entry NOC "
-                    + participant.getNoc());
+                    + entrant.getNoc());
         }
-        return participant;
+        return divisionEntrant(entrant);
+    }
+
+    /**
+     * The athlete's entrant in this division. A mixed division has no entry list: its entrant is created
+     * from the gymnast's MAG or WAG entrant the first time the mixed team uses one of their scores,
+     * with the same bib, NOC and club.
+     */
+    DivisionEntrant divisionEntrant(DivisionEntrant entrant) {
+        if (!isMixed() || entrant.getDivision().getId().equals(division.getId())) {
+            return entrant;
+        }
+        return mixedEntrants.computeIfAbsent(entrant.getAthlete().getId(), athleteId -> {
+            DivisionEntrant mixed = new DivisionEntrant();
+            mixed.setDivision(division);
+            mixed.setAthlete(entrant.getAthlete());
+            mixed.setBibNumber(entrant.getBibNumber());
+            mixed.setNoc(entrant.getNoc());
+            mixed.setClub(entrant.getClub());
+            mixed.setEntryStatus(entrant.getEntryStatus());
+            report.count("entrants");
+            return entrantRepository.save(mixed);
+        });
     }
 
     /**
@@ -139,8 +174,8 @@ class ImportContext {
         Competition competition = competitions.get(key);
         if (competition == null) {
             competition = create(key, date);
-        } else if (!competition.getDate().equals(date)) {
-            report.warn(row.location() + ": competition date " + date + " differs from " + competition.getDate()
+        } else if (!competition.getStartDate().equals(date)) {
+            report.warn(row.location() + ": competition date " + date + " differs from " + competition.getStartDate()
                     + " already recorded for the " + describe(key) + " competition");
         }
         return competition;
@@ -149,17 +184,17 @@ class ImportContext {
     /**
      * The competitions whose routines a RANKING row ranks, named by its {@code Competition},
      * {@code Round} and {@code Part}: one, except a mixed team's ranking of C1, which has no
-     * routines of its own and ranks the event's MAG and WAG Competition I of its age category,
-     * imported before it. A competition must already exist from the scores, except a split
-     * competition's whole row (part null), which holds only combined standings and is created
-     * here, dated on its first part.
+     * routines of its own and ranks the Competition I of its sibling MAG and WAG divisions (the same
+     * event and age category), imported before it, and a split competition's combined standings (part
+     * blank), which rank all its parts. A competition must already exist from the scores.
      */
     List<Competition> competitionsForResults(CompetitionType type, Integer round, Integer part, CsvRow row) {
         if (isMixed() && type == CompetitionType.C1) {
             List<Competition> ranked = new ArrayList<>();
             for (Discipline other : List.of(Discipline.MAG, Discipline.WAG)) {
-                ranked.add(competitionRepository.findByEventAndDisciplineAndAgeCategory(event, other, ageCategory)
-                        .stream()
+                ranked.add(siblingDivisions.stream()
+                        .filter(sibling -> sibling.getDiscipline() == other)
+                        .flatMap(sibling -> competitionRepository.findByDivision(sibling).stream())
                         .filter(competition -> competition.getType() == CompetitionType.C1
                                 && competition.getApparatus() == null && competition.getPart() == null)
                         .findFirst()
@@ -174,14 +209,14 @@ class ImportContext {
             return List.of(competition);
         }
         if (part == null) {
-            LocalDate firstPartDate = competitions.entrySet().stream()
-                    .filter(entry -> entry.getKey().type() == key.type() && entry.getKey().apparatus() == null
-                            && entry.getKey().part() != null)
-                    .map(entry -> entry.getValue().getDate())
-                    .min(Comparator.naturalOrder())
-                    .orElse(null);
-            if (firstPartDate != null) {
-                return List.of(create(key, firstPartDate));
+            List<Competition> parts = competitions.entrySet().stream()
+                    .filter(entry -> entry.getKey().type() == type && entry.getKey().apparatus() == null
+                            && Objects.equals(entry.getKey().round(), round) && entry.getKey().part() != null)
+                    .sorted(Comparator.comparing(entry -> entry.getKey().part()))
+                    .map(Map.Entry::getValue)
+                    .toList();
+            if (!parts.isEmpty()) {
+                return parts;
             }
         }
         throw row.error("no scores were imported for the " + describe(key) + " competition this row ranks");
@@ -198,9 +233,7 @@ class ImportContext {
     Ranking ranking(List<Competition> ranked, RankingType type, Apparatus apparatus, RankingPurpose purpose) {
         return rankings.computeIfAbsent(new RankingKey(List.copyOf(ranked), type, apparatus, purpose), key -> {
             Ranking ranking = new Ranking();
-            ranking.setEvent(event);
-            ranking.setDiscipline(discipline);
-            ranking.setAgeCategory(ageCategory);
+            ranking.setDivision(division);
             ranking.setType(type);
             ranking.setApparatus(apparatus);
             ranking.setPurpose(purpose);
@@ -214,9 +247,7 @@ class ImportContext {
     Team team(String noc) {
         return teams.computeIfAbsent(noc, name -> {
             Team team = new Team();
-            team.setEvent(event);
-            team.setDiscipline(discipline);
-            team.setAgeCategory(ageCategory);
+            team.setDivision(division);
             team.setName(name);
             team.setNoc(name);
             report.count("teams");
@@ -227,33 +258,22 @@ class ImportContext {
     /**
      * The competitions a judge served on: normally one, but a Superior Jury role
      * (no apparatus) in a competition held per apparatus -- the apparatus finals --
-     * presides over all of them, and a judge with no round given in a competition held
-     * in elimination rounds served every round. Empty when no scores were imported for it.
+     * presides over all of them, a judge with no round given in a competition held
+     * in elimination rounds served every round, and a judge of a split competition served every part.
+     * Empty when no scores were imported for it.
      */
     List<Competition> competitionsForJudge(CompetitionType type, Apparatus apparatus, Integer round) {
         boolean everyApparatus = apparatus == null && isPerApparatus(type);
         return competitions.entrySet().stream()
-                .filter(entry -> entry.getKey().type() == type && entry.getKey().part() == null
+                .filter(entry -> entry.getKey().type() == type
                         && (everyApparatus || entry.getKey().apparatus() == competitionApparatus(type, apparatus))
                         && (round == null || round.equals(entry.getKey().round())))
                 .map(Map.Entry::getValue)
                 .toList();
     }
 
-    /** Whether the competition is a split competition's whole row, holding the combined standings of its parts. */
-    boolean isWholeOfParts(Competition competition) {
-        return competition.getPart() == null && competitions.values().stream()
-                .anyMatch(part -> isPartOf(part, competition));
-    }
-
-    static boolean isPartOf(Competition part, Competition whole) {
-        return whole.getPart() == null && part.getPart() != null && part.getType() == whole.getType()
-                && Objects.equals(part.getApparatus(), whole.getApparatus())
-                && Objects.equals(part.getRound(), whole.getRound());
-    }
-
     private boolean isPerApparatus(CompetitionType type) {
-        return type == CompetitionType.C3 || (type == CompetitionType.C1 && format.isApparatusOnly());
+        return type == CompetitionType.C3 || (type == CompetitionType.C1 && division.isApparatusOnly());
     }
 
     private Apparatus competitionApparatus(CompetitionType type, Apparatus apparatus) {
@@ -262,11 +282,10 @@ class ImportContext {
 
     private Competition create(CompetitionKey key, LocalDate date) {
         Competition competition = new Competition();
-        competition.setEvent(event);
-        competition.setDate(date);
+        competition.setDivision(division);
+        competition.setStartDate(date);
+        competition.setEndDate(date);
         competition.setType(key.type());
-        competition.setDiscipline(discipline);
-        competition.setAgeCategory(ageCategory);
         competition.setApparatus(key.apparatus());
         competition.setRound(key.round());
         competition.setPart(key.part());

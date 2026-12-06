@@ -1,0 +1,82 @@
+File,Key,Field,Printed,Corrected,Category,Source,Note
+MAG-JR-PARTICIPANTS,101,FIG License,,67368,LICENCE,FIG athlete database,"Elias Moufawad: the book prints no licences; FIG lists MOUFAWAD Elias, born 2009-05-04 (LBN)"
+MAG-JR-PARTICIPANTS,101,NOC Code,LEB,LBN,NOC,IOC code,Elias Moufawad: the book prints LEB for Lebanon; LBN is the IOC code World Gymnastics uses
+MAG-JR-PARTICIPANTS,102,FIG License,,71381,LICENCE,FIG athlete database,"Ahmad El-Omar: the book prints no licences; FIG lists ELOMAR Ahmad, born 2011-02-01 (LBN)"
+MAG-JR-PARTICIPANTS,102,NOC Code,LEB,LBN,NOC,IOC code,Ahmad El-Omar: the book prints LEB for Lebanon; LBN is the IOC code World Gymnastics uses
+MAG-JR-PARTICIPANTS,103,FIG License,,71968,LICENCE,FIG athlete database,"Jad Al-Hariri: the book prints no licences; FIG lists AL HARIRI Jad, born 2010-11-26 (LBN)"
+MAG-JR-PARTICIPANTS,103,NOC Code,LEB,LBN,NOC,IOC code,Jad Al-Hariri: the book prints LEB for Lebanon; LBN is the IOC code World Gymnastics uses
+MAG-JR-PARTICIPANTS,104,FIG License,,59631,LICENCE,FIG athlete database,"Aser Al-Sqour: the book prints no licences; FIG lists ALSQOUR Aser, born 2008-06-21 (JOR)"
+MAG-JR-PARTICIPANTS,105,FIG License,,63240,LICENCE,FIG athlete database,"Karam Salameh: the book prints no licences; FIG lists SALAMEH Karam, born 2008-09-25 (JOR)"
+MAG-JR-PARTICIPANTS,106,FIG License,,72096,LICENCE,FIG athlete database,"Ibrahim Shihadeh: the book prints no licences; FIG lists SHIHADEH Ibrahim, born 2008-01-20 (JOR)"
+MAG-JR-PARTICIPANTS,107,FIG License,,72083,LICENCE,FIG athlete database,"Ibrahim Al-Amad: the book prints no licences; FIG lists ALAMAD Ibrahim, born 2008-09-25 (JOR)"
+MAG-JR-RANKING-FINAL-AA,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-RANKING-FINAL-AA,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-RANKING-FINAL-AA,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-RANKING-FINAL-AA,103,Rank,3,,RANK,FIG TR 2026 Art. 5.3.3; FIG results,"Jad Al-Hariri (LBN): third or later of the federation on the all-around; at most two per federation are placed (FIG TR 2026 Art. 5.3.3: all-around final, max. two per NF; the directives adopt the TR); the book ranks everyone"
+MAG-JR-RANKING-FINAL-AA,103,Rank Status,,NOC_LIMIT,RANK,FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-RANKING-FINAL-AA,104,Rank,4,3,RANK,FIG TR 2026 Art. 5.3.3; FIG results,"Aser Al-Sqour (JOR): all-around ranked with at most two per federation (FIG TR 2026 Art. 5.3.3: all-around final, max. two per NF; the directives adopt the TR); the book ranks everyone"
+MAG-JR-RANKING-FINAL-AA,105,Rank,5,4,RANK,FIG TR 2026 Art. 5.3.3; FIG results,"Karam Salameh (JOR): all-around ranked with at most two per federation (FIG TR 2026 Art. 5.3.3: all-around final, max. two per NF; the directives adopt the TR); the book ranks everyone"
+MAG-JR-RANKING-FINAL-AA,106,Rank,6,,RANK,FIG TR 2026 Art. 5.3.3; FIG results,"Ibrahim Shihadeh (JOR): third or later of the federation on the all-around; at most two per federation are placed (FIG TR 2026 Art. 5.3.3: all-around final, max. two per NF; the directives adopt the TR); the book ranks everyone"
+MAG-JR-RANKING-FINAL-AA,106,Rank Status,,NOC_LIMIT,RANK,FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-RANKING-FINAL-AA,107,Rank,7,,RANK,FIG TR 2026 Art. 5.3.3; FIG results,"Ibrahim Al-Amad (JOR): third or later of the federation on the all-around; at most two per federation are placed (FIG TR 2026 Art. 5.3.3: all-around final, max. two per NF; the directives adopt the TR); the book ranks everyone"
+MAG-JR-RANKING-FINAL-AA,107,Rank Status,,NOC_LIMIT,RANK,FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-FX,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-FX,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-FX,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-FX,104,Rank,3,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Aser Al-Sqour (JOR): third or later of the federation on the floor; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-FX,104,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-FX,103,Rank,4,3,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,"Jad Al-Hariri (LBN): floor ranked with at most two per federation (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3, which the directives adopt); the book ranks everyone"
+MAG-JR-SCORES-C1-FX,105,Rank,5,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Karam Salameh (JOR): third or later of the federation on the floor; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-FX,105,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-FX,102,Rank,6,4,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,"Ahmad El-Omar (LBN): floor ranked with at most two per federation (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3, which the directives adopt); the book ranks everyone"
+MAG-JR-SCORES-C1-FX,101,Rank,7,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Elias Moufawad (LBN): third or later of the federation on the floor; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-FX,101,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-HB,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-HB,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-HB,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-HB,102,Rank,3,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Ahmad El-Omar (LBN): third or later of the federation on the high bar; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-HB,102,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-PB,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-PB,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-PB,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-PB,103,Rank,5,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Jad Al-Hariri (LBN): third or later of the federation on the parallel bars; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-PB,103,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-PH,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-PH,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-PH,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-PH,103,Rank,4,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Jad Al-Hariri (LBN): third or later of the federation on the pommel horse; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-PH,103,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-SR,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-SR,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-SR,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-SR,103,Rank,3,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Jad Al-Hariri (LBN): third or later of the federation on the rings; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-SR,103,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-VT,102,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-VT,101,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-VT,103,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+MAG-JR-SCORES-C1-VT,104,Rank,3,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Aser Al-Sqour (JOR): third or later of the federation on the vault; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-VT,104,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+MAG-JR-SCORES-C1-VT,102,Rank,4,3,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,"Ahmad El-Omar (LBN): vault ranked with at most two per federation (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3, which the directives adopt); the book ranks everyone"
+MAG-JR-SCORES-C1-VT,101,Rank,5,4,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,"Elias Moufawad (LBN): vault ranked with at most two per federation (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3, which the directives adopt); the book ranks everyone"
+MAG-JR-SCORES-C1-VT,103,Rank,6,,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,Jad Al-Hariri (LBN): third or later of the federation on the vault; at most two per federation are placed (the directives' apparatus-final limit and FIG TR 2026 Art. 5.3.3); the book ranks everyone
+MAG-JR-SCORES-C1-VT,103,Rank Status,,NOC_LIMIT,RANK,Directives; FIG TR 2026 Art. 5.3.3; FIG results,As Rank
+WAG-JR-PARTICIPANTS,201,FIG License,,65854,LICENCE,FIG athlete database,"Hiam Kharouba: the book prints no licences; FIG lists KHAROUBA Hiam, born 2011-11-14 (JOR)"
+WAG-JR-PARTICIPANTS,202,FIG License,,66479,LICENCE,FIG athlete database,"Lyana Zgheib: the book prints no licences; FIG lists ZGHEIB Lyana, born 2012-05-01 (LBN)"
+WAG-JR-PARTICIPANTS,202,NOC Code,LEB,LBN,NOC,IOC code,Lyana Zgheib: the book prints LEB for Lebanon; LBN is the IOC code World Gymnastics uses
+WAG-JR-PARTICIPANTS,203,FIG License,,66491,LICENCE,FIG athlete database,"Gwen Geha: the book prints no licences; FIG lists GEHA Gwen, born 2011-12-01 (LBN)"
+WAG-JR-PARTICIPANTS,203,NOC Code,LEB,LBN,NOC,IOC code,Gwen Geha: the book prints LEB for Lebanon; LBN is the IOC code World Gymnastics uses
+WAG-JR-PARTICIPANTS,204,FIG License,,72172,LICENCE,FIG athlete database,"Ghazal Ismail: the book prints no licences; FIG lists ISMAIL Ghazal, born 2012-05-12 (PLE)"
+WAG-JR-PARTICIPANTS,204,NOC Code,PAL,PLE,NOC,IOC code,Ghazal Ismail: the book prints PAL for Palestine; PLE is the IOC code World Gymnastics uses
+WAG-JR-RANKING-FINAL-AA,202,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-RANKING-FINAL-AA,203,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-RANKING-FINAL-AA,204,NOC Code,PAL,PLE,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-BB,202,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-BB,204,NOC Code,PAL,PLE,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-BB,203,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-FX,202,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-FX,203,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-FX,204,NOC Code,PAL,PLE,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-UB,202,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-UB,203,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-VT,202,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS
+WAG-JR-SCORES-C1-VT,203,NOC Code,LEB,LBN,NOC,IOC code,As in PARTICIPANTS

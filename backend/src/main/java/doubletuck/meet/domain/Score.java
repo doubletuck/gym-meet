@@ -28,16 +28,17 @@ import lombok.ToString;
 @ToString
 @Entity
 @Table(name = "score", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_score", columnNames = { "participant_id", "competition_id", "apparatus_code" })
+        @UniqueConstraint(name = "uk_score", columnNames = { "entrant_id", "competition_id", "apparatus_code" })
 }, indexes = {
         @Index(name = "ix_score_competition", columnList = "competition_id")
 })
 public class Score extends BaseEntity {
 
-    @NotNull(message = "Participant is required")
+    // The athlete's entrant in the competition's division
+    @NotNull(message = "Entrant is required")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "participant_id", nullable = false, foreignKey = @ForeignKey(name = "fk_score_participant"))
-    private Participant participant;
+    @JoinColumn(name = "entrant_id", nullable = false, foreignKey = @ForeignKey(name = "fk_score_entrant"))
+    private DivisionEntrant entrant;
 
     @NotNull(message = "Competition is required")
     @ManyToOne(fetch = FetchType.EAGER)
@@ -74,6 +75,14 @@ public class Score extends BaseEntity {
 
     @Column(name = "combined_sj_penalty")
     private Double combinedSjPenalty;
+
+    // Printed by some books; the same on all of a gymnast's scores in one competition
+    @Column(name = "subdivision")
+    private Integer subdivision;
+
+    // The gymnast's place in the order on this apparatus, when the book prints it
+    @Column(name = "start_order")
+    private Integer startOrder;
 
     @Column(name = "total_score")
     private Double totalScore;

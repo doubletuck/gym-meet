@@ -1,52 +1,96 @@
 package doubletuck.meet.service;
 
+import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Competition;
+import doubletuck.meet.domain.EventDivision;
+import doubletuck.meet.domain.Ranking;
+import doubletuck.meet.domain.RankingType;
 
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A competition held in parts (e.g. a two-day all-around decided on the combined
- * total) has a row per part and a whole-competition row, part blank, holding
- * the combined standings.
+ * A competition held in parts (the US Championships' two-day all-around, decided on the combined
+ * total) has a competition per part, each with its scores and that day's standings. The combined
+ * standings are rankings of all its parts together, shown on a page of their own.
  */
 public final class SplitRound {
+
+    private static final List<RankingType> LEAD_ORDER = List.of(RankingType.AA, RankingType.TEAM,
+            RankingType.APPARATUS);
 
     private SplitRound() {
     }
 
-    /**
-     * @param competitions the competitions of the event's discipline and age category
-     * @return the parts of the competition {@code competition} combines, in order; empty
-     *         when it is a part itself or isn't split
-     */
-    public static List<Competition> parts(Competition competition, Collection<Competition> competitions) {
-        if (competition.getPart() != null) {
-            return List.of();
-        }
-        return competitions.stream()
-                .filter(other -> isPartOf(other, competition))
-                .sorted(Comparator.comparing(Competition::getPart))
+    /** Whether the ranking ranks a split competition's parts together: more than one competition of its division. */
+    public static boolean isCombined(Ranking ranking) {
+        return ranking.getCompetitions().size() > 1 && ranking.getCompetitions().stream()
+                .allMatch(competition -> sameDivision(competition.getDivision(), ranking.getDivision()));
+    }
+
+    /** Whether the ranking is one of the competition's own: of its division, ranking it alone. */
+    public static boolean isOwn(Ranking ranking, Competition competition) {
+        return ranking.getCompetitions().size() == 1 && ranking.getCompetitions().contains(competition)
+                && sameDivision(ranking.getDivision(), competition.getDivision());
+    }
+
+    private static boolean sameDivision(EventDivision a, EventDivision b) {
+        return a == b || a != null && b != null && a.getId() != null && a.getId().equals(b.getId());
+    }
+
+    /** The combined rankings among {@code rankings} that rank the same parts as {@code combined}, itself included. */
+    public static List<Ranking> together(Ranking combined, Collection<Ranking> rankings) {
+        return rankings.stream()
+                .filter(other -> isCombined(other) && other.getCompetitions().equals(combined.getCompetitions()))
+                .toList();
+    }
+
+    /** The combined rankings among {@code rankings} that rank this part. */
+    public static List<Ranking> combinedOf(Competition part, Collection<Ranking> rankings) {
+        return rankings.stream()
+                .filter(ranking -> isCombined(ranking) && ranking.getCompetitions().contains(part))
                 .toList();
     }
 
     /**
-     * @param competitions the competitions of the event's discipline and age category (or the whole event's)
-     * @return the whole competition a part belongs to; empty when it isn't a part, or its whole wasn't imported
+     * The ranking that stands for its combined standings, listed as their page: of those ranking the same
+     * parts, the all-around, else the team, else the first apparatus in Olympic order.
      */
-    public static Optional<Competition> whole(Competition part, Collection<Competition> competitions) {
-        return competitions.stream().filter(other -> isPartOf(part, other)).findFirst();
+    public static boolean isLead(Ranking combined, Collection<Ranking> rankings) {
+        return lead(together(combined, rankings)).map(lead -> lead.getId().equals(combined.getId())).orElse(false);
     }
 
-    public static boolean isPartOf(Competition part, Competition whole) {
-        return whole.getPart() == null && part.getPart() != null && part.getType() == whole.getType()
-                && part.getApparatus() == whole.getApparatus()
-                && Objects.equals(part.getRound(), whole.getRound())
-                && part.getDiscipline() == whole.getDiscipline()
-                && part.getAgeCategory() == whole.getAgeCategory()
-                && Objects.equals(part.getEvent().getId(), whole.getEvent().getId());
+    private static Optional<Ranking> lead(List<Ranking> together) {
+        return together.stream().min(Comparator.comparingInt((Ranking ranking) -> LEAD_ORDER.indexOf(ranking.getType()))
+                .thenComparingInt(ranking -> apparatusIndex(ranking))
+                .thenComparing(Ranking::getId));
+    }
+
+    private static int apparatusIndex(Ranking ranking) {
+        Apparatus apparatus = ranking.getApparatus();
+        return apparatus == null ? -1 : CompetitionNaming.apparatusOrder(ranking.getDiscipline()).indexOf(apparatus);
+    }
+
+    /** The parts a combined ranking ranks, in order. */
+    public static List<Competition> parts(Ranking combined) {
+        return combined.getCompetitions().stream()
+                .sorted(Comparator.comparing(Competition::getPart, Comparator.nullsFirst(Comparator.naturalOrder())))
+                .toList();
+    }
+
+    /**
+     * The split competition as a whole, for naming its combined page: its first part's type, apparatus and
+     * round, with no part. Not stored.
+     */
+    static Competition whole(Ranking combined) {
+        Competition first = parts(combined).getFirst();
+        Competition whole = new Competition();
+        whole.setDivision(first.getDivision());
+        whole.setType(first.getType());
+        whole.setApparatus(first.getApparatus());
+        whole.setRound(first.getRound());
+        return whole;
     }
 }

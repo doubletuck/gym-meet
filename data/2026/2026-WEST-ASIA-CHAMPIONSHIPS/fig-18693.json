@@ -1,0 +1,97 @@
+{
+ "id": 18693,
+ "status": "approved",
+ "title": "West Asia Championships",
+ "minisiteUrl": null,
+ "city": {
+  "name": "AMMAN",
+  "country": {
+   "name": "Jordan",
+   "code": "JOR"
+  }
+ },
+ "startEvent": "2026-11-05",
+ "endEvent": "2026-11-08",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Junior",
+     "minAge": 14,
+     "maxAge": 18
+    }
+   ]
+  },
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Youth",
+     "minAge": 12,
+     "maxAge": 14
+    },
+    {
+     "name": "Junior",
+     "minAge": 14,
+     "maxAge": 15
+    }
+   ]
+  }
+ ],
+ "venue": "Prince Rashed Hall",
+ "capacity": null,
+ "locContact": "AL AKHDAR Mohammad",
+ "locUrl": "http://www.gymnastics.sport",
+ "locEmails": [
+  "jorgymnastics@gmail.com"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Spieth"
+  },
+  {
+   "name": "Taishan Sports Equipment"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "ART_2026_Itl-Events_Amman_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_23257"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "ART_2026_Itl-Events_Amman_List of Apparatus.pdf",
+   "url": "../../asset.php?id=fidb_23258"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18693 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_24300"
+  }
+ ]
+}

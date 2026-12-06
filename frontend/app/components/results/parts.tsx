@@ -130,7 +130,7 @@ export function RankStatusCode({ status }: { status: RankStatus }) {
 }
 
 /** @param status why there's no rank, where the results say */
-export function Rank({ rank, status }: { rank: number | null; status?: RankStatus }) {
+export function Rank({ rank, status }: { rank: number | null; status?: RankStatus | null }) {
   return (
     <span className="text-ink-subtle tabular-nums">
       {rank ?? (status && status !== "RANKED" ? <RankStatusCode status={status} /> : "–")}
@@ -158,7 +158,7 @@ export function Placing({
   medal: awarded,
 }: {
   rank: number | null | undefined;
-  status?: RankStatus;
+  status?: RankStatus | null;
   medal: boolean;
 }) {
   if (rank == null) {

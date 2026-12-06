@@ -8,7 +8,7 @@ import doubletuck.meet.domain.AthleteNameVariant;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.Routine;
 import doubletuck.meet.domain.Score;
@@ -23,6 +23,7 @@ import doubletuck.meet.dto.AthleteResponse.Entry;
 import doubletuck.meet.dto.AthleteResponse.EntryCompetition;
 import doubletuck.meet.dto.AthleteResponse.EntryEvent;
 import doubletuck.meet.dto.AthleteResponse.EntryMixedTeam;
+import doubletuck.meet.dto.AthleteResponse.EntryRanking;
 import doubletuck.meet.dto.AthleteResponse.EntryTeam;
 import doubletuck.meet.dto.AthleteResponse.MixedTeamResult;
 import doubletuck.meet.dto.AthleteResponse.PersonalBest;
@@ -36,7 +37,7 @@ import doubletuck.meet.repository.AthleteNameVariantRepository;
 import doubletuck.meet.repository.AthleteRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.NocAthlete;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamResultRepository;
@@ -51,6 +52,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -60,6 +62,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Reads athletes for the public site: search, and an athlete's career. */
 @Service
@@ -72,7 +75,7 @@ public class AthleteQueryService {
 
     private final AthleteRepository athleteRepository;
     private final AthleteNameVariantRepository nameVariantRepository;
-    private final ParticipantRepository participantRepository;
+    private final DivisionEntrantRepository entrantRepository;
     private final ScoreRepository scoreRepository;
     private final AllAroundResultRepository allAroundResultRepository;
     private final ApparatusResultRepository apparatusResultRepository;
@@ -82,14 +85,14 @@ public class AthleteQueryService {
     private final TeamResultScoreRepository teamResultScoreRepository;
 
     public AthleteQueryService(AthleteRepository athleteRepository,
-            AthleteNameVariantRepository nameVariantRepository, ParticipantRepository participantRepository,
+            AthleteNameVariantRepository nameVariantRepository, DivisionEntrantRepository entrantRepository,
             ScoreRepository scoreRepository, AllAroundResultRepository allAroundResultRepository,
             ApparatusResultRepository apparatusResultRepository, CompetitionRepository competitionRepository,
             TeamResultRepository teamResultRepository, RankingRepository rankingRepository,
             TeamResultScoreRepository teamResultScoreRepository) {
         this.athleteRepository = athleteRepository;
         this.nameVariantRepository = nameVariantRepository;
-        this.participantRepository = participantRepository;
+        this.entrantRepository = entrantRepository;
         this.scoreRepository = scoreRepository;
         this.allAroundResultRepository = allAroundResultRepository;
         this.apparatusResultRepository = apparatusResultRepository;
@@ -132,9 +135,9 @@ public class AthleteQueryService {
         if (country == null && named.size() > SEARCH_LIMIT) {
             named = named.subList(0, SEARCH_LIMIT);
         }
-        Map<Athlete, List<Participant>> entries = participantRepository.findWithEventByAthleteIn(named).stream()
-                .sorted(Comparator.comparing((Participant p) -> p.getEvent().getStartDate()).reversed())
-                .collect(Collectors.groupingBy(Participant::getAthlete));
+        Map<Athlete, List<DivisionEntrant>> entries = entrantRepository.findWithEventByAthleteIn(named).stream()
+                .sorted(Comparator.comparing((DivisionEntrant p) -> p.getEvent().getStartDate()).reversed())
+                .collect(Collectors.groupingBy(DivisionEntrant::getAthlete));
         return named.stream()
                 .filter(athlete -> country == null || entries.getOrDefault(athlete, List.of()).stream()
                         .anyMatch(entry -> country.equals(country(entry.getNoc()))))
@@ -148,7 +151,7 @@ public class AthleteQueryService {
      */
     public List<AthleteCountryResponse> countries() {
         Map<String, Map<Discipline, Set<Long>>> athletes = new TreeMap<>();
-        for (NocAthlete entry : participantRepository.findNocAthletes()) {
+        for (NocAthlete entry : entrantRepository.findNocAthletes()) {
             athletes.computeIfAbsent(country(entry.noc()), c -> new EnumMap<>(Discipline.class))
                     .computeIfAbsent(entry.discipline(), d -> new HashSet<>())
                     .add(entry.athleteId());
@@ -179,10 +182,10 @@ public class AthleteQueryService {
     }
 
     // Entries newest first
-    private static AthleteSummaryResponse summary(Athlete athlete, List<Participant> entries) {
-        Participant latest = entries.isEmpty() ? null : entries.getFirst();
+    private static AthleteSummaryResponse summary(Athlete athlete, List<DivisionEntrant> entries) {
+        DivisionEntrant latest = entries.isEmpty() ? null : entries.getFirst();
         List<String> otherNocs = entries.stream()
-                .map(Participant::getNoc)
+                .map(DivisionEntrant::getNoc)
                 .distinct()
                 .filter(noc -> !noc.equals(latest.getNoc()))
                 .toList();
@@ -215,29 +218,32 @@ public class AthleteQueryService {
         List<Entry> entries = new ArrayList<>();
         List<PersonalBest> bests = new ArrayList<>();
         AllAroundBest allAroundBest = null;
-        List<Participant> participants = participantRepository.findWithEventByAthleteIn(List.of(athlete)).stream()
-                .sorted(Comparator.comparing((Participant p) -> p.getEvent().getStartDate()).reversed())
-                .toList();
-        for (Participant participant : participants) {
-            Event event = participant.getEvent();
+        // A gymnast's divisions at one meet are one entry: a YOG gymnast's men's or women's, and the mixed team's
+        Map<Event, List<DivisionEntrant>> byEvent = entrantRepository.findWithEventByAthleteIn(List.of(athlete))
+                .stream()
+                .sorted(Comparator.comparing((DivisionEntrant p) -> p.getEvent().getStartDate()).reversed()
+                        .thenComparing(p -> p.getDivision().getDiscipline() == Discipline.MIX))
+                .collect(Collectors.groupingBy(DivisionEntrant::getEvent, LinkedHashMap::new, Collectors.toList()));
+        for (Map.Entry<Event, List<DivisionEntrant>> eventEntrants : byEvent.entrySet()) {
+            Event event = eventEntrants.getKey();
+            DivisionEntrant entrant = eventEntrants.getValue().getFirst();
             EntryEvent eventRef = eventRef(event);
-            List<Score> scores = scoreRepository.findByParticipant(participant);
-            List<AllAroundResult> allAround = allAroundResultRepository.findByParticipant(participant);
-            List<ApparatusResult> apparatusResults = apparatusResultRepository.findByParticipant(participant);
+            List<Score> scores = new ArrayList<>();
+            List<AllAroundResult> allAround = new ArrayList<>();
+            List<ApparatusResult> apparatusResults = new ArrayList<>();
+            for (DivisionEntrant divisionEntrant : eventEntrants.getValue()) {
+                scores.addAll(scoreRepository.findByEntrant(divisionEntrant));
+                allAround.addAll(allAroundResultRepository.findByEntrant(divisionEntrant));
+                apparatusResults.addAll(apparatusResultRepository.findByEntrant(divisionEntrant));
+            }
 
             Set<Competition> competitions = new LinkedHashSet<>();
             scores.forEach(score -> competitions.add(score.getCompetition()));
-            allAround.forEach(result -> competitions.addAll(result.getRanking().getCompetitions()));
+            allAround.stream().filter(result -> !SplitRound.isCombined(result.getRanking()))
+                    .forEach(result -> competitions.addAll(result.getRanking().getCompetitions()));
             List<Competition> eventCompetitions = competitionRepository.findByEvent(event);
             List<Ranking> eventRankings = rankingRepository.findWithCompetitionsByEvent(event);
             CompetitionSummaries summaries = new CompetitionSummaries(eventCompetitions, eventRankings);
-            // A split competition's combined apparatus standings, the only apparatus rankings not
-            // shown with the scores they place
-            List<ApparatusResult> combinedStandings = apparatusResults.stream()
-                    .filter(result -> result.getRanking().getCompetitions().stream()
-                            .anyMatch(competition -> !SplitRound.parts(competition, eventCompetitions).isEmpty()))
-                    .toList();
-            combinedStandings.forEach(result -> competitions.addAll(result.getRanking().getCompetitions()));
 
             List<EntryCompetition> entryCompetitions = new ArrayList<>();
             for (Competition competition : competitions.stream().sorted(CompetitionNaming.order()).toList()) {
@@ -247,34 +253,23 @@ public class AthleteQueryService {
                         .sorted(Comparator.comparingInt(score -> order.indexOf(score.getApparatus())))
                         .toList();
                 ApparatusRanks ranks = new ApparatusRanks(competition.getType(), apparatusResults.stream()
-                        .filter(result -> result.getRanking().getCompetitions().contains(competition))
+                        .filter(result -> SplitRound.isOwn(result.getRanking(), competition))
                         .toList());
                 AllAroundResult competitionAllAround = allAround.stream()
-                        .filter(result -> result.getRanking().getCompetitions().contains(competition))
+                        .filter(result -> SplitRound.isOwn(result.getRanking(), competition))
                         .min(Comparator.comparingInt(result -> CompetitionNaming.preference(result.getRanking())))
                         .orElse(null);
-                entryCompetitions.add(new EntryCompetition(summary,
-                        competitionAllAround == null ? null : new AthleteResponse.AllAroundResult(
-                                competitionAllAround.getRank(), competitionAllAround.getRankStatus(),
-                                competitionAllAround.getTotalScore(), competitionAllAround.getQualificationResult(),
-                                competitionAllAround.getRanking().getPurpose()),
+                entryCompetitions.add(new EntryCompetition(summary, allAroundResult(competitionAllAround),
                         // The country's team in the competition's own rankings; a mixed team's results are
                         // the entry's mixed team, apart
                         competition.getDiscipline() == Discipline.MIX ? null
-                                : teamResultRepository.findByCompetitionAndNoc(competition, participant.getNoc()).stream()
-                                .filter(result -> result.getRanking().getDiscipline() == competition.getDiscipline())
+                                : teamResultRepository.findByCompetitionAndNoc(competition, entrant.getNoc()).stream()
+                                .filter(result -> SplitRound.isOwn(result.getRanking(), competition))
                                 .min(Comparator.comparingInt(result -> CompetitionNaming.preference(
                                         result.getRanking())))
                                 .map(AthleteQueryService::entryTeam)
                                 .orElse(null),
-                        competitionScores.stream().map(score -> apparatusScore(score, ranks)).toList(),
-                        combinedStandings.stream()
-                                .filter(result -> result.getRanking().getCompetitions().contains(competition))
-                                .sorted(Comparator.comparingInt(result -> order.indexOf(
-                                        result.getRanking().getApparatus())))
-                                .map(result -> new ApparatusStanding(result.getRanking().getApparatus(),
-                                        result.getRank(), result.getTotalScore()))
-                                .toList()));
+                        competitionScores.stream().map(score -> apparatusScore(score, ranks)).toList()));
 
                 for (Score score : competitionScores) {
                     boolean twoVaults = score.getSecondRoutine() != null;
@@ -287,15 +282,56 @@ public class AthleteQueryService {
                     allAroundBest = new AllAroundBest(competitionAllAround.getTotalScore(), eventRef, summary);
                 }
             }
-            entries.add(new Entry(eventRef, participant.getNoc(),
-                    participant.getClub() == null ? null : participant.getClub().getName(),
-                    participant.getEntryStatus(), entryCompetitions, mixedTeam(scores, summaries)));
+            entries.add(new Entry(eventRef, entrant.getNoc(),
+                    entrant.getClub() == null ? null : entrant.getClub().getName(),
+                    entrant.getEntryStatus(), entryCompetitions,
+                    combinedStandings(allAround, apparatusResults, eventRankings, order),
+                    mixedTeam(scores, summaries, eventRankings)));
         }
 
         return new AthleteResponse(athlete.getId(), athlete.getSurname(), athlete.getGivenName(),
                 athlete.getDiscipline(), athlete.getBirthYear(),
                 athlete.getBirthDate(), otherNames, personalBests(bests, order),
                 allAroundBest, entries);
+    }
+
+    private static AthleteResponse.@Nullable AllAroundResult allAroundResult(@Nullable AllAroundResult result) {
+        return result == null ? null : new AthleteResponse.AllAroundResult(result.getRank(), result.getRankStatus(),
+                result.getTotalScore(), result.getQualificationResult(), result.getRanking().getPurpose());
+    }
+
+    /**
+     * The split competitions' combined standings the athlete placed in, one per page: the combined all-around
+     * and apparatus results over the same parts.
+     */
+    private static List<EntryRanking> combinedStandings(List<AllAroundResult> allAround,
+            List<ApparatusResult> apparatusResults, List<Ranking> eventRankings, List<Apparatus> order) {
+        Map<Set<Competition>, List<Ranking>> pages = new LinkedHashMap<>();
+        Stream.concat(allAround.stream().map(AllAroundResult::getRanking),
+                        apparatusResults.stream().map(ApparatusResult::getRanking))
+                .filter(SplitRound::isCombined)
+                .distinct()
+                .forEach(ranking -> pages.computeIfAbsent(ranking.getCompetitions(), parts -> new ArrayList<>())
+                        .add(ranking));
+        List<EntryRanking> standings = new ArrayList<>();
+        for (List<Ranking> together : pages.values()) {
+            Ranking lead = SplitRound.together(together.getFirst(), eventRankings).stream()
+                    .filter(ranking -> SplitRound.isLead(ranking, eventRankings))
+                    .findFirst()
+                    .orElse(together.getFirst());
+            standings.add(new EntryRanking(RankingSummaries.of(lead, eventRankings),
+                    allAroundResult(allAround.stream().filter(result -> together.contains(result.getRanking()))
+                            .min(Comparator.comparingInt(result -> CompetitionNaming.preference(result.getRanking())))
+                            .orElse(null)),
+                    apparatusResults.stream()
+                            .filter(result -> together.contains(result.getRanking()))
+                            .sorted(Comparator.comparingInt(result -> order.indexOf(
+                                    result.getRanking().getApparatus())))
+                            .map(result -> new ApparatusStanding(result.getRanking().getApparatus(),
+                                    result.getRank(), result.getRankStatus(), result.getTotalScore()))
+                            .toList()));
+        }
+        return standings;
     }
 
     private static void addBest(List<PersonalBest> bests, Score score, @Nullable Routine routine,
@@ -306,16 +342,13 @@ public class AthleteQueryService {
         }
     }
 
-    /**
-     * The best on each apparatus; on a tie, the earlier. A split competition's
-     * combined row holds no scores, so its totals never count.
-     */
+    /** The best on each apparatus; on a tie, the earlier. A split competition's combined totals never count. */
     private static List<PersonalBest> personalBests(List<PersonalBest> routines, List<Apparatus> order) {
         return order.stream()
                 .flatMap(app -> routines.stream()
                         .filter(best -> best.apparatus() == app)
                         .max(Comparator.comparingDouble(PersonalBest::score)
-                                .thenComparing(best -> best.competition().date(), Comparator.reverseOrder()))
+                                .thenComparing(best -> best.competition().startDate(), Comparator.reverseOrder()))
                         .stream())
                 .toList();
     }
@@ -332,7 +365,7 @@ public class AthleteQueryService {
     }
 
     private static ApparatusScore apparatusScore(Score score, ApparatusRanks ranks) {
-        return new ApparatusScore(score.getApparatus(), ranks.rank(score),
+        return new ApparatusScore(score.getApparatus(), ranks.rank(score), ranks.rankStatus(score),
                 CompetitionResultsService.routine(score.getRoutine()),
                 CompetitionResultsService.routine(score.getSecondRoutine()), score.getCombinedBonus(),
                 score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score));
@@ -343,7 +376,8 @@ public class AthleteQueryService {
      * (competition-models.md §8.4). Its every result is listed, so a member who counted in qualification
      * shares the final round's medal.
      */
-    private @Nullable EntryMixedTeam mixedTeam(List<Score> scores, CompetitionSummaries summaries) {
+    private @Nullable EntryMixedTeam mixedTeam(List<Score> scores, CompetitionSummaries summaries,
+            List<Ranking> eventRankings) {
         if (scores.isEmpty()) {
             return null;
         }
@@ -353,19 +387,20 @@ public class AthleteQueryService {
                 .map(TeamResult::getTeam)
                 .findFirst();
         return team.map(mixed -> new EntryMixedTeam(mixed.getNoc(), teamResultRepository.findByTeam(mixed).stream()
-                .sorted(Comparator.comparing((TeamResult result) -> !RankingSummaries.isOwnPage(result.getRanking()))
+                .sorted(Comparator.comparing((TeamResult result) -> !RankingSummaries.ranksOtherDivisions(result.getRanking()))
                         .thenComparing(result -> result.getRanking().getCompetitions().stream()
                                 .map(Competition::getRound).filter(Objects::nonNull).findFirst().orElse(0)))
-                .map(result -> mixedTeamResult(result, summaries))
+                .map(result -> mixedTeamResult(result, summaries, eventRankings))
                 .toList())).orElse(null);
     }
 
-    private static MixedTeamResult mixedTeamResult(TeamResult result, CompetitionSummaries summaries) {
+    private static MixedTeamResult mixedTeamResult(TeamResult result, CompetitionSummaries summaries,
+            List<Ranking> eventRankings) {
         Ranking ranking = result.getRanking();
         String slug;
         String name;
-        if (RankingSummaries.isOwnPage(ranking)) {
-            RankingSummaryResponse page = RankingSummaries.of(ranking);
+        if (RankingSummaries.ranksOtherDivisions(ranking)) {
+            RankingSummaryResponse page = RankingSummaries.of(ranking, eventRankings);
             slug = page.slug();
             name = page.name();
         } else {

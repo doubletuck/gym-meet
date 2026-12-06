@@ -79,13 +79,15 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.shortName").value("Worlds 2026"))
                 .andExpect(jsonPath("$.apparatusSuppliers").value("Spieth"))
                 .andExpect(jsonPath("$.divisions[1].discipline").value("WAG"))
+                .andExpect(jsonPath("$.divisions[1].title").value("54th Artistic Gymnastics World Championships"))
+                .andExpect(jsonPath("$.divisions[1].figEventNumber").value("17247"))
                 .andExpect(jsonPath("$.divisions[1].competitions[*].slug",
                         contains("qualification", "team-final", "all-around-final", "uneven-bars-final",
                                 "beam-final")))
                 .andExpect(jsonPath("$.divisions[1].competitions[*].name",
                         contains("Qualification", "Team Final", "All-Around Final", "Uneven Bars Final",
                                 "Balance Beam Final")))
-                .andExpect(jsonPath("$.divisions[1].competitions[0].date").value("2026-10-18"));
+                .andExpect(jsonPath("$.divisions[1].competitions[0].startDate").value("2026-10-18"));
     }
 
     @Test

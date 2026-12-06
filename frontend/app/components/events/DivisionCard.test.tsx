@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import type { CompetitionOutcome, Standing, StandingPlacing } from "~/api/types";
-import { competition, division } from "~/test/fixtures";
+import { competition, division, ranking } from "~/test/fixtures";
 import { DivisionCard, participationText } from "./DivisionCard";
 
 function athlete(rank: number, id: number, surname: string, noc: string, score: number): StandingPlacing {
@@ -159,5 +159,71 @@ describe("participationText", () => {
     expect(participationText({ athletes: 1, nations: 2, teams: 1, routines: 4 })).toBe(
       "1 athlete · 2 nations · 1 team",
     );
+  });
+});
+
+describe("DivisionCard's rankings and titles", () => {
+  it("lists a split competition's combined standings before its parts, with their field and podium", () => {
+    const name = "All-Around and Apparatus Final";
+    const part1 = competition({ slug: "final-part-1", name: `${name}, Part 1`, part: 1, startDate: "2026-08-06" });
+    const part2 = competition({ slug: "final-part-2", name: `${name}, Part 2`, part: 2, startDate: "2026-08-08" });
+    const combined = ranking({ slug: "final", name, startDate: "2026-08-06", endDate: "2026-08-08" });
+    const us = division([part1, part2], [combined], {
+      rankingOutcomes: [
+        {
+          rankingId: combined.id,
+          participation: { athletes: 30, nations: 1, teams: 0, routines: 340 },
+          standings: [
+            {
+              type: "AA",
+              apparatus: null,
+              purpose: "FINAL",
+              placings: [
+                athlete(1, 1, "Richard", "USA", 170.015),
+                athlete(2, 2, "Malone", "USA", 168.2),
+                athlete(3, 3, "Juda", "USA", 166.1),
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    render(
+      <MemoryRouter>
+        <DivisionCard eventSlug="2026-us-championships" division={us} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole("link", { name: /Final/ }).map((link) => link.textContent)).toEqual([
+      name,
+      `${name}, Part 1`,
+      `${name}, Part 2`,
+    ]);
+    const row = within(rowOf(name));
+    expect(row.getByText("30 athletes · 340 routines")).toBeInTheDocument();
+    expect(row.getAllByTitle(/medal$/)).toHaveLength(3);
+    expect(row.getByText("170.015")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/events/2026-us-championships/wag/sr/final");
+  });
+
+  it("shows the division's own title where it isn't the event's", () => {
+    render(
+      <MemoryRouter>
+        <DivisionCard
+          eventSlug="2026-european-championships"
+          eventTitle="2026 European Championships"
+          division={{ ...wag, title: "37th Senior European Championships" }}
+        />
+        <DivisionCard
+          eventSlug="2026-european-championships"
+          eventTitle="2026 European Championships"
+          division={{ ...wag, title: "2026 European Championships" }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByText(/European Championships/).map((title) => title.textContent)).toEqual([
+      "37th Senior European Championships",
+    ]);
   });
 });

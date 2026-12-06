@@ -6,6 +6,7 @@ import type {
   Discipline,
   DivisionCompetitions,
   Participation,
+  RankingOutcome,
   RankingSummary,
   Standing,
   StandingPlacing,
@@ -33,9 +34,39 @@ function plural(count: number, noun: string): string {
   return `${count.toLocaleString("en-GB")} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-/** A division's competitions in the order held, each with what it decided. */
-export function DivisionCard({ eventSlug, division }: { eventSlug: string; division: DivisionCompetitions }) {
+type Row =
+  | { kind: "competition"; summary: CompetitionSummary; outcome?: CompetitionOutcome }
+  | { kind: "ranking"; summary: RankingSummary; outcome?: RankingOutcome };
+
+/**
+ * A division's competitions in the order held, each with what it decided. A ranking listed as a page of
+ * its own (a mixed team's qualification, a split competition's combined standings) comes before the
+ * competitions starting the same day. The division's own title is shown where it isn't the event's
+ * (a meet holding two championships).
+ */
+export function DivisionCard({
+  eventSlug,
+  eventTitle,
+  division,
+}: {
+  eventSlug: string;
+  eventTitle?: string;
+  division: DivisionCompetitions;
+}) {
   const outcomes = new Map(division.outcomes.map((outcome) => [outcome.competitionId, outcome]));
+  const rankingOutcomes = new Map(division.rankingOutcomes.map((outcome) => [outcome.rankingId, outcome]));
+  const rows: Row[] = [
+    ...division.rankings.map((summary): Row => ({
+      kind: "ranking",
+      summary,
+      outcome: rankingOutcomes.get(summary.id),
+    })),
+    ...division.competitions.map((summary): Row => ({
+      kind: "competition",
+      summary,
+      outcome: outcomes.get(summary.id),
+    })),
+  ].sort((a, b) => a.summary.startDate.localeCompare(b.summary.startDate));
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -46,17 +77,16 @@ export function DivisionCard({ eventSlug, division }: { eventSlug: string; divis
           <p className="text-body-sm text-ink-muted">{participationText(division.participation)}</p>
         )}
       </div>
+      {eventTitle != null && division.title !== eventTitle && (
+        <p className="-mt-1 text-body-sm text-ink-muted">{division.title}</p>
+      )}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface-raised shadow-card">
-        {/* A ranking with no competition of its own (a mixed team's qualification) comes first */}
-        {division.rankings.map((ranking) => (
-          <CompetitionRow key={ranking.slug} eventSlug={eventSlug} competition={ranking} />
-        ))}
-        {division.competitions.map((competition) => (
+        {rows.map((row) => (
           <CompetitionRow
-            key={competition.slug}
+            key={`${row.kind}-${row.summary.slug}`}
             eventSlug={eventSlug}
-            competition={competition}
-            outcome={outcomes.get(competition.id)}
+            competition={row.summary}
+            outcome={row.outcome}
             discipline={division.discipline}
           />
         ))}
@@ -73,13 +103,18 @@ function CompetitionRow({
 }: {
   eventSlug: string;
   competition: CompetitionSummary | RankingSummary;
-  outcome?: CompetitionOutcome;
+  outcome?: CompetitionOutcome | RankingOutcome;
   discipline?: Discipline;
 }) {
   const finals = outcome?.standings.filter((standing) => standing.purpose === "FINAL") ?? [];
   const leaders = outcome?.standings.filter((standing) => standing.purpose !== "FINAL") ?? [];
   const finish = finals.length === 1 ? finishOf(finals[0], discipline) : null;
-  const showField = "type" in competition && competition.type === "C1" && outcome && outcome.participation.athletes > 0;
+  // A combined standings page counts its parts' field; a mixed qualification has no field of its own
+  const participation = outcome?.participation;
+  const showField =
+    participation != null &&
+    participation.athletes > 0 &&
+    ("purposes" in competition ? competition.type === "C1" : competition.purpose === "FINAL");
   return (
     // The title's link covers the row; the names in it link to their athletes over it
     <li className="relative px-4 py-3 hover:bg-surface-hover">
@@ -94,12 +129,12 @@ function CompetitionRow({
           {finish && <FinishTag finish={finish} />}
         </span>
         <span className="shrink-0 text-body-sm text-ink-subtle">
-          {formatCompetitionDate(competition.date, competition.endDate)}
+          {formatCompetitionDate(competition.startDate, competition.endDate)}
         </span>
       </div>
       {showField && (
         <p className="mt-1 text-body-sm text-ink-muted">
-          {participationText(outcome.participation)} · {plural(outcome.participation.routines, "routine")}
+          {participationText(participation)} · {plural(participation.routines, "routine")}
         </p>
       )}
       {finals.length === 1 && <Podium standing={finals[0]} />}

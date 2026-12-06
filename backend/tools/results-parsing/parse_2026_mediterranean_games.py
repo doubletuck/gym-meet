@@ -748,8 +748,10 @@ for disc in ('MAG', 'WAG'):
     summary_aa(disc, 'QUAL', aaq)
     summary_aa(disc, 'AA', aaf)
     check_aa_final(disc, aaq, aaf)
-    summary_team(disc, team_report(disc))
+    teams = team_report(disc)
+    summary_team(disc, teams)
     check_tie_breaks(disc)
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 check_entry_counts()

@@ -766,6 +766,7 @@ for path in sys.argv[1:]:
     medallists(disc)
 
     NAMES.clear()
+    out.team_roles(prefix(disc), {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq})
     out.manifest(prefix(disc), ev)
 
 out.corrections.finish()

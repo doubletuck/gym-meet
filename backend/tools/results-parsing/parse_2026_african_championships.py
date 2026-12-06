@@ -469,6 +469,7 @@ def team_report(disc, aa):
     hdr = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank', 'NOC Code'] + \
           [f'{a} Total' for a in SUMMARY_APPS[disc]] + ['SJ Penalty', 'Total', 'Qualification']
     out.ranking(PREFIX[disc], 'TEAM', hdr, rows, EVENTS[PREFIX[disc]])
+    return teams
 
 # ---------------------------------------------------------------- apparatus tables
 def table(disc, rnd, app):
@@ -783,11 +784,12 @@ def judged(ctx, disc, rnd, app, row, v, vault):
 
 # ---------------------------------------------------------------- main
 participants()
+TEAMS = {}
 for disc in ('MAG', 'WAG'):
     judges(disc)
     aa = aa_report(disc)
     summary_aa(disc, aa)
-    team_report(disc, aa)
+    TEAMS[disc] = team_report(disc, aa)
     starts = finals_start(disc)
     tables = {}
     for app in APPS[disc]:
@@ -802,6 +804,7 @@ for disc in ('MAG', 'WAG'):
         print(f'  {disc} {app}: {performed} routines in qualification')
 
 for disc in ('MAG', 'WAG'):
+    out.team_roles(PREFIX[disc], {t['NOC']: list(t['members']) for t in TEAMS[disc]})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 corrections.finish()
 checks.finish()

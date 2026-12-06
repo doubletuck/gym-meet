@@ -7,8 +7,9 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.EventLevel;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -16,6 +17,7 @@ import doubletuck.meet.domain.Routine;
 import doubletuck.meet.domain.Score;
 import doubletuck.meet.domain.ScoreStatus;
 import doubletuck.meet.domain.Team;
+import doubletuck.meet.domain.TestDivisions;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -26,22 +28,25 @@ import java.util.List;
 class RankingTestData {
 
     private final EventRepository eventRepository;
+    private final EventDivisionRepository divisionRepository;
     private final CompetitionRepository competitionRepository;
     private final RankingRepository rankingRepository;
     private final TeamRepository teamRepository;
     private final AthleteRepository athleteRepository;
-    private final ParticipantRepository participantRepository;
+    private final DivisionEntrantRepository entrantRepository;
     private final ScoreRepository scoreRepository;
 
-    RankingTestData(EventRepository eventRepository, CompetitionRepository competitionRepository,
+    RankingTestData(EventRepository eventRepository, EventDivisionRepository divisionRepository,
+            CompetitionRepository competitionRepository,
             RankingRepository rankingRepository, TeamRepository teamRepository, AthleteRepository athleteRepository,
-            ParticipantRepository participantRepository, ScoreRepository scoreRepository) {
+            DivisionEntrantRepository entrantRepository, ScoreRepository scoreRepository) {
         this.eventRepository = eventRepository;
+        this.divisionRepository = divisionRepository;
         this.competitionRepository = competitionRepository;
         this.rankingRepository = rankingRepository;
         this.teamRepository = teamRepository;
         this.athleteRepository = athleteRepository;
-        this.participantRepository = participantRepository;
+        this.entrantRepository = entrantRepository;
         this.scoreRepository = scoreRepository;
     }
 
@@ -58,21 +63,24 @@ class RankingTestData {
         return eventRepository.save(event);
     }
 
+    /** The event's senior division of this discipline, created the first time it's asked for. */
+    EventDivision division(Event event, Discipline discipline) {
+        return divisionRepository.findByEventAndDisciplineAndAgeCategory(event, discipline, AgeCategory.SR)
+                .orElseGet(() -> divisionRepository.save(TestDivisions.of(event, discipline, AgeCategory.SR)));
+    }
+
     Competition competition(Event event, CompetitionType type, Discipline discipline) {
         Competition competition = new Competition();
-        competition.setEvent(event);
-        competition.setDate(LocalDate.of(2026, 4, 21));
+        competition.setDivision(division(event, discipline));
+        competition.setStartDate(LocalDate.of(2026, 4, 21));
+        competition.setEndDate(LocalDate.of(2026, 4, 21));
         competition.setType(type);
-        competition.setDiscipline(discipline);
-        competition.setAgeCategory(AgeCategory.SR);
         return competitionRepository.save(competition);
     }
 
     Ranking ranking(RankingType type, Apparatus apparatus, RankingPurpose purpose, Competition... competitions) {
         Ranking ranking = new Ranking();
-        ranking.setEvent(competitions[0].getEvent());
-        ranking.setDiscipline(competitions[0].getDiscipline());
-        ranking.setAgeCategory(AgeCategory.SR);
+        ranking.setDivision(competitions[0].getDivision());
         ranking.setType(type);
         ranking.setApparatus(apparatus);
         ranking.setPurpose(purpose);
@@ -82,32 +90,30 @@ class RankingTestData {
 
     Team team(Event event, Discipline discipline, String noc) {
         Team team = new Team();
-        team.setEvent(event);
-        team.setDiscipline(discipline);
-        team.setAgeCategory(AgeCategory.SR);
+        team.setDivision(division(event, discipline));
         team.setName(noc);
         team.setNoc(noc);
         return teamRepository.save(team);
     }
 
-    Participant participant(Event event, Discipline discipline, String surname, String noc) {
+    DivisionEntrant entrant(Event event, Discipline discipline, String surname, String noc) {
         Athlete athlete = new Athlete();
         athlete.setDiscipline(discipline);
         athlete.setSurname(surname);
         athlete.setGivenName("Test");
         athlete = athleteRepository.save(athlete);
-        Participant participant = new Participant();
-        participant.setEvent(event);
-        participant.setAthlete(athlete);
-        participant.setNoc(noc);
-        return participantRepository.save(participant);
+        DivisionEntrant entrant = new DivisionEntrant();
+        entrant.setDivision(division(event, discipline));
+        entrant.setAthlete(athlete);
+        entrant.setNoc(noc);
+        return entrantRepository.save(entrant);
     }
 
-    Score score(Participant participant, Competition competition, Apparatus apparatus, double total) {
+    Score score(DivisionEntrant entrant, Competition competition, Apparatus apparatus, double total) {
         Routine routine = new Routine(ScoreStatus.COMPLETED);
         routine.setScore(total);
         Score score = new Score();
-        score.setParticipant(participant);
+        score.setEntrant(entrant);
         score.setCompetition(competition);
         score.setApparatus(apparatus);
         score.setRoutine(routine);

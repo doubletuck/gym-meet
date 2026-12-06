@@ -50,14 +50,15 @@ LEVELS = {
     'Other Regional Championships / Games': 'REGIONAL_COMPETITION',
     'International Tournaments': 'INTERNATIONAL_TOURNAMENTS',
 }
-AGE_CATEGORIES = {'Senior': 'SR', 'Junior': 'JR'}
+# FIG's 'Junior (WCh)' is the junior age range of the Junior World Championships
+AGE_CATEGORIES = {'Senior': 'SR', 'Junior': 'JR', 'Junior (WCh)': 'JR'}
 UNKNOWN_SUPPLIER = 'Not Known at the moment'
 
 # Priority and Status follow the title, to read the plan at a glance
 FIG_EVENTS_COLUMNS = ['FIG Event', 'Title', 'Priority', 'Status', 'Start Date', 'End Date', 'City', 'Country',
                       'Venue', 'Level', 'FIG Group', 'Categories', 'Apparatus Suppliers', 'FIG Status',
                       'Results Book', 'Digital Results', 'Folder', 'Meet']
-EVENT_COLUMNS = ['Prefix', 'Slug', 'Title', 'Short Name', 'Disciplines', 'Age Category', 'Level',
+EVENT_COLUMNS = ['Prefix', 'Slug', 'Event Title', 'Title', 'Short Name', 'Disciplines', 'Age Category', 'Level',
                  'Start Date', 'End Date', 'City', 'Country', 'Venue', 'FIG Event Number',
                  'Apparatus Suppliers', 'Team Format', 'AA Format', 'Apparatus Format']
 # Statuses sync derives from a meet folder, least advanced first; any other Status is set by
@@ -143,16 +144,22 @@ def level_group(detail):
 
 def draft_event_rows(folder, details):
     """EVENT.csv rows for a meet folder from its FIG event records. Title is FIG's and Short
-    Name is left blank; both follow conventions parse-results checks with the user."""
+    Name is left blank; both follow conventions parse-results checks with the user. Every row
+    takes the folder's slug: the divisions are one event."""
     rows = {}
     for d in details:
         for disc, age in categories(d):
+            if age not in AGE_CATEGORIES.values():
+                print(f'  {d["id"]} {disc} {age}: no age category to import it as; not drafted')
+                continue
             prefix = f'{folder}-{disc}-{age}'
             if prefix in rows:
                 raise SystemExit(f'{prefix}: FIG events {rows[prefix]["FIG Event Number"]} and {d["id"]} '
                                  'both cover it; draft EVENT.csv by hand')
             rows[prefix] = {
-                'Prefix': prefix, 'Slug': prefix.lower(), 'Title': d['title'].strip(), 'Short Name': '',
+                # Event Title names the meet only where its divisions have titles of their own
+                'Prefix': prefix, 'Slug': folder.lower(), 'Event Title': '', 'Title': d['title'].strip(),
+                'Short Name': '',
                 'Disciplines': disc, 'Age Category': age, 'Level': LEVELS.get(level_name(d), ''),
                 'Start Date': d['startEvent'], 'End Date': d['endEvent'],
                 'City': city_name(d['city']['name']), 'Country': d['city']['country']['code'],
@@ -475,7 +482,7 @@ def draft_event_csv(event_csv, folder, details):
         print(f'{name}: no rows to add')
         return
     write_csv(event_csv, header, existing + new)
-    blanks = sorted({c for r in new for c in EVENT_COLUMNS if not r[c]})
+    blanks = sorted({c for r in new for c in EVENT_COLUMNS if not r[c] and c != 'Event Title'})
     print(f'{name}: drafted {", ".join(r["Prefix"] for r in new)}. Review Title, and Start/End Date '
           f'(FIG\'s span for the whole event); fill in: {", ".join(blanks) or "nothing"}')
 

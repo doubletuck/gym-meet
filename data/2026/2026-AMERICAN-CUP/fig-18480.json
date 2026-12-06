@@ -1,0 +1,89 @@
+{
+ "id": 18480,
+ "status": "approved",
+ "title": "American Cup 2026",
+ "minisiteUrl": null,
+ "city": {
+  "name": "LAS VEGAS",
+  "country": {
+   "name": "United States of America",
+   "code": "USA"
+  }
+ },
+ "startEvent": "2026-03-07",
+ "endEvent": "2026-03-07",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 18,
+     "maxAge": 99
+    }
+   ]
+  },
+  {
+   "code": "WAG",
+   "name": "Women's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Senior",
+     "minAge": 16,
+     "maxAge": 99
+    }
+   ]
+  }
+ ],
+ "venue": "Lee's Family Forum",
+ "capacity": null,
+ "locContact": "Mr. Scott Cole",
+ "locUrl": "http://usagym.org",
+ "locEmails": [
+  "delegations@usagym.org"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Spieth"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "ART_2026_Itl-Events_Las Vegas_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_21015"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "ART_2026_Itl-Events_Las Vegas_Apparatus list.pdf",
+   "url": "../../asset.php?id=fidb_21016"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18480 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_22300"
+  }
+ ]
+}

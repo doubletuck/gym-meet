@@ -9,14 +9,22 @@ import org.jspecify.annotations.Nullable;
 import java.time.LocalDate;
 
 /**
- * A ranking with no competition of its own in its division, listed as a page of its own: a mixed
- * team's qualification, which ranks the men's and women's Competition I.
+ * A ranking listed as a page of its own: one with no competition of its own in its division (a mixed
+ * team's qualification, which ranks the men's and women's Competition I), or a split competition's
+ * combined standings, which rank all its parts (the US Championships' two-day all-around). A split
+ * competition's combined rankings share one page, listed by its all-around ranking (else its team
+ * ranking, else its first apparatus ranking).
  *
- * @param slug    unique within the event, discipline and age category with its competitions:
- *                {@code qualification} for a qualifying ranking, {@code final} otherwise
- * @param name    "Qualification" or "Final"
- * @param date    the first day of the competitions it ranks
- * @param endDate their last day, when they were held over several days
+ * @param slug      unique within the event, discipline and age category with its competitions: a mixed
+ *                  team's {@code qualification} or {@code final}; combined standings are named as a
+ *                  competition is, from their rankings ({@code all-around-and-apparatus-final}), and their
+ *                  parts add {@code -part-1}, {@code -part-2}
+ * @param name      "Qualification" or "Final"; combined standings' as a competition's, "All-Around and
+ *                  Apparatus Final"
+ * @param type      the listed ranking's type
+ * @param purpose   the listed ranking's purpose
+ * @param startDate the first day of the competitions it ranks
+ * @param endDate   their last day, when that is after the first
  */
 public record RankingSummaryResponse(
         Long id,
@@ -26,6 +34,6 @@ public record RankingSummaryResponse(
         AgeCategory ageCategory,
         RankingType type,
         RankingPurpose purpose,
-        LocalDate date,
+        LocalDate startDate,
         @Nullable LocalDate endDate) {
 }

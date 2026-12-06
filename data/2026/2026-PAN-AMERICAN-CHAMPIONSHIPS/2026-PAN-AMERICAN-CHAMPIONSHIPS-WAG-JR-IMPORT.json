@@ -1,6 +1,7 @@
 {
     "event" : {
-        "slug" : "2026-pan-american-championships-jr",
+        "slug" : "2026-pan-american-championships",
+        "eventTitle" : "2026 Pan American Championships",
         "title" : "2026 Junior Pan American Championships",
         "shortName" : "Pan Ams 2026",
         "disciplines" : "WAG",

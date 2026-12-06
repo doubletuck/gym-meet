@@ -106,11 +106,12 @@ Athletes' birth dates that the results books don't print come from the athlete r
 mvn spring-boot:run -Dspring-boot.run.profiles=local,import -Dspring-boot.run.arguments="--import.athletes=../data/athletes"
 ```
 
-### After a migration that rebuilds the results
+### After the schema was squashed
 
-Some migrations clear the imported data rather than converting it, because every row comes from the files: `V9__competitions_and_rankings.sql` drops the competitions, scores, judges, rankings and results, and deletes the participants and the import log (events, athletes, their name variants and clubs are kept). After it, import everything again:
+The schema's migrations were squashed into one `V1__initial_schema.sql` when the data model changed
+([data-model.md](data-model.md)). A database built by the earlier `V1`–`V11` fails Flyway's
+validation. Clear it ([Optional: Clear database](#optional-clear-database)) and import everything
+again, since every row comes from the files:
 ```shell
 mvn spring-boot:run -Dspring-boot.run.profiles=local,import -Dspring-boot.run.arguments="--import.path=../data/2026 --import.replace --import.athletes=../data/athletes"
 ```
-
-The importer reads only the current file standard ([import-file-model.md](import-file-model.md): `SCORES-C1-*`, `RANKING-*`, the event formats), which the files under `data/` follow. `V10__event_format.sql` adds the formats' table, empty until the manifests are imported again with `--import.replace` as above.

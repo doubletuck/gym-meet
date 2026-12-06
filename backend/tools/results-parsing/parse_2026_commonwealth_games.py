@@ -1003,6 +1003,7 @@ for disc in ('MAG', 'WAG'):
     podiums[(disc, 'TEAM')] = {(m, n, None) for m, n, _ in podium(t_rows, name_key='-')}
     missing = set(NAMES[disc]) - COMPETED[disc]
     print(f'  {disc}: {len(COMPETED[disc])} of {len(NAMES[disc])} entries competed; none: {sorted(missing)}')
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 check_medallists(podiums)

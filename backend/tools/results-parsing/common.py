@@ -90,26 +90,48 @@ def mixed_judges_header():
     header = with_round(JUDGES)
     return header[:header.index('Apparatus')] + ['Panel'] + header[header.index('Apparatus'):]
 
-def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False):
+def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False, rank_status=False):
     """SCORES-* header: single-routine or two-attempt vault shape, with or without qualification columns.
     The vault shape's optional `Combined SJ Penalty` follows `Combined Bonus`; the optional `Team Role`
-    comes last; `rounds` adds `Round`."""
+    comes last; `rounds` adds `Round`; `rank_status` adds `Rank Status` after `Rank` (why a score's rank
+    is blank: a third compatriot left out of a final ranking the book prints in full)."""
     cols = VAULT if vault else ROUTINE
     if vault and combined_sj_penalty:
         cols = VAULT[:-1] + ['Combined SJ Penalty', 'Total']
-    header = SCORE_META + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else [])
+    meta = SCORE_META
+    if rank_status:
+        meta = meta[:meta.index('Rank') + 1] + ['Rank Status'] + meta[meta.index('Rank') + 1:]
+    header = meta + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else [])
     return with_round(header) if rounds else header
+
+
+def noc_limited_ranks(rows, limit=2):
+    """The ranks a final ranking gives when at most `limit` athletes per country are placed, from the
+    printed order of a book that ranks everyone: {bib: rank, or '' for an athlete left out}. Ranks run on
+    among those placed; a printed tie stays a tie."""
+    ordered = sorted((r for r in rows if r['Rank']), key=lambda r: int(r['Rank']))
+    placed, per_noc, ranks = [], collections.Counter(), {}
+    for r in ordered:
+        per_noc[r['NOC Code']] += 1
+        if per_noc[r['NOC Code']] > limit:
+            ranks[r['Bib']] = ''
+            continue
+        placed.append(r)
+        ranks[r['Bib']] = str(1 + sum(1 for p in placed if int(p['Rank']) < int(r['Rank'])))
+    return ranks
 
 # ---------------------------------------------------------------- corrections
 CORRECTIONS = ['File', 'Key', 'Field', 'Printed', 'Corrected', 'Category', 'Source', 'Note']
 
 def row_key(name, row):
     """How a CORRECTIONS row names the row it corrects: the bib, a team ranking's NOC, or a judge's
-    `Competition Apparatus Function` (apparatus `-` when blank). A judge correction can instead name
-    the judge as printed, for every row with that name."""
+    `Competition Apparatus Function` (apparatus `-` when blank; a mixed team's with its `Panel` before it). A judge correction can instead name
+    the judge as printed, for every row with that name. A judge of one round of a competition held in
+    rounds has the round after the competition (`C4 2 WAG FX E2`)."""
     if 'JUDGES' in name:
+        rnd = f'{row["Round"]} ' if row.get('Round') else ''
         panel = f'{row["Panel"]} ' if row.get('Panel') else ''
-        return f'{row["Competition"]} {panel}{row["Apparatus"] or "-"} {row["Function"]}'
+        return f'{row["Competition"]} {rnd}{panel}{row["Apparatus"] or "-"} {row["Function"]}'
     return row.get('Bib') or row.get('Bib Number') or row['NOC Code']
 
 class Corrections:
@@ -252,8 +274,10 @@ class Output:
 
     def participants_of(self, prefix):
         """The PARTICIPANTS rows written for the prefix, or the file already in the folder. A mixed slice
-        has no entry list of its own: its gymnasts are the men's and women's."""
-        if '-MIX-' in prefix:
+        with no entry list of its own has the men's and women's gymnasts (a meet that is only a mixed team,
+        the 2026 American Cup, has one)."""
+        own = os.path.join(self.dir, f'{prefix}-PARTICIPANTS.csv')
+        if '-MIX-' in prefix and prefix not in self.participants and not os.path.exists(own):
             return self.participants_of(prefix.replace('-MIX-', '-MAG-')) + \
                 self.participants_of(prefix.replace('-MIX-', '-WAG-'))
         if prefix not in self.participants:
@@ -261,6 +285,58 @@ class Output:
             with open(path, encoding='utf-8') as f:
                 self.participants[prefix] = list(csv.DictReader(f))
         return self.participants[prefix]
+
+    def team_roles(self, prefix, members):
+        """Adds `Team Role` to the prefix's Competition I SCORES files, from who the book's team report
+        lists on each team (`members`: {NOC: bibs}), so a member none of whose scores counted is on the
+        team too. Call it once the prefix's SCORES files and its team ranking of C1 are written.
+
+        For each NOC with a row in that ranking: a member's score is `COUNTING` where it is one of the
+        fewest top members' scores adding up to the team's printed `<APP> Total` (on vault, the first
+        vault), else `DROPPED`; anyone else's is `INDIVIDUAL`. Other NOCs' rows stay blank. Raises if
+        a ranked team has no members, or a total can't be made from its members' scores."""
+        files = sorted(os.listdir(self.dir))
+        team_files = [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-RANKING-(QUAL|FINAL)-TEAM\.csv', f)]
+        totals = {}  # NOC -> {apparatus: total}
+        for name in team_files:
+            with open(os.path.join(self.dir, name), encoding='utf-8') as f:
+                for r in csv.DictReader(f):
+                    if r['Competition'] == 'C1' and not r['Part']:
+                        totals[r['NOC Code']] = {k.removesuffix(' Total'): v for k, v in r.items()
+                                                 if k.endswith(' Total') and v}
+        if not totals:
+            raise SystemExit(f'{prefix}: no team ranking of C1 to take the team roles from')
+        members = {noc: set(bibs) for noc, bibs in members.items()}
+        for noc in totals:
+            if not members.get(noc):
+                raise SystemExit(f'{prefix}: team {noc} is ranked, but no members were given')
+        for name in [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-SCORES-C1-[A-Z]{{2}}\.csv', f)]:
+            path = os.path.join(self.dir, name)
+            with open(path, encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                header = [h for h in reader.fieldnames if h != 'Team Role'] + ['Team Role']
+                rows = list(reader)
+            apparatus = rows[0]['Apparatus'] if rows else ''
+            score = 'Total1' if 'Total1' in header else 'Total'
+            for noc, team_totals in totals.items():
+                on_team = [r for r in rows if r['NOC Code'] == noc and r['Bib'] in members[noc]]
+                ranked = sorted((r for r in on_team if r[score]), key=lambda r: -D(r[score]))
+                counted, needed = Decimal(0), 0
+                target = team_totals.get(apparatus)
+                if target is not None:
+                    while needed < len(ranked) and counted != D(target):
+                        counted += D(ranked[needed][score])
+                        needed += 1
+                    if counted != D(target):
+                        raise SystemExit(f'{name}: {noc} team members\' scores make no total of {target}')
+                counting = {id(r) for r in ranked[:needed]}
+                for r in rows:
+                    if r['NOC Code'] == noc:
+                        r['Team Role'] = ('COUNTING' if id(r) in counting else
+                                          'DROPPED' if r['Bib'] in members[noc] else 'INDIVIDUAL')
+            for r in rows:
+                r.setdefault('Team Role', '')
+            self.csv(name, header, rows, correct=False)
 
     def manifest(self, prefix, event):
         """`<prefix>-IMPORT.json`: the EVENT.csv row, its formats included, plus every file written for
@@ -270,10 +346,12 @@ class Output:
                    (('teamFormat', 'Team Format'), ('aaFormat', 'AA Format'), ('apparatusFormat', 'Apparatus Format'))}
         if not all(formats.values()):
             raise SystemExit(f'{prefix}: EVENT.csv needs Team Format, AA Format and Apparatus Format')
-        # An optional Slug names the event's address, for a folder holding several events
+        # An optional Slug names the event's address, shared by a meet's divisions; an optional Event Title
+        # names the meet where its divisions have titles of their own
         slug = {'slug': event['Slug']} if event.get('Slug') else {}
+        event_title = {'eventTitle': event['Event Title']} if event.get('Event Title') else {}
         manifest = {
-            'event': {**slug, 'title': event['Title'], 'shortName': event['Short Name'],
+            'event': {**slug, **event_title, 'title': event['Title'], 'shortName': event['Short Name'],
                       'disciplines': event['Disciplines'],
                       'ageCategory': event['Age Category'], 'level': event['Level'],
                       'startDate': event['Start Date'], 'endDate': event['End Date'], 'city': event['City'],

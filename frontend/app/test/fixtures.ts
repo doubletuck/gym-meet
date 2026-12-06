@@ -17,7 +17,20 @@ export function competition(
     round: null,
     part: null,
     purposes: { team: null, allAround: null, apparatus: null },
-    date: "2026-10-18",
+    startDate: "2026-10-18",
+    endDate: null,
+    ...fields,
+  };
+}
+
+export function ranking(fields: Partial<RankingSummary> & Pick<RankingSummary, "slug" | "name">): RankingSummary {
+  return {
+    id: ++id,
+    discipline: "WAG",
+    ageCategory: "SR",
+    type: "AA",
+    purpose: "FINAL",
+    startDate: "2026-10-18",
     endDate: null,
     ...fields,
   };
@@ -31,10 +44,13 @@ export function division(
   return {
     discipline: "WAG",
     ageCategory: "SR",
+    title: "2026 World Championships",
+    figEventNumber: null,
     rankings,
     competitions,
     participation: { athletes: 0, nations: 0, teams: 0, routines: 0 },
     outcomes: [],
+    rankingOutcomes: [],
     ...fields,
   };
 }
@@ -50,7 +66,6 @@ export function event(divisions: DivisionCompetitions[], fields: Partial<EventDe
     countryCode: "NED",
     venue: null,
     level: "WORLD_CHAMPIONSHIPS",
-    figEventNumber: null,
     apparatusSuppliers: null,
     divisions,
     ...fields,

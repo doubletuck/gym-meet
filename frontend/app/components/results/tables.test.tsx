@@ -37,6 +37,7 @@ function routine(overrides: Partial<Routine>): Routine {
 // Yeo's 2026 Worlds qualification vault: first on the single-vault list, second for the vault final
 const yeo: ScoreRow = {
   rank: 1,
+  rankStatus: "RANKED",
   bib: "525",
   athlete: { id: 1, surname: "Yeo", givenName: "Seojeong" },
   noc: "KOR",
@@ -238,6 +239,14 @@ describe("ScoreTable", () => {
     expect(screen.getByText("Did not start")).toBeInTheDocument();
     expect(screen.getByText("–")).toBeInTheDocument();
   });
+
+  it("says why a score has no rank: over the limit per country", () => {
+    // 2026 West Asia juniors' floor: a third Lebanese gymnast, left out of the title's placings
+    const thirdCompatriot: ScoreRow = { ...yeo, rank: null, rankStatus: "NOC_LIMIT", secondRoutine: null };
+    render(<ScoreTable apparatus="FX" scores={[thirdCompatriot]} qualification={false} />);
+
+    expect(screen.getByTitle(/over the limit per country/)).toHaveTextContent("NR");
+  });
 });
 
 describe("VaultTable", () => {
@@ -433,6 +442,7 @@ describe("StandingsTable", () => {
   it("lists each part's score under the combined total", () => {
     const row: ApparatusStandingRow = {
       rank: 1,
+      rankStatus: "RANKED",
       bib: "12",
       athlete: { id: 1, surname: "Hoopes", givenName: "Patrick" },
       noc: "USA",
@@ -613,20 +623,19 @@ describe("standingsApparatus", () => {
       round: null,
       part: null,
       purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
-      date: "2026-06-25",
+      startDate: "2026-06-25",
       endDate: null,
     },
     apparatus: [],
     allAround: [],
     teams: [],
-    apparatusStandings: [],
     ...overrides,
   });
 
   it("takes the score tables' apparatus", () => {
-    expect(standingsApparatus(results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [] }] }))).toEqual([
-      { discipline: "WAG", apparatus: "BB" },
-    ]);
+    expect(
+      standingsApparatus("WAG", results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [] }] })),
+    ).toEqual([{ discipline: "WAG", apparatus: "BB" }]);
   });
 
   it("without score tables, takes the apparatus the standings have scores on, in Olympic order", () => {
@@ -643,11 +652,16 @@ describe("standingsApparatus", () => {
       apparatusScores: { FX: 13.233, BB: 14.933, UB: 14.4, VT: 13.733 },
       parts: [],
     };
-    expect(standingsApparatus(results({ allAround: [row] }))).toEqual([
+    expect(standingsApparatus("WAG", results({ allAround: [row] }))).toEqual([
       { discipline: "WAG", apparatus: "VT" },
       { discipline: "WAG", apparatus: "UB" },
       { discipline: "WAG", apparatus: "BB" },
       { discipline: "WAG", apparatus: "FX" },
     ]);
+  });
+
+  it("without score tables, takes a split competition's combined apparatus standings", () => {
+    const combined = { ...results({}), apparatusStandings: [{ apparatus: "FX" as const, rows: [] }] };
+    expect(standingsApparatus("MAG", combined)).toEqual([{ discipline: "MAG", apparatus: "FX" }]);
   });
 });

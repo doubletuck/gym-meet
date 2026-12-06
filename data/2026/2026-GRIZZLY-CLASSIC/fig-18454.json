@@ -1,0 +1,78 @@
+{
+ "id": 18454,
+ "status": "approved",
+ "title": "Grizzly Classic Event 2026",
+ "minisiteUrl": null,
+ "city": {
+  "name": "CALGARY",
+  "country": {
+   "name": "Canada",
+   "code": "CAN"
+  }
+ },
+ "startEvent": "2026-03-18",
+ "endEvent": "2026-03-22",
+ "disciplines": [
+  {
+   "code": "MAG",
+   "name": "Men's Artistic Gymnastics",
+   "agecategories": [
+    {
+     "name": "Junior (WCh)",
+     "minAge": 15,
+     "maxAge": 18
+    }
+   ]
+  }
+ ],
+ "venue": "Seven Chiefs Sportsplex & Jim Starlight Centre",
+ "capacity": 500,
+ "locContact": "Mr. Chris Pettigrew",
+ "locUrl": "https://thegrizzlyclassic.com/",
+ "locEmails": [
+  "info@thegrizzlyclassic.com"
+ ],
+ "figContact": [
+  {
+   "firstname": "Sports",
+   "lastname": "WGYM",
+   "email": "sports@worldgymnastics.sport"
+  }
+ ],
+ "mediaEmails": [],
+ "level": {
+  "name": "International Tournaments",
+  "group": 4
+ },
+ "olympicCycle": {
+  "name": "16th cycle"
+ },
+ "apparatusSuppliers": [
+  {
+   "name": "Spieth"
+  }
+ ],
+ "registrationStart": null,
+ "provisionalDeadline": null,
+ "definitiveDeadline": null,
+ "nominativeDeadline": null,
+ "nominativeModificationDeadline": null,
+ "content": null,
+ "files": [
+  {
+   "title": "1_Directives-en",
+   "filename": "MAG_2026_Itl-Events_Calgary_Directives-en.pdf",
+   "url": "../../asset.php?id=fidb_20994"
+  },
+  {
+   "title": "2_Apparatus list",
+   "filename": "MAG_2026_Itl-Events_Calgary_List of Appaartus.pdf",
+   "url": "../../asset.php?id=fidb_20995"
+  },
+  {
+   "title": "Results book (Media)",
+   "filename": "18454 - Results book (Media).pdf",
+   "url": "../../asset.php?id=fidb_21839"
+  }
+ ]
+}

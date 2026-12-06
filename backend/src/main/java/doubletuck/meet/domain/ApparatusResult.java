@@ -26,9 +26,9 @@ import lombok.ToString;
 @ToString
 @Entity
 @Table(name = "apparatus_result", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_apparatus_result", columnNames = { "ranking_id", "participant_id" })
+        @UniqueConstraint(name = "uk_apparatus_result", columnNames = { "ranking_id", "entrant_id" })
 }, indexes = {
-        @Index(name = "ix_apparatus_result_participant", columnList = "participant_id")
+        @Index(name = "ix_apparatus_result_entrant", columnList = "entrant_id")
 })
 public class ApparatusResult extends BaseEntity {
 
@@ -38,10 +38,10 @@ public class ApparatusResult extends BaseEntity {
     @ToString.Exclude
     private Ranking ranking;
 
-    @NotNull(message = "Participant is required")
+    @NotNull(message = "Entrant is required")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "participant_id", nullable = false, foreignKey = @ForeignKey(name = "fk_apparatus_result_participant"))
-    private Participant participant;
+    @JoinColumn(name = "entrant_id", nullable = false, foreignKey = @ForeignKey(name = "fk_apparatus_result_entrant"))
+    private DivisionEntrant entrant;
 
     // What the apparatus is decided on: the routine's score, or for two vaults their combination
     @Column(name = "total_score")

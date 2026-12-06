@@ -1,0 +1,40 @@
+{
+    "event" : {
+        "slug" : "2026-south-american-youth-games",
+        "title" : "IV Juegos Sudamericanos de la Juventud",
+        "shortName" : "SA Youth Games 2026",
+        "disciplines" : "WAG",
+        "ageCategory" : "JR",
+        "level" : "REGIONAL_COMPETITION",
+        "startDate" : "2026-04-16",
+        "endDate" : "2026-04-18",
+        "city" : "Panama City",
+        "country" : "PAN",
+        "figEventNumber" : "18562",
+        "venue" : "Arena Roberto Dur\u00e1n",
+        "apparatusSuppliers" : "Gymnova",
+        "teamFormat" : "C1",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "FINAL"
+    },
+    "participants" : [
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C1-BB.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C1-FX.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C1-UB.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C1-VT.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C3-BB.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C3-FX.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C3-UB.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-SCORES-C3-VT.csv"
+    ],
+    "rankings" : [
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-RANKING-FINAL-AA.csv",
+        "2026-SOUTH-AMERICAN-YOUTH-GAMES-WAG-JR-RANKING-FINAL-TEAM.csv"
+    ]
+}

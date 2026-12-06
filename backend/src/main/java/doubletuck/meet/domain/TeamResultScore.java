@@ -55,6 +55,15 @@ public class TeamResultScore {
     @Enumerated(EnumType.STRING)
     private TeamContributionRole role;
 
+    // What a counting score added to the team's total, as published, when that isn't its routine
+    // score (a doubled score, a two-vault average); null when the routine score counted
+    @Column(name = "counted_score")
+    private Double countedScore;
+
+    public TeamResultScore(TeamResult teamResult, Score score, TeamContributionRole role) {
+        this(teamResult, score, role, null);
+    }
+
     @Getter
     @Setter
     @NoArgsConstructor

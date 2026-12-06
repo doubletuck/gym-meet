@@ -9,12 +9,12 @@ import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.EntryStatus;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.EventFormat;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.EventLevel;
 import doubletuck.meet.domain.ImportRun;
-import doubletuck.meet.domain.Judge;
+import doubletuck.meet.domain.CompetitionJudge;
 import doubletuck.meet.domain.JudgeFunction;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -29,11 +29,12 @@ import doubletuck.meet.domain.TeamScoreRole;
 import doubletuck.meet.domain.TitleFormat;
 import doubletuck.meet.repository.AllAroundResultRepository;
 import doubletuck.meet.repository.ApparatusResultRepository;
-import doubletuck.meet.repository.EventFormatRepository;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
 import doubletuck.meet.repository.ImportRunRepository;
+import doubletuck.meet.repository.CompetitionJudgeRepository;
 import doubletuck.meet.repository.JudgeRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.RankingRepository;
@@ -57,6 +58,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -67,7 +69,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @DataJpaTest
 @ActiveProfiles("test")
-@Import({ EventImporter.class, ParticipantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
+@Import({ EventImporter.class, EntrantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
         JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class })
 class EventImporterTest {
 
@@ -80,6 +82,7 @@ class EventImporterTest {
     private static final String ASIAN_WAG = "asian/2026-ASIAN-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
     private static final String OCEANIA_MAG = "oceania/2026-OCEANIA-CHAMPIONSHIPS-MAG-SR-IMPORT.json";
     private static final String OCEANIA_WAG = "oceania/2026-OCEANIA-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
+    private static final String WEST_ASIA_MAG = "westasia/2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-IMPORT.json";
 
     @Autowired
     private EventImporter eventImporter;
@@ -91,7 +94,7 @@ class EventImporterTest {
     private CompetitionRepository competitionRepository;
 
     @Autowired
-    private EventFormatRepository eventFormatRepository;
+    private EventDivisionRepository divisionRepository;
 
     @Autowired
     private RankingRepository rankingRepository;
@@ -103,7 +106,7 @@ class EventImporterTest {
     private TeamRepository teamRepository;
 
     @Autowired
-    private ParticipantRepository participantRepository;
+    private DivisionEntrantRepository entrantRepository;
 
     @Autowired
     private ScoreRepository scoreRepository;
@@ -121,6 +124,9 @@ class EventImporterTest {
     private JudgeRepository judgeRepository;
 
     @Autowired
+    private CompetitionJudgeRepository seatRepository;
+
+    @Autowired
     private ImportRunRepository importRunRepository;
 
     @Autowired
@@ -135,7 +141,10 @@ class EventImporterTest {
         assertEquals(1, events.size());
         Event worlds = events.get(0);
         assertEquals("54th Artistic Gymnastics World Championships", worlds.getTitle());
-        assertEquals("17247", worlds.getFigEventNumber());
+        List<EventDivision> divisions = divisionRepository.findByEvent(worlds);
+        assertEquals(2, divisions.size());
+        assertTrue(divisions.stream().allMatch(division -> "17247".equals(division.getFigEventNumber())
+                && division.getTitle().equals(worlds.getTitle())));
         assertEquals(LocalDate.of(2026, 10, 17), worlds.getStartDate());
         assertEquals("NED", worlds.getCountryCode());
         assertEquals("Spieth", worlds.getApparatusSuppliers());
@@ -145,20 +154,14 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SameTitleOverlappingDates_SharesOneEventSpanningBoth(@TempDir Path dir) throws IOException {
+    void testImport_SameSlugOverlappingDates_SharesOneEventSpanningBoth(@TempDir Path dir) throws IOException {
         Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
         Files.writeString(seniors, Files.readString(seniors)
                 .replace("\"endDate\": \"2026-03-01\"", "\"endDate\": \"2026-03-02\""));
+        giveSlug(seniors, "mini");
         eventImporter.importManifest(seniors, false);
-        // Juniors from the 2nd to the 3rd
-        Path juniors = writeMinimalMeet(dir.resolve("juniors"), "5.5", "101");
-        for (Path file : List.of(juniors, juniors.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
-                juniors.resolveSibling("MINI-MAG-SR-SCORES-C1-FX.csv"))) {
-            Files.writeString(file, Files.readString(file).replace("2026-03-01", "2026-03-02")
-                    .replace("\"ageCategory\": \"SR\"", "\"ageCategory\": \"JR\"").replace(",SR,", ",JR,")
-                    .replace("\"endDate\": \"2026-03-02\"", "\"endDate\": \"2026-03-03\"")
-                    .replace("DE VRIES", "JANSEN").replace("BAKKER", "VISSER"));
-        }
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        giveSlug(juniors, "mini");
 
         ImportReport report = eventImporter.importManifest(juniors, false);
 
@@ -167,6 +170,48 @@ class EventImporterTest {
         assertEquals(LocalDate.of(2026, 3, 1), events.get(0).getStartDate());
         assertEquals(LocalDate.of(2026, 3, 3), events.get(0).getEndDate());
         assertEquals(1, report.getCount("event dates widened"));
+        assertEquals(2, divisionRepository.findByEvent(events.get(0)).size());
+    }
+
+    @Test
+    void testImport_MergedMeet_EventTitledByEventTitle_DivisionsByTheirOwn(@TempDir Path dir) throws IOException {
+        Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
+        Files.writeString(seniors, Files.readString(seniors)
+                .replace("\"endDate\": \"2026-03-01\"", "\"endDate\": \"2026-03-02\""));
+        giveSlug(seniors, "mini");
+        giveEventTitle(seniors, "Mini Championships", "37th Senior Mini Meet");
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        giveSlug(juniors, "mini");
+        giveEventTitle(juniors, "Mini Championships", "36th Junior Mini Meet");
+
+        eventImporter.importManifest(seniors, false);
+        ImportReport report = eventImporter.importManifest(juniors, false);
+
+        Event event = eventRepository.findBySlug("mini").orElseThrow();
+        assertEquals("Mini Championships", event.getTitle());
+        assertEquals(List.of("36th Junior Mini Meet", "37th Senior Mini Meet"), divisionRepository.findByEvent(event)
+                .stream().map(EventDivision::getTitle).sorted().toList());
+        assertTrue(report.getWarnings().isEmpty(), report.getWarnings().toString());
+    }
+
+    @Test
+    void testImport_SameSlugAnotherTitle_SharesTheEventAndWarns(@TempDir Path dir) throws IOException {
+        Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
+        Files.writeString(seniors, Files.readString(seniors)
+                .replace("\"endDate\": \"2026-03-01\"", "\"endDate\": \"2026-03-02\""));
+        giveSlug(seniors, "mini");
+        eventImporter.importManifest(seniors, false);
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        giveSlug(juniors, "mini");
+        Files.writeString(juniors, Files.readString(juniors).replace("\"title\": \"Mini Meet\"",
+                "\"title\": \"Junior Mini Meet\""));
+
+        ImportReport report = eventImporter.importManifest(juniors, false);
+
+        assertEquals(1, eventRepository.count());
+        assertEquals("Mini Meet", eventRepository.findAll().get(0).getTitle());
+        assertTrue(report.getWarnings().stream().anyMatch(warning -> warning.contains("different title")),
+                report.getWarnings().toString());
     }
 
     @Test
@@ -237,7 +282,7 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SlugTakenByAnotherEvent_AddsTheDiscipline(@TempDir Path dir) throws IOException {
+    void testImport_SameDerivedSlugOtherDates_Fails(@TempDir Path dir) throws IOException {
         eventImporter.importManifest(writeMinimalMeet(dir.resolve("first"), "5.5", "101"), false);
         Path second = writeMinimalMeet(dir.resolve("second"), "5.5", "101");
         for (Path file : List.of(second, second.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
@@ -245,10 +290,35 @@ class EventImporterTest {
             Files.writeString(file, Files.readString(file).replace("2026-03-01", "2026-04-01"));
         }
 
-        eventImporter.importManifest(second, false);
+        ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(second, false));
+        assertTrue(e.getMessage().contains("the event with slug mini (Mini Meet, 2026-03-01 to 2026-03-01) doesn't "
+                + "overlap the manifest's dates"), e.getMessage());
+    }
 
-        assertEquals(List.of("mini", "mini-mag"), eventRepository.findAll().stream().map(Event::getSlug).sorted()
-                .toList());
+    @Test
+    void testImport_SameSlugOtherDates_SameEventTitle_SharesOneEventSpanningBoth(@TempDir Path dir)
+            throws IOException {
+        Path seniors = writeMinimalMeet(dir.resolve("seniors"), "5.5", "101");
+        giveSlug(seniors, "mini");
+        giveEventTitle(seniors, "Mini Championships", "36th Senior Mini Meet");
+        eventImporter.importManifest(seniors, false);
+        // Another division a week later: the juniors, on the 9th and 10th
+        Path juniors = writeMinimalJuniors(dir.resolve("juniors"));
+        for (Path file : List.of(juniors, juniors.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
+                juniors.resolveSibling("MINI-MAG-SR-SCORES-C1-FX.csv"))) {
+            Files.writeString(file, Files.readString(file).replace("2026-03-02", "2026-03-09")
+                    .replace("2026-03-03", "2026-03-10"));
+        }
+        giveSlug(juniors, "mini");
+        giveEventTitle(juniors, "Mini Championships", "36th Junior Mini Meet");
+
+        eventImporter.importManifest(juniors, false);
+
+        Event event = eventRepository.findBySlug("mini").orElseThrow();
+        assertEquals(1, eventRepository.count());
+        assertEquals(LocalDate.of(2026, 3, 1), event.getStartDate());
+        assertEquals(LocalDate.of(2026, 3, 10), event.getEndDate());
+        assertEquals(2, divisionRepository.findByEvent(event).size());
     }
 
     @Test
@@ -271,7 +341,7 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SlugGivenInTheManifest_TakenByAnotherEvent_IsRejected(@TempDir Path dir) throws IOException {
+    void testImport_SlugGivenInTheManifest_TakenByAnEventOnOtherDates_IsRejected(@TempDir Path dir) throws IOException {
         Path first = writeMinimalMeet(dir.resolve("first"), "5.5", "101");
         giveSlug(first, "mini-meet");
         eventImporter.importManifest(first, false);
@@ -283,7 +353,8 @@ class EventImporterTest {
         giveSlug(second, "mini-meet");
 
         ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(second, false));
-        assertTrue(e.getMessage().contains("already has the slug mini-meet"), e.getMessage());
+        assertTrue(e.getMessage().contains("give the manifest its own slug"), e.getMessage());
+        assertEquals(1, eventRepository.count());
     }
 
     @Test
@@ -291,7 +362,7 @@ class EventImporterTest {
         ImportReport report = importFixture(WORLDS_WAG);
 
         assertEquals(rowCount(WORLDS_WAG, ImportManifest::scores), scoreRepository.count());
-        assertEquals(rowCount(WORLDS_WAG, ImportManifest::participants), participantRepository.count());
+        assertEquals(rowCount(WORLDS_WAG, ImportManifest::participants), entrantRepository.count());
         assertEquals(List.of(), report.getWarnings());
     }
 
@@ -300,10 +371,10 @@ class EventImporterTest {
         importFixture(WORLDS_WAG);
 
         List<Competition> sessions = competitionRepository.findAll();
-        assertEquals(LocalDate.of(2026, 10, 18), competition(sessions, CompetitionType.C1, null).getDate());
-        assertEquals(LocalDate.of(2026, 10, 21), competition(sessions, CompetitionType.C4, null).getDate());
-        assertEquals(LocalDate.of(2026, 10, 23), competition(sessions, CompetitionType.C2, null).getDate());
-        assertEquals(LocalDate.of(2026, 10, 25), competition(sessions, CompetitionType.C3, Apparatus.BB).getDate());
+        assertEquals(LocalDate.of(2026, 10, 18), competition(sessions, CompetitionType.C1, null).getStartDate());
+        assertEquals(LocalDate.of(2026, 10, 21), competition(sessions, CompetitionType.C4, null).getStartDate());
+        assertEquals(LocalDate.of(2026, 10, 23), competition(sessions, CompetitionType.C2, null).getStartDate());
+        assertEquals(LocalDate.of(2026, 10, 25), competition(sessions, CompetitionType.C3, Apparatus.BB).getStartDate());
         assertTrue(sessions.stream().allMatch(s -> s.getPart() == null));
     }
 
@@ -355,7 +426,7 @@ class EventImporterTest {
         Ranking twoVaults = vault.stream().filter(ranking -> ranking.getPurpose() == RankingPurpose.QUALIFYING)
                 .findFirst().orElseThrow();
         ApparatusResult jarman = apparatusResultRepository.findByRanking(twoVaults).stream()
-                .filter(result -> result.getParticipant().getAthlete().getSurname().equals("Jarman"))
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals("Jarman"))
                 .findFirst().orElseThrow();
         assertEquals(14.633, jarman.getTotalScore());
         assertEquals(RankStatus.RANKED, jarman.getRankStatus());
@@ -403,6 +474,25 @@ class EventImporterTest {
         assertEquals(TeamScoreRole.DROPPED, teamRole(score("Murabito", "Luca", CompetitionType.C1, Apparatus.FX)));
         assertEquals(TeamScoreRole.COUNTING, teamRole(score("Langenegger", "Florian", CompetitionType.C1, Apparatus.FX)));
         assertEquals(List.of(), report.getWarnings());
+    }
+
+    @Test
+    void testImport_TeamMembersWorkedOutFromTheTotals_RecordedOnTheirEntrants() {
+        importFixture(EUROPEANS_MAG);
+
+        DivisionEntrant langenegger = score("Langenegger", "Florian", CompetitionType.C1, Apparatus.FX).getEntrant();
+        assertEquals("SUI", langenegger.getTeam().getNoc());
+        assertEquals(langenegger.getDivision().getId(), langenegger.getTeam().getDivision().getId());
+        // An individual's scores never count, so nothing says he was on the team
+        assertNull(score("Murabito", "Luca", CompetitionType.C1, Apparatus.FX).getEntrant().getTeam());
+    }
+
+    @Test
+    void testImport_TeamMembersStatedInTheScoresFile_RecordedOnTheirEntrants() {
+        importFixture(OCEANIA_MAG);
+
+        // On the team on some apparatus, the country's individual on others
+        assertEquals("AUS", score("Malik", "Ritam", CompetitionType.C1, Apparatus.FX).getEntrant().getTeam().getNoc());
     }
 
     @Test
@@ -473,7 +563,7 @@ class EventImporterTest {
     void testImport_NamesStoredInWrittenForm() {
         importFixture(WORLDS_WAG);
 
-        assertTrue(participantRepository.findAll().stream().map(p -> p.getAthlete().getSurname())
+        assertTrue(entrantRepository.findAll().stream().map(p -> p.getAthlete().getSurname())
                 .anyMatch("Hamames-Moallic"::equals));
         assertTrue(judgeRepository.findAll().stream().noneMatch(judge -> judge.getSurname().matches(".*\\p{Lu}{2}.*")));
     }
@@ -490,7 +580,7 @@ class EventImporterTest {
         assertEquals(QualificationResult.Q, china.getQualificationResult());
 
         AllAroundResult ke = allAroundResults(competition(sessions, CompetitionType.C2, null)).stream()
-                .filter(result -> result.getParticipant().getAthlete().getSurname().equals("Ke"))
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals("Ke"))
                 .findFirst().orElseThrow();
         assertEquals(3, ke.getRank());
         assertEquals(55.032, ke.getTotalScore());
@@ -503,7 +593,7 @@ class EventImporterTest {
         List<Competition> finals = competitionRepository.findAll().stream().filter(s -> s.getType() == CompetitionType.C3).toList();
         assertFalse(finals.isEmpty());
         for (Competition apparatusFinal : finals) {
-            List<Judge> judges = judgeRepository.findByCompetition(apparatusFinal);
+            List<CompetitionJudge> judges = seatRepository.findByCompetition(apparatusFinal);
             assertTrue(judges.stream().anyMatch(judge -> judge.getFunction() == JudgeFunction.VICE_PRESIDENT
                     && judge.getApparatus() == null), "no Vice-President on " + apparatusFinal.getApparatus());
         }
@@ -517,8 +607,8 @@ class EventImporterTest {
                 .filter(s -> s.getType() == CompetitionType.C1).toList();
         assertEquals(4, qualifications.size());
         assertTrue(qualifications.stream().allMatch(s -> s.getApparatus() != null));
-        assertEquals(LocalDate.of(2026, 2, 19), competition(qualifications, CompetitionType.C1, Apparatus.UB).getDate());
-        assertEquals(LocalDate.of(2026, 2, 20), competition(qualifications, CompetitionType.C1, Apparatus.BB).getDate());
+        assertEquals(LocalDate.of(2026, 2, 19), competition(qualifications, CompetitionType.C1, Apparatus.UB).getStartDate());
+        assertEquals(LocalDate.of(2026, 2, 20), competition(qualifications, CompetitionType.C1, Apparatus.BB).getStartDate());
     }
 
     @Test
@@ -535,40 +625,61 @@ class EventImporterTest {
         assertNull(score("Kalmykova", "Anna", CompetitionType.C1, Apparatus.VT).getCombinedSjPenalty());
 
         for (Competition competition : competitionRepository.findAll()) {
-            assertTrue(judgeRepository.findByCompetition(competition).stream().anyMatch(judge ->
+            assertTrue(seatRepository.findByCompetition(competition).stream().anyMatch(judge ->
                     judge.getFunction() == JudgeFunction.TD && judge.getApparatus() == null
-                            && judge.getNocCode() == null), "no Technical Delegate on " + competition.getType());
+                            && judge.getNoc() == null), "no Technical Delegate on " + competition.getType());
         }
+        // One official, with a seat on every competition
+        assertEquals(1, seatRepository.findAll().stream().filter(seat -> seat.getFunction() == JudgeFunction.TD)
+                .map(seat -> seat.getJudge().getId()).distinct().count());
+        assertEquals(competitionRepository.count(), seatRepository.findAll().stream()
+                .filter(seat -> seat.getFunction() == JudgeFunction.TD).count());
     }
 
     @Test
-    void testImport_SplitRoundHasPartSessionsAndWholeRoundSession() {
+    void testImport_SplitRound_PartsRankedTogetherWithNoCombinedCompetition() {
         ImportReport report = importFixture(US_MAG);
-        List<Competition> sessions = competitionRepository.findAll();
+        List<Competition> parts = competitionRepository.findAll();
 
-        assertEquals(3, sessions.size());
-        Competition wholeRound = sessions.stream().filter(s -> s.getPart() == null).findFirst().orElseThrow();
-        assertEquals(LocalDate.of(2026, 8, 6), wholeRound.getDate());
-        assertTrue(scoreRepository.findByCompetition(wholeRound).isEmpty());
+        assertEquals(List.of(1, 2), parts.stream().map(Competition::getPart).sorted().toList());
+        Ranking combined = rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getType() == RankingType.AA && ranking.getPurpose() == RankingPurpose.FINAL)
+                .findFirst().orElseThrow();
+        assertEquals(Set.copyOf(parts), combined.getCompetitions());
 
-        AllAroundResult moldauer = allAroundResults(wholeRound).stream()
-                .filter(result -> result.getParticipant().getAthlete().getSurname().equals("Moldauer"))
+        AllAroundResult moldauer = allAroundResultRepository.findResultsByRanking(combined).stream()
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals("Moldauer"))
                 .findFirst().orElseThrow();
         assertEquals(5, moldauer.getRank());
         assertEquals(163.896, moldauer.getTotalScore());
 
-        ApparatusResult hoopes = apparatusResults(wholeRound, Apparatus.PH)
-                .stream().filter(result -> result.getParticipant().getAthlete().getSurname().equals("Hoopes"))
+        ApparatusResult hoopes = apparatusResultRepository.findAll().stream()
+                .filter(result -> result.getRanking().getCompetitions().size() == 2
+                        && result.getRanking().getApparatus() == Apparatus.PH
+                        && result.getEntrant().getAthlete().getSurname().equals("Hoopes"))
                 .findFirst().orElseThrow();
         assertEquals(30.816, hoopes.getTotalScore());
+        // The combined totals are checked against the parts' scores
         assertEquals(List.of(), report.getWarnings());
+    }
+
+    @Test
+    void testImport_SplitRound_CombinedTotalNotTheSumOfTheParts_Warns(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(US_MAG, dir);
+        Path allAround = dir.resolve("2026-US-CHAMPIONSHIPS-MAG-SR-RANKING-FINAL-AA.csv");
+        Files.writeString(allAround, Files.readString(allAround).replace("163.896", "163.996"));
+
+        ImportReport report = eventImporter.importManifest(manifest, false);
+
+        assertTrue(report.getWarnings().stream().anyMatch(warning -> warning.contains("all-around total 163.996 "
+                + "differs from the sum of its scores, 163.896")), report.getWarnings().toString());
     }
 
     @Test
     void testImport_NationalEntryWithClubAndNoBirthYear() {
         importFixture(US_MAG);
 
-        Participant hoopes = participantRepository.findAll().stream()
+        DivisionEntrant hoopes = entrantRepository.findAll().stream()
                 .filter(p -> p.getAthlete().getSurname().equals("Hoopes")).findFirst().orElseThrow();
         assertEquals("Air Force", hoopes.getClub().getName());
         assertEquals("USA", hoopes.getClub().getCountry());
@@ -583,8 +694,8 @@ class EventImporterTest {
 
         eventImporter.importManifest(manifest, false);
 
-        assertEquals(EntryStatus.RESERVE, participant("999").getEntryStatus());
-        assertEquals(EntryStatus.COMPETITOR, participant("401").getEntryStatus());
+        assertEquals(EntryStatus.RESERVE, entrant("999").getEntryStatus());
+        assertEquals(EntryStatus.COMPETITOR, entrant("401").getEntryStatus());
     }
 
     @Test
@@ -594,14 +705,14 @@ class EventImporterTest {
 
         eventImporter.importManifest(manifest, false);
 
-        assertEquals(EntryStatus.HORS_CONCOURS, participant("999").getEntryStatus());
+        assertEquals(EntryStatus.HORS_CONCOURS, entrant("999").getEntryStatus());
     }
 
     @Test
     void testImport_EntryStatusColumnAbsent_EveryoneIsACompetitor() {
         importFixture(WORLDS_WAG);
 
-        assertTrue(participantRepository.findAll().stream()
+        assertTrue(entrantRepository.findAll().stream()
                 .allMatch(p -> p.getEntryStatus() == EntryStatus.COMPETITOR));
     }
 
@@ -619,7 +730,7 @@ class EventImporterTest {
         importFixture(US_MAG);
 
         Score burkhart = scoreRepository.findAll().stream()
-                .filter(s -> s.getParticipant().getAthlete().getSurname().equals("Burkhart")
+                .filter(s -> s.getEntrant().getAthlete().getSurname().equals("Burkhart")
                         && s.getApparatus() == Apparatus.VT && s.getCompetition().getPart() == 1)
                 .findFirst().orElseThrow();
         assertEquals(0.217, burkhart.getRoutine().getBonus());
@@ -641,7 +752,7 @@ class EventImporterTest {
     void testImport_ReplaceReimportsWithoutDuplicates() {
         importFixture(WORLDS_WAG);
         long scores = scoreRepository.count();
-        long participants = participantRepository.count();
+        long participants = entrantRepository.count();
         long competitions = competitionRepository.count();
         long rankings = rankingRepository.count();
         long teams = teamRepository.count();
@@ -650,7 +761,7 @@ class EventImporterTest {
         eventImporter.importManifest(fixture(WORLDS_WAG), true);
 
         assertEquals(scores, scoreRepository.count());
-        assertEquals(participants, participantRepository.count());
+        assertEquals(participants, entrantRepository.count());
         assertEquals(competitions, competitionRepository.count());
         assertEquals(rankings, rankingRepository.count());
         assertEquals(teams, teamRepository.count());
@@ -723,7 +834,7 @@ class EventImporterTest {
 
         assertEquals(List.of(), report.getWarnings());
         AllAroundResult ke = allAroundResults(competition(competitionRepository.findAll(), CompetitionType.C2, null)).stream()
-                .filter(result -> result.getParticipant().getAthlete().getSurname().equals("Ke"))
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals("Ke"))
                 .findFirst().orElseThrow();
         assertEquals(-0.3, ke.getSjPenalty());
     }
@@ -737,7 +848,7 @@ class EventImporterTest {
         Score score = scoreRepository.findAll().get(0);
         assertTrue(score.getRoutine().getDifficultyInquiry());
         assertEquals(5.5, score.getRoutine().getDifficulty());
-        assertTrue(participantRepository.findAll().stream().allMatch(p -> p.getNoc().equals("NED")));
+        assertTrue(entrantRepository.findAll().stream().allMatch(p -> p.getNoc().equals("NED")));
     }
 
     @Test
@@ -767,6 +878,34 @@ class EventImporterTest {
                 .filter(result -> result.getRanking().getPurpose() == RankingPurpose.FINAL).findFirst().orElseThrow();
         assertEquals(1, china.getRank());
         assertEquals(168.498, china.getTotalScore());
+    }
+
+    @Test
+    void testImport_RankStatusOnAScore_LeavesItUnrankedForThatReason() {
+        // As at the 2026 West Asia Championships: Competition I decides the apparatus titles, two per country,
+        // and the book ranks everyone, so a third compatriot's score states why it has no rank
+        ImportReport report = importFixture(WEST_ASIA_MAG);
+
+        assertEquals(List.of(), report.getWarnings());
+        ApparatusResult alSqour = apparatusResult("Al-Sqour", Apparatus.FX);
+        assertNull(alSqour.getRank());
+        assertEquals(RankStatus.NOC_LIMIT, alSqour.getRankStatus());
+        assertEquals(RankingPurpose.FINAL, alSqour.getRanking().getPurpose());
+        ApparatusResult alHariri = apparatusResult("Al-Hariri", Apparatus.FX);
+        assertEquals(3, alHariri.getRank());
+        assertEquals(RankStatus.RANKED, alHariri.getRankStatus());
+        assertEquals(RankStatus.NOC_LIMIT, allAround("Al-Hariri", RankingPurpose.FINAL).getRankStatus());
+        assertEquals(3, allAround("Al-Sqour", RankingPurpose.FINAL).getRank());
+    }
+
+    @Test
+    void testImport_RankStatusOnARankedScore_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
+        Files.writeString(floor, Files.readString(floor).replace(",FX,3,,103,", ",FX,3,NOC_LIMIT,103,"));
+
+        ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(manifest, false));
+        assertTrue(e.getMessage().contains("Rank Status NOC_LIMIT is given with rank 3"), e.getMessage());
     }
 
     @Test
@@ -825,8 +964,8 @@ class EventImporterTest {
         Files.write(participants, withStatus);
     }
 
-    private Participant participant(String bib) {
-        return participantRepository.findAll().stream().filter(p -> bib.equals(p.getBibNumber())).findFirst()
+    private DivisionEntrant entrant(String bib) {
+        return entrantRepository.findAll().stream().filter(p -> bib.equals(p.getBibNumber())).findFirst()
                 .orElseThrow();
     }
 
@@ -835,7 +974,7 @@ class EventImporterTest {
         importFixture(ASIAN_WAG);
         eventImporter.importManifest(fixture(ASIAN_WAG), true);
 
-        List<EventFormat> formats = eventFormatRepository.findAll();
+        List<EventDivision> formats = divisionRepository.findAll();
         assertEquals(1, formats.size());
         assertEquals(List.of(TitleFormat.C1, TitleFormat.C1, TitleFormat.FINAL), List.of(
                 formats.get(0).getTeamFormat(), formats.get(0).getAllAroundFormat(),
@@ -1021,15 +1160,22 @@ class EventImporterTest {
 
     private AllAroundResult allAround(String surname, RankingPurpose purpose) {
         return allAroundResultRepository.findAll().stream()
-                .filter(result -> result.getParticipant().getAthlete().getSurname().equals(surname)
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals(surname)
                         && result.getRanking().getPurpose() == purpose)
                 .findFirst().orElseThrow(() -> new AssertionError("no " + purpose + " result for " + surname));
     }
 
+    private ApparatusResult apparatusResult(String surname, Apparatus apparatus) {
+        return apparatusResultRepository.findAll().stream()
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals(surname)
+                        && result.getRanking().getApparatus() == apparatus)
+                .findFirst().orElseThrow(() -> new AssertionError("no " + apparatus + " result for " + surname));
+    }
+
     private Score score(String surname, String givenName, CompetitionType type, Apparatus apparatus) {
         return scoreRepository.findAll().stream()
-                .filter(s -> s.getParticipant().getAthlete().getSurname().equals(surname)
-                        && s.getParticipant().getAthlete().getGivenName().equals(givenName)
+                .filter(s -> s.getEntrant().getAthlete().getSurname().equals(surname)
+                        && s.getEntrant().getAthlete().getGivenName().equals(givenName)
                         && s.getCompetition().getType() == type && s.getApparatus() == apparatus)
                 .findFirst().orElseThrow(() -> new AssertionError("no score for " + surname + " " + givenName));
     }
@@ -1093,6 +1239,24 @@ class EventImporterTest {
     private static void giveSlug(Path manifest, String slug) throws IOException {
         Files.writeString(manifest, Files.readString(manifest)
                 .replace("\"title\": \"Mini Meet\"", "\"slug\": \"%s\", \"title\": \"Mini Meet\"".formatted(slug)));
+    }
+
+    private static void giveEventTitle(Path manifest, String eventTitle, String title) throws IOException {
+        Files.writeString(manifest, Files.readString(manifest).replace("\"title\": \"Mini Meet\"",
+                "\"eventTitle\": \"%s\", \"title\": \"%s\"".formatted(eventTitle, title)));
+    }
+
+    // The minimal meet's juniors, from the 2nd to the 3rd
+    private static Path writeMinimalJuniors(Path dir) throws IOException {
+        Path juniors = writeMinimalMeet(dir, "5.5", "101");
+        for (Path file : List.of(juniors, juniors.resolveSibling("MINI-MAG-SR-PARTICIPANTS.csv"),
+                juniors.resolveSibling("MINI-MAG-SR-SCORES-C1-FX.csv"))) {
+            Files.writeString(file, Files.readString(file).replace("2026-03-01", "2026-03-02")
+                    .replace("\"ageCategory\": \"SR\"", "\"ageCategory\": \"JR\"").replace(",SR,", ",JR,")
+                    .replace("\"endDate\": \"2026-03-02\"", "\"endDate\": \"2026-03-03\"")
+                    .replace("DE VRIES", "JANSEN").replace("BAKKER", "VISSER"));
+        }
+        return juniors;
     }
 
     // Two NED athletes, the NOC printed only on the first, and one floor score
