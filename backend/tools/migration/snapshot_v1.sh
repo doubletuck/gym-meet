@@ -1,5 +1,5 @@
 #!/bin/sh
-# Phase 0 of wip-migration-plan.md: snapshot a v1 database (default gymmeet_v1) into
+# Phase 0 of backend/docs/archive/migration-plan.md: snapshot a v1 database (default gymmeet_v1) into
 # snapshot-v1/*.csv, keyed by values that survive the move to v2 (a division is its v1
 # event title, discipline and age category; an athlete is surname, given name, discipline).
 set -e

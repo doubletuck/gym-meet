@@ -1,4 +1,8 @@
-# WIP: Data design review
+# Data design review
+
+> **Archived.** The review's decisions are folded into [data-model.md](../data-model.md) and were
+> implemented in the [migration](migration-plan.md) completed on 2026-12-06. Kept for the reasoning
+> behind them.
 
 A top-down review of the data model against every meet parsed so far. It follows the order a meet
 is processed, one level at a time. The goal is a database that archives each meet fully and
@@ -12,11 +16,11 @@ Each level covers:
 - **Options**: pros and cons.
 - **Verdict**: keep, tweak or redesign, and what would change in the database.
 
-**Done.** All seven sections are decided and folded into [data-model.md](data-model.md). The model as
+**Done.** All seven sections are decided and folded into [data-model.md](../data-model.md). The model as
 implemented is kept in [data-model-v1.md](data-model-v1.md).
 
 Mixed teams are the main test, but not the only one. The rules research is in
-[wip-mixed-team-decisions.md](wip-mixed-team-decisions.md); this review replaces that file's
+[wip-mixed-team-decisions.md](../wip-mixed-team-decisions.md); this review replaces that file's
 decisions once it is done.
 
 ```mermaid
@@ -87,7 +91,7 @@ flowchart LR
     end
 ```
 
-The glossary in [competition-models.md §9.2](competition-models.md#92-glossary) defines Event as
+The glossary in [competition-models.md §9.2](../competition-models.md#92-glossary) defines Event as
 "a meet: one entry on the calendar". Euros 2026 is one entry on the calendar but four rows in
 `Event`. Only the shared short name (`Euros 2026`) ties them together.
 
@@ -292,7 +296,7 @@ are stored nowhere:
 | Source | TR edition | TR 2027, YOG rules, meet directives | No |
 
 For MAG and WAG the rules are nearly always the TR's, so the gap rarely matters. Mixed meets are
-different: each has its own rules (see [the comparison](wip-mixed-team-decisions.md#what-world-gymnastics-rules-say)).
+different: each has its own rules (see [the comparison](../wip-mixed-team-decisions.md#what-world-gymnastics-rules-say)).
 Without the rules recorded, an archived mixed meet shows *what* happened but not *why*, for
 example why a dropped score was dropped.
 

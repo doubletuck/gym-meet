@@ -3,11 +3,11 @@
 A data repository for elite men's and women's artistic gymnastics competitions and results:
 meets, the athletes entered in them, the competitions held, their scores, rankings and judges.
 
-> **Status: being implemented.** This document folds in the decisions of the
-> [data design review](wip-data-design-review.md) (December 2026). The schema and the entities
-> implement it (migration phase 1, [wip-migration-plan.md](wip-migration-plan.md)), and the importer
-> and the services fill and read it (phases 2 and 3). The front end and the data follow in phases 4
-> and 5. What changed from v1: §7.
+> **Status: implemented.** This document folds in the decisions of the
+> [data design review](archive/data-design-review.md) (December 2026), implemented by the
+> [migration](archive/migration-plan.md) completed on 2026-12-06: the schema, the importer, the
+> services, the front end and the data. What changed from v1: §7. What the import files don't
+> fill yet: §8.
 
 ## Contents
 
@@ -47,6 +47,7 @@ meets, the athletes entered in them, the competitions held, their scores, rankin
   - [5.5 `TeamResultScore`](#55-teamresultscore)
 - [6. Part, round and match](#6-part-round-and-match)
 - [7. Changes from v1](#7-changes-from-v1)
+- [8. Not filled yet](#8-not-filled-yet)
 
 ## 1. Overview
 
@@ -533,7 +534,7 @@ what is in the database can be checked against the files it came from (see
 | report | Text | No | The import's report as logged: counts, new athletes and warnings. |
 
 The import files are to be redesigned to fit this model (see the
-[review](wip-data-design-review.md)), so `ImportRun` keeps its v1 shape until then.
+[review](archive/data-design-review.md) and §8), so `ImportRun` keeps its v1 shape until then.
 
 ## 4. Vault: two scored attempts, one row
 
@@ -755,9 +756,9 @@ on to round 2.
 
 ## 7. Changes from v1
 
-From the [data design review](wip-data-design-review.md):
+From the [data design review](archive/data-design-review.md):
 
-| Area | v1 ([data-model-v1.md](data-model-v1.md)) | Now |
+| Area | v1 ([data-model-v1.md](archive/data-model-v1.md)) | Now |
 |---|---|---|
 | Event | One per FIG registration (Euros 2026: four) | One per meet. `figEventNumber` moves to the division |
 | Divisions | `EventFormat`: event, discipline, age category, three formats | `EventDivision`: adds published title, FIG event number, dates and a `rules` summary. Competitions, rankings and teams reference it |
@@ -770,3 +771,19 @@ From the [data design review](wip-data-design-review.md):
 
 Meets FIG registered as several events merge into one: the 2026 Euros and the Asian, African,
 Oceania and Pan American Championships.
+
+## 8. Not filled yet
+
+The model holds more than today's import files say. Until the files are redesigned, these stay
+empty or are worked out:
+
+- **Rosters:** `DivisionEntrant.teamId` comes from the score links (§5.5), so a gymnast on a roster
+  who never competed is on no team (the 2026 American Cup: PAES, WEISBERG and ANDREW).
+- **Subdivision and start order** on `Score`, **competition end dates** (every competition ends the
+  day it starts), `Competition.match` and `name`, `TeamResultScore.countedScore`, and the division's
+  `rules` summary (the mixed divisions already imported, YOG and American Cup, need one).
+- **Judges' FIG data:** `figJudgeId`, birth date, discipline, category and NOC, to come from FIG's
+  judges database through a tool like `fig_athletes.py`.
+
+The 2026 DTB Mixed Cup and Swiss Cup, the first meets to need `match`, `name` and `countedScore`,
+wait for the redesigned files.

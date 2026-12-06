@@ -2,10 +2,11 @@
 
 Base path: `/api/events`
 
-Gymnastics competitions, where `Event` is the named competition (e.g.
-"54th Artistic Gymnastics World Championships"). An `Event` is the primary
-record to which `Participant`s and `Competition`s are related. Its results are
-read through the [Competition API](api-competition.md).
+Gymnastics meets, where `Event` is the named meet (e.g. "2026 European
+Championships"). An event is made up of divisions, one per discipline and age
+category, each with its own title, dates, entrants, competitions and rankings
+([data-model.md](../data-model.md)). Its results are read through the
+[Competition API](api-competition.md) and the [Ranking API](api-ranking.md).
 
 The `GET` endpoints are public. Their responses may be cached for 5 minutes
 (`Cache-Control: max-age=300, public`) and carry an `ETag`, so a client

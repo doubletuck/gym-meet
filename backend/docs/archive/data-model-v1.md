@@ -1,9 +1,8 @@
 # Design: Elite Gymnastics Data Model (v1, as implemented)
 
-> **Superseded design.** This is the data model as implemented before the
-> [data design review](wip-data-design-review.md). [data-model.md](data-model.md) is the
-> model, and the schema, the importer and the services now implement it (the migration's phases 1
-> to 3). This copy is kept for reference until the migration is done.
+> **Archived.** This is the data model as implemented before the
+> [data design review](data-design-review.md), replaced by [data-model.md](../data-model.md)
+> in the [migration](migration-plan.md) completed on 2026-12-06. Kept for reference.
 
 A data repository for elite mens and womens artistic gymnastics competitions and results. The data repository will contain the competitions, the participants and their scores.
 
@@ -51,7 +50,7 @@ apparatus, and vault's single-vault list); a two-day all-around (US Championship
 mixed team's qualification across the men's and women's competitions are one ranking
 over two competitions; a team or all-around title decided in qualification is a ranking
 of the qualification's routines, with no competition of its own. Why the model is shaped
-this way: [competition-models.md](competition-models.md).
+this way: [competition-models.md](../competition-models.md).
 
 ## 2. Enumerations
 
@@ -103,7 +102,7 @@ General Judges' Rules); how events are classified is still to be settled.
 
 FIG's own numbering (Technical Regulations). The code says which competition it was, not
 what it decided: what a competition decided is in its rankings (§5), and the site names it
-from them ([api-competition.md](api/api-competition.md#names-and-slugs)). An apparatus final's
+from them ([api-competition.md](../api/api-competition.md#names-and-slugs)). An apparatus final's
 apparatus lives on `Competition.apparatus`, matching how `Score` carries its own
 `apparatus`. The import files use these codes too.
 
@@ -249,7 +248,7 @@ Unique key: `(athlete_id, surname, given_name)`.
 |---|---|---|---|
 | id | Long | No | Generated primary key. |
 | figEventNumber | String | Yes | FIG-assigned event code, when the event is FIG-sanctioned. Null for competitions run entirely by a domestic federation (e.g. a national championship). |
-| slug | String | No | The event's name in addresses, e.g. `2026-world-championships`: lowercase words separated by hyphens, unique across events. The importer takes it from the manifest's name ([import-process.md](import-process.md)). |
+| slug | String | No | The event's name in addresses, e.g. `2026-world-championships`: lowercase words separated by hyphens, unique across events. The importer takes it from the manifest's name ([import-process.md](../import-process.md)). |
 | title | String | No | The event's name, e.g. "2026 European Championships." |
 | shortName | String | No | A few words for where the title won't fit, such as an athlete's personal bests: the name readers use, then the year, e.g. `Euros 2026`. The events of one competition share it (the 2026 European Championships' four events are all `Euros 2026`). At most 40 characters. |
 | startDate | LocalDate | No | First day of competition. |
@@ -269,7 +268,7 @@ Europeans' Senior and Junior championships) are separate `Event`s.
 
 How one discipline and age category of an event was run: where each title was decided.
 It comes from the import manifest (`EVENT.csv`), and the importer checks the competitions
-and rankings against it ([import-process.md](import-process.md#checks)).
+and rankings against it ([import-process.md](../import-process.md#checks)).
 
 | Field | Type | Nullable | Description |
 |---|---|---|---|
@@ -413,7 +412,7 @@ Not an entity — a group of columns embedded in `Score` twice (`routine`,
 
 One import of a manifest (one discipline and age category of an event), so
 what is in the database can be checked against the files it came from (see
-[import-process.md](import-process.md#what-has-been-imported)).
+[import-process.md](../import-process.md#what-has-been-imported)).
 
 | Field | Type | Nullable | Description |
 |---|---|---|---|
@@ -506,7 +505,7 @@ Standings over the routines of one or more competitions, published for a purpose
 | purpose | RankingPurpose | No | `QUALIFYING` (picks who goes to a later competition; the only purpose whose results carry Q/R/NR), `FINAL` (a title's final placings and medals), `INFORMATIONAL` (orders results but decides nothing: qualification's single-vault list, an all-around or team final's per-apparatus placings, a split competition's daily standings). |
 | competitions | Set of `Competition` (join table `ranking_competition`) | No | The competitions whose routines it ranks: usually one; two for a combined ranking. |
 
-How the import files map onto rankings: [import-process.md](import-process.md). A
+How the import files map onto rankings: [import-process.md](../import-process.md). A
 competition's per-apparatus placings printed with its scores become `APPARATUS`
 rankings of it: in a Competition I that qualifies for apparatus finals, `QUALIFYING`
 (vault: the two lists in §4); in one that decides the apparatus titles itself, and in an
@@ -613,4 +612,4 @@ competing alongside the teams, or a team's extra athlete competing only for anot
 title (2026 Oceania Championships). Links come from the scores file's `Team Role`
 where it states them (`INDIVIDUAL` gets no link), else are worked out from the
 published team apparatus totals, which can't tell an individual from a dropped team
-member and link both as `DROPPED` ([import-process.md](import-process.md#checks)).
+member and link both as `DROPPED` ([import-process.md](../import-process.md#checks)).

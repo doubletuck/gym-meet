@@ -93,12 +93,12 @@ content, so the file is meaningful on its own without its filename intact.
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Event Name | The literal `Event.title` for this specific discipline+age sub-event (e.g. `37th Senior European Championships`) — not a coarser shared label. A single "European Championships" can produce several distinct `Event` rows (one per discipline+age), each with its own title, FIG event number, and date range; this column always matches the specific one this file belongs to. | `EventDivision.title` |
-| Discipline | `MAG` / `WAG`, or `MIX` for a mixed team's files. Present in every file mainly to resolve which `Competition` (or, for `PARTICIPANTS`, which `Athlete`) the row belongs to. | `Competition.discipline` (also sets `Athlete.discipline` when importing `PARTICIPANTS`) |
+| Event Name | The title of this discipline+age division (e.g. `37th Senior European Championships`) — not a coarser shared label. One meet, such as the European Championships, has several divisions, each with its own title, FIG event number and dates; this column always matches the division this file belongs to. | `EventDivision.title` |
+| Discipline | `MAG` / `WAG`, or `MIX` for a mixed team's files. Present in every file mainly to resolve which `Competition` (or, for `PARTICIPANTS`, which `Athlete`) the row belongs to. | `EventDivision.discipline` (in `PARTICIPANTS`, `Athlete.discipline`) |
 | Competition | `C1` / `C2` / `C3` / `C4`: [CompetitionType](../src/main/java/doubletuck/meet/domain/CompetitionType.java). The competition a `SCORES` row was performed in, or a `JUDGES` row judged; on a `RANKING` row, the competition whose routines are ranked. Present on `SCORES`, `JUDGES` and `RANKING`. | `Competition.type` |
-| Age Category | `SR` / `JR` / `JR16` / `JR17`. `Event` itself has no age category field — a single `Event` row in this data set happens to be scoped to one age category, but that's convention, not a schema guarantee. | `Competition.ageCategory` |
-| Event Start Date | `Event.startDate`. Exists to disambiguate one year's edition from another, since `Event Name` alone doesn't carry a year. Present on `PARTICIPANTS`, `JUDGES`, `RANKING`. | `Event.startDate` |
-| Competition Start Date | The calendar date this specific competition (and, for `C3`, this specific apparatus; for a competition split into parts, this part) was actually competed — sourced from the PDF's Competition Schedule pages, **never** from a page footer's report-generation timestamp (the two can disagree by a day or more). Present on `SCORES` only, in place of `Event Start Date`. Named "Start" because a large-field competition can in principle span more than one calendar day. | `Competition.date` |
+| Age Category | `SR` / `JR` / `JR16` / `JR17`: with `Discipline`, the division the row belongs to. | `EventDivision.ageCategory` |
+| Event Start Date | The division's first day. Exists to disambiguate one year's edition from another, since `Event Name` alone doesn't carry a year. Present on `PARTICIPANTS`, `JUDGES`, `RANKING`. | `EventDivision.startDate` |
+| Competition Start Date | The calendar date this specific competition (and, for `C3`, this specific apparatus; for a competition split into parts, this part) was actually competed — sourced from the PDF's Competition Schedule pages, **never** from a page footer's report-generation timestamp (the two can disagree by a day or more). Present on `SCORES` only, in place of `Event Start Date`. Named "Start" because a large-field competition can in principle span more than one calendar day. | `Competition.startDate` (and `endDate`: no file gives a later end yet) |
 | Round | **Optional**, right after `Competition`: the elimination round within a competition held in rounds, scores reset each round (`1`, `2`, `3` — the Youth Olympic Games' mixed team final). Blank or absent otherwise; on `JUDGES`, blank means every round. Present on `SCORES`, `JUDGES` and `RANKING`. | `Competition.round` |
 | Part | Which part of a competition split across several days this row belongs to (`1`, `2`, … — US Championships' Day 1 and Day 2). Blank for an ordinary competition, and on `RANKING` rows holding the combined standings of a split competition (which rank all its parts together). Present on `SCORES` and `RANKING`, after `Competition` (and `Round`). | `Competition.part` |
 
@@ -114,7 +114,7 @@ One row per discipline+age sub-event making up the competition.
 | Title | The sub-event's official title | `EventDivision.title`, and a new event's `Event.title` when there is no `Event Title` |
 | Short Name | The name readers use, then the year, at most 40 characters; the same for every event in the folder: `Euros 2026`, `Worlds 2026`, `Pan Ams 2026`, `African Champs 2026`, `Oceania Champs 2026`, `US Champs 2026`, `Baku WC 2026` (Apparatus World Cup), `Paris WCC 2026` (World Challenge Cup) | `Event.shortName` |
 | Discipline | The discipline of this sub-event covers | `EventDivision.discipline` |
-| Age Category | Age category of this sub-event: [AgeCategory](../src/main/java/doubletuck/meet/domain/AgeCategory.java) | |
+| Age Category | Age category of this sub-event: [AgeCategory](../src/main/java/doubletuck/meet/domain/AgeCategory.java) | `EventDivision.ageCategory` |
 | Level | The competition's tier: [EventLevel](../src/main/java/doubletuck/meet/domain/EventLevel.java) | `Event.level` |
 | Start Date | The first day of competition of the event | `EventDivision.startDate`, widening the event's dates |
 | End Date | The final day of competition of the event | `EventDivision.endDate`, widening the event's dates |
@@ -142,14 +142,14 @@ One row per athlete entry.
 | Column | Description | Entity Mapping |
 |---|---|---|
 | Order | Entry-list position, as printed | |
-| NOC Code | Country code the participant is competing under, as printed — 3 characters, or 4 for FIG's numbered neutral-athlete codes (`AIN1`, `AIN2`). Some entry lists print it only on each country's first row; it applies to the rows below until the next one | `DivisionEntrant.noc` |
-| Bib Number | Assigned bib number to uniquely identify the participant in the competition: the one the results print, where an entry list prints other numbers (2026 South American Games) | `DivisionEntrant.bibNumber` |
+| NOC Code | Country code the athlete is entered under, as printed — 3 characters, or 4 for FIG's numbered neutral-athlete codes (`AIN1`, `AIN2`). Some entry lists print it only on each country's first row; it applies to the rows below until the next one | `DivisionEntrant.noc` |
+| Bib Number | Assigned bib number to uniquely identify the athlete in the division: the one the results print, where an entry list prints other numbers (2026 South American Games) | `DivisionEntrant.bibNumber` |
 | FIG License | FIG license number assigned to the gymnast | `Athlete.licenseNumber` |
 | Name | Combined name exactly as printed — `SURNAME Given Name` in FIG sources, `Given Surname` in US Championships | |
-| Surname | Participant's surname | `Athlete.surname` |
-| Given Name | Participant's given name | `Athlete.givenName` |
-| Birth Year | Participant's birth year. Blank where the source prints none (US Championships) | `Athlete.birthYear` |
-| Birth Date | Participant's full birth date (`YYYY-MM-DD`), when the entry list publishes one (FIG World Championships does; European Championships prints only a year). Blank otherwise | `Athlete.birthDate` |
+| Surname | Athlete's surname | `Athlete.surname` |
+| Given Name | Athlete's given name | `Athlete.givenName` |
+| Birth Year | Athlete's birth year. Blank where the source prints none (US Championships) | `Athlete.birthYear` |
+| Birth Date | Athlete's full birth date (`YYYY-MM-DD`), when the entry list publishes one (FIG World Championships does; European Championships prints only a year). Blank otherwise | `Athlete.birthDate` |
 | Club | **US Championships only.** The athlete's gym/club as printed | `DivisionEntrant.club` → `Club.name` (the club's country is the entrant's NOC) |
 | Entry Status | **Optional.** How the entry list shows the athlete: `COMPETITOR`, `RESERVE` (marked as a reserve), `WITHDRAWN` (struck through) or `HORS_CONCOURS` (marked `(Hors Concours)`: competes out of competition). A missing column or blank cell means `COMPETITOR`. Written where the entry list shows reserves or withdrawals (2026 Senior Pan Americans) or hors concours entries (2026 Varna World Challenge Cup) | `DivisionEntrant.entryStatus` |
 

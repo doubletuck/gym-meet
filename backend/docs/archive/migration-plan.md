@@ -1,13 +1,16 @@
-# WIP: Migration plan, data model v1 → v2
+# Migration plan, data model v1 → v2
+
+> **Archived.** The migration was completed on 2026-12-06, in phases 0–6 on the `model-v2`
+> branch. [data-model.md](../data-model.md) describes the model as it stands.
 
 How to move the code and the database from the model as implemented
-([data-model-v1.md](data-model-v1.md)) to the target model ([data-model.md](data-model.md)),
-decided in the [data design review](wip-data-design-review.md).
+([data-model-v1.md](data-model-v1.md)) to the target model ([data-model.md](../data-model.md)),
+decided in the [data design review](data-design-review.md).
 
 ## Starting point
 
 - **No deployed database.** Every database is a local one, built by Flyway and filled by importing
-  the files under `data/` ([development-run.md](development-run.md)). If nothing in it was entered
+  the files under `data/` ([development-run.md](../development-run.md)). If nothing in it was entered
   by hand, the migration needs no data-conversion SQL: build the new schema, then re-import.
 - **The front end is already per division.** Its routes are `/events/:eventSlug` and
   `/events/:eventSlug/:discipline/:ageCategory`, so a merged Euros page and its four divisions fit
@@ -43,7 +46,7 @@ passing.
   `61af478`: 67 of 67 manifests, 35 events, 17,934 scores, 6,870 judge rows. One warning, already
   known from the book: West Asia Championships WAG JR, bib 203's C1 all-around total 37.53 differs
   from the sum of its scores, 36.630. Keep this database until phase 5 has been compared.
-- **Script:** [`backend/tools/migration/snapshot_v1.sh`](../tools/migration/snapshot_v1.sh) writes
+- **Script:** [`backend/tools/migration/snapshot_v1.sh`](../../tools/migration/snapshot_v1.sh) writes
   `snapshot-v1/*.csv` (git-ignored; regenerate with the script):
   - divisions and their formats
   - counts per division
@@ -85,7 +88,7 @@ What was done, beyond the list below:
   one warning (West Asia bib 203).
 - **`gymmeet` isn't rebuilt yet.** On this branch it fails Flyway's validation (the scripts were
   squashed). Clear it and import again when the app is to run on `model-v2`
-  ([development-run.md](development-run.md#after-the-schema-was-squashed)).
+  ([development-run.md](../development-run.md#after-the-schema-was-squashed)).
 
 The plan as written:
 
@@ -312,7 +315,22 @@ The plan as written:
   Every score, total and rank should otherwise be the same. Explain each difference that isn't
   one of these.
 
-### Phase 6: Documentation and close-out
+### Phase 6: Documentation and close-out (done, 2026-12-06)
+
+What was done, beyond the plan below:
+- **Archived, not deleted** (the user's choice): this plan, the data design review and the v1 model
+  moved to `backend/docs/archive/`, without their `wip-` prefix, each with a note that it is
+  historical.
+- **"After the migration"** (below) moved into data-model.md §8, "Not filled yet".
+- **competition-models.md** keeps its design history: a rollout step 7 for v2, and a note that
+  data-model.md supersedes §7–8 where they differ. Its "as implemented" parts (§7.4 model G, §8.4,
+  §8.5) describe v2.
+- **import-file-model.md**'s metadata columns map onto the division (`EventDivision.title`,
+  `.discipline`, `.ageCategory`, `.startDate`) and `Competition.startDate`; api-event.md describes
+  an event made of divisions.
+- **Merge:** `model-v2` into `development`, locally; nothing pushed.
+
+The plan as written:
 
 - `data-model.md` drops its "not implemented" status. `data-model-v1.md` and the WIP review are
   deleted, or moved to an archive folder if you'd rather keep them.
