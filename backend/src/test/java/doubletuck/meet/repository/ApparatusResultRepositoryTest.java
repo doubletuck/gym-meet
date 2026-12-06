@@ -6,7 +6,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -37,7 +37,7 @@ class ApparatusResultRepositoryTest {
 
     private Ranking singleVault;
     private Ranking twoVaults;
-    private Participant athlete;
+    private DivisionEntrant athlete;
 
     @BeforeEach
     void setUp() {
@@ -45,7 +45,7 @@ class ApparatusResultRepositoryTest {
         Competition qualification = data.competition(event, CompetitionType.C1, Discipline.WAG);
         singleVault = data.ranking(RankingType.APPARATUS, Apparatus.VT, RankingPurpose.INFORMATIONAL, qualification);
         twoVaults = data.ranking(RankingType.APPARATUS, Apparatus.VT, RankingPurpose.QUALIFYING, qualification);
-        athlete = data.participant(event, Discipline.WAG, "Andrade", "BRA");
+        athlete = data.entrant(event, Discipline.WAG, "Andrade", "BRA");
     }
 
     @Test
@@ -55,7 +55,7 @@ class ApparatusResultRepositoryTest {
         ApparatusResult found = apparatusResultRepository.findById(result.getId()).orElseThrow();
 
         assertEquals(twoVaults.getId(), found.getRanking().getId());
-        assertEquals(athlete.getId(), found.getParticipant().getId());
+        assertEquals(athlete.getId(), found.getEntrant().getId());
         assertEquals(14.85, found.getTotalScore());
         assertEquals(3, found.getRank());
         assertEquals(RankStatus.RANKED, found.getRankStatus());
@@ -70,7 +70,7 @@ class ApparatusResultRepositoryTest {
         List<ApparatusResult> found = apparatusResultRepository.findResultsByRankingIn(List.of(singleVault, twoVaults));
 
         assertEquals(2, found.size());
-        assertTrue(apparatusResultRepository.existsByParticipant(athlete));
+        assertTrue(apparatusResultRepository.existsByEntrant(athlete));
     }
 
     @Test
@@ -78,7 +78,7 @@ class ApparatusResultRepositoryTest {
         result(singleVault, 14, 14.7, null);
         ApparatusResult duplicate = new ApparatusResult();
         duplicate.setRanking(singleVault);
-        duplicate.setParticipant(athlete);
+        duplicate.setEntrant(athlete);
 
         assertThrows(DataIntegrityViolationException.class,
                 () -> apparatusResultRepository.saveAndFlush(duplicate));
@@ -87,7 +87,7 @@ class ApparatusResultRepositoryTest {
     private ApparatusResult result(Ranking ranking, int rank, double total, QualificationResult qualification) {
         ApparatusResult result = new ApparatusResult();
         result.setRanking(ranking);
-        result.setParticipant(athlete);
+        result.setEntrant(athlete);
         result.setTotalScore(total);
         result.setRank(rank);
         result.setRankStatus(RankStatus.RANKED);

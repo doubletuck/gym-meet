@@ -8,7 +8,7 @@ import doubletuck.meet.domain.AthleteNameVariant;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.Routine;
 import doubletuck.meet.domain.Score;
@@ -36,7 +36,7 @@ import doubletuck.meet.repository.AthleteNameVariantRepository;
 import doubletuck.meet.repository.AthleteRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.NocAthlete;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamResultRepository;
@@ -72,7 +72,7 @@ public class AthleteQueryService {
 
     private final AthleteRepository athleteRepository;
     private final AthleteNameVariantRepository nameVariantRepository;
-    private final ParticipantRepository participantRepository;
+    private final DivisionEntrantRepository entrantRepository;
     private final ScoreRepository scoreRepository;
     private final AllAroundResultRepository allAroundResultRepository;
     private final ApparatusResultRepository apparatusResultRepository;
@@ -82,14 +82,14 @@ public class AthleteQueryService {
     private final TeamResultScoreRepository teamResultScoreRepository;
 
     public AthleteQueryService(AthleteRepository athleteRepository,
-            AthleteNameVariantRepository nameVariantRepository, ParticipantRepository participantRepository,
+            AthleteNameVariantRepository nameVariantRepository, DivisionEntrantRepository entrantRepository,
             ScoreRepository scoreRepository, AllAroundResultRepository allAroundResultRepository,
             ApparatusResultRepository apparatusResultRepository, CompetitionRepository competitionRepository,
             TeamResultRepository teamResultRepository, RankingRepository rankingRepository,
             TeamResultScoreRepository teamResultScoreRepository) {
         this.athleteRepository = athleteRepository;
         this.nameVariantRepository = nameVariantRepository;
-        this.participantRepository = participantRepository;
+        this.entrantRepository = entrantRepository;
         this.scoreRepository = scoreRepository;
         this.allAroundResultRepository = allAroundResultRepository;
         this.apparatusResultRepository = apparatusResultRepository;
@@ -132,9 +132,9 @@ public class AthleteQueryService {
         if (country == null && named.size() > SEARCH_LIMIT) {
             named = named.subList(0, SEARCH_LIMIT);
         }
-        Map<Athlete, List<Participant>> entries = participantRepository.findWithEventByAthleteIn(named).stream()
-                .sorted(Comparator.comparing((Participant p) -> p.getEvent().getStartDate()).reversed())
-                .collect(Collectors.groupingBy(Participant::getAthlete));
+        Map<Athlete, List<DivisionEntrant>> entries = entrantRepository.findWithEventByAthleteIn(named).stream()
+                .sorted(Comparator.comparing((DivisionEntrant p) -> p.getEvent().getStartDate()).reversed())
+                .collect(Collectors.groupingBy(DivisionEntrant::getAthlete));
         return named.stream()
                 .filter(athlete -> country == null || entries.getOrDefault(athlete, List.of()).stream()
                         .anyMatch(entry -> country.equals(country(entry.getNoc()))))
@@ -148,7 +148,7 @@ public class AthleteQueryService {
      */
     public List<AthleteCountryResponse> countries() {
         Map<String, Map<Discipline, Set<Long>>> athletes = new TreeMap<>();
-        for (NocAthlete entry : participantRepository.findNocAthletes()) {
+        for (NocAthlete entry : entrantRepository.findNocAthletes()) {
             athletes.computeIfAbsent(country(entry.noc()), c -> new EnumMap<>(Discipline.class))
                     .computeIfAbsent(entry.discipline(), d -> new HashSet<>())
                     .add(entry.athleteId());
@@ -179,10 +179,10 @@ public class AthleteQueryService {
     }
 
     // Entries newest first
-    private static AthleteSummaryResponse summary(Athlete athlete, List<Participant> entries) {
-        Participant latest = entries.isEmpty() ? null : entries.getFirst();
+    private static AthleteSummaryResponse summary(Athlete athlete, List<DivisionEntrant> entries) {
+        DivisionEntrant latest = entries.isEmpty() ? null : entries.getFirst();
         List<String> otherNocs = entries.stream()
-                .map(Participant::getNoc)
+                .map(DivisionEntrant::getNoc)
                 .distinct()
                 .filter(noc -> !noc.equals(latest.getNoc()))
                 .toList();
@@ -215,15 +215,15 @@ public class AthleteQueryService {
         List<Entry> entries = new ArrayList<>();
         List<PersonalBest> bests = new ArrayList<>();
         AllAroundBest allAroundBest = null;
-        List<Participant> participants = participantRepository.findWithEventByAthleteIn(List.of(athlete)).stream()
-                .sorted(Comparator.comparing((Participant p) -> p.getEvent().getStartDate()).reversed())
+        List<DivisionEntrant> entrants = entrantRepository.findWithEventByAthleteIn(List.of(athlete)).stream()
+                .sorted(Comparator.comparing((DivisionEntrant p) -> p.getEvent().getStartDate()).reversed())
                 .toList();
-        for (Participant participant : participants) {
-            Event event = participant.getEvent();
+        for (DivisionEntrant entrant : entrants) {
+            Event event = entrant.getEvent();
             EntryEvent eventRef = eventRef(event);
-            List<Score> scores = scoreRepository.findByParticipant(participant);
-            List<AllAroundResult> allAround = allAroundResultRepository.findByParticipant(participant);
-            List<ApparatusResult> apparatusResults = apparatusResultRepository.findByParticipant(participant);
+            List<Score> scores = scoreRepository.findByEntrant(entrant);
+            List<AllAroundResult> allAround = allAroundResultRepository.findByEntrant(entrant);
+            List<ApparatusResult> apparatusResults = apparatusResultRepository.findByEntrant(entrant);
 
             Set<Competition> competitions = new LinkedHashSet<>();
             scores.forEach(score -> competitions.add(score.getCompetition()));
@@ -261,7 +261,7 @@ public class AthleteQueryService {
                         // The country's team in the competition's own rankings; a mixed team's results are
                         // the entry's mixed team, apart
                         competition.getDiscipline() == Discipline.MIX ? null
-                                : teamResultRepository.findByCompetitionAndNoc(competition, participant.getNoc()).stream()
+                                : teamResultRepository.findByCompetitionAndNoc(competition, entrant.getNoc()).stream()
                                 .filter(result -> result.getRanking().getDiscipline() == competition.getDiscipline())
                                 .min(Comparator.comparingInt(result -> CompetitionNaming.preference(
                                         result.getRanking())))
@@ -287,9 +287,9 @@ public class AthleteQueryService {
                     allAroundBest = new AllAroundBest(competitionAllAround.getTotalScore(), eventRef, summary);
                 }
             }
-            entries.add(new Entry(eventRef, participant.getNoc(),
-                    participant.getClub() == null ? null : participant.getClub().getName(),
-                    participant.getEntryStatus(), entryCompetitions, mixedTeam(scores, summaries)));
+            entries.add(new Entry(eventRef, entrant.getNoc(),
+                    entrant.getClub() == null ? null : entrant.getClub().getName(),
+                    entrant.getEntryStatus(), entryCompetitions, mixedTeam(scores, summaries)));
         }
 
         return new AthleteResponse(athlete.getId(), athlete.getSurname(), athlete.getGivenName(),

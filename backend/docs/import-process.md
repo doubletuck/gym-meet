@@ -59,8 +59,8 @@ A manifest covers one discipline and age category of a competition (e.g. the
 anywhere in its files rolls back everything from that manifest, and the error
 names the file and line.
 
-1. **Event and format.** Found by FIG event number, or when there is none, by title and
-   overlapping dates; created if not found. Two manifests sharing an event (the
+1. **Event and division.** The event is found by the FIG event number of one of its divisions,
+   or when there is none, by title and overlapping dates; created if not found. Two manifests sharing an event (the
    2026 Worlds' MAG and WAG) therefore import into one `Event`. A meet's
    disciplines can run on different days under one title (the 2026 US
    Championships: MAG 6–8 August, WAG 7–9 August), so a manifest that matches
@@ -81,13 +81,14 @@ names the file and line.
    gives `2026-world-championships`. When another event already has that slug,
    the discipline is added (`2026-world-championships-wag`). The manifest's
    `teamFormat`, `aaFormat` and `apparatusFormat` (each `C1`, `FINAL` or
-   `NONE`; required) are stored as the slice's `EventFormat`: where each title
-   was decided. The files are checked against it (see [Checks](#checks)).
-2. **Participants.** Each entry-list row is matched to an `Athlete` (below) and
-   entered into the event. A club is found or created by name within the
-   participant's NOC. Some entry lists print a country's NOC only on its first
+   `NONE`; required) say where each title was decided. They are stored on the manifest's
+   `EventDivision` (one per event, discipline and age category), with its `title`, FIG event
+   number and dates; the files are checked against them (see [Checks](#checks)).
+2. **Entrants.** Each entry-list row is matched to an `Athlete` (below) and
+   entered into the division (a `DivisionEntrant`). A club is found or created by name within the
+   entrant's NOC. Some entry lists print a country's NOC only on its first
    row; it carries down to the rows below. A mixed team has no entry list: its gymnasts
-   are the event's MAG and WAG participants, by bib.
+   are the entrants of the same event and age category's MAG and WAG divisions, by bib.
 3. **Scores.** Each row creates a `Score`, and the first score of a competition
    creates the `Competition` (see [Competitions](#competitions)). A `!` before a D
    score is stripped and sets `difficultyInquiry`. The itemized US bonus columns
@@ -99,9 +100,11 @@ names the file and line.
    `Round` and `Part` identify (see [Rankings](#rankings)); a mixed team's `C1`
    ranking ranks the MAG and WAG Competition I together. Then the competitions and
    rankings are checked against the format.
-5. **Judges.** Attached to the competition their `Competition` and apparatus identify; with
-   no `Round` in a competition held in rounds, to every round. A mixed team's judges keep
-   their panel's discipline (`Panel`).
+5. **Judges.** Each row is an official's seat (`CompetitionJudge`) on the competition its
+   `Competition` and apparatus identify; with no `Round` in a competition held in rounds, on
+   every round. The official (`Judge`) is found by surname and given name, or created, so one
+   official holds seats across competitions and meets. A seat keeps the row's NOC, and in a
+   mixed team's competition its panel's discipline (`Panel`).
 6. **Reconciling.** The imported scores are checked against the published
    totals (see [Checks](#checks)).
 
@@ -268,17 +271,18 @@ scores and reports any that don't agree as a warning:
 - **Combined apparatus totals** (split competitions) against the sum of the parts'
   `Score.totalScore`.
 
-A score's NOC differing from its participant's, a competition's scores having
+A score's NOC differing from its entrant's, a competition's scores having
 different dates, and judges for a competition with no scores are also reported.
 
 ## Importing again
 
 With `--import.replace`, a discipline and age category already in the event is
-deleted and imported again: its format, its rankings with their results and team score links,
-its teams, and its competitions with their scores and judges, then the event's participants of that discipline left with no results at all.
+emptied and imported again: its rankings with their results and team score links, its
+competitions with their scores and judges' seats, its entrants and its teams. The division itself
+is kept and takes the manifest's title, FIG event number, dates and formats.
 Athletes and clubs are kept, so the reimport matches them again. Other
 disciplines and age categories sharing the event aren't touched, with one exception: a mixed team
 (`MIX`) ranks its age category's MAG and WAG Competition I and uses their gymnasts, so replacing
-either deletes the mixed slice too, reports it, and records it in the import log as removed. Import
+either deletes the mixed division too, reports it, and records it in the import log as removed. Import
 its manifest again afterwards. Importing a folder does this in order: a mixed team's manifest is
 imported after the event's others.

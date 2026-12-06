@@ -14,35 +14,39 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
 
+/**
+ * One athlete entered in one division: an athlete in two divisions (a Youth Olympic Games gymnast in
+ * MAG JR and the mixed team) is two entrants.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @ToString
 @Entity
-@Table(name = "participant", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_participant", columnNames = { "event_id", "athlete_id" })
+@Table(name = "division_entrant", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_division_entrant", columnNames = { "division_id", "athlete_id" })
 }, indexes = {
-        @Index(name = "ix_participant_athlete", columnList = "athlete_id"),
-        @Index(name = "ix_participant_club", columnList = "club_id")
+        @Index(name = "ix_division_entrant_athlete", columnList = "athlete_id"),
+        @Index(name = "ix_division_entrant_club", columnList = "club_id"),
+        @Index(name = "ix_division_entrant_team", columnList = "team_id")
 })
-public class Participant extends BaseEntity {
+public class DivisionEntrant extends BaseEntity {
 
-    @NotNull(message = "Event is required")
+    @NotNull(message = "Division is required")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "event_id", nullable = false, foreignKey = @ForeignKey(name = "fk_participant_event"))
-    private Event event;
+    @JoinColumn(name = "division_id", nullable = false, foreignKey = @ForeignKey(name = "fk_division_entrant_division"))
+    @ToString.Exclude
+    private EventDivision division;
 
     @NotNull(message = "Athlete is required")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "athlete_id", nullable = false, foreignKey = @ForeignKey(name = "fk_participant_athlete"))
+    @JoinColumn(name = "athlete_id", nullable = false, foreignKey = @ForeignKey(name = "fk_division_entrant_athlete"))
     private Athlete athlete;
 
     @Size(max = 10, message = "Bib number must have 10 or fewer characters")
@@ -56,11 +60,20 @@ public class Participant extends BaseEntity {
     private String noc;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "club_id", foreignKey = @ForeignKey(name = "fk_participant_club"))
+    @JoinColumn(name = "club_id", foreignKey = @ForeignKey(name = "fk_division_entrant_club"))
     private Club club;
 
     @NotNull(message = "Entry status is required")
     @Column(name = "entry_status_code", nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
     private EntryStatus entryStatus = EntryStatus.COMPETITOR;
+
+    // The team the athlete was a member of in this division; null for an individual
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "team_id", foreignKey = @ForeignKey(name = "fk_division_entrant_team"))
+    private Team team;
+
+    public Event getEvent() {
+        return division.getEvent();
+    }
 }

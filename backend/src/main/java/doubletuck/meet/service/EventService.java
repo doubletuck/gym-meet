@@ -4,9 +4,8 @@ import doubletuck.meet.domain.Event;
 import doubletuck.meet.dto.EventRequest;
 import doubletuck.meet.dto.EventResponse;
 import doubletuck.meet.exception.ConflictException;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
-import doubletuck.meet.repository.ParticipantRepository;
-import doubletuck.meet.repository.CompetitionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,15 +16,12 @@ import java.util.Optional;
 public class EventService {
 
     private final EventRepository eventRepository;
-    private final CompetitionRepository competitionRepository;
-    private final ParticipantRepository participantRepository;
+    private final EventDivisionRepository divisionRepository;
 
     @Autowired
-    public EventService(EventRepository eventRepository, CompetitionRepository competitionRepository,
-            ParticipantRepository participantRepository) {
+    public EventService(EventRepository eventRepository, EventDivisionRepository divisionRepository) {
         this.eventRepository = eventRepository;
-        this.competitionRepository = competitionRepository;
-        this.participantRepository = participantRepository;
+        this.divisionRepository = divisionRepository;
     }
 
     @Transactional
@@ -47,26 +43,18 @@ public class EventService {
 
     @Transactional
     public boolean deleteById(Long id) {
-        if (eventRepository.findById(id).isEmpty()) {
+        Event event = eventRepository.findById(id).orElse(null);
+        if (event == null) {
             return false;
         }
-        if (!competitionRepository.findByEventId(id).isEmpty() || !participantRepository.findByEventId(id).isEmpty()) {
-            throw new ConflictException(
-                    "Event " + id + " has dependent competitions or participants and cannot be deleted");
+        if (!divisionRepository.findByEvent(event).isEmpty()) {
+            throw new ConflictException("Event " + id + " has divisions and cannot be deleted");
         }
         eventRepository.deleteById(id);
         return true;
     }
 
     private void checkForDuplicate(EventRequest request, Long excludeId) {
-        if (request.figEventNumber() != null && !request.figEventNumber().isBlank()) {
-            eventRepository.findByFigEventNumber(request.figEventNumber())
-                    .filter(event -> !event.getId().equals(excludeId))
-                    .ifPresent(event -> {
-                        throw new ConflictException(
-                                "An event with FIG event number '" + request.figEventNumber() + "' already exists");
-                    });
-        }
         eventRepository.findBySlug(request.slug())
                 .filter(event -> !event.getId().equals(excludeId))
                 .ifPresent(event -> {
@@ -81,7 +69,6 @@ public class EventService {
     }
 
     private void applyRequest(Event event, EventRequest request) {
-        event.setFigEventNumber(request.figEventNumber());
         event.setSlug(request.slug());
         event.setTitle(request.title());
         event.setShortName(request.shortName());

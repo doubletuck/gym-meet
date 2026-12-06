@@ -5,7 +5,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -36,7 +36,7 @@ class AllAroundResultRepositoryTest {
 
     private Event event;
     private Ranking qualifying;
-    private Participant biles;
+    private DivisionEntrant biles;
     private AllAroundResult bilesResult;
 
     @BeforeEach
@@ -44,7 +44,7 @@ class AllAroundResultRepositoryTest {
         event = data.event("2026-world-championships");
         Competition qualification = data.competition(event, CompetitionType.C1, Discipline.WAG);
         qualifying = data.ranking(RankingType.AA, null, RankingPurpose.QUALIFYING, qualification);
-        biles = data.participant(event, Discipline.WAG, "Biles", "USA");
+        biles = data.entrant(event, Discipline.WAG, "Biles", "USA");
         bilesResult = result(qualifying, biles, 1, RankStatus.RANKED, QualificationResult.Q);
     }
 
@@ -53,7 +53,7 @@ class AllAroundResultRepositoryTest {
         AllAroundResult found = allAroundResultRepository.findById(bilesResult.getId()).orElseThrow();
 
         assertEquals(qualifying.getId(), found.getRanking().getId());
-        assertEquals(biles.getId(), found.getParticipant().getId());
+        assertEquals(biles.getId(), found.getEntrant().getId());
         assertEquals(58.5, found.getTotalScore());
         assertEquals(1, found.getRank());
         assertEquals(RankStatus.RANKED, found.getRankStatus());
@@ -62,7 +62,7 @@ class AllAroundResultRepositoryTest {
 
     @Test
     void testSave_UnrankedWithStatus() {
-        Participant third = data.participant(event, Discipline.WAG, "Chiles", "USA");
+        DivisionEntrant third = data.entrant(event, Discipline.WAG, "Chiles", "USA");
         AllAroundResult result = result(qualifying, third, null, RankStatus.NOC_LIMIT, QualificationResult.NR);
 
         AllAroundResult found = allAroundResultRepository.findById(result.getId()).orElseThrow();
@@ -77,8 +77,8 @@ class AllAroundResultRepositoryTest {
                 data.competition(event, CompetitionType.C2, Discipline.WAG));
         result(allAroundFinal, biles, 1, RankStatus.RANKED, null);
 
-        assertEquals(2, allAroundResultRepository.findByParticipant(biles).size());
-        assertTrue(allAroundResultRepository.existsByParticipant(biles));
+        assertEquals(2, allAroundResultRepository.findByEntrant(biles).size());
+        assertTrue(allAroundResultRepository.existsByEntrant(biles));
     }
 
     @Test
@@ -86,24 +86,24 @@ class AllAroundResultRepositoryTest {
         List<AllAroundResult> found = allAroundResultRepository.findResultsByRanking(qualifying);
 
         assertEquals(1, found.size());
-        assertEquals("Biles", found.get(0).getParticipant().getAthlete().getSurname());
+        assertEquals("Biles", found.get(0).getEntrant().getAthlete().getSurname());
     }
 
     @Test
     void testCreate_FailsBecauseDuplicateRankingAndParticipant() {
         AllAroundResult duplicate = new AllAroundResult();
         duplicate.setRanking(qualifying);
-        duplicate.setParticipant(biles);
+        duplicate.setEntrant(biles);
 
         assertThrows(DataIntegrityViolationException.class,
                 () -> allAroundResultRepository.saveAndFlush(duplicate));
     }
 
-    private AllAroundResult result(Ranking ranking, Participant participant, Integer rank, RankStatus status,
+    private AllAroundResult result(Ranking ranking, DivisionEntrant entrant, Integer rank, RankStatus status,
             QualificationResult qualification) {
         AllAroundResult result = new AllAroundResult();
         result.setRanking(ranking);
-        result.setParticipant(participant);
+        result.setEntrant(entrant);
         result.setTotalScore(58.5);
         result.setRank(rank);
         result.setRankStatus(status);

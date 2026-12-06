@@ -20,7 +20,7 @@ import java.util.Map;
  */
 public final class ApparatusRanks {
 
-    private record Key(Long participantId, Apparatus apparatus, RankingPurpose purpose) {
+    private record Key(Long entrantId, Apparatus apparatus, RankingPurpose purpose) {
     }
 
     private final CompetitionType type;
@@ -34,7 +34,7 @@ public final class ApparatusRanks {
         for (ApparatusResult result : results) {
             Ranking ranking = result.getRanking();
             if (ranking.getType() == RankingType.APPARATUS) {
-                this.results.put(new Key(result.getParticipant().getId(), ranking.getApparatus(),
+                this.results.put(new Key(result.getEntrant().getId(), ranking.getApparatus(),
                         ranking.getPurpose()), result);
             }
         }
@@ -87,6 +87,6 @@ public final class ApparatusRanks {
     }
 
     private ApparatusResult result(Score score, RankingPurpose purpose) {
-        return results.get(new Key(score.getParticipant().getId(), score.getApparatus(), purpose));
+        return results.get(new Key(score.getEntrant().getId(), score.getApparatus(), purpose));
     }
 }

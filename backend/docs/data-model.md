@@ -3,11 +3,12 @@
 A data repository for elite men's and women's artistic gymnastics competitions and results:
 meets, the athletes entered in them, the competitions held, their scores, rankings and judges.
 
-> **Status: target model.** This document folds in the decisions of the
-> [data design review](wip-data-design-review.md) (December 2026). The code and the database
-> don't implement them yet. Until they do, [data-model-v1.md](data-model-v1.md) describes the
-> model as implemented, and the other docs (import files, import process, API) describe v1.
-> What changed from v1: §7.
+> **Status: being implemented.** This document folds in the decisions of the
+> [data design review](wip-data-design-review.md) (December 2026). The schema and the entities
+> implement it (migration phase 1, [wip-migration-plan.md](wip-migration-plan.md)). The importer and
+> the services still fill and read it the v1 way: one event per FIG registration, a split
+> competition's whole row, and a mixed team's scores on its gymnasts' MAG and WAG entrants. Those
+> change in phases 2 and 3. What changed from v1: §7.
 
 ## Contents
 

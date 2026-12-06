@@ -6,7 +6,7 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.Routine;
@@ -49,7 +49,7 @@ public final class EventHighlights {
     }
 
     /** One routine: a score's first routine or its second vault. */
-    private record Performed(Participant participant, Apparatus apparatus, Routine routine, boolean first,
+    private record Performed(DivisionEntrant entrant, Apparatus apparatus, Routine routine, boolean first,
             CompetitionType type, AgeCategory ageCategory) {
     }
 
@@ -65,26 +65,26 @@ public final class EventHighlights {
         teamResults.forEach(result -> medal(medals, result.getRanking(), result.getRank(), result.getRankStatus(),
                 Objects.requireNonNullElse(result.getTeam().getNoc(), result.getTeam().getName())));
         allAroundResults.forEach(result -> medal(medals, result.getRanking(), result.getRank(),
-                result.getRankStatus(), result.getParticipant().getNoc()));
+                result.getRankStatus(), result.getEntrant().getNoc()));
         apparatusResults.forEach(result -> medal(medals, result.getRanking(), result.getRank(),
-                result.getRankStatus(), result.getParticipant().getNoc()));
+                result.getRankStatus(), result.getEntrant().getNoc()));
 
         // A mixed competition's routines count toward their gymnasts' own discipline
         Map<DivisionKey, List<Performed>> routines = scores.stream()
                 .flatMap(score -> {
-                    Participant participant = score.getParticipant();
+                    DivisionEntrant entrant = score.getEntrant();
                     CompetitionType type = score.getCompetition().getType();
                     AgeCategory ageCategory = score.getCompetition().getAgeCategory();
                     return Stream.of(
-                            new Performed(participant, score.getApparatus(), score.getRoutine(), true, type,
+                            new Performed(entrant, score.getApparatus(), score.getRoutine(), true, type,
                                     ageCategory),
                             score.getSecondRoutine() == null ? null
-                                    : new Performed(participant, score.getApparatus(), score.getSecondRoutine(),
+                                    : new Performed(entrant, score.getApparatus(), score.getSecondRoutine(),
                                             false, type, ageCategory));
                 })
                 .filter(performed -> performed != null && performed.routine().getStatus() == ScoreStatus.COMPLETED)
                 .collect(Collectors.groupingBy(performed -> new DivisionKey(
-                                performed.participant().getAthlete().getDiscipline(), performed.ageCategory()),
+                                performed.entrant().getAthlete().getDiscipline(), performed.ageCategory()),
                         Collectors.toList()));
 
         TreeSet<DivisionKey> keys = new TreeSet<>(Comparator.comparing(DivisionKey::discipline)
@@ -146,11 +146,11 @@ public final class EventHighlights {
         Map<Long, PeakAthlete> athletes = new LinkedHashMap<>();
         routines.stream()
                 .filter(performed -> best.equals(value.apply(performed.routine())))
-                .map(Performed::participant)
-                .sorted(Comparator.comparing((Participant participant) -> participant.getAthlete().getSurname())
-                        .thenComparing(participant -> participant.getAthlete().getGivenName()))
-                .forEach(participant -> athletes.putIfAbsent(participant.getAthlete().getId(),
-                        new PeakAthlete(CompetitionResultsService.athlete(participant), participant.getNoc())));
+                .map(Performed::entrant)
+                .sorted(Comparator.comparing((DivisionEntrant entrant) -> entrant.getAthlete().getSurname())
+                        .thenComparing(entrant -> entrant.getAthlete().getGivenName()))
+                .forEach(entrant -> athletes.putIfAbsent(entrant.getAthlete().getId(),
+                        new PeakAthlete(CompetitionResultsService.athlete(entrant), entrant.getNoc())));
         return new Peak(best, List.copyOf(athletes.values()));
     }
 

@@ -93,7 +93,7 @@ content, so the file is meaningful on its own without its filename intact.
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Event Name | The literal `Event.title` for this specific discipline+age sub-event (e.g. `37th Senior European Championships`) — not a coarser shared label. A single "European Championships" can produce several distinct `Event` rows (one per discipline+age), each with its own title, FIG event number, and date range; this column always matches the specific one this file belongs to. | `Event.title` |
+| Event Name | The literal `Event.title` for this specific discipline+age sub-event (e.g. `37th Senior European Championships`) — not a coarser shared label. A single "European Championships" can produce several distinct `Event` rows (one per discipline+age), each with its own title, FIG event number, and date range; this column always matches the specific one this file belongs to. | `EventDivision.title` |
 | Discipline | `MAG` / `WAG`, or `MIX` for a mixed team's files. Present in every file mainly to resolve which `Competition` (or, for `PARTICIPANTS`, which `Athlete`) the row belongs to. | `Competition.discipline` (also sets `Athlete.discipline` when importing `PARTICIPANTS`) |
 | Competition | `C1` / `C2` / `C3` / `C4`: [CompetitionType](../src/main/java/doubletuck/meet/domain/CompetitionType.java). The competition a `SCORES` row was performed in, or a `JUDGES` row judged; on a `RANKING` row, the competition whose routines are ranked. Present on `SCORES`, `JUDGES` and `RANKING`. | `Competition.type` |
 | Age Category | `SR` / `JR` / `JR16` / `JR17`. `Event` itself has no age category field — a single `Event` row in this data set happens to be scoped to one age category, but that's convention, not a schema guarantee. | `Competition.ageCategory` |
@@ -110,21 +110,21 @@ One row per discipline+age sub-event making up the competition.
 |---|---|---|
 | Prefix | The `<PREFIX>` used to name every other file for this sub-event | |
 | Slug | Optional. The event's address on the site, lowercase words separated by hyphens (`2026-european-championships-wag-sr`). Needed when one folder holds several events, as the 2026 European Championships do; without it, the slug comes from the prefix (see [import-process.md](import-process.md)) | `Event.slug` |
-| Title | The sub-event's official title | `Event.title` |
+| Title | The sub-event's official title | `EventDivision.title`, and a new event's `Event.title` |
 | Short Name | The name readers use, then the year, at most 40 characters; the same for every event in the folder: `Euros 2026`, `Worlds 2026`, `Pan Ams 2026`, `African Champs 2026`, `Oceania Champs 2026`, `US Champs 2026`, `Baku WC 2026` (Apparatus World Cup), `Paris WCC 2026` (World Challenge Cup) | `Event.shortName` |
-| Discipline | The discipline of this sub-event covers | `Event.discipline` |
+| Discipline | The discipline of this sub-event covers | `EventDivision.discipline` |
 | Age Category | Age category of this sub-event: [AgeCategory](../src/main/java/doubletuck/meet/domain/AgeCategory.java) | |
 | Level | The competition's tier: [EventLevel](../src/main/java/doubletuck/meet/domain/EventLevel.java) | `Event.level` |
-| Start Date | The first day of competition of the event | `Event.startDate` |
-| End Date | The final day of competition of the event | `Event.endDate` |
+| Start Date | The first day of competition of the event | `EventDivision.startDate`, widening the event's dates |
+| End Date | The final day of competition of the event | `EventDivision.endDate`, widening the event's dates |
 | City | The city where the event is hosted | `Event.city` |
 | Country | The IOC code of the country hosting the event (`GER`, `NED` — not ISO `DEU`, `NLD`) | `Event.countryCode` |
 | Venue | The name of the venue where the event is hosted | `Event.venue` |
-| FIG Event Number | The FIG number that identifies the event if a FIG associated competition | `Event.figEventNumber` |
+| FIG Event Number | The FIG number that identifies the event if a FIG associated competition | `EventDivision.figEventNumber` |
 | Apparatus Suppliers | The equipment manufacturer for this competition | `Event.apparatusSuppliers` |
-| Team Format | Where the team title was decided: `C1` (in Competition I), `FINAL` (in the team final, `C4`) or `NONE` (not contested): [TitleFormat](../src/main/java/doubletuck/meet/domain/TitleFormat.java). Required | `EventFormat.teamFormat` |
-| AA Format | Likewise the all-around title (`FINAL`: the all-around final, `C2`). Required | `EventFormat.allAroundFormat` |
-| Apparatus Format | Likewise the apparatus titles (`FINAL`: the apparatus finals, `C3`; `C1`: Competition I's placings, or for a split competition its combined standings, decide them). Required | `EventFormat.apparatusFormat` |
+| Team Format | Where the team title was decided: `C1` (in Competition I), `FINAL` (in the team final, `C4`) or `NONE` (not contested): [TitleFormat](../src/main/java/doubletuck/meet/domain/TitleFormat.java). Required | `EventDivision.teamFormat` |
+| AA Format | Likewise the all-around title (`FINAL`: the all-around final, `C2`). Required | `EventDivision.allAroundFormat` |
+| Apparatus Format | Likewise the apparatus titles (`FINAL`: the apparatus finals, `C3`; `C1`: Competition I's placings, or for a split competition its combined standings, decide them). Required | `EventDivision.apparatusFormat` |
 
 The format is copied into each manifest (`teamFormat`, `aaFormat`,
 `apparatusFormat`), and the importer checks the files against it
@@ -141,16 +141,16 @@ One row per athlete entry.
 | Column | Description | Entity Mapping |
 |---|---|---|
 | Order | Entry-list position, as printed | |
-| NOC Code | Country code the participant is competing under, as printed — 3 characters, or 4 for FIG's numbered neutral-athlete codes (`AIN1`, `AIN2`). Some entry lists print it only on each country's first row; it applies to the rows below until the next one | `Participant.noc` |
-| Bib Number | Assigned bib number to uniquely identify the participant in the competition: the one the results print, where an entry list prints other numbers (2026 South American Games) | `Participant.bibNumber` |
+| NOC Code | Country code the participant is competing under, as printed — 3 characters, or 4 for FIG's numbered neutral-athlete codes (`AIN1`, `AIN2`). Some entry lists print it only on each country's first row; it applies to the rows below until the next one | `DivisionEntrant.noc` |
+| Bib Number | Assigned bib number to uniquely identify the participant in the competition: the one the results print, where an entry list prints other numbers (2026 South American Games) | `DivisionEntrant.bibNumber` |
 | FIG License | FIG license number assigned to the gymnast | `Athlete.licenseNumber` |
 | Name | Combined name exactly as printed — `SURNAME Given Name` in FIG sources, `Given Surname` in US Championships | |
 | Surname | Participant's surname | `Athlete.surname` |
 | Given Name | Participant's given name | `Athlete.givenName` |
 | Birth Year | Participant's birth year. Blank where the source prints none (US Championships) | `Athlete.birthYear` |
 | Birth Date | Participant's full birth date (`YYYY-MM-DD`), when the entry list publishes one (FIG World Championships does; European Championships prints only a year). Blank otherwise | `Athlete.birthDate` |
-| Club | **US Championships only.** The athlete's gym/club as printed | `Participant.club` → `Club.name` (the club's country is the participant's NOC) |
-| Entry Status | **Optional.** How the entry list shows the athlete: `COMPETITOR`, `RESERVE` (marked as a reserve), `WITHDRAWN` (struck through) or `HORS_CONCOURS` (marked `(Hors Concours)`: competes out of competition). A missing column or blank cell means `COMPETITOR`. Written where the entry list shows reserves or withdrawals (2026 Senior Pan Americans) or hors concours entries (2026 Varna World Challenge Cup) | `Participant.entryStatus` |
+| Club | **US Championships only.** The athlete's gym/club as printed | `DivisionEntrant.club` → `Club.name` (the club's country is the entrant's NOC) |
+| Entry Status | **Optional.** How the entry list shows the athlete: `COMPETITOR`, `RESERVE` (marked as a reserve), `WITHDRAWN` (struck through) or `HORS_CONCOURS` (marked `(Hors Concours)`: competes out of competition). A missing column or blank cell means `COMPETITOR`. Written where the entry list shows reserves or withdrawals (2026 Senior Pan Americans) or hors concours entries (2026 Varna World Challenge Cup) | `DivisionEntrant.entryStatus` |
 
 ## `JUDGES.csv`
 
@@ -159,14 +159,14 @@ one file per discipline+age.
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Competition | The competition the judge is evaluating: see the metadata prefix | `Judge.competition` (with `Apparatus`, identifies the competition) |
-| Panel | **Mixed team only**, before `Apparatus`, and required there: `MAG` or `WAG`, the discipline of the judge's panel (the men's and the women's floor have panels of their own). The apparatus must be that discipline's | `Judge.discipline` |
-| Apparatus | The apparatus the judge is evaluating: [Apparatus](../src/main/java/doubletuck/meet/domain/Apparatus.java) | `Judge.apparatus` |
-| Function | The function the judge is in when evaluating: [JudgeFunction](../src/main/java/doubletuck/meet/domain/JudgeFunction.java). Superior Jury roles are written as printed (`President`, `Vice-President`, `Member`, `TD` — the Technical Delegate at a World Cup, `TDA` — the Technical Delegate Assistant) and resolve through `JudgeFunction.find`; reserve judges are `R` (single, unnumbered) or `R1`…`R6` (printed `RES`/`RES 1`… at the Mediterranean Games); World Cup panels print `DS1` (Difficulty Supervisor) and, on beam, `pen5` — written as `T2` (mapping table: `instructions-results-parsing.md` §4.7) | `Judge.function` |
+| Competition | The competition the judge is evaluating: see the metadata prefix | `CompetitionJudge.competition` (with `Apparatus`, identifies the competition) |
+| Panel | **Mixed team only**, before `Apparatus`, and required there: `MAG` or `WAG`, the discipline of the judge's panel (the men's and the women's floor have panels of their own). The apparatus must be that discipline's | `CompetitionJudge.discipline` |
+| Apparatus | The apparatus the judge is evaluating: [Apparatus](../src/main/java/doubletuck/meet/domain/Apparatus.java) | `CompetitionJudge.apparatus` |
+| Function | The function the judge is in when evaluating: [JudgeFunction](../src/main/java/doubletuck/meet/domain/JudgeFunction.java). Superior Jury roles are written as printed (`President`, `Vice-President`, `Member`, `TD` — the Technical Delegate at a World Cup, `TDA` — the Technical Delegate Assistant) and resolve through `JudgeFunction.find`; reserve judges are `R` (single, unnumbered) or `R1`…`R6` (printed `RES`/`RES 1`… at the Mediterranean Games); World Cup panels print `DS1` (Difficulty Supervisor) and, on beam, `pen5` — written as `T2` (mapping table: `instructions-results-parsing.md` §4.7) | `CompetitionJudge.function` |
 | Name | Combined name of judge as printed | |
-| Surname | Judge's surname | `Judge.surname` |
+| Surname | Judge's surname | `Judge.surname` (the judge is found by name, or created) |
 | Given Name | Judge's given name | `Judge.givenName` |
-| NOC Code | Federation the judge is credited to, as printed. Blank when none is printed (e.g. a Superior Jury member) | `Judge.nocCode` |
+| NOC Code | Federation the judge is credited to, as printed. Blank when none is printed (e.g. a Superior Jury member) | `CompetitionJudge.noc` |
 
 ## `SCORES-<COMPETITION>-<APP>.csv`
 
@@ -196,9 +196,9 @@ qualifies for apparatus finals.
 | Apparatus | ✓ | ✓ | ✓ | ✓ | Two-letter code | `Score.apparatus` (also `Competition.apparatus` for `C3`, and for `C1` at an apparatus World Cup) |
 | Rank | ✓ | ✓ | ✓ | ✓ | Published apparatus placement. Duplicate values for ties are legitimate, copied as printed. Blank where the source prints no per-apparatus rank (e.g. the 2026 Worlds Team Final) | `ApparatusResult.rank` in the competition's apparatus ranking (data-model.md §5.1) |
 | Rank Status | ✓ | ✓ | ✓ | ✓ | **Optional**, right after `Rank`: why `Rank` is blank, as on the rankings ([RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java)); blank where ranked (a status given with a rank fails the import). Written where a book ranks every athlete but the title is ranked with a per-country limit: the 2026 West Asia Championships MAG juniors, two per federation, a third compatriot `NOC_LIMIT` (a `RANK` correction). A missing column or blank cell on an unranked row leaves the result's rank status empty | `ApparatusResult.rankStatus` in the competition's apparatus ranking |
-| Bib | ✓ | ✓ | ✓ | ✓ | Identifies the athlete, joins to `PARTICIPANTS.csv` | *(join key to `Participant.bibNumber` — not re-stored on `Score`)* |
+| Bib | ✓ | ✓ | ✓ | ✓ | Identifies the athlete, joins to `PARTICIPANTS.csv` | *(join key to `DivisionEntrant.bibNumber` — not re-stored on `Score`)* |
 | Name | ✓ | ✓ | ✓ | ✓ | As printed on this report — cross-check against `PARTICIPANTS.csv` by Bib rather than trusting a possibly-truncated column here | *(not stored — verification only)* |
-| NOC Code | ✓ | ✓ | ✓ | ✓ | | *(not stored — already on `Participant.noc`)* |
+| NOC Code | ✓ | ✓ | ✓ | ✓ | | *(not stored — already on `DivisionEntrant.noc`)* |
 | Status | ✓ | ✓ | ✓ | ✓ | `COMPLETED`, `DNS`, or `INVALID_VAULT` — always written explicitly, never blank. Mirrors `Routine.status` being required | `Score.routine.status` |
 | D | ✓ | ✓ | ✓ | ✓ | Difficulty score. A leading `!` marks it under inquiry | `Score.routine.difficulty`, `Score.routine.difficultyInquiry` |
 | E | ✓ | ✓ | ✓ | ✓ | Execution score. Some sources print `E` before `D` (MAG PH and every WAG apparatus at the 2026 Europeans); the CSV always writes to these fixed column names regardless of source order | `Score.routine.execution` |

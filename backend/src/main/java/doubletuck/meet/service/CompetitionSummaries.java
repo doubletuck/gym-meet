@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /** The competitions of one event as the API lists them, named from the event's rankings. */
 public final class CompetitionSummaries {
@@ -30,15 +31,15 @@ public final class CompetitionSummaries {
     }
 
     public CompetitionSummaryResponse of(Competition competition) {
-        LocalDate endDate = SplitRound.parts(competition, competitions).stream()
-                .map(Competition::getDate)
-                .filter(date -> date.isAfter(competition.getDate()))
+        LocalDate endDate = Stream.concat(Stream.of(competition), SplitRound.parts(competition, competitions).stream())
+                .map(Competition::getEndDate)
+                .filter(date -> date.isAfter(competition.getStartDate()))
                 .max(Comparator.naturalOrder())
                 .orElse(null);
         Names name = names.get(competition);
         return new CompetitionSummaryResponse(competition.getId(), name.slug(), name.name(), name.shortName(),
                 competition.getDiscipline(), competition.getAgeCategory(), competition.getType(),
                 competition.getApparatus(), competition.getRound(), competition.getPart(),
-                purposes.get(competition), competition.getDate(), endDate);
+                purposes.get(competition), competition.getStartDate(), endDate);
     }
 }

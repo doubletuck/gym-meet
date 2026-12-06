@@ -1,18 +1,16 @@
 package doubletuck.meet.repository;
 
 import doubletuck.meet.domain.Judge;
-import doubletuck.meet.domain.Competition;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface JudgeRepository extends JpaRepository<Judge, Long> {
 
-    List<Judge> findByCompetition(Competition competition);
+    /** Names are compared as stored, after {@link doubletuck.meet.domain.PersonName#normalize}. */
+    Optional<Judge> findBySurnameAndGivenName(String surname, String givenName);
 
-    List<Judge> findByCompetitionId(Long competitionId);
-
-    void deleteByCompetition(Competition competition);
+    Optional<Judge> findByFigJudgeId(String figJudgeId);
 }

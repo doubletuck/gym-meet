@@ -1,10 +1,10 @@
 package doubletuck.meet.controller;
 
 import doubletuck.meet.domain.Athlete;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.importer.EventImporter;
 import doubletuck.meet.repository.AthleteRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -43,7 +43,7 @@ class AthleteControllerTest {
     private AthleteRepository athleteRepository;
 
     @Autowired
-    private ParticipantRepository participantRepository;
+    private DivisionEntrantRepository entrantRepository;
 
     @Test
     void testSearch_MatchesEveryWordInAnyOrderIgnoringCase() throws Exception {
@@ -271,13 +271,13 @@ class AthleteControllerTest {
 
     // As though the athlete had entered the Asian Championships for another country
     private void enteredAsianChampionshipsFor(String surname, String noc) {
-        Participant asian = participantRepository.findAll().stream()
+        DivisionEntrant asian = entrantRepository.findAll().stream()
                 .filter(p -> p.getAthlete().getSurname().equals(surname))
                 .filter(p -> p.getEvent().getSlug().contains("asian"))
                 .findFirst()
                 .orElseThrow();
         asian.setNoc(noc);
-        participantRepository.saveAndFlush(asian);
+        entrantRepository.saveAndFlush(asian);
     }
 
     private Long athleteId(String surname) {

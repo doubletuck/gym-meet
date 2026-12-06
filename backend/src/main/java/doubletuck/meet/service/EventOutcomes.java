@@ -4,7 +4,7 @@ import doubletuck.meet.domain.AllAroundResult;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.Competition;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -65,10 +65,10 @@ public final class EventOutcomes {
                         teamResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
                                 result.getRankStatus(), () -> teamPlacing(result))),
                         allAroundResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
-                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getParticipant(),
+                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getEntrant(),
                                         result.getTotalScore()))),
                         apparatusResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
-                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getParticipant(),
+                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getEntrant(),
                                         result.getTotalScore()))))
                 .flatMap(stream -> stream)
                 .filter(Objects::nonNull)
@@ -90,8 +90,8 @@ public final class EventOutcomes {
                 result.getTotalScore());
     }
 
-    private static Placing athletePlacing(Integer rank, Participant participant, @Nullable Double total) {
-        return new Placing(rank, CompetitionResultsService.athlete(participant), null, participant.getNoc(), total);
+    private static Placing athletePlacing(Integer rank, DivisionEntrant entrant, @Nullable Double total) {
+        return new Placing(rank, CompetitionResultsService.athlete(entrant), null, entrant.getNoc(), total);
     }
 
     public CompetitionOutcome of(Competition competition) {
@@ -141,8 +141,8 @@ public final class EventOutcomes {
         for (Score score : scores) {
             int completed = (completed(score.getRoutine()) ? 1 : 0) + (completed(score.getSecondRoutine()) ? 1 : 0);
             if (completed > 0) {
-                athletes.add(score.getParticipant().getId());
-                nations.add(score.getParticipant().getNoc());
+                athletes.add(score.getEntrant().getId());
+                nations.add(score.getEntrant().getNoc());
                 routines += completed;
             }
         }

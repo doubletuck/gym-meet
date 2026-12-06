@@ -105,7 +105,6 @@ Creates a new event. Requires a login.
 **Validation**
 
 - The `slug` must be unique across events.
-- When present, the `figEventNumber` must be unique across events.
 - The pair `title` + `startDate` must be unique.
 
 **Responses**
@@ -114,14 +113,13 @@ Creates a new event. Requires a login.
 |--------|-------------|
 | 201 Created | Event created; returns the new [EventResponse](#eventresponse-object) |
 | 401 Unauthorized | Not logged in |
-| 409 Conflict | An event with the same `slug`, `figEventNumber`, or `title` + `startDate` already exists |
+| 409 Conflict | An event with the same `slug`, or `title` + `startDate`, already exists |
 
 ---
 
 ### PUT /api/events/{id}
 
-Updates an existing event. Requires a login. Replaces `figEventNumber`,
-`slug`, `title`, `shortName`, `startDate`, `endDate`, `city`, `countryCode`, `venue`,
+Updates an existing event. Requires a login. Replaces `slug`, `title`, `shortName`, `startDate`, `endDate`, `city`, `countryCode`, `venue`,
 `apparatusSuppliers`, and `level`.
 
 **Path Parameters**
@@ -135,7 +133,7 @@ Updates an existing event. Requires a login. Replaces `figEventNumber`,
 **Validation**
 
 - Same duplicate checks as create: the update is rejected if it would make this
-  event's `slug`, `figEventNumber`, or `title` + `startDate` match a
+  event's `slug`, or `title` + `startDate`, match a
   *different* existing event.
 
 **Responses**
@@ -145,7 +143,7 @@ Updates an existing event. Requires a login. Replaces `figEventNumber`,
 | 200 OK | Event updated; returns the updated [EventResponse](#eventresponse-object) |
 | 401 Unauthorized | Not logged in |
 | 404 Not Found | No event with the given ID |
-| 409 Conflict | The update would duplicate another existing event's `slug`, `figEventNumber`, or `title` + `startDate` |
+| 409 Conflict | The update would duplicate another existing event's `slug`, or `title` + `startDate` |
 
 ---
 
@@ -166,7 +164,7 @@ Deletes an event by ID. Requires a login.
 | 204 No Content | Event deleted |
 | 401 Unauthorized | Not logged in |
 | 404 Not Found | No event with the given ID |
-| 409 Conflict | The event still has dependent `Competition` or `Participant` records and cannot be deleted |
+| 409 Conflict | The event still has divisions (`EventDivision` records, created by importing) and cannot be deleted |
 
 ---
 
@@ -196,9 +194,8 @@ Returned by `GET /api/events/{slug}`. The fields of
 | Field | Type | Description |
 |-------|------|-------------|
 | venue | String | Venue or arena name, or `null` |
-| figEventNumber | String | FIG-assigned event code, or `null` |
 | apparatusSuppliers | String | Equipment manufacturer(s), or `null` |
-| divisions | List | `{discipline, ageCategory, rankings, competitions, participation, outcomes}`, where `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's rankings with no competition of their own (a mixed team's qualification, which ranks the men's and women's Competition I), held before its competitions, and `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds, and a split competition's combined row before its parts, since it holds the result the competition is decided on |
+| divisions | List | `{discipline, ageCategory, title, figEventNumber, rankings, competitions, participation, outcomes}`, where `title` is the division's title as published (the men's and women's divisions of one meet can differ: "37th Senior European Championships" and "36th Senior European Championships"), `figEventNumber` is FIG's event number for the division, or `null` for one FIG didn't sanction, `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's rankings with no competition of their own (a mixed team's qualification, which ranks the men's and women's Competition I), held before its competitions, and `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds, and a split competition's combined row before its parts, since it holds the result the competition is decided on |
 
 **Example** (abridged)
 
@@ -212,12 +209,13 @@ Returned by `GET /api/events/{slug}`. The fields of
   "countryCode": "NED",
   "venue": "Rotterdam Ahoy",
   "level": "WORLD_CHAMPIONSHIPS",
-  "figEventNumber": "17247",
   "apparatusSuppliers": "Spieth",
   "divisions": [
     {
       "discipline": "WAG",
       "ageCategory": "SR",
+      "title": "54th Artistic Gymnastics World Championships",
+      "figEventNumber": "17247",
       "rankings": [],
       "competitions": [
         {
@@ -323,7 +321,6 @@ Returned by the `POST` and `PUT` endpoints.
 | Field | Type | Description |
 |-------|------|-------------|
 | id | Long | Unique identifier. |
-| figEventNumber | String | FIG-assigned event code, or `null` for non-FIG events |
 | slug | String | The event's name in addresses |
 | title | String | Event name |
 | shortName | String | A few words for where the title won't fit, e.g. `Euros 2026` |
@@ -343,7 +340,6 @@ Request body for `POST /api/events` and `PUT /api/events/{id}`.
 
 | Field | Type | Required | Constraints | Description |
 |-------|------|----------|-------------|-------------|
-| figEventNumber | String | No | Max 20 characters | FIG-assigned event code, or no value for non-FIG events |
 | slug | String | Yes | Max 100 characters; lowercase words separated by hyphens | The event's name in addresses |
 | title | String | Yes | Max 200 characters | Event name |
 | shortName | String | Yes | Max 40 characters | For where the title won't fit: the name readers use, then the year, e.g. `Euros 2026`, `Worlds 2026`, `Baku WC 2026`. The events of one competition share it |
@@ -359,7 +355,6 @@ Request body for `POST /api/events` and `PUT /api/events/{id}`.
 
 ```json
 {
-  "figEventNumber": "FIG-2026-EURO",
   "slug": "2026-european-championships",
   "title": "2026 European Championships",
   "shortName": "Euros 2026",

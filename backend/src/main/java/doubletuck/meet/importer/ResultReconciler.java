@@ -5,7 +5,7 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Score;
 import doubletuck.meet.domain.TeamContributionRole;
 import doubletuck.meet.domain.TeamResult;
@@ -93,7 +93,7 @@ class ResultReconciler {
                 .collect(Collectors.toSet());
         List<Score> nocScores = context.getScores().stream()
                 .filter(score -> competitions.contains(score.getCompetition())
-                        && score.getParticipant().getNoc().equals(noc))
+                        && score.getEntrant().getNoc().equals(noc))
                 .toList();
         String location = totals.get(0).location() + ": " + noc + " team";
         // A stated role covers a member who didn't start too; worked out from the totals, only scores count
@@ -104,7 +104,7 @@ class ResultReconciler {
         List<Score> scores = nocScores.stream().filter(score -> score.getRoutine().getScore() != null).toList();
         List<Score> onTotals = scores.stream().filter(score -> apparatusWithTotals.contains(score.getApparatus()))
                 .toList();
-        List<Participant> athletes = scores.stream().map(Score::getParticipant).distinct().toList();
+        List<DivisionEntrant> athletes = scores.stream().map(Score::getEntrant).distinct().toList();
         if (athletes.size() > MAX_ATHLETES_PER_NOC) {
             context.getReport().warn(location + " has " + athletes.size() + " athletes, too many to work out "
                     + "which scores counted; all are left as counting");
@@ -114,7 +114,7 @@ class ResultReconciler {
 
         Set<Score> counted = null;
         for (int group = 1; group < 1 << athletes.size(); group++) {
-            Set<Participant> members = new HashSet<>();
+            Set<DivisionEntrant> members = new HashSet<>();
             for (int i = 0; i < athletes.size(); i++) {
                 if ((group & 1 << i) != 0) {
                     members.add(athletes.get(i));
@@ -161,12 +161,12 @@ class ResultReconciler {
         String noc = team.getTeam().getNoc();
         List<Score> scores = team.getRanking().getCompetitions().stream()
                 .flatMap(competition -> scoreRepository.findResultsByCompetition(competition).stream())
-                .filter(score -> score.getParticipant().getNoc().equals(noc) && score.getRoutine().getScore() != null)
+                .filter(score -> score.getEntrant().getNoc().equals(noc) && score.getRoutine().getScore() != null)
                 .toList();
         for (ImportContext.PublishedTeamTotal total : totals) {
             List<Score> onApparatus = scores.stream()
                     .filter(score -> score.getApparatus() == total.apparatus()
-                            && score.getParticipant().getAthlete().getDiscipline() == total.discipline())
+                            && score.getEntrant().getAthlete().getDiscipline() == total.discipline())
                     .toList();
             List<Score> counting = onApparatus.stream()
                     .filter(score -> Math.abs(score.getRoutine().getScore() - total.total()) < TOLERANCE)
@@ -196,13 +196,13 @@ class ResultReconciler {
      * The members' scores counting toward each total -- on each apparatus, the
      * fewest top scores adding up to it -- or null when some total can't be made.
      */
-    private static Set<Score> countedScores(List<Score> scores, Set<Participant> members,
+    private static Set<Score> countedScores(List<Score> scores, Set<DivisionEntrant> members,
             List<ImportContext.PublishedTeamTotal> totals) {
         Set<Score> counted = new HashSet<>();
         for (ImportContext.PublishedTeamTotal total : totals) {
             List<Score> ranked = scores.stream()
                     .filter(score -> score.getApparatus() == total.apparatus()
-                            && members.contains(score.getParticipant()))
+                            && members.contains(score.getEntrant()))
                     .sorted(Comparator.comparing((Score score) -> score.getRoutine().getScore()).reversed()
                             .thenComparing(Score::getId))
                     .toList();
@@ -285,7 +285,7 @@ class ResultReconciler {
         }
         Set<Competition> competitions = result.getRanking().getCompetitions();
         List<AllAroundResult> partResults = context.getAllAroundResults().stream()
-                .filter(part -> part.getParticipant().equals(result.getParticipant())
+                .filter(part -> part.getEntrant().equals(result.getEntrant())
                         && part.getRanking().getCompetitions().stream().anyMatch(partCompetition ->
                                 competitions.stream().anyMatch(whole ->
                                         ImportContext.isPartOf(partCompetition, whole))))
@@ -296,7 +296,7 @@ class ResultReconciler {
             expected = partResults.stream().map(AllAroundResult::getTotalScore).filter(Objects::nonNull)
                     .mapToDouble(Double::doubleValue).sum();
         } else {
-            List<Score> scores = scoresOf(context, result.getParticipant(),
+            List<Score> scores = scoresOf(context, result.getEntrant(),
                     score -> competitions.contains(score.getCompetition()));
             // Some results print 0.000 for an athlete who didn't compete that day
             if (scores.isEmpty() && result.getTotalScore() == 0) {
@@ -305,7 +305,7 @@ class ResultReconciler {
             expected = scores.stream().map(score -> score.getRoutine().getScore()).filter(Objects::nonNull)
                     .mapToDouble(Double::doubleValue).sum();
         }
-        warnIfDifferent(context, "all-around total", result.getParticipant(), competitions, result.getTotalScore(),
+        warnIfDifferent(context, "all-around total", result.getEntrant(), competitions, result.getTotalScore(),
                 expected + penalty(result.getSjPenalty()));
     }
 
@@ -315,25 +315,25 @@ class ResultReconciler {
         }
         Set<Competition> competitions = result.getRanking().getCompetitions();
         Apparatus apparatus = result.getRanking().getApparatus();
-        double expected = scoresOf(context, result.getParticipant(),
+        double expected = scoresOf(context, result.getEntrant(),
                 score -> score.getApparatus() == apparatus && competitions.stream()
                         .anyMatch(whole -> ImportContext.isPartOf(score.getCompetition(), whole)))
                 .stream().map(Score::getTotalScore).filter(Objects::nonNull).mapToDouble(Double::doubleValue).sum();
-        warnIfDifferent(context, apparatus + " combined total", result.getParticipant(), competitions,
+        warnIfDifferent(context, apparatus + " combined total", result.getEntrant(), competitions,
                 result.getTotalScore(), expected);
     }
 
-    private static List<Score> scoresOf(ImportContext context, Participant participant, Predicate<Score> filter) {
+    private static List<Score> scoresOf(ImportContext context, DivisionEntrant entrant, Predicate<Score> filter) {
         return context.getScores().stream()
-                .filter(score -> score.getParticipant().equals(participant) && filter.test(score))
+                .filter(score -> score.getEntrant().equals(entrant) && filter.test(score))
                 .toList();
     }
 
-    private static void warnIfDifferent(ImportContext context, String what, Participant participant,
+    private static void warnIfDifferent(ImportContext context, String what, DivisionEntrant entrant,
             Set<Competition> competitions, double published, double expected) {
         if (Math.abs(published - expected) >= TOLERANCE) {
             Competition competition = competitions.iterator().next();
-            context.getReport().warn("bib " + participant.getBibNumber() + " "
+            context.getReport().warn("bib " + entrant.getBibNumber() + " "
                     + competition.getType()
                     + (competition.getPart() != null ? " part " + competition.getPart() : "") + " " + what + " "
                     + published + " differs from the sum of its scores, " + String.format("%.3f", expected));

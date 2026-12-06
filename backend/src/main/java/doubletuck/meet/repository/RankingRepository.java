@@ -1,8 +1,7 @@
 package doubletuck.meet.repository;
 
-import doubletuck.meet.domain.AgeCategory;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.Competition;
-import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.Ranking;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,8 +18,8 @@ public interface RankingRepository extends JpaRepository<Ranking, Long> {
     List<Ranking> findByCompetition(Competition competition);
 
     /** The event's rankings, with the competitions each ranks. */
-    @Query("select distinct r from Ranking r left join fetch r.competitions where r.event = :event")
+    @Query("select distinct r from Ranking r left join fetch r.competitions where r.division.event = :event")
     List<Ranking> findWithCompetitionsByEvent(Event event);
 
-    List<Ranking> findByEventAndDisciplineAndAgeCategory(Event event, Discipline discipline, AgeCategory ageCategory);
+    List<Ranking> findByDivision(EventDivision division);
 }

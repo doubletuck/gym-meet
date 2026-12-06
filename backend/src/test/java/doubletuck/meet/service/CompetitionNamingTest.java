@@ -1,5 +1,8 @@
 package doubletuck.meet.service;
 
+import doubletuck.meet.domain.AgeCategory;
+import doubletuck.meet.domain.TestDivisions;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
@@ -143,7 +146,7 @@ class CompetitionNamingTest {
     private static Ranking ranking(RankingType type, RankingPurpose purpose, Competition... competitions) {
         Ranking ranking = new Ranking();
         ranking.setId(nextId++);
-        ranking.setDiscipline(Discipline.MAG);
+        ranking.setDivision(DIVISION);
         ranking.setType(type);
         ranking.setPurpose(purpose);
         ranking.getCompetitions().addAll(new ArrayList<>(List.of(competitions)));
@@ -151,6 +154,7 @@ class CompetitionNamingTest {
     }
 
     private static final Event EVENT = new Event();
+    private static final EventDivision DIVISION = TestDivisions.of(EVENT, Discipline.MAG, AgeCategory.SR);
 
     static {
         EVENT.setId(1L);
@@ -158,8 +162,7 @@ class CompetitionNamingTest {
 
     private static Competition competition(CompetitionType type, Apparatus apparatus, Integer part) {
         Competition competition = new Competition();
-        competition.setEvent(EVENT);
-        competition.setDiscipline(Discipline.MAG);
+        competition.setDivision(DIVISION);
         competition.setType(type);
         competition.setApparatus(apparatus);
         competition.setPart(part);

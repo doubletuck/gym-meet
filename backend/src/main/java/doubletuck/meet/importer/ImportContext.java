@@ -8,8 +8,8 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.EventFormat;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.EventDivision;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -37,9 +37,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * State shared by the steps importing one manifest: the event and slice
- * (discipline + age category) being imported, its format, and the participants,
- * competitions, rankings and results created so far.
+ * State shared by the steps importing one manifest: the division (discipline + age category of an
+ * event) being imported, and the entrants, competitions, rankings and results created so far.
  */
 @Getter
 class ImportContext {
@@ -72,14 +71,16 @@ class ImportContext {
     private final Event event;
     private final Discipline discipline;
     private final AgeCategory ageCategory;
-    private final EventFormat format;
+    private final EventDivision division;
     private final ImportReport report;
     private final CompetitionService competitionService;
     private final CompetitionRepository competitionRepository;
     private final RankingRepository rankingRepository;
     private final TeamRepository teamRepository;
 
-    private final Map<String, Participant> participantsByBib = new HashMap<>();
+    private final Map<String, DivisionEntrant> entrantsByBib = new HashMap<>();
+    // A mixed division's MAG and WAG divisions of the same event and age category
+    private final List<EventDivision> siblingDivisions = new ArrayList<>();
     private final Map<CompetitionKey, Competition> competitions = new LinkedHashMap<>();
     private final Map<RankingKey, Ranking> rankings = new LinkedHashMap<>();
     private final Map<String, Team> teams = new HashMap<>();
@@ -93,15 +94,15 @@ class ImportContext {
     private final List<ApparatusResult> apparatusResults = new ArrayList<>();
     private final List<PublishedTeamTotal> publishedTeamTotals = new ArrayList<>();
 
-    ImportContext(Path directory, ImportManifest manifest, EventFormat format, ImportReport report,
+    ImportContext(Path directory, ImportManifest manifest, EventDivision division, ImportReport report,
             CompetitionService competitionService, CompetitionRepository competitionRepository,
             RankingRepository rankingRepository, TeamRepository teamRepository) {
         this.directory = directory;
         this.manifest = manifest;
-        this.event = format.getEvent();
-        this.discipline = format.getDiscipline();
-        this.ageCategory = format.getAgeCategory();
-        this.format = format;
+        this.event = division.getEvent();
+        this.discipline = division.getDiscipline();
+        this.ageCategory = division.getAgeCategory();
+        this.division = division;
         this.report = report;
         this.competitionService = competitionService;
         this.competitionRepository = competitionRepository;
@@ -118,19 +119,19 @@ class ImportContext {
         return discipline == Discipline.MIX;
     }
 
-    Participant participant(CsvRow row) {
+    DivisionEntrant entrant(CsvRow row) {
         String bib = row.requiredText("Bib");
-        Participant participant = participantsByBib.get(bib);
-        if (participant == null) {
+        DivisionEntrant entrant = entrantsByBib.get(bib);
+        if (entrant == null) {
             throw row.error("bib " + bib + (isMixed() ? " is not a MAG or WAG entry of the event; import the MAG "
                     + "and WAG manifests first" : " is not in the participants file"));
         }
         String noc = row.text("NOC Code");
-        if (noc != null && !noc.equals(participant.getNoc())) {
+        if (noc != null && !noc.equals(entrant.getNoc())) {
             report.warn(row.location() + ": NOC " + noc + " differs from bib " + bib + "'s entry NOC "
-                    + participant.getNoc());
+                    + entrant.getNoc());
         }
-        return participant;
+        return entrant;
     }
 
     /**
@@ -143,8 +144,8 @@ class ImportContext {
         Competition competition = competitions.get(key);
         if (competition == null) {
             competition = create(key, date);
-        } else if (!competition.getDate().equals(date)) {
-            report.warn(row.location() + ": competition date " + date + " differs from " + competition.getDate()
+        } else if (!competition.getStartDate().equals(date)) {
+            report.warn(row.location() + ": competition date " + date + " differs from " + competition.getStartDate()
                     + " already recorded for the " + describe(key) + " competition");
         }
         return competition;
@@ -153,8 +154,8 @@ class ImportContext {
     /**
      * The competitions whose routines a RANKING row ranks, named by its {@code Competition},
      * {@code Round} and {@code Part}: one, except a mixed team's ranking of C1, which has no
-     * routines of its own and ranks the event's MAG and WAG Competition I of its age category,
-     * imported before it. A competition must already exist from the scores, except a split
+     * routines of its own and ranks the Competition I of its sibling MAG and WAG divisions (the same
+     * event and age category), imported before it. A competition must already exist from the scores, except a split
      * competition's whole row (part null), which holds only combined standings and is created
      * here, dated on its first part.
      */
@@ -162,8 +163,9 @@ class ImportContext {
         if (isMixed() && type == CompetitionType.C1) {
             List<Competition> ranked = new ArrayList<>();
             for (Discipline other : List.of(Discipline.MAG, Discipline.WAG)) {
-                ranked.add(competitionRepository.findByEventAndDisciplineAndAgeCategory(event, other, ageCategory)
-                        .stream()
+                ranked.add(siblingDivisions.stream()
+                        .filter(sibling -> sibling.getDiscipline() == other)
+                        .flatMap(sibling -> competitionRepository.findByDivision(sibling).stream())
                         .filter(competition -> competition.getType() == CompetitionType.C1
                                 && competition.getApparatus() == null && competition.getPart() == null)
                         .findFirst()
@@ -181,7 +183,7 @@ class ImportContext {
             LocalDate firstPartDate = competitions.entrySet().stream()
                     .filter(entry -> entry.getKey().type() == key.type() && entry.getKey().apparatus() == null
                             && entry.getKey().part() != null)
-                    .map(entry -> entry.getValue().getDate())
+                    .map(entry -> entry.getValue().getStartDate())
                     .min(Comparator.naturalOrder())
                     .orElse(null);
             if (firstPartDate != null) {
@@ -202,9 +204,7 @@ class ImportContext {
     Ranking ranking(List<Competition> ranked, RankingType type, Apparatus apparatus, RankingPurpose purpose) {
         return rankings.computeIfAbsent(new RankingKey(List.copyOf(ranked), type, apparatus, purpose), key -> {
             Ranking ranking = new Ranking();
-            ranking.setEvent(event);
-            ranking.setDiscipline(discipline);
-            ranking.setAgeCategory(ageCategory);
+            ranking.setDivision(division);
             ranking.setType(type);
             ranking.setApparatus(apparatus);
             ranking.setPurpose(purpose);
@@ -218,9 +218,7 @@ class ImportContext {
     Team team(String noc) {
         return teams.computeIfAbsent(noc, name -> {
             Team team = new Team();
-            team.setEvent(event);
-            team.setDiscipline(discipline);
-            team.setAgeCategory(ageCategory);
+            team.setDivision(division);
             team.setName(name);
             team.setNoc(name);
             report.count("teams");
@@ -257,7 +255,7 @@ class ImportContext {
     }
 
     private boolean isPerApparatus(CompetitionType type) {
-        return type == CompetitionType.C3 || (type == CompetitionType.C1 && format.isApparatusOnly());
+        return type == CompetitionType.C3 || (type == CompetitionType.C1 && division.isApparatusOnly());
     }
 
     private Apparatus competitionApparatus(CompetitionType type, Apparatus apparatus) {
@@ -266,11 +264,10 @@ class ImportContext {
 
     private Competition create(CompetitionKey key, LocalDate date) {
         Competition competition = new Competition();
-        competition.setEvent(event);
-        competition.setDate(date);
+        competition.setDivision(division);
+        competition.setStartDate(date);
+        competition.setEndDate(date);
         competition.setType(key.type());
-        competition.setDiscipline(discipline);
-        competition.setAgeCategory(ageCategory);
         competition.setApparatus(key.apparatus());
         competition.setRound(key.round());
         competition.setPart(key.part());

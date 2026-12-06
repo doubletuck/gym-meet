@@ -5,7 +5,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.Judge;
+import doubletuck.meet.domain.CompetitionJudge;
 import doubletuck.meet.domain.JudgeFunction;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -14,6 +14,7 @@ import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamResultScore;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.EventRepository;
+import doubletuck.meet.repository.CompetitionJudgeRepository;
 import doubletuck.meet.repository.JudgeRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.TeamResultRepository;
@@ -45,7 +46,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @DataJpaTest
 @ActiveProfiles("test")
-@Import({ EventImporter.class, ParticipantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
+@Import({ EventImporter.class, EntrantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
         JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class })
 class MixedTeamImportTest {
 
@@ -76,6 +77,9 @@ class MixedTeamImportTest {
 
     @Autowired
     private JudgeRepository judgeRepository;
+
+    @Autowired
+    private CompetitionJudgeRepository seatRepository;
 
     @Test
     void testImport_OneEventWithThreeDivisions_SpanningTheirDays() {
@@ -126,7 +130,7 @@ class MixedTeamImportTest {
 
         assertEquals(List.of(1, 2, 3), rounds.stream().map(Competition::getRound).toList());
         assertTrue(rounds.stream().allMatch(competition -> competition.getType() == CompetitionType.C4
-                && competition.getDate().equals(LocalDate.of(2026, 11, 11))));
+                && competition.getStartDate().equals(LocalDate.of(2026, 11, 11))));
         assertEquals(RankingPurpose.QUALIFYING, rankingOf(rounds.get(0)).getPurpose());
         assertEquals(RankingPurpose.QUALIFYING, rankingOf(rounds.get(1)).getPurpose());
         TeamResult gold = teamResult(rankingOf(rounds.get(2)), "CHN");
@@ -140,20 +144,22 @@ class MixedTeamImportTest {
     @Test
     void testImport_OneJudgesSheetServesEveryRound_PanelsByDiscipline() {
         importAll();
-        List<Judge> judges = judgeRepository.findAll().stream()
+        List<CompetitionJudge> judges = seatRepository.findAll().stream()
                 .filter(judge -> judge.getCompetition().getDiscipline() == Discipline.MIX).toList();
 
         assertEquals(Set.of(1, 2, 3), judges.stream().map(judge -> judge.getCompetition().getRound())
                 .collect(Collectors.toSet()));
         // The same official on the men's and the women's floor panel
-        List<Judge> lineJudge = judges.stream()
-                .filter(judge -> judge.getSurname().equals("Ahmed") && judge.getGivenName().equals("Gasser")
+        List<CompetitionJudge> lineJudge = judges.stream()
+                .filter(judge -> judge.getJudge().getSurname().equals("Ahmed")
+                        && judge.getJudge().getGivenName().equals("Gasser")
                         && judge.getCompetition().getRound() == 1)
                 .toList();
-        assertEquals(Set.of(Discipline.MAG, Discipline.WAG), lineJudge.stream().map(Judge::getDiscipline)
+        assertEquals(Set.of(Discipline.MAG, Discipline.WAG), lineJudge.stream().map(CompetitionJudge::getDiscipline)
                 .collect(Collectors.toSet()));
         assertTrue(lineJudge.stream().allMatch(judge -> judge.getFunction() == JudgeFunction.L1));
-        assertTrue(judgeRepository.findAll().stream()
+        assertEquals(1, lineJudge.stream().map(seat -> seat.getJudge().getId()).distinct().count());
+        assertTrue(seatRepository.findAll().stream()
                 .filter(judge -> judge.getCompetition().getDiscipline() != Discipline.MIX)
                 .allMatch(judge -> judge.getDiscipline() == null));
     }
@@ -227,7 +233,7 @@ class MixedTeamImportTest {
     private List<String> links(TeamResult result) {
         return teamResultScoreRepository.findByTeamResultIn(List.of(result)).stream()
                 .map(TeamResultScore::getScore)
-                .map(score -> score.getParticipant().getBibNumber() + " " + score.getApparatus())
+                .map(score -> score.getEntrant().getBibNumber() + " " + score.getApparatus())
                 .sorted()
                 .toList();
     }

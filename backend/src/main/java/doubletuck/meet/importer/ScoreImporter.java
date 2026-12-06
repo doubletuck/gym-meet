@@ -6,7 +6,7 @@ import doubletuck.meet.domain.BonusDetail;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -65,11 +65,11 @@ class ScoreImporter {
             if (row.date("Competition Start Date") == null) {
                 throw row.error("'Competition Start Date' is required");
             }
-            Participant participant = context.participant(row);
+            DivisionEntrant entrant = context.entrant(row);
             if (fileDiscipline != null) {
-                if (participant.getAthlete().getDiscipline() != fileDiscipline) {
-                    throw row.error("bib " + participant.getBibNumber() + " is a "
-                            + participant.getAthlete().getDiscipline() + " gymnast in a " + fileDiscipline + " file");
+                if (entrant.getAthlete().getDiscipline() != fileDiscipline) {
+                    throw row.error("bib " + entrant.getBibNumber() + " is a "
+                            + entrant.getAthlete().getDiscipline() + " gymnast in a " + fileDiscipline + " file");
                 }
                 if (!CompetitionNaming.apparatusOrder(fileDiscipline).contains(apparatus)) {
                     throw row.error(apparatus + " isn't a " + fileDiscipline + " apparatus");
@@ -79,7 +79,7 @@ class ScoreImporter {
                     row.date("Competition Start Date"), row);
 
             Score score = new Score();
-            score.setParticipant(participant);
+            score.setEntrant(entrant);
             score.setCompetition(competition);
             score.setApparatus(apparatus);
             // The two-attempt vault shape suffixes each attempt's columns with 1 or 2
@@ -142,9 +142,9 @@ class ScoreImporter {
         for (List<ImportContext.ScorePlacing> group : groups.values()) {
             Competition competition = group.getFirst().score().getCompetition();
             Apparatus apparatus = group.getFirst().score().getApparatus();
-            RankingPurpose purpose = rankPurpose(context.getFormat().getApparatusFormat(), competition, apparatus);
+            RankingPurpose purpose = rankPurpose(context.getDivision().getApparatusFormat(), competition, apparatus);
             boolean qualifiesForFinals = competition.getType() == CompetitionType.C1 && competition.getPart() == null
-                    && context.getFormat().getApparatusFormat() == TitleFormat.FINAL;
+                    && context.getDivision().getApparatusFormat() == TitleFormat.FINAL;
             if (!qualifiesForFinals) {
                 group.stream()
                         .filter(placing -> placing.qualificationRank() != null || placing.qualification() != null)
@@ -152,7 +152,7 @@ class ScoreImporter {
                         .ifPresent(placing -> {
                             throw new ImportException(placing.location() + ": 'Qualification' or "
                                     + "'Qualification Rank' is filled, but this competition qualifies no one to an "
-                                    + "apparatus final (apparatus format " + context.getFormat().getApparatusFormat()
+                                    + "apparatus final (apparatus format " + context.getDivision().getApparatusFormat()
                                     + ")");
                         });
             }
@@ -211,7 +211,7 @@ class ScoreImporter {
         for (ImportContext.ScorePlacing placing : members) {
             ApparatusResult result = new ApparatusResult();
             result.setRanking(ranking);
-            result.setParticipant(placing.score().getParticipant());
+            result.setEntrant(placing.score().getEntrant());
             result.setTotalScore(total.apply(placing));
             result.setRank(rank.apply(placing));
             result.setRankStatus(result.getRank() != null ? RankStatus.RANKED

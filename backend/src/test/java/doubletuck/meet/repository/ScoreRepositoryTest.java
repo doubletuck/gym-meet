@@ -1,5 +1,7 @@
 package doubletuck.meet.repository;
 
+import doubletuck.meet.domain.TestDivisions;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Athlete;
@@ -7,7 +9,7 @@ import doubletuck.meet.domain.BonusDetail;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventLevel;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Routine;
 import doubletuck.meet.domain.Score;
 import doubletuck.meet.domain.ScoreStatus;
@@ -38,29 +40,33 @@ class ScoreRepositoryTest {
     private CompetitionRepository competitionRepository;
 
     @Autowired
-    private ParticipantRepository participantRepository;
+    private DivisionEntrantRepository entrantRepository;
 
     @Autowired
     private EventRepository eventRepository;
 
     @Autowired
+    private EventDivisionRepository divisionRepository;
+
+    @Autowired
     private AthleteRepository athleteRepository;
 
     private Event testEvent;
+    private EventDivision division;
     private Competition testCompetition;
-    private Participant testParticipant;
+    private DivisionEntrant testEntrant;
     private Score testScore;
 
     @BeforeEach
     void setUp() {
         testEvent = savedEvent();
+        division = divisionRepository.save(TestDivisions.of(testEvent, Discipline.WAG, AgeCategory.SR));
 
         testCompetition = new Competition();
-        testCompetition.setEvent(testEvent);
-        testCompetition.setDate(LocalDate.of(2026, 4, 21));
+        testCompetition.setDivision(division);
+        testCompetition.setStartDate(LocalDate.of(2026, 4, 21));
+        testCompetition.setEndDate(LocalDate.of(2026, 4, 21));
         testCompetition.setType(CompetitionType.C1);
-        testCompetition.setDiscipline(Discipline.WAG);
-        testCompetition.setAgeCategory(AgeCategory.SR);
         testCompetition = competitionRepository.save(testCompetition);
 
         Athlete athlete = new Athlete();
@@ -70,14 +76,14 @@ class ScoreRepositoryTest {
         athlete.setBirthYear((short) 2000);
         athlete = athleteRepository.save(athlete);
 
-        testParticipant = new Participant();
-        testParticipant.setEvent(testEvent);
-        testParticipant.setAthlete(athlete);
-        testParticipant.setNoc("USA");
-        testParticipant = participantRepository.save(testParticipant);
+        testEntrant = new DivisionEntrant();
+        testEntrant.setDivision(division);
+        testEntrant.setAthlete(athlete);
+        testEntrant.setNoc("USA");
+        testEntrant = entrantRepository.save(testEntrant);
 
         testScore = new Score();
-        testScore.setParticipant(testParticipant);
+        testScore.setEntrant(testEntrant);
         testScore.setCompetition(testCompetition);
         testScore.setApparatus(Apparatus.VT);
         Routine vault = new Routine(ScoreStatus.COMPLETED);
@@ -94,7 +100,7 @@ class ScoreRepositoryTest {
         Optional<Score> found = scoreRepository.findById(testScore.getId());
 
         assertTrue(found.isPresent());
-        assertEquals(testParticipant.getId(), found.get().getParticipant().getId());
+        assertEquals(testEntrant.getId(), found.get().getEntrant().getId());
         assertEquals(testCompetition.getId(), found.get().getCompetition().getId());
         assertEquals(Apparatus.VT, found.get().getApparatus());
         assertEquals(5.0, found.get().getRoutine().getDifficulty());
@@ -119,7 +125,7 @@ class ScoreRepositoryTest {
     @Test
     void testSave_PersistsBonusDetailAsJson() {
         Score beamScore = new Score();
-        beamScore.setParticipant(testParticipant);
+        beamScore.setEntrant(testEntrant);
         beamScore.setCompetition(testCompetition);
         beamScore.setApparatus(Apparatus.BB);
         Routine beam = new Routine(ScoreStatus.COMPLETED);
@@ -141,7 +147,7 @@ class ScoreRepositoryTest {
         scoreRepository.flush();
 
         Score twoVaults = new Score();
-        twoVaults.setParticipant(testParticipant);
+        twoVaults.setEntrant(testEntrant);
         twoVaults.setCompetition(testCompetition);
         twoVaults.setApparatus(Apparatus.VT);
 
@@ -195,7 +201,7 @@ class ScoreRepositoryTest {
     @Test
     void testCreate_FailsBecauseRoutineMissing() {
         Score noRoutine = new Score();
-        noRoutine.setParticipant(testParticipant);
+        noRoutine.setEntrant(testEntrant);
         noRoutine.setCompetition(testCompetition);
         noRoutine.setApparatus(Apparatus.BB);
 
@@ -212,18 +218,18 @@ class ScoreRepositoryTest {
     }
 
     @Test
-    void testFindByParticipantCompetitionAndApparatus_Found() {
-        Optional<Score> found = scoreRepository.findByParticipantAndCompetitionAndApparatus(
-                testParticipant, testCompetition, Apparatus.VT);
+    void testFindByEntrantCompetitionAndApparatus_Found() {
+        Optional<Score> found = scoreRepository.findByEntrantAndCompetitionAndApparatus(
+                testEntrant, testCompetition, Apparatus.VT);
 
         assertTrue(found.isPresent());
         assertEquals(testScore.getId(), found.get().getId());
     }
 
     @Test
-    void testFindByParticipantCompetitionAndApparatus_WrongApparatus_NotFound() {
-        Optional<Score> found = scoreRepository.findByParticipantAndCompetitionAndApparatus(
-                testParticipant, testCompetition, Apparatus.BB);
+    void testFindByEntrantCompetitionAndApparatus_WrongApparatus_NotFound() {
+        Optional<Score> found = scoreRepository.findByEntrantAndCompetitionAndApparatus(
+                testEntrant, testCompetition, Apparatus.BB);
 
         assertTrue(found.isEmpty());
     }
@@ -231,7 +237,7 @@ class ScoreRepositoryTest {
     @Test
     void testFindByCompetition_ReturnsAllApparatusScoresInCompetition() {
         Score beamScore = new Score();
-        beamScore.setParticipant(testParticipant);
+        beamScore.setEntrant(testEntrant);
         beamScore.setCompetition(testCompetition);
         beamScore.setApparatus(Apparatus.BB);
         beamScore.setRoutine(new Routine(ScoreStatus.COMPLETED));
@@ -251,31 +257,30 @@ class ScoreRepositoryTest {
     }
 
     @Test
-    void testFindByParticipant_ReturnsScoresAcrossCompetitions() {
+    void testFindByEntrant_ReturnsScoresAcrossCompetitions() {
         Competition aaFinal = new Competition();
-        aaFinal.setEvent(testEvent);
-        aaFinal.setDate(LocalDate.of(2026, 4, 23));
+        aaFinal.setDivision(division);
+        aaFinal.setStartDate(LocalDate.of(2026, 4, 23));
+        aaFinal.setEndDate(LocalDate.of(2026, 4, 23));
         aaFinal.setType(CompetitionType.C2);
-        aaFinal.setDiscipline(Discipline.WAG);
-        aaFinal.setAgeCategory(AgeCategory.SR);
         aaFinal = competitionRepository.save(aaFinal);
 
         Score aaVaultScore = new Score();
-        aaVaultScore.setParticipant(testParticipant);
+        aaVaultScore.setEntrant(testEntrant);
         aaVaultScore.setCompetition(aaFinal);
         aaVaultScore.setApparatus(Apparatus.VT);
         aaVaultScore.setRoutine(new Routine(ScoreStatus.COMPLETED));
         scoreRepository.save(aaVaultScore);
 
-        List<Score> found = scoreRepository.findByParticipant(testParticipant);
+        List<Score> found = scoreRepository.findByEntrant(testEntrant);
 
         assertEquals(2, found.size());
     }
 
     @Test
-    void testCreate_FailsBecauseDuplicateParticipantCompetitionAndApparatus() {
+    void testCreate_FailsBecauseDuplicateEntrantCompetitionAndApparatus() {
         Score duplicate = new Score();
-        duplicate.setParticipant(testParticipant);
+        duplicate.setEntrant(testEntrant);
         duplicate.setCompetition(testCompetition);
         duplicate.setApparatus(Apparatus.VT);
         duplicate.setRoutine(new Routine(ScoreStatus.COMPLETED));

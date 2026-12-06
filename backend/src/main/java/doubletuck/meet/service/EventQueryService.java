@@ -1,5 +1,6 @@
 package doubletuck.meet.service;
 
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
@@ -16,7 +17,7 @@ import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.repository.AllAroundResultRepository;
 import doubletuck.meet.repository.ApparatusResultRepository;
 import doubletuck.meet.repository.CompetitionRepository;
-import doubletuck.meet.repository.EventDivision;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.ScoreRepository;
@@ -40,6 +41,7 @@ public class EventQueryService {
 
     private final EventRepository eventRepository;
     private final CompetitionRepository competitionRepository;
+    private final EventDivisionRepository divisionRepository;
     private final RankingRepository rankingRepository;
     private final ScoreRepository scoreRepository;
     private final TeamResultRepository teamResultRepository;
@@ -47,11 +49,13 @@ public class EventQueryService {
     private final ApparatusResultRepository apparatusResultRepository;
 
     public EventQueryService(EventRepository eventRepository, CompetitionRepository competitionRepository,
+            EventDivisionRepository divisionRepository,
             RankingRepository rankingRepository, ScoreRepository scoreRepository,
             TeamResultRepository teamResultRepository, AllAroundResultRepository allAroundResultRepository,
             ApparatusResultRepository apparatusResultRepository) {
         this.eventRepository = eventRepository;
         this.competitionRepository = competitionRepository;
+        this.divisionRepository = divisionRepository;
         this.rankingRepository = rankingRepository;
         this.scoreRepository = scoreRepository;
         this.teamResultRepository = teamResultRepository;
@@ -67,10 +71,11 @@ public class EventQueryService {
      * @param discipline an event with results in this discipline, or null for any
      */
     public List<EventSummaryResponse> findEvents(Integer year, EventLevel level, Discipline discipline) {
-        Map<Long, List<EventSummaryResponse.Division>> divisions = competitionRepository.findEventDivisions().stream()
-                .sorted(Comparator.comparing(EventDivision::discipline).thenComparing(EventDivision::ageCategory))
-                .collect(Collectors.groupingBy(EventDivision::eventId,
-                        Collectors.mapping(d -> new EventSummaryResponse.Division(d.discipline(), d.ageCategory()),
+        Map<Long, List<EventSummaryResponse.Division>> divisions = competitionRepository
+                .findDivisionsWithCompetitions().stream()
+                .sorted(Comparator.comparing(EventDivision::getDiscipline).thenComparing(EventDivision::getAgeCategory))
+                .collect(Collectors.groupingBy(division -> division.getEvent().getId(),
+                        Collectors.mapping(d -> new EventSummaryResponse.Division(d.getDiscipline(), d.getAgeCategory()),
                                 Collectors.toList())));
 
         return eventRepository.findAll(Sort.by(Sort.Direction.DESC, "startDate")).stream()
@@ -130,6 +135,8 @@ public class EventQueryService {
 
     private EventDetailResponse detail(Event event) {
         List<Competition> all = competitionRepository.findByEvent(event);
+        Map<DivisionKey, EventDivision> eventDivisions = divisionRepository.findByEvent(event).stream()
+                .collect(Collectors.toMap(d -> new DivisionKey(d.getDiscipline(), d.getAgeCategory()), d -> d));
         List<Ranking> rankings = rankingRepository.findWithCompetitionsByEvent(event);
         CompetitionSummaries summaries = new CompetitionSummaries(all, rankings);
         EventOutcomes outcomes = outcomes(event, all, rankings);
@@ -149,7 +156,9 @@ public class EventQueryService {
                 .map(key -> {
                     List<Competition> division = all.stream().filter(key::holds).sorted(CompetitionNaming.order())
                             .toList();
+                    EventDivision eventDivision = eventDivisions.get(key);
                     return new EventDetailResponse.DivisionCompetitions(key.discipline(), key.ageCategory(),
+                            eventDivision.getTitle(), eventDivision.getFigEventNumber(),
                             ownPages.getOrDefault(key, List.of()), competitions.getOrDefault(key, List.of()),
                             outcomes.division(division, rankings.stream().filter(key::holds).toList()),
                             division.stream().map(outcomes::of).toList());

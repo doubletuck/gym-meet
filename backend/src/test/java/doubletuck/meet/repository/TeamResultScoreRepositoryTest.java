@@ -5,7 +5,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -52,7 +52,7 @@ class TeamResultScoreRepositoryTest {
                 data.team(event, Discipline.MAG, "CHN"));
         mixedTeam = teamResult(data.ranking(RankingType.TEAM, null, RankingPurpose.QUALIFYING, men, women),
                 data.team(event, Discipline.MIX, "CHN"));
-        Participant zhao = data.participant(event, Discipline.MAG, "Zhao", "CHN");
+        DivisionEntrant zhao = data.entrant(event, Discipline.MAG, "Zhao", "CHN");
         zhaoFloor = data.score(zhao, men, Apparatus.FX, 13.666);
     }
 

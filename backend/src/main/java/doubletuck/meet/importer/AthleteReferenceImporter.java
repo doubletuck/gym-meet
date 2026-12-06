@@ -3,10 +3,10 @@ package doubletuck.meet.importer;
 import doubletuck.meet.domain.Athlete;
 import doubletuck.meet.domain.AthleteNameVariant;
 import doubletuck.meet.domain.Discipline;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.repository.AthleteNameVariantRepository;
 import doubletuck.meet.repository.AthleteRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,13 +49,13 @@ public class AthleteReferenceImporter {
 
     private final AthleteRepository athleteRepository;
     private final AthleteNameVariantRepository nameVariantRepository;
-    private final ParticipantRepository participantRepository;
+    private final DivisionEntrantRepository entrantRepository;
 
     AthleteReferenceImporter(AthleteRepository athleteRepository,
-            AthleteNameVariantRepository nameVariantRepository, ParticipantRepository participantRepository) {
+            AthleteNameVariantRepository nameVariantRepository, DivisionEntrantRepository entrantRepository) {
         this.athleteRepository = athleteRepository;
         this.nameVariantRepository = nameVariantRepository;
-        this.participantRepository = participantRepository;
+        this.entrantRepository = entrantRepository;
     }
 
     /**
@@ -159,8 +159,8 @@ public class AthleteReferenceImporter {
                 byName.computeIfAbsent(key(athlete.getDiscipline(), variant.getSurname(), variant.getGivenName()),
                         k -> new LinkedHashSet<>()).add(athlete);
             }
-            for (Participant participant : participantRepository.findAll()) {
-                nocs.computeIfAbsent(participant.getAthlete().getId(), k -> new HashSet<>()).add(participant.getNoc());
+            for (DivisionEntrant entrant : entrantRepository.findAll()) {
+                nocs.computeIfAbsent(entrant.getAthlete().getId(), k -> new HashSet<>()).add(entrant.getNoc());
             }
         }
 

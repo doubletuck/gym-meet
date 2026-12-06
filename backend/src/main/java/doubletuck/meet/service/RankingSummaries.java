@@ -32,7 +32,7 @@ public final class RankingSummaries {
     public static RankingSummaryResponse of(Ranking ranking) {
         boolean qualifying = ranking.getPurpose() == RankingPurpose.QUALIFYING;
         LocalDate first = firstDay(ranking);
-        LocalDate last = ranking.getCompetitions().stream().map(Competition::getDate)
+        LocalDate last = ranking.getCompetitions().stream().map(Competition::getEndDate)
                 .max(Comparator.naturalOrder()).orElse(first);
         return new RankingSummaryResponse(ranking.getId(), qualifying ? "qualification" : "final",
                 qualifying ? "Qualification" : "Final", ranking.getDiscipline(), ranking.getAgeCategory(),
@@ -40,7 +40,7 @@ public final class RankingSummaries {
     }
 
     private static LocalDate firstDay(Ranking ranking) {
-        return ranking.getCompetitions().stream().map(Competition::getDate).min(Comparator.naturalOrder())
+        return ranking.getCompetitions().stream().map(Competition::getStartDate).min(Comparator.naturalOrder())
                 .orElseThrow();
     }
 }

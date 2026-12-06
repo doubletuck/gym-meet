@@ -24,20 +24,21 @@ public record EventDetailResponse(
         String countryCode,
         @Nullable String venue,
         EventLevel level,
-        @Nullable String figEventNumber,
         @Nullable String apparatusSuppliers,
         List<DivisionCompetitions> divisions) {
 
     /**
      * One discipline and age category's competitions, in the order they're held.
      *
+     * @param title         the division's title as published
+     * @param figEventNumber FIG's event number for the division, when FIG-sanctioned
      * @param rankings      its rankings with no competition of their own (a mixed team's qualification),
      *                      held before its competitions
      * @param participation who competed across the division's competitions
      * @param outcomes      what each of its competitions decided, one per competition
      */
-    public record DivisionCompetitions(Discipline discipline, AgeCategory ageCategory,
-            List<RankingSummaryResponse> rankings, List<CompetitionSummaryResponse> competitions,
+    public record DivisionCompetitions(Discipline discipline, AgeCategory ageCategory, String title,
+            @Nullable String figEventNumber, List<RankingSummaryResponse> rankings, List<CompetitionSummaryResponse> competitions,
             Participation participation, List<CompetitionOutcome> outcomes) {
     }
 
@@ -83,6 +84,6 @@ public record EventDetailResponse(
     public static EventDetailResponse from(Event event, List<DivisionCompetitions> divisions) {
         return new EventDetailResponse(event.getSlug(), event.getTitle(), event.getShortName(),
                 event.getStartDate(), event.getEndDate(), event.getCity(), event.getCountryCode(), event.getVenue(),
-                event.getLevel(), event.getFigEventNumber(), event.getApparatusSuppliers(), divisions);
+                event.getLevel(), event.getApparatusSuppliers(), divisions);
     }
 }

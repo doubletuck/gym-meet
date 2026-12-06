@@ -8,7 +8,6 @@ import java.time.LocalDate;
 
 public record EventResponse(
         Long id,
-        String figEventNumber,
         String slug,
         String title,
         String shortName,
@@ -25,7 +24,6 @@ public record EventResponse(
     public static EventResponse from(Event event) {
         return new EventResponse(
                 event.getId(),
-                event.getFigEventNumber(),
                 event.getSlug(),
                 event.getTitle(),
                 event.getShortName(),

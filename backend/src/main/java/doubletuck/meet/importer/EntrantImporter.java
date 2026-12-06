@@ -2,26 +2,26 @@ package doubletuck.meet.importer;
 
 import doubletuck.meet.domain.Club;
 import doubletuck.meet.domain.EntryStatus;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.repository.ClubRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
-/** Imports {@code PARTICIPANTS.csv}: the athletes, their clubs, and their entries into the event. */
+/** Imports {@code PARTICIPANTS.csv}: the athletes, their clubs, and their entries into the division. */
 @Component
-class ParticipantImporter {
+class EntrantImporter {
 
     private final AthleteMatcher athleteMatcher;
     private final ClubRepository clubRepository;
-    private final ParticipantRepository participantRepository;
+    private final DivisionEntrantRepository entrantRepository;
 
-    ParticipantImporter(AthleteMatcher athleteMatcher, ClubRepository clubRepository,
-            ParticipantRepository participantRepository) {
+    EntrantImporter(AthleteMatcher athleteMatcher, ClubRepository clubRepository,
+            DivisionEntrantRepository entrantRepository) {
         this.athleteMatcher = athleteMatcher;
         this.clubRepository = clubRepository;
-        this.participantRepository = participantRepository;
+        this.entrantRepository = entrantRepository;
     }
 
     void importFile(ImportContext context, String fileName) {
@@ -38,7 +38,7 @@ class ParticipantImporter {
 
     private void importRow(ImportContext context, CsvRow row, String noc) {
         String bib = row.requiredText("Bib Number");
-        if (context.getParticipantsByBib().containsKey(bib)) {
+        if (context.getEntrantsByBib().containsKey(bib)) {
             throw row.error("bib " + bib + " appears more than once");
         }
 
@@ -55,21 +55,21 @@ class ParticipantImporter {
             context.getReport().count("athletes matched");
         }
 
-        if (participantRepository.findByEventAndAthlete(context.getEvent(), match.athlete()).isPresent()) {
-            throw row.error(candidate.surname() + " " + candidate.givenName() + " is already entered in this event");
+        if (entrantRepository.findByDivisionAndAthlete(context.getDivision(), match.athlete()).isPresent()) {
+            throw row.error(candidate.surname() + " " + candidate.givenName() + " is already entered in this division");
         }
-        Participant participant = new Participant();
-        participant.setEvent(context.getEvent());
-        participant.setAthlete(match.athlete());
-        participant.setBibNumber(bib);
-        participant.setNoc(noc);
-        participant.setClub(club(row, noc));
+        DivisionEntrant entrant = new DivisionEntrant();
+        entrant.setDivision(context.getDivision());
+        entrant.setAthlete(match.athlete());
+        entrant.setBibNumber(bib);
+        entrant.setNoc(noc);
+        entrant.setClub(club(row, noc));
         // An optional column; most entry lists show only competitors
         EntryStatus entryStatus = row.code("Entry Status", EntryStatus::find);
-        participant.setEntryStatus(entryStatus != null ? entryStatus : EntryStatus.COMPETITOR);
-        participant = participantRepository.save(participant);
-        context.getParticipantsByBib().put(bib, participant);
-        context.getReport().count("participants");
+        entrant.setEntryStatus(entryStatus != null ? entryStatus : EntryStatus.COMPETITOR);
+        entrant = entrantRepository.save(entrant);
+        context.getEntrantsByBib().put(bib, entrant);
+        context.getReport().count("entrants");
     }
 
     private Club club(CsvRow row, String noc) {

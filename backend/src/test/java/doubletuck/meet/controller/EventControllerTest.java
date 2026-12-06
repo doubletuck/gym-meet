@@ -79,6 +79,8 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.shortName").value("Worlds 2026"))
                 .andExpect(jsonPath("$.apparatusSuppliers").value("Spieth"))
                 .andExpect(jsonPath("$.divisions[1].discipline").value("WAG"))
+                .andExpect(jsonPath("$.divisions[1].title").value("54th Artistic Gymnastics World Championships"))
+                .andExpect(jsonPath("$.divisions[1].figEventNumber").value("17247"))
                 .andExpect(jsonPath("$.divisions[1].competitions[*].slug",
                         contains("qualification", "team-final", "all-around-final", "uneven-bars-final",
                                 "beam-final")))

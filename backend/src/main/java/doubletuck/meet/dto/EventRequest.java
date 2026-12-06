@@ -10,9 +10,6 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record EventRequest(
-        @Size(max = 20, message = "FIG event number must have 20 or fewer characters")
-        String figEventNumber,
-
         @NotBlank(message = "Slug is required")
         @Size(max = 100, message = "Slug must have 100 or fewer characters")
         @Pattern(regexp = Event.SLUG_PATTERN, message = "Slug must be lowercase words separated by hyphens")

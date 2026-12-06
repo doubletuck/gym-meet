@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
@@ -28,16 +27,10 @@ import java.time.LocalDate;
 @Table(name = "event", uniqueConstraints = {
         @UniqueConstraint(name = "uk_event", columnNames = { "title", "start_date" }),
         @UniqueConstraint(name = "uk_event_slug", columnNames = { "slug" })
-}, indexes = {
-        @Index(name = "ix_event_fig_event_number", columnList = "fig_event_number")
 })
 public class Event extends BaseEntity {
 
     public static final String SLUG_PATTERN = "[a-z0-9]+(-[a-z0-9]+)*";
-
-    @Size(max = 20, message = "FIG event number must have 20 or fewer characters")
-    @Column(name = "fig_event_number", length = 20)
-    private String figEventNumber;
 
     // The event's name in addresses, e.g. 2026-world-championships
     @NotBlank(message = "Slug is required")

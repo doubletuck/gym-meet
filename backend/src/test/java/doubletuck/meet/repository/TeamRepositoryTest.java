@@ -1,6 +1,5 @@
 package doubletuck.meet.repository;
 
-import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.Team;
@@ -11,6 +10,8 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,14 +34,17 @@ class TeamRepositoryTest {
     }
 
     @Test
-    void testFindByEventAndDisciplineAndAgeCategoryAndName_Found() {
+    void testFindByDivisionAndName_Found() {
         Team team = data.team(event, Discipline.MIX, "CHN");
 
-        Team found = teamRepository.findByEventAndDisciplineAndAgeCategoryAndName(event, Discipline.MIX,
-                AgeCategory.SR, "CHN").orElseThrow();
+        Team found = teamRepository.findByDivisionAndName(data.division(event, Discipline.MIX), "CHN")
+                .orElseThrow();
 
         assertEquals(team.getId(), found.getId());
         assertEquals("CHN", found.getNoc());
+        assertEquals(Discipline.MIX, found.getDiscipline());
+        assertEquals(List.of(team.getId()), teamRepository.findByDivision(data.division(event, Discipline.MIX))
+                .stream().map(Team::getId).toList());
     }
 
     @Test
@@ -54,9 +58,7 @@ class TeamRepositoryTest {
     @Test
     void testSave_TeamWithoutNoc_Succeeds() {
         Team team = new Team();
-        team.setEvent(event);
-        team.setDiscipline(Discipline.MIX);
-        team.setAgeCategory(AgeCategory.SR);
+        team.setDivision(data.division(event, Discipline.MIX));
         team.setName("Team Simone Biles");
 
         assertNull(teamRepository.saveAndFlush(team).getNoc());
@@ -66,9 +68,7 @@ class TeamRepositoryTest {
     void testCreate_FailsBecauseDuplicateName() {
         data.team(event, Discipline.MAG, "JPN");
         Team duplicate = new Team();
-        duplicate.setEvent(event);
-        duplicate.setDiscipline(Discipline.MAG);
-        duplicate.setAgeCategory(AgeCategory.SR);
+        duplicate.setDivision(data.division(event, Discipline.MAG));
         duplicate.setName("JPN");
 
         assertThrows(DataIntegrityViolationException.class, () -> teamRepository.saveAndFlush(duplicate));

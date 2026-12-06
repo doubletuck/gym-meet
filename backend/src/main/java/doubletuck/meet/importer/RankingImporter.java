@@ -98,7 +98,7 @@ class RankingImporter {
     private void importAllAroundResult(ImportContext context, CsvRow row, Ranking ranking) {
         AllAroundResult result = new AllAroundResult();
         result.setRanking(ranking);
-        result.setParticipant(context.participant(row));
+        result.setEntrant(context.entrant(row));
         result.setTotalScore(row.decimal("Total"));
         result.setSjPenalty(row.decimal("SJ Penalty"));
         result.setRank(row.integer("Rank"));
@@ -111,7 +111,7 @@ class RankingImporter {
     private void importApparatusResult(ImportContext context, CsvRow row, Ranking ranking) {
         ApparatusResult result = new ApparatusResult();
         result.setRanking(ranking);
-        result.setParticipant(context.participant(row));
+        result.setEntrant(context.entrant(row));
         result.setTotalScore(row.decimal("Total"));
         result.setRank(row.integer("Rank"));
         result.setRankStatus(rankStatus(row, result.getRank()));

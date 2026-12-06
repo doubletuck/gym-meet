@@ -61,7 +61,33 @@ passing.
 
   Two runs give identical files, and no file has a duplicate row.
 
-### Phase 1: Schema and entities
+### Phase 1: Schema and entities (done, 2026-12-06)
+
+What was done, beyond the list below:
+- **The rest of the backend follows, keeping v1 behaviour.** The importer and the services had to
+  change to compile. They read and write the new tables the v1 way (phases 2 and 3 change that):
+  - an event is still found by FIG event number (now its divisions'), or by title and dates
+  - a replaced division keeps its row and takes the manifest's title, FIG number, dates and formats
+  - a mixed team's scores still belong to its gymnasts' MAG and WAG entrants
+  - a split competition still has its whole row
+  - `Competition`, `Ranking` and `Team` have `getEvent()`, `getDiscipline()` and
+    `getAgeCategory()`, read from their division, so most callers didn't change
+- **API, ahead of phase 3:** `figEventNumber` left `EventRequest` and `EventResponse`. The event
+  detail's divisions carry it, with the division's `title`. The front end's types aren't
+  regenerated yet (phase 4); no page shows the field.
+- **Renamed:** `ParticipantImporter` to `EntrantImporter`. Import report counts: `entrants`,
+  `entrants replaced`, `judge seats` and `judges created`.
+- **Tests:** new `CompetitionJudgeRepositoryTest` and `EventServiceTest` (the file was empty). A
+  test helper, `TestDivisions`, builds a division.
+- **Checked against real data:** `data/2026` imported into a scratch database, `gymmeet_v2`. Every
+  row count equals the phase 0 snapshot's: 35 events, 67 divisions (formats), 3,981 entrants
+  (participants), 17,934 scores, 6,870 judge seats (judge rows), held by 993 officials. The same
+  one warning (West Asia bib 203).
+- **`gymmeet` isn't rebuilt yet.** On this branch it fails Flyway's validation (the scripts were
+  squashed). Clear it and import again when the app is to run on `model-v2`
+  ([development-run.md](development-run.md#after-the-schema-was-squashed)).
+
+The plan as written:
 
 - **Flyway:** the v2 schema (decision 2): `event`, `event_division` (replaces `event_format`),
   `competition`, `division_entrant` (replaces `participant`), `score`, `ranking`, `team`, the
@@ -125,8 +151,8 @@ Maps today's files onto the new model.
 - **Whole row removed:** `SplitRound` and the US Championships' combined pages read the combined
   rankings of the parts.
 - **Competition names:** use `Competition.name` when set, and the ranking-based name otherwise.
-- **Event API (`POST`/`PUT`):** the request carries the event's own fields. Divisions are created
-  by import (or a later endpoint).
+- **Event API (`POST`/`PUT`):** the request carries the event's own fields (done in phase 1:
+  `figEventNumber` removed). Divisions are created by import (or a later endpoint).
 - **Docs:** `api/*.md` updated for every changed field.
 - **Tests:** controller and service tests updated. `MixedTeamApiTest` keeps passing unchanged
   where the API shape is unchanged.

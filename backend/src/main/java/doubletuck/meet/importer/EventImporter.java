@@ -4,19 +4,19 @@ import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
-import doubletuck.meet.domain.EventFormat;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.EventLevel;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TitleFormat;
 import doubletuck.meet.repository.AllAroundResultRepository;
 import doubletuck.meet.repository.ApparatusResultRepository;
 import doubletuck.meet.repository.CompetitionRepository;
-import doubletuck.meet.repository.EventFormatRepository;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
-import doubletuck.meet.repository.JudgeRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.CompetitionJudgeRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamRepository;
@@ -39,18 +39,18 @@ public class EventImporter {
 
     private final EventRepository eventRepository;
     private final CompetitionRepository competitionRepository;
-    private final EventFormatRepository eventFormatRepository;
+    private final EventDivisionRepository divisionRepository;
     private final RankingRepository rankingRepository;
     private final TeamRepository teamRepository;
-    private final ParticipantRepository participantRepository;
+    private final DivisionEntrantRepository entrantRepository;
     private final ScoreRepository scoreRepository;
-    private final JudgeRepository judgeRepository;
+    private final CompetitionJudgeRepository competitionJudgeRepository;
     private final TeamResultRepository teamResultRepository;
     private final TeamResultScoreRepository teamResultScoreRepository;
     private final AllAroundResultRepository allAroundResultRepository;
     private final ApparatusResultRepository apparatusResultRepository;
     private final CompetitionService competitionService;
-    private final ParticipantImporter participantImporter;
+    private final EntrantImporter entrantImporter;
     private final ScoreImporter scoreImporter;
     private final RankingImporter rankingImporter;
     private final JudgeImporter judgeImporter;
@@ -59,28 +59,28 @@ public class EventImporter {
     private final ImportLog importLog;
 
     EventImporter(EventRepository eventRepository, CompetitionRepository competitionRepository,
-            EventFormatRepository eventFormatRepository, RankingRepository rankingRepository, TeamRepository teamRepository,
-            ParticipantRepository participantRepository, ScoreRepository scoreRepository,
-            JudgeRepository judgeRepository, TeamResultRepository teamResultRepository,
+            EventDivisionRepository divisionRepository, RankingRepository rankingRepository, TeamRepository teamRepository,
+            DivisionEntrantRepository entrantRepository, ScoreRepository scoreRepository,
+            CompetitionJudgeRepository competitionJudgeRepository, TeamResultRepository teamResultRepository,
             TeamResultScoreRepository teamResultScoreRepository, AllAroundResultRepository allAroundResultRepository,
             ApparatusResultRepository apparatusResultRepository, CompetitionService competitionService,
-            ParticipantImporter participantImporter, ScoreImporter scoreImporter, RankingImporter rankingImporter,
+            EntrantImporter entrantImporter, ScoreImporter scoreImporter, RankingImporter rankingImporter,
             JudgeImporter judgeImporter, ResultReconciler resultReconciler, FormatChecker formatChecker,
             ImportLog importLog) {
         this.eventRepository = eventRepository;
         this.competitionRepository = competitionRepository;
-        this.eventFormatRepository = eventFormatRepository;
+        this.divisionRepository = divisionRepository;
         this.rankingRepository = rankingRepository;
         this.teamRepository = teamRepository;
-        this.participantRepository = participantRepository;
+        this.entrantRepository = entrantRepository;
         this.scoreRepository = scoreRepository;
-        this.judgeRepository = judgeRepository;
+        this.competitionJudgeRepository = competitionJudgeRepository;
         this.teamResultRepository = teamResultRepository;
         this.teamResultScoreRepository = teamResultScoreRepository;
         this.allAroundResultRepository = allAroundResultRepository;
         this.apparatusResultRepository = apparatusResultRepository;
         this.competitionService = competitionService;
-        this.participantImporter = participantImporter;
+        this.entrantImporter = entrantImporter;
         this.scoreImporter = scoreImporter;
         this.rankingImporter = rankingImporter;
         this.judgeImporter = judgeImporter;
@@ -113,46 +113,47 @@ public class EventImporter {
                 "apparatusFormat", manifest.event().apparatusFormat(), manifestFile);
         Event event = resolveEvent(manifest.event(), manifestFile, discipline, ageCategory, report);
 
-        List<Competition> existing = competitionRepository.findByEventAndDisciplineAndAgeCategory(event,
-                discipline, ageCategory);
-        EventFormat existingFormat = eventFormatRepository.findByEventAndDisciplineAndAgeCategory(event, discipline,
+        EventDivision division = divisionRepository.findByEventAndDisciplineAndAgeCategory(event, discipline,
                 ageCategory).orElse(null);
-        boolean replaced = !existing.isEmpty() || existingFormat != null;
+        boolean replaced = division != null;
         if (replaced) {
             if (!replace) {
                 throw new ImportException(manifestFile.getFileName() + ": " + event.getTitle() + " " + discipline
                         + " " + ageCategory + " is already imported; import with replace to load it again");
             }
-            deleteSlice(event, discipline, ageCategory, existing, report);
-            if (existingFormat != null) {
-                eventFormatRepository.delete(existingFormat);
-                eventFormatRepository.flush();
-            }
+            deleteContents(division, report);
+        } else {
+            division = new EventDivision();
+            division.setEvent(event);
+            division.setDiscipline(discipline);
+            division.setAgeCategory(ageCategory);
         }
+        division.setTitle(manifest.event().title());
+        division.setFigEventNumber(figEventNumber(manifest.event()));
+        division.setStartDate(manifest.event().startDate());
+        division.setEndDate(manifest.event().endDate());
+        division.setTeamFormat(teamFormat);
+        division.setAllAroundFormat(aaFormat);
+        division.setApparatusFormat(apparatusFormat);
+        division = divisionRepository.save(division);
 
-        EventFormat format = new EventFormat();
-        format.setEvent(event);
-        format.setDiscipline(discipline);
-        format.setAgeCategory(ageCategory);
-        format.setTeamFormat(teamFormat);
-        format.setAllAroundFormat(aaFormat);
-        format.setApparatusFormat(apparatusFormat);
-        format = eventFormatRepository.save(format);
-
-        ImportContext context = new ImportContext(manifestFile.getParent(), manifest, format, report,
+        ImportContext context = new ImportContext(manifestFile.getParent(), manifest, division, report,
                 competitionService, competitionRepository, rankingRepository, teamRepository);
         if (context.isMixed()) {
-            // A mixed team's gymnasts are the event's men and women, entered by their own manifests
+            // A mixed team's gymnasts are the entrants of its MAG and WAG divisions, entered by their own
+            // manifests
             if (!manifest.participants().isEmpty()) {
                 throw new ImportException(manifestFile.getFileName() + ": a mixed team has no participants file; "
                         + "its gymnasts are the MAG and WAG entries");
             }
-            participantRepository.findByEvent(event).stream()
-                    .filter(participant -> participant.getAthlete().getDiscipline() != Discipline.MIX)
-                    .forEach(participant -> context.getParticipantsByBib().put(participant.getBibNumber(),
-                            participant));
+            divisionRepository.findByEvent(event).stream()
+                    .filter(sibling -> sibling.getAgeCategory() == ageCategory
+                            && sibling.getDiscipline() != Discipline.MIX)
+                    .forEach(context.getSiblingDivisions()::add);
+            entrantRepository.findByDivisionIn(context.getSiblingDivisions())
+                    .forEach(entrant -> context.getEntrantsByBib().put(entrant.getBibNumber(), entrant));
         }
-        manifest.participants().forEach(file -> participantImporter.importFile(context, file));
+        manifest.participants().forEach(file -> entrantImporter.importFile(context, file));
         manifest.scores().forEach(file -> scoreImporter.importFile(context, file));
         scoreImporter.rankScores(context);
         manifest.rankings().forEach(file -> rankingImporter.importFile(context, file));
@@ -165,10 +166,17 @@ public class EventImporter {
 
     private Event resolveEvent(ImportManifest.ManifestEvent source, Path manifestFile, Discipline discipline,
             AgeCategory ageCategory, ImportReport report) {
-        String figEventNumber = source.figEventNumber() == null || source.figEventNumber().isBlank() ? null
-                : source.figEventNumber().trim();
+        String figEventNumber = figEventNumber(source);
         if (figEventNumber != null) {
-            Event event = eventRepository.findByFigEventNumber(figEventNumber).orElse(null);
+            List<Event> events = divisionRepository.findByFigEventNumber(figEventNumber).stream()
+                    .map(EventDivision::getEvent)
+                    .distinct()
+                    .toList();
+            if (events.size() > 1) {
+                throw new ImportException(manifestFile.getFileName() + ": " + events.size()
+                        + " events have divisions with FIG event number " + figEventNumber);
+            }
+            Event event = events.isEmpty() ? null : events.getFirst();
             if (event != null) {
                 if (!event.getTitle().equalsIgnoreCase(source.title())) {
                     report.warn("existing event " + event.getId() + " (" + event.getTitle()
@@ -193,7 +201,6 @@ public class EventImporter {
 
         Event event = new Event();
         event.setSlug(newSlug(source.slug(), manifestFile, discipline, ageCategory));
-        event.setFigEventNumber(figEventNumber);
         event.setTitle(source.title());
         event.setShortName(source.shortName().trim());
         event.setStartDate(source.startDate());
@@ -205,6 +212,11 @@ public class EventImporter {
         event.setLevel(required(EventLevel.find(source.level()), "level", source.level(), manifestFile));
         report.count("events created");
         return eventRepository.save(event);
+    }
+
+    private static String figEventNumber(ImportManifest.ManifestEvent source) {
+        return source.figEventNumber() == null || source.figEventNumber().isBlank() ? null
+                : source.figEventNumber().trim();
     }
 
     private Event updateShortName(Event event, ImportManifest.ManifestEvent source, ImportReport report) {
@@ -266,57 +278,48 @@ public class EventImporter {
     }
 
     /**
-     * Deletes the slice's rankings (with their results and team score links), teams,
-     * and competitions with everything on them, then the event's participants in
-     * this discipline left with no results at all -- which includes this slice's
-     * entries, since participants aren't tied to an age category.
+     * Deletes what the division holds -- its rankings (with their results and team score links),
+     * competitions (with their scores and judges' seats), entrants and teams -- keeping the division
+     * itself, to be filled again.
      */
-    private void deleteSlice(Event event, Discipline discipline, AgeCategory ageCategory,
-            List<Competition> competitions, ImportReport report) {
-        if (discipline != Discipline.MIX) {
-            // The mixed team ranks this slice's Competition I and holds its gymnasts' final-round
-            // routines, so it goes too, to be imported again after this slice
-            List<Competition> mixed = competitionRepository.findByEventAndDisciplineAndAgeCategory(event,
-                    Discipline.MIX, ageCategory);
-            if (!mixed.isEmpty() || !rankingRepository.findByEventAndDisciplineAndAgeCategory(event, Discipline.MIX,
-                    ageCategory).isEmpty()) {
-                deleteSlice(event, Discipline.MIX, ageCategory, mixed, report);
-                eventFormatRepository.findByEventAndDisciplineAndAgeCategory(event, Discipline.MIX, ageCategory)
-                        .ifPresent(eventFormatRepository::delete);
-                importLog.removed(event, Discipline.MIX, ageCategory, "removed when its " + discipline + " "
-                        + ageCategory + " slice was replaced; import it again");
-                report.warn("the mixed team (" + Discipline.MIX + " " + ageCategory + ") was removed with it; "
-                        + "import its manifest again");
-            }
+    private void deleteContents(EventDivision division, ImportReport report) {
+        if (division.getDiscipline() != Discipline.MIX) {
+            // The mixed team ranks this division's Competition I and holds its gymnasts' final-round
+            // routines, so it goes too, to be imported again after this division
+            divisionRepository.findByEventAndDisciplineAndAgeCategory(division.getEvent(), Discipline.MIX,
+                    division.getAgeCategory()).ifPresent(mixed -> {
+                        deleteContents(mixed, report);
+                        divisionRepository.delete(mixed);
+                        divisionRepository.flush();
+                        importLog.removed(division.getEvent(), Discipline.MIX, division.getAgeCategory(),
+                                "removed when its " + division.getDiscipline() + " " + division.getAgeCategory()
+                                        + " division was replaced; import it again");
+                        report.warn("the mixed team (" + Discipline.MIX + " " + division.getAgeCategory()
+                                + ") was removed with it; import its manifest again");
+                    });
         }
-        List<Ranking> rankings = rankingRepository.findByEventAndDisciplineAndAgeCategory(event, discipline,
-                ageCategory);
+        List<Ranking> rankings = rankingRepository.findByDivision(division);
         List<TeamResult> teamResults = teamResultRepository.findByRankingIn(rankings);
         teamResultScoreRepository.deleteByTeamResultIn(teamResults);
         teamResultRepository.deleteByRankingIn(rankings);
         allAroundResultRepository.deleteByRankingIn(rankings);
         apparatusResultRepository.deleteByRankingIn(rankings);
         rankingRepository.deleteAll(rankings);
-        teamRepository.deleteAll(teamRepository.findByEventAndDisciplineAndAgeCategory(event, discipline,
-                ageCategory));
+        List<Competition> competitions = competitionRepository.findByDivision(division);
         for (Competition competition : competitions) {
             scoreRepository.deleteByCompetition(competition);
-            judgeRepository.deleteByCompetition(competition);
+            competitionJudgeRepository.deleteByCompetition(competition);
         }
         competitionRepository.deleteAll(competitions);
         competitionRepository.flush();
         report.count("competitions replaced", competitions.size());
 
-        for (Participant participant : participantRepository.findByEvent(event)) {
-            if (participant.getAthlete().getDiscipline() == discipline
-                    && !scoreRepository.existsByParticipant(participant)
-                    && !allAroundResultRepository.existsByParticipant(participant)
-                    && !apparatusResultRepository.existsByParticipant(participant)) {
-                participantRepository.delete(participant);
-                report.count("participants replaced");
-            }
-        }
-        participantRepository.flush();
+        List<DivisionEntrant> entrants = entrantRepository.findByDivision(division);
+        entrantRepository.deleteAll(entrants);
+        entrantRepository.flush();
+        report.count("entrants replaced", entrants.size());
+        teamRepository.deleteAll(teamRepository.findByDivision(division));
+        teamRepository.flush();
     }
 
     private static <T> T required(T value, String field, String text, Path manifestFile) {

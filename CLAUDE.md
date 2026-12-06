@@ -54,8 +54,8 @@ If changes to the code changes, then any documentation that refers to the change
 
 | document | description |
 | --- | --- |
-| backend/docs/data-model.md | The target data model, with the decisions of the data design review (`backend/docs/wip-data-design-review.md`) folded in. Not implemented yet. |
-| backend/docs/data-model-v1.md | The class structures that form and contain the data, as implemented today. Kept until the target model is implemented. |
+| backend/docs/data-model.md | The data model, with the decisions of the data design review (`backend/docs/wip-data-design-review.md`) folded in. The schema and entities implement it; the importer and services are being moved onto it (`backend/docs/wip-migration-plan.md`). |
+| backend/docs/data-model-v1.md | The previous data model. Describes how the importer and services still behave until the migration is done. |
 | backend/docs/competition-models.md | How each way a meet is run (what its first competition decided) maps onto competitions and rankings: the design behind the model, and the rollout of its changes. |
 | backend/docs/import-file-model.md | The columns and descriptions of the CSV files (SCORES, JUDGES, PARTICIPANTS, SUMMARY, EVENT) used to import competition data. |
 | backend/docs/import-process.md | How the importer loads those CSV files into the database: running it, session and athlete matching rules, and the checks it reports. |

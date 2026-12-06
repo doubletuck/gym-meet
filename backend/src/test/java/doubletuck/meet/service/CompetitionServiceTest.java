@@ -1,5 +1,7 @@
 package doubletuck.meet.service;
 
+import doubletuck.meet.domain.TestDivisions;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Discipline;
@@ -8,6 +10,7 @@ import doubletuck.meet.domain.EventLevel;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.exception.ConflictException;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,9 @@ class CompetitionServiceTest {
 
     @Autowired
     private EventRepository eventRepository;
+
+    @Autowired
+    private EventDivisionRepository divisionRepository;
 
     private CompetitionService competitionService;
     private Event testEvent;
@@ -141,20 +147,24 @@ class CompetitionServiceTest {
 
     private Competition roundOf(int round) {
         Competition competition = competitionOf(CompetitionType.C4, null, null);
-        competition.setDiscipline(Discipline.MIX);
+        competition.setDivision(division(Discipline.MIX));
         competition.setRound(round);
         return competition;
     }
 
     private Competition competitionOf(CompetitionType type, Apparatus apparatus, Integer part) {
         Competition competition = new Competition();
-        competition.setEvent(testEvent);
-        competition.setDate(LocalDate.of(2026, 4, 21));
+        competition.setDivision(division(Discipline.MAG));
+        competition.setStartDate(LocalDate.of(2026, 4, 21));
+        competition.setEndDate(LocalDate.of(2026, 4, 21));
         competition.setType(type);
-        competition.setDiscipline(Discipline.MAG);
-        competition.setAgeCategory(AgeCategory.SR);
         competition.setApparatus(apparatus);
         competition.setPart(part);
         return competition;
+    }
+
+    private EventDivision division(Discipline discipline) {
+        return divisionRepository.findByEventAndDisciplineAndAgeCategory(testEvent, discipline, AgeCategory.SR)
+                .orElseGet(() -> divisionRepository.save(TestDivisions.of(testEvent, discipline, AgeCategory.SR)));
     }
 }

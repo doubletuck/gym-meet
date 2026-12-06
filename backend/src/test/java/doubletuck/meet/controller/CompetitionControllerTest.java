@@ -172,7 +172,7 @@ class CompetitionControllerTest {
         // As if Moldauer hadn't vaulted on day 2
         scoreRepository.delete(scoreRepository.findByCompetitionId(partTwo).stream()
                 .filter(score -> score.getApparatus() == Apparatus.VT
-                        && score.getParticipant().getAthlete().getSurname().equals("Moldauer"))
+                        && score.getEntrant().getAthlete().getSurname().equals("Moldauer"))
                 .findFirst().orElseThrow());
 
         mockMvc.perform(get("/api/competitions/{id}/results", whole))

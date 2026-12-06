@@ -2,7 +2,7 @@ package doubletuck.meet.importer;
 
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
-import doubletuck.meet.domain.EventFormat;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 class FormatChecker {
 
     void check(ImportContext context) {
-        EventFormat format = context.getFormat();
+        EventDivision format = context.getDivision();
         Collection<Ranking> rankings = context.getRankings().values();
         Collection<Competition> competitions = context.getCompetitions().values();
         for (RankingType type : RankingType.values()) {

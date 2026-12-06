@@ -1,16 +1,20 @@
 package doubletuck.meet.importer;
 
+import doubletuck.meet.domain.AgeCategory;
+import doubletuck.meet.domain.TestDivisions;
+import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.Athlete;
 import doubletuck.meet.domain.AthleteNameVariant;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.EntryStatus;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventLevel;
-import doubletuck.meet.domain.Participant;
+import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.repository.AthleteNameVariantRepository;
 import doubletuck.meet.repository.AthleteRepository;
+import doubletuck.meet.repository.EventDivisionRepository;
 import doubletuck.meet.repository.EventRepository;
-import doubletuck.meet.repository.ParticipantRepository;
+import doubletuck.meet.repository.DivisionEntrantRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,9 +56,13 @@ class AthleteReferenceImporterTest {
     private EventRepository eventRepository;
 
     @Autowired
-    private ParticipantRepository participantRepository;
+    private EventDivisionRepository divisionRepository;
+
+    @Autowired
+    private DivisionEntrantRepository entrantRepository;
 
     private Event event;
+    private EventDivision division;
 
     @BeforeEach
     void setUp() {
@@ -68,6 +76,7 @@ class AthleteReferenceImporterTest {
         event.setCountryCode("JPN");
         event.setLevel(EventLevel.CONTINENTAL_CHAMPIONSHIPS);
         event = eventRepository.save(event);
+        division = divisionRepository.save(TestDivisions.of(event, Discipline.MAG, AgeCategory.SR));
     }
 
     @Test
@@ -182,13 +191,13 @@ class AthleteReferenceImporterTest {
         athlete.setLicenseNumber(license);
         athlete.setBirthYear(birthYear);
         athlete = athleteRepository.save(athlete);
-        Participant participant = new Participant();
-        participant.setEvent(event);
-        participant.setAthlete(athlete);
-        participant.setBibNumber(String.valueOf(athlete.getId()));
-        participant.setNoc(noc);
-        participant.setEntryStatus(EntryStatus.COMPETITOR);
-        participantRepository.save(participant);
+        DivisionEntrant entrant = new DivisionEntrant();
+        entrant.setDivision(division);
+        entrant.setAthlete(athlete);
+        entrant.setBibNumber(String.valueOf(athlete.getId()));
+        entrant.setNoc(noc);
+        entrant.setEntryStatus(EntryStatus.COMPETITOR);
+        entrantRepository.save(entrant);
         return athlete;
     }
 }
