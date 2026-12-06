@@ -23,6 +23,7 @@ cross-check/reference value, not an oversight in this document.
 | `<PREFIX>-IMPORT.json` | Manifest: the event's metadata plus every file above that belongs to this discipline+age | Discipline + Age Category |
 | `<EVENT>-CORRECTIONS.csv` | Log of values written differently from the results book (not imported) | Event folder |
 | `data/athletes/FIG-LICENSES.csv`, `data/athletes/ATHLETES.csv` | Athlete reference files: FIG's licenses, and hand-curated birth dates (see [Athlete reference files](#athlete-reference-files)) | One each, for all meets |
+| `data/judges/FIG-JUDGES.csv`, `data/judges/JUDGES.csv` | Judge reference files: FIG's judges, and the books' officials tied to them (see [Judge reference files](#judge-reference-files)); not imported yet | One each, for all meets |
 
 `<PREFIX>` is exactly the `Prefix` column of the event's `EVENT.csv`:
 `<EVENT-SLUG>-<DISCIPLINE>-<AGE-CATEGORY>`, e.g.
@@ -431,4 +432,43 @@ birth date, in these columns.
 | Given Name | As a results book prints it | (to match) |
 | Birth Date | `YYYY-MM-DD` | `Athlete.birthDate`, and `Athlete.birthYear` from it |
 | Source | Where the date comes from: a federation's athlete page, a news article, … | |
+| Note | Free text | |
+
+## Judge reference files
+
+Two files in `data/judges/`, for all meets, that tie the officials of the `JUDGES` files to FIG's
+judges (see [results-sourcing.md](results-sourcing.md#judges)). The importer doesn't read them
+yet: the entity mappings below are the ones they are meant for.
+
+### `FIG-JUDGES.csv`
+
+FIG's MAG and WAG judges, written only by `fig_judges.py`; never edit it. One row per judge and
+discipline: a judge holding both brevets has two rows with the same id. Sorted by name.
+
+| Column | Description | Entity Mapping |
+|---|---|---|
+| FIG Judge ID | FIG's id for the judge (`idfig`), the same in both disciplines | `Judge.figJudgeId` |
+| Discipline | `MAG` or `WAG`: the brevet this row is | |
+| Category | FIG category, `1`–`4`, in this discipline, as FIG lists it now (FIG gives no validity period) | `Judge.category` |
+| Surname | Preferred surname, as FIG lists it (capitalised). A few have none, and FIG writes `-` or `.` | (to match) |
+| Given Name | Preferred given name, as FIG lists it | (to match) |
+| NOC Code | The judge's federation | `Judge.noc` |
+| Birth Date | `YYYY-MM-DD` | `Judge.birthDate` |
+| Gender | As FIG lists it (`Male`, `Female`) | |
+| First Seen | When a sync first found the judge in this discipline | |
+| Last Seen | When a sync last found them. Earlier than the latest sync means FIG no longer lists them in this discipline | |
+
+### `JUDGES.csv`
+
+Hand-curated: the officials as results books print them, each tied to a FIG judge, or recorded
+as not one. One row per printed name and NOC; a judge printed in two forms has two rows.
+`fig_judges.py check --rows` prints the ones it finds a FIG judge for, in these columns, to review.
+
+| Column | Description | Entity Mapping |
+|---|---|---|
+| NOC Code | As a `JUDGES` file prints it (`EG` included) | (to match) |
+| Surname | As a `JUDGES` file has it (after `CORRECTIONS.csv`) | (to match) |
+| Given Name | As a `JUDGES` file has it | (to match) |
+| FIG Judge ID | The FIG judge this is; blank for an official FIG doesn't list (a national judge, a Technical Delegate) | `Judge.figJudgeId` |
+| Source | Where the link comes from: `FIG judges database`, a federation's page, … | |
 | Note | Free text | |

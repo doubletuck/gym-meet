@@ -187,7 +187,17 @@ A parser that silently drops or misplaces values is worse than one that stops.
    athlete is certainly the same (see Linking a different spelling, §4); a
    preferred, married or transliterated name, or a lapsed licence, needs no
    change. This check reports; it doesn't fail the parser.
-10. **Summary pages are a cross-check, not a source** — medal lists and
+10. **FIG's judges** — run `fig_judges.py check <event folder>`
+   (results-sourcing.md, Judges) on the `JUDGES` files written, and account
+   for every official it reports. A misspelling FIG's database confirms
+   ("CORBITT Jonatan" for "CORBITT Jonathan") is a `JUDGE_NAME` correction
+   with source `FIG judges database` (one spelling per judge, §4.7). A shorter
+   or longer form of the name FIG lists ("RODRIGUEZ Francisco" for "RODRIGUEZ
+   SILVA Francisco"), the judge FIG lists for a name that two people share,
+   and an official FIG doesn't list (FIG Judge ID blank) are `data/judges/JUDGES.csv`
+   rows; `--rows` prints the first kind, to review. This check reports; it
+   doesn't fail the parser.
+11. **Summary pages are a cross-check, not a source** — medal lists and
    standings can disagree with the results tables (Cottbus WAG vault bronze,
    §5.3). When they do, the results table wins; flag it.
 
@@ -247,7 +257,8 @@ decisions that come up while parsing.
   variant. The US parser keeps the column when it rewrites `PARTICIPANTS`.
   `fig_athletes.py check` suggests the licence FIG lists for an unlicensed
   entry with the same name and country.
-- **Judges have no master file**, so `JUDGES` derives the split itself.
+- **Judges have no master file** in a book, so `JUDGES` derives the split itself.
+  FIG's judges are in `data/judges/FIG-JUDGES.csv` (§3, FIG's judges).
 
 ### 4.2 Ranks and markers
 

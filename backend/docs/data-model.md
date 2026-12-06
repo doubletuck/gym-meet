@@ -402,8 +402,11 @@ An official, filled from the books and completed from FIG's judges database
 | noc | String | Yes | FIG's country for the judge. |
 
 Unique key: `(surname, given_name)`. Two officials with the same name would be told apart by hand,
-using `figJudgeId`. None are known so far. Whether someone holding both a MAG and a WAG brevet has
-one FIG record or two is still to be seen.
+using `figJudgeId`. FIG lists two RODRIGUEZ Francisco, under MEX and COL, and the importer, which
+finds a judge by name, makes one `Judge` of the COL judge at the 2026 American Cup and the
+CHI judge (RODRIGUEZ SILVA Francisco, as FIG lists him) at the South American Games. Someone
+holding both a MAG and a WAG brevet has one FIG id, listed under each discipline with a category
+of its own (13 judges in 2026), which one `discipline` and one `category` can't hold.
 
 ### `CompetitionJudge`
 
@@ -782,8 +785,9 @@ empty or are worked out:
 - **Subdivision and start order** on `Score`, **competition end dates** (every competition ends the
   day it starts), `Competition.match` and `name`, `TeamResultScore.countedScore`, and the division's
   `rules` summary (the mixed divisions already imported, YOG and American Cup, need one).
-- **Judges' FIG data:** `figJudgeId`, birth date, discipline, category and NOC, to come from FIG's
-  judges database through a tool like `fig_athletes.py`.
+- **Judges' FIG data:** `figJudgeId`, birth date, discipline, category and NOC. `fig_judges.py`
+  keeps FIG's judges, and the officials tied to them, in `data/judges/` (results-sourcing.md,
+  Judges); the importer doesn't apply them yet.
 
 The 2026 DTB Mixed Cup and Swiss Cup, the first meets to need `match`, `name` and `countedScore`,
 wait for the redesigned files.
