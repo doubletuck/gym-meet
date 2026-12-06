@@ -2,9 +2,8 @@
 
 > **Superseded design.** This is the data model as implemented before the
 > [data design review](wip-data-design-review.md). [data-model.md](data-model.md) is the
-> target model, and the schema and entities now implement it. This copy still describes how the
-> importer and the services behave until the migration's phases 2 and 3, and it is kept for
-> reference until then.
+> model, and the schema, the importer and the services now implement it (the migration's phases 1
+> to 3). This copy is kept for reference until the migration is done.
 
 A data repository for elite mens and womens artistic gymnastics competitions and results. The data repository will contain the competitions, the participants and their scores.
 

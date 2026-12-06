@@ -195,7 +195,7 @@ Returned by `GET /api/events/{slug}`. The fields of
 |-------|------|-------------|
 | venue | String | Venue or arena name, or `null` |
 | apparatusSuppliers | String | Equipment manufacturer(s), or `null` |
-| divisions | List | `{discipline, ageCategory, title, figEventNumber, rankings, competitions, participation, outcomes}`, where `title` is the division's title as published (the men's and women's divisions of one meet can differ: "37th Senior European Championships" and "36th Senior European Championships"), `figEventNumber` is FIG's event number for the division, or `null` for one FIG didn't sanction, `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's rankings with no competition of their own (a mixed team's qualification, which ranks the men's and women's Competition I), held before its competitions, and `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds, and a split competition's combined row before its parts, since it holds the result the competition is decided on |
+| divisions | List | `{discipline, ageCategory, title, figEventNumber, rankings, competitions, participation, outcomes, rankingOutcomes}`, where `title` is the division's title as published (the men's and women's divisions of one meet can differ: "37th Senior European Championships" and "36th Senior European Championships"), `figEventNumber` is FIG's event number for the division, or `null` for one FIG didn't sanction, `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, `rankingOutcomes` one [RankingOutcome](#rankingoutcome-object) per ranking page, in the same order as `rankings`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's ranking pages, by date: a mixed team's qualification, which ranks the men's and women's Competition I, and a split competition's combined standings (the US Championships' two-day all-around), which rank all its parts. `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds and parts |
 
 **Example** (abridged)
 
@@ -222,13 +222,13 @@ Returned by `GET /api/events/{slug}`. The fields of
           "id": 15, "slug": "qualification", "name": "Qualification", "shortName": "Qualification",
           "discipline": "WAG", "ageCategory": "SR", "type": "C1", "apparatus": null, "round": null, "part": null,
           "purposes": { "team": "QUALIFYING", "allAround": "QUALIFYING", "apparatus": "QUALIFYING" },
-          "date": "2026-10-18", "endDate": null
+          "startDate": "2026-10-18", "endDate": null
         },
         {
           "id": 11, "slug": "beam-final", "name": "Balance Beam Final", "shortName": "Final",
           "discipline": "WAG", "ageCategory": "SR", "type": "C3", "apparatus": "BB", "round": null, "part": null,
           "purposes": { "team": null, "allAround": null, "apparatus": "FINAL" },
-          "date": "2026-10-25", "endDate": null
+          "startDate": "2026-10-25", "endDate": null
         }
       ]
     }
@@ -252,8 +252,16 @@ Who competed. Athletes and nations count those with a completed routine.
 | Field | Type | Description |
 |-------|------|-------------|
 | competitionId | Long | The competition, as listed in `competitions` |
-| participation | [Participation](#participation-object) | Who competed in it. A split competition's combined row counts its parts' routines |
+| participation | [Participation](#participation-object) | Who competed in it |
 | standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
+
+### RankingOutcome Object
+
+| Field | Type | Description |
+|-------|------|-------------|
+| rankingId | Long | The ranking page, as listed in `rankings` |
+| participation | [Participation](#participation-object), nullable | Combined standings: who competed in the split competition's parts. `null` for a mixed team's qualification, whose gymnasts competed in the men's and women's Competition I |
+| standings | List | As on [CompetitionOutcome](#competitionoutcome-object), from all the combined rankings of a split competition (the US Championships' all-around and apparatus champions); a mixed team's qualification lists its leader |
 
 ### Standing Object
 

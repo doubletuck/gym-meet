@@ -5,10 +5,9 @@ meets, the athletes entered in them, the competitions held, their scores, rankin
 
 > **Status: being implemented.** This document folds in the decisions of the
 > [data design review](wip-data-design-review.md) (December 2026). The schema and the entities
-> implement it (migration phase 1, [wip-migration-plan.md](wip-migration-plan.md)). The importer and
-> the services still fill and read it the v1 way: one event per FIG registration, a split
-> competition's whole row, and a mixed team's scores on its gymnasts' MAG and WAG entrants. Those
-> change in phases 2 and 3. What changed from v1: §7.
+> implement it (migration phase 1, [wip-migration-plan.md](wip-migration-plan.md)), and the importer
+> and the services fill and read it (phases 2 and 3). The front end and the data follow in phases 4
+> and 5. What changed from v1: §7.
 
 ## Contents
 
@@ -462,8 +461,15 @@ MIX entrants, with no empty MAG and WAG divisions.
 the score links (§5.5), giving the gymnasts who competed. With a roster, a member who never
 competed is still a member: Diogo PAES was on BRA's American Cup team, planned for rounds 2 and 3,
 but BRA was eliminated in round 1. Medals go to a medalling team's members, as TR 2027 awards
-mixed team medals. Every entrant whose score is linked to a team's result carries that team's
-`teamId`.
+mixed team medals.
+
+From the score links, an entrant carries the team's `teamId` only where the links prove
+membership: one of their scores counted, or the results files state their team role (`COUNTING`
+or `DROPPED`). Where the roles are worked out from the totals, a score that didn't count can be a
+member's dropped score or an individual's (a NOC can enter individuals beside its team), and the
+two can't be told apart, so neither is recorded. A member none of whose scores counted is then
+missing from the team. The fix is in the data: state the team roles, or the roster, wherever the
+book shows who was on each team.
 
 ### `Score`
 
@@ -756,7 +762,7 @@ From the [data design review](wip-data-design-review.md):
 | Event | One per FIG registration (Euros 2026: four) | One per meet. `figEventNumber` moves to the division |
 | Divisions | `EventFormat`: event, discipline, age category, three formats | `EventDivision`: adds published title, FIG event number, dates and a `rules` summary. Competitions, rankings and teams reference it |
 | Entrants | `Participant`, one per event | `DivisionEntrant`, one per division, with `teamId` |
-| Team members | Derived from score links only | `DivisionEntrant.teamId`, from the roster or else the score links |
+| Team members | Derived from score links only | `DivisionEntrant.teamId`, from the roster or else the score links that prove membership |
 | Competition | `date`; a whole row for split competitions | `startDate`/`endDate`, `match`, `name`; no whole row |
 | Score | `participantId` | `entrantId`, plus `subdivision` and `startOrder` when printed |
 | Team result scores | `role` | Adds `countedScore` |

@@ -30,7 +30,8 @@ import java.util.stream.Stream;
  * (or {@code vault-qualification} at an apparatus-format meet) for a Competition I that
  * qualified anyone, otherwise one from its name ({@code team-and-all-around-final});
  * {@code team-final}, {@code all-around-final}, {@code beam-final}. An elimination round adds
- * {@code -round-1}, and a split competition's parts add {@code -part-1}, {@code -part-2}.
+ * {@code -round-1}, and a split competition's parts add {@code -part-1}, {@code -part-2} to the name of its
+ * combined standings ({@link #combinedNames}).
  */
 public final class CompetitionNaming {
 
@@ -66,18 +67,25 @@ public final class CompetitionNaming {
     /**
      * Names the competitions of one event.
      *
-     * @param competitions the event's competitions (a part is named after its whole, among them)
-     * @param purposes     what each one's rankings are for, from {@link #purposes}
+     * @param competitions the event's competitions
+     * @param rankings     the event's rankings: a split competition's part is named after its combined rankings
+     * @param purposes     what each one's own rankings are for, from {@link #purposes}
      */
-    public static Map<Competition, Names> names(Collection<Competition> competitions,
+    public static Map<Competition, Names> names(Collection<Competition> competitions, Collection<Ranking> rankings,
             Map<Competition, RankingPurposes> purposes) {
         Map<Competition, Names> names = new HashMap<>();
         for (Competition competition : competitions) {
-            Competition whole = competition.getPart() == null ? competition
-                    : SplitRound.whole(competition, competitions).orElse(competition);
-            names.put(competition, names(competition, purposes.get(whole)));
+            List<Ranking> combined = competition.getPart() == null ? List.of()
+                    : SplitRound.combinedOf(competition, rankings);
+            names.put(competition, names(competition, combined.isEmpty() ? purposes.get(competition)
+                    : purposes(combined)));
         }
         return names;
+    }
+
+    /** The name and slug of a split competition's combined standings, the page of its combined rankings. */
+    public static Names combinedNames(Ranking combined, Collection<Ranking> rankings) {
+        return names(SplitRound.whole(combined), purposes(SplitRound.together(combined, rankings)));
     }
 
     /** What the rankings of a competition's routines are for. */
@@ -98,22 +106,22 @@ public final class CompetitionNaming {
         return Stream.of(purposes.team(), purposes.allAround(), purposes.apparatus()).anyMatch(p -> p == purpose);
     }
 
-    /** What each competition's rankings are for. */
+    /** What each competition's own rankings are for. */
     public static Map<Competition, RankingPurposes> purposes(Collection<Competition> competitions,
             Collection<Ranking> rankings) {
         Map<Competition, RankingPurposes> purposes = new HashMap<>();
         for (Competition competition : competitions) {
-            purposes.put(competition, purposes(rankings.stream()
-                    .filter(ranking -> ranking.getCompetitions().contains(competition)
-                            && ranking.getDiscipline() == competition.getDiscipline())
-                    .toList()));
+            purposes.put(competition, purposes(own(rankings, competition)));
         }
         return purposes;
     }
 
     /**
+     * The competition's name is its stored {@code name} where it has one; its short name and slug are
+     * always worked out.
+     *
      * @param purposes what the rankings of the competition's routines are for; for a part, those of
-     *                 the whole competition, which it's named after
+     *                 the combined rankings, which it's named after
      */
     static Names names(Competition competition, RankingPurposes purposes) {
         String name;
@@ -164,6 +172,9 @@ public final class CompetitionNaming {
             shortName += ", Part " + competition.getPart();
             slug += "-part-" + competition.getPart();
         }
+        if (competition.getName() != null && !competition.getName().isBlank()) {
+            name = competition.getName();
+        }
         return new Names(name, shortName, slug);
     }
 
@@ -210,9 +221,12 @@ public final class CompetitionNaming {
         };
     }
 
-    /** A competition's own rankings: a mixed team's ranking of the MAG and WAG Competition I isn't theirs. */
+    /**
+     * A competition's own rankings, ranking it alone: a mixed team's ranking of the MAG and WAG
+     * Competition I isn't theirs, nor are a split competition's combined rankings its parts'.
+     */
     public static List<Ranking> own(Collection<Ranking> rankings, Competition competition) {
-        return rankings.stream().filter(ranking -> ranking.getDiscipline() == competition.getDiscipline()).toList();
+        return rankings.stream().filter(ranking -> SplitRound.isOwn(ranking, competition)).toList();
     }
 
     public static List<Apparatus> apparatusOrder(Discipline discipline) {
@@ -224,11 +238,7 @@ public final class CompetitionNaming {
         };
     }
 
-    /**
-     * Competitions in the order they're held, apparatus in Olympic order, then
-     * elimination rounds, and a split competition's combined (whole) row before
-     * its parts, since it holds the result the competition is decided on.
-     */
+    /** Competitions in the order they're held, apparatus in Olympic order, then elimination rounds and parts. */
     public static Comparator<Competition> order() {
         return Comparator.comparingInt((Competition competition) -> TYPE_ORDER.indexOf(competition.getType()))
                 .thenComparingInt(competition -> competition.getApparatus() == null ? -1

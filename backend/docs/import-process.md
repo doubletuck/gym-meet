@@ -120,22 +120,25 @@ the competition is held one per apparatus:
 - **Everything else** (championship Competition I, team and all-around finals)
   — one competition covering every apparatus.
 
-The competition's date is the `Competition Start Date` of its scores. A split
-competition's whole row (part blank), which holds only combined standings, is
-created from the rankings and dated on its first part. Any other ranking row ranks
-a competition whose scores must already be imported: a final ranking of `C1`
+The competition's start date is the `Competition Start Date` of its scores, and it ends the
+same day (no file gives an end date yet). A split competition is a competition per part; its
+combined standings (rows with `Part` blank) are rankings of all its parts, and no competition is
+created for them. Every ranking row ranks competitions whose scores must already be imported:
+a final ranking of `C1`
 (2026 Asian Championships and South American Games: the team and all-around titles;
 2026 Asian Games: the all-around title; 2026 Oceania Championships: both) creates
 no competition of its own.
 
 A judge with no apparatus (Superior Jury) in a competition held one per apparatus
 is attached to each of those competitions: the finals' Superior Jury presides over
-every apparatus final.
+every apparatus final. A judge of a split competition sits on every part.
 
 ### Rankings
 
 Each ranking is one competition's routines ranked for one purpose
-([data-model.md](data-model.md) §5), created the first time a row needs it:
+([data-model.md](data-model.md) §5), created the first time a row needs it. A split competition's
+combined standings rank all its parts, and a mixed team's qualification the men's and women's
+Competition I:
 
 | File content | Ranking |
 |---|---|
@@ -144,7 +147,7 @@ Each ranking is one competition's routines ranked for one purpose
 | `RANKING-QUAL-<X>` rows | `QUALIFYING` team or all-around ranking (Q/R/NR kept) |
 | `RANKING-FINAL-<X>` rows | `FINAL` ranking; Q/R/NR on one fails the import |
 | A split competition's part rows (`Part` set) | `INFORMATIONAL`: the day's standings decide nothing |
-| `RANKING-FINAL-<APP>` rows (US) | `FINAL` apparatus ranking of the whole row |
+| `RANKING-FINAL-<APP>` rows (US) | `FINAL` apparatus ranking of all the parts |
 | Score `Rank`/`Qualification Rank`/`Qualification`, `C1` with apparatus format `FINAL`, not vault | one `QUALIFYING` apparatus ranking (the two columns always agree) |
 | Same, vault | `Rank`: an `INFORMATIONAL` single-vault list of every vaulter on the first vault; `Qualification Rank` + `Qualification`: a `QUALIFYING` double-vault list of those who vaulted twice |
 | Score `Rank`, `C1` (not a part) with apparatus format `C1` | `FINAL` apparatus ranking |
@@ -271,7 +274,7 @@ scores and reports any that don't agree as a warning:
   members are the gymnasts whose scores counted, through their entrants of the mixed division.
 - **All-around totals** against the sum of the athlete's scores in the ranked
   competition, plus any penalty on the result (`SJ Penalty`); for a split
-  competition's whole row, against the sum of the parts' totals. A published
+  competition's combined total, against the sum of the parts' totals. A published
   `0.000` for an athlete with no scores that day is not reported.
 - **Combined apparatus totals** (split competitions) against the sum of the parts'
   `Score.totalScore`.

@@ -148,7 +148,10 @@ public class EventQueryService {
         Map<DivisionKey, List<RankingSummaryResponse>> ownPages = RankingSummaries.ownPages(rankings).stream()
                 .collect(Collectors.groupingBy(ranking -> new DivisionKey(ranking.getDiscipline(),
                                 ranking.getAgeCategory()), LinkedHashMap::new,
-                        Collectors.mapping(RankingSummaries::of, Collectors.toList())));
+                        Collectors.mapping(ranking -> RankingSummaries.of(ranking, rankings), Collectors.toList())));
+        Map<DivisionKey, List<Ranking>> pageRankings = RankingSummaries.ownPages(rankings).stream()
+                .collect(Collectors.groupingBy(ranking -> new DivisionKey(ranking.getDiscipline(),
+                        ranking.getAgeCategory())));
         List<EventDetailResponse.DivisionCompetitions> divisions = Stream.concat(competitions.keySet().stream(),
                         ownPages.keySet().stream())
                 .distinct()
@@ -161,7 +164,8 @@ public class EventQueryService {
                             eventDivision.getTitle(), eventDivision.getFigEventNumber(),
                             ownPages.getOrDefault(key, List.of()), competitions.getOrDefault(key, List.of()),
                             outcomes.division(division, rankings.stream().filter(key::holds).toList()),
-                            division.stream().map(outcomes::of).toList());
+                            division.stream().map(outcomes::of).toList(),
+                            pageRankings.getOrDefault(key, List.of()).stream().map(outcomes::of).toList());
                 })
                 .toList();
         return EventDetailResponse.from(event, divisions);

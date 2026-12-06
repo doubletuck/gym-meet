@@ -305,12 +305,13 @@ class ResultReconciler {
             return;
         }
         Set<Competition> competitions = result.getRanking().getCompetitions();
-        List<AllAroundResult> partResults = context.getAllAroundResults().stream()
-                .filter(part -> part.getEntrant().equals(result.getEntrant())
-                        && part.getRanking().getCompetitions().stream().anyMatch(partCompetition ->
-                                competitions.stream().anyMatch(whole ->
-                                        ImportContext.isPartOf(partCompetition, whole))))
-                .toList();
+        // A split competition's combined total ranks all its parts; each part's own total ranks one
+        List<AllAroundResult> partResults = competitions.size() < 2 ? List.of()
+                : context.getAllAroundResults().stream()
+                        .filter(part -> part.getEntrant().equals(result.getEntrant())
+                                && part.getRanking().getCompetitions().size() == 1
+                                && competitions.containsAll(part.getRanking().getCompetitions()))
+                        .toList();
 
         double expected;
         if (!partResults.isEmpty()) {
@@ -337,8 +338,7 @@ class ResultReconciler {
         Set<Competition> competitions = result.getRanking().getCompetitions();
         Apparatus apparatus = result.getRanking().getApparatus();
         double expected = scoresOf(context, result.getEntrant(),
-                score -> score.getApparatus() == apparatus && competitions.stream()
-                        .anyMatch(whole -> ImportContext.isPartOf(score.getCompetition(), whole)))
+                score -> score.getApparatus() == apparatus && competitions.contains(score.getCompetition()))
                 .stream().map(Score::getTotalScore).filter(Objects::nonNull).mapToDouble(Double::doubleValue).sum();
         warnIfDifferent(context, apparatus + " combined total", result.getEntrant(), competitions,
                 result.getTotalScore(), expected);
@@ -354,9 +354,10 @@ class ResultReconciler {
             Set<Competition> competitions, double published, double expected) {
         if (Math.abs(published - expected) >= TOLERANCE) {
             Competition competition = competitions.iterator().next();
+            boolean onePart = competitions.size() == 1 && competition.getPart() != null;
             context.getReport().warn("bib " + entrant.getBibNumber() + " "
                     + competition.getType()
-                    + (competition.getPart() != null ? " part " + competition.getPart() : "") + " " + what + " "
+                    + (onePart ? " part " + competition.getPart() : "") + " " + what + " "
                     + published + " differs from the sum of its scores, " + String.format("%.3f", expected));
         }
     }

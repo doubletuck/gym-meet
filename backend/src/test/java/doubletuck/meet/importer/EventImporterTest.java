@@ -58,6 +58,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -610,26 +611,42 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_SplitRoundHasPartSessionsAndWholeRoundSession() {
+    void testImport_SplitRound_PartsRankedTogetherWithNoCombinedCompetition() {
         ImportReport report = importFixture(US_MAG);
-        List<Competition> sessions = competitionRepository.findAll();
+        List<Competition> parts = competitionRepository.findAll();
 
-        assertEquals(3, sessions.size());
-        Competition wholeRound = sessions.stream().filter(s -> s.getPart() == null).findFirst().orElseThrow();
-        assertEquals(LocalDate.of(2026, 8, 6), wholeRound.getStartDate());
-        assertTrue(scoreRepository.findByCompetition(wholeRound).isEmpty());
+        assertEquals(List.of(1, 2), parts.stream().map(Competition::getPart).sorted().toList());
+        Ranking combined = rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getType() == RankingType.AA && ranking.getPurpose() == RankingPurpose.FINAL)
+                .findFirst().orElseThrow();
+        assertEquals(Set.copyOf(parts), combined.getCompetitions());
 
-        AllAroundResult moldauer = allAroundResults(wholeRound).stream()
+        AllAroundResult moldauer = allAroundResultRepository.findResultsByRanking(combined).stream()
                 .filter(result -> result.getEntrant().getAthlete().getSurname().equals("Moldauer"))
                 .findFirst().orElseThrow();
         assertEquals(5, moldauer.getRank());
         assertEquals(163.896, moldauer.getTotalScore());
 
-        ApparatusResult hoopes = apparatusResults(wholeRound, Apparatus.PH)
-                .stream().filter(result -> result.getEntrant().getAthlete().getSurname().equals("Hoopes"))
+        ApparatusResult hoopes = apparatusResultRepository.findAll().stream()
+                .filter(result -> result.getRanking().getCompetitions().size() == 2
+                        && result.getRanking().getApparatus() == Apparatus.PH
+                        && result.getEntrant().getAthlete().getSurname().equals("Hoopes"))
                 .findFirst().orElseThrow();
         assertEquals(30.816, hoopes.getTotalScore());
+        // The combined totals are checked against the parts' scores
         assertEquals(List.of(), report.getWarnings());
+    }
+
+    @Test
+    void testImport_SplitRound_CombinedTotalNotTheSumOfTheParts_Warns(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(US_MAG, dir);
+        Path allAround = dir.resolve("2026-US-CHAMPIONSHIPS-MAG-SR-RANKING-FINAL-AA.csv");
+        Files.writeString(allAround, Files.readString(allAround).replace("163.896", "163.996"));
+
+        ImportReport report = eventImporter.importManifest(manifest, false);
+
+        assertTrue(report.getWarnings().stream().anyMatch(warning -> warning.contains("all-around total 163.996 "
+                + "differs from the sum of its scores, 163.896")), report.getWarnings().toString());
     }
 
     @Test

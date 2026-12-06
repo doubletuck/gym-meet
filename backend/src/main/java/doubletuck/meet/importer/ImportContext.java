@@ -184,9 +184,8 @@ class ImportContext {
      * The competitions whose routines a RANKING row ranks, named by its {@code Competition},
      * {@code Round} and {@code Part}: one, except a mixed team's ranking of C1, which has no
      * routines of its own and ranks the Competition I of its sibling MAG and WAG divisions (the same
-     * event and age category), imported before it. A competition must already exist from the scores, except a split
-     * competition's whole row (part null), which holds only combined standings and is created
-     * here, dated on its first part.
+     * event and age category), imported before it, and a split competition's combined standings (part
+     * blank), which rank all its parts. A competition must already exist from the scores.
      */
     List<Competition> competitionsForResults(CompetitionType type, Integer round, Integer part, CsvRow row) {
         if (isMixed() && type == CompetitionType.C1) {
@@ -209,14 +208,14 @@ class ImportContext {
             return List.of(competition);
         }
         if (part == null) {
-            LocalDate firstPartDate = competitions.entrySet().stream()
-                    .filter(entry -> entry.getKey().type() == key.type() && entry.getKey().apparatus() == null
-                            && entry.getKey().part() != null)
-                    .map(entry -> entry.getValue().getStartDate())
-                    .min(Comparator.naturalOrder())
-                    .orElse(null);
-            if (firstPartDate != null) {
-                return List.of(create(key, firstPartDate));
+            List<Competition> parts = competitions.entrySet().stream()
+                    .filter(entry -> entry.getKey().type() == type && entry.getKey().apparatus() == null
+                            && Objects.equals(entry.getKey().round(), round) && entry.getKey().part() != null)
+                    .sorted(Comparator.comparing(entry -> entry.getKey().part()))
+                    .map(Map.Entry::getValue)
+                    .toList();
+            if (!parts.isEmpty()) {
+                return parts;
             }
         }
         throw row.error("no scores were imported for the " + describe(key) + " competition this row ranks");
@@ -258,29 +257,18 @@ class ImportContext {
     /**
      * The competitions a judge served on: normally one, but a Superior Jury role
      * (no apparatus) in a competition held per apparatus -- the apparatus finals --
-     * presides over all of them, and a judge with no round given in a competition held
-     * in elimination rounds served every round. Empty when no scores were imported for it.
+     * presides over all of them, a judge with no round given in a competition held
+     * in elimination rounds served every round, and a judge of a split competition served every part.
+     * Empty when no scores were imported for it.
      */
     List<Competition> competitionsForJudge(CompetitionType type, Apparatus apparatus, Integer round) {
         boolean everyApparatus = apparatus == null && isPerApparatus(type);
         return competitions.entrySet().stream()
-                .filter(entry -> entry.getKey().type() == type && entry.getKey().part() == null
+                .filter(entry -> entry.getKey().type() == type
                         && (everyApparatus || entry.getKey().apparatus() == competitionApparatus(type, apparatus))
                         && (round == null || round.equals(entry.getKey().round())))
                 .map(Map.Entry::getValue)
                 .toList();
-    }
-
-    /** Whether the competition is a split competition's whole row, holding the combined standings of its parts. */
-    boolean isWholeOfParts(Competition competition) {
-        return competition.getPart() == null && competitions.values().stream()
-                .anyMatch(part -> isPartOf(part, competition));
-    }
-
-    static boolean isPartOf(Competition part, Competition whole) {
-        return whole.getPart() == null && part.getPart() != null && part.getType() == whole.getType()
-                && Objects.equals(part.getApparatus(), whole.getApparatus())
-                && Objects.equals(part.getRound(), whole.getRound());
     }
 
     private boolean isPerApparatus(CompetitionType type) {

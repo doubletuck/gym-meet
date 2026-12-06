@@ -32,14 +32,16 @@ public record EventDetailResponse(
      *
      * @param title         the division's title as published
      * @param figEventNumber FIG's event number for the division, when FIG-sanctioned
-     * @param rankings      its rankings with no competition of their own (a mixed team's qualification),
-     *                      held before its competitions
+     * @param rankings      its rankings listed as pages of their own: a mixed team's qualification, held before
+     *                      its competitions, and a split competition's combined standings
      * @param participation who competed across the division's competitions
      * @param outcomes      what each of its competitions decided, one per competition
+     * @param rankingOutcomes what each of its ranking pages decided, one per ranking page
      */
     public record DivisionCompetitions(Discipline discipline, AgeCategory ageCategory, String title,
-            @Nullable String figEventNumber, List<RankingSummaryResponse> rankings, List<CompetitionSummaryResponse> competitions,
-            Participation participation, List<CompetitionOutcome> outcomes) {
+            @Nullable String figEventNumber, List<RankingSummaryResponse> rankings,
+            List<CompetitionSummaryResponse> competitions, Participation participation,
+            List<CompetitionOutcome> outcomes, List<RankingOutcome> rankingOutcomes) {
     }
 
     /**
@@ -52,12 +54,20 @@ public record EventDetailResponse(
     }
 
     /**
-     * @param participation who competed in it; a split competition's whole row counts its parts'
+     * @param participation who competed in it
      * @param standings     the medallists of each title it decided, then, where it qualified to later
      *                      competitions, who led its team and all-around rankings (and its apparatus
      *                      ranking, at an apparatus-format meet)
      */
     public record CompetitionOutcome(Long competitionId, Participation participation, List<Standing> standings) {
+    }
+
+    /**
+     * @param participation who competed in a split competition's parts; null for a mixed team's qualification,
+     *                      whose gymnasts competed in the men's and women's Competition I
+     * @param standings     as on {@link CompetitionOutcome}, from all of a split competition's combined rankings
+     */
+    public record RankingOutcome(Long rankingId, @Nullable Participation participation, List<Standing> standings) {
     }
 
     /**

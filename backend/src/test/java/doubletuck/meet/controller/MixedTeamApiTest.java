@@ -23,6 +23,7 @@ import java.util.Objects;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -63,7 +64,7 @@ class MixedTeamApiTest {
                 .andExpect(jsonPath("$.divisions[0].rankings", empty()))
                 .andExpect(jsonPath("$.divisions[2].rankings[0].slug").value("qualification"))
                 .andExpect(jsonPath("$.divisions[2].rankings[0].name").value("Qualification"))
-                .andExpect(jsonPath("$.divisions[2].rankings[0].date").value("2026-11-07"))
+                .andExpect(jsonPath("$.divisions[2].rankings[0].startDate").value("2026-11-07"))
                 .andExpect(jsonPath("$.divisions[2].rankings[0].endDate").value("2026-11-08"))
                 .andExpect(jsonPath("$.divisions[2].competitions[*].name",
                         contains("Team Final, Round 1", "Team Final, Round 2", "Team Final, Round 3")))
@@ -135,6 +136,17 @@ class MixedTeamApiTest {
                 .andExpect(jsonPath("$.entries[0].mixedTeam.results[3].rank").value(1))
                 .andExpect(jsonPath("$.entries[0].mixedTeam.results[3].purpose").value("FINAL"))
                 .andExpect(jsonPath("$.entries[0].competitions[*].competition.discipline", not(hasItem("MIX"))));
+    }
+
+    @Test
+    void testFindAthlete_InTheMenAndTheMixedDivision_OneEntryForTheMeet() throws Exception {
+        // YANG Lanbin: entered for the men's competitions, and a mixed entrant for his final rounds
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Yang")))
+                .andExpect(jsonPath("$.entries", hasSize(1)))
+                .andExpect(jsonPath("$.entries[0].noc").value("CHN"))
+                .andExpect(jsonPath("$.entries[0].competitions[*].competition.discipline", hasItem("MAG")))
+                .andExpect(jsonPath("$.entries[0].competitions[*].competition.discipline", hasItem("MIX")))
+                .andExpect(jsonPath("$.entries[0].mixedTeam.noc").value("CHN"));
     }
 
     @Test

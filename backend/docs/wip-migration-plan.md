@@ -173,7 +173,29 @@ Maps today's files onto the new model.
   merged meet (two manifests, one slug, one event, two divisions), mixed entrants created from MAG
   and WAG entrants, and one `Judge` across two competitions.
 
-### Phase 3: Services and API
+### Phase 3: Services and API (done, 2026-12-06)
+
+What was done, beyond the plan below:
+- **Combined standings are a ranking page.** With no whole row, a split competition's combined
+  standings are listed with the division's rankings and served by `/api/rankings/{id}/results`: the
+  combined all-around with each part's result, the combined team and the combined apparatus
+  standings. The lead ranking (all-around, else team, else the first apparatus) stands for the page
+  and keeps the slug the whole row had. `CompetitionResultsResponse.apparatusStandings` moved there;
+  a part's page shows that part alone. A part is named after the combined standings it counts for.
+- **Event API:** a division's `rankingOutcomes` give a ranking page's medallists and participation,
+  as `outcomes` do a competition's.
+- **Athlete API:** an athlete's entrants in one meet (MAG or WAG and MIX) make one entry. An entry's
+  `rankings` hold its combined standings.
+- **Dates:** competition and ranking summaries carry `startDate` (was `date`) and `endDate`.
+- **Tests:** combined tests moved to the ranking API; new tests for the event's combined page, the
+  athlete's merged entry, part naming and the stored name. 355 tests pass.
+- **Checked against real data** (`gymmeet_v2`, rebuilt): 425 competitions (the 5 whole rows gone),
+  32 rankings ranking several parts, every other count unchanged. Every event, competition, ranking
+  and athlete page answered (2,402 requests, no errors, no duplicate slugs). US Championships MAG:
+  the combined page shows the all-around champion's 170.015 from parts of 84.326 and 85.689.
+- **Front end:** breaks on the changed fields until phase 4.
+
+The plan as written:
 
 - `CompetitionService`, `EventQueryService`, `CompetitionResultsService`,
   `RankingResultsService`, `AthleteQueryService`, highlights and naming: read through divisions
@@ -205,6 +227,11 @@ Maps today's files onto the new model.
 - **American Cup:** re-parse, so its gymnasts are entered in the MIX division (its PARTICIPANTS in
   the MIX manifest, each row keeping its athlete's discipline). The MAG and WAG manifests, which
   only held entry lists, go.
+- **Team roles where the book shows the teams** (agreed 2026-12-06): a team member whose scores were
+  all dropped isn't recorded on the team when the roles are worked out from the totals (phase 2: 117
+  entrants have team score links but no team, members and individuals alike). Wherever a book shows
+  who was on each team, the parser writes the `Team Role` column (as the Oceania Championships'
+  does), or the roster once the files carry one. Re-parse those meets.
 - **Re-import everything** into a clean database.
 - **Compare with the phase 0 snapshot.** Expected differences:
   - Fewer events (the merges).

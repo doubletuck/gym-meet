@@ -87,7 +87,7 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.divisions[1].competitions[*].name",
                         contains("Qualification", "Team Final", "All-Around Final", "Uneven Bars Final",
                                 "Balance Beam Final")))
-                .andExpect(jsonPath("$.divisions[1].competitions[0].date").value("2026-10-18"));
+                .andExpect(jsonPath("$.divisions[1].competitions[0].startDate").value("2026-10-18"));
     }
 
     @Test

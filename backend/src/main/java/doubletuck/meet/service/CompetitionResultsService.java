@@ -19,7 +19,6 @@ import doubletuck.meet.dto.CompetitionResultsResponse;
 import doubletuck.meet.dto.CompetitionResultsResponse.AllAroundRow;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusScores;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusStandingRow;
-import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusStandings;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusTotal;
 import doubletuck.meet.dto.CompetitionResultsResponse.AthleteRef;
 import doubletuck.meet.dto.CompetitionResultsResponse.PartResult;
@@ -97,14 +96,6 @@ public class CompetitionResultsService {
         List<Competition> division = competitionRepository.findByDivision(competition.getDivision());
         CompetitionSummaries summaries = new CompetitionSummaries(division,
                 rankingRepository.findByDivision(competition.getDivision()));
-        List<Competition> partCompetitions = SplitRound.parts(competition, division);
-        List<Part> parts = partCompetitions.stream()
-                .map(part -> new Part(part.getPart(), scoreRepository.findResultsByCompetition(part),
-                        CompetitionNaming.preferred(CompetitionNaming.own(rankingRepository.findByCompetition(part),
-                                part), RankingType.AA)
-                                .map(allAroundResultRepository::findResultsByRanking).orElse(List.of())))
-                .toList();
-
         List<Ranking> apparatusRankings = rankings.stream()
                 .filter(ranking -> ranking.getType() == RankingType.APPARATUS).toList();
         List<ApparatusResult> apparatusResults = apparatusRankings.isEmpty() ? List.of()
@@ -148,7 +139,7 @@ public class CompetitionResultsService {
                 .map(allAroundResultRepository::findResultsByRanking).orElse(List.of()).stream()
                 .sorted(byRank(AllAroundResult::getRank, AllAroundResult::getTotalScore,
                         result -> athlete(result.getEntrant())))
-                .map(result -> allAroundRow(result, scores, parts, order))
+                .map(result -> allAroundRow(result, scores, List.of(), order))
                 .toList();
 
         List<TeamRow> teams = new ArrayList<>(teamResults.stream()
@@ -159,22 +150,10 @@ public class CompetitionResultsService {
             teams.addAll(eliminated(competition, division, teams, columns));
         }
 
-        // Only a split competition's whole row holds combined apparatus standings; elsewhere a
-        // competition's apparatus rankings are its scores' own placings, shown with the scores
-        List<ApparatusStandings> apparatusStandings = partCompetitions.isEmpty() ? List.of() : order.stream()
-                .map(app -> new ApparatusStandings(app, apparatusResults.stream()
-                        .filter(result -> result.getRanking().getApparatus() == app)
-                        .sorted(byRank(ApparatusResult::getRank, ApparatusResult::getTotalScore,
-                                result -> athlete(result.getEntrant())))
-                        .map(result -> standingRow(result, app, parts))
-                        .toList()))
-                .filter(list -> !list.rows().isEmpty())
-                .toList();
-
         return new CompetitionResultsResponse(
                 new CompetitionResultsResponse.EventRef(competition.getEvent().getSlug(),
                         competition.getEvent().getTitle()),
-                summaries.of(competition), apparatus, allAround, teams, apparatusStandings);
+                summaries.of(competition), apparatus, allAround, teams);
     }
 
     /**
@@ -207,10 +186,15 @@ public class CompetitionResultsService {
     }
 
     /** A part of a split competition, with its scores and all-around results. */
-    private record Part(int number, List<Score> scores, List<AllAroundResult> allAround) {
+    record Part(int number, List<Score> scores, List<AllAroundResult> allAround) {
     }
 
-    private static AllAroundRow allAroundRow(AllAroundResult result, List<Score> scores, List<Part> parts,
+    /**
+     * @param scores the scores of the competition the result ranks; none for combined standings, whose
+     *               apparatus scores are the sum of the parts', where the athlete competed in every part
+     * @param parts  for combined standings, the split competition's parts; otherwise none
+     */
+    static AllAroundRow allAroundRow(AllAroundResult result, List<Score> scores, List<Part> parts,
             List<Apparatus> order) {
         DivisionEntrant entrant = result.getEntrant();
         Map<Apparatus, Double> apparatusScores = apparatusScores(entrant, scores, order);
@@ -260,7 +244,7 @@ public class CompetitionResultsService {
     }
 
     /** Each part's score is the result the apparatus is decided on: for two vaults, their combination. */
-    private static ApparatusStandingRow standingRow(ApparatusResult result, Apparatus apparatus, List<Part> parts) {
+    static ApparatusStandingRow standingRow(ApparatusResult result, Apparatus apparatus, List<Part> parts) {
         DivisionEntrant entrant = result.getEntrant();
         List<PartScore> partScores = parts.stream()
                 .flatMap(part -> part.scores().stream()
@@ -374,7 +358,7 @@ public class CompetitionResultsService {
     }
 
     /** As published: by rank, unranked rows (e.g. did not start) last, ordered by total then name. */
-    private static <T> Comparator<T> byRank(Function<T, Integer> rank, Function<T, Double> total,
+    static <T> Comparator<T> byRank(Function<T, Integer> rank, Function<T, Double> total,
             Function<T, AthleteRef> athlete) {
         return Comparator.comparing(rank, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(total, Comparator.nullsLast(Comparator.reverseOrder()))

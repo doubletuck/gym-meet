@@ -56,12 +56,24 @@ public record AthleteResponse(
      * @param club        the club they entered for, where the entry list names one
      * @param entryStatus a competitor, a reserve, withdrawn, or hors concours; reserves, withdrawn and hors
      *                    concours athletes usually have no competitions
-     * @param competitions the competitions they have results in, in the order they're held
+     * @param competitions the competitions they have results in, in the order they're held: across their
+     *                     divisions of the meet (a YOG gymnast's men's or women's, and the mixed team's)
+     * @param rankings     the split competitions' combined standings they placed in
      * @param mixedTeam    the mixed team they were a member of (a score of theirs counted toward it), with
      *                     its results; null when none
      */
     public record Entry(EntryEvent event, String noc, @Nullable String club, EntryStatus entryStatus,
-            List<EntryCompetition> competitions, @Nullable EntryMixedTeam mixedTeam) {
+            List<EntryCompetition> competitions, List<EntryRanking> rankings, @Nullable EntryMixedTeam mixedTeam) {
+    }
+
+    /**
+     * A split competition's combined standings, a ranking page of their own.
+     *
+     * @param allAround          their combined all-around result, if the standings have one
+     * @param apparatusStandings their place and combined total on each apparatus
+     */
+    public record EntryRanking(RankingSummaryResponse ranking, @Nullable AllAroundResult allAround,
+            List<ApparatusStanding> apparatusStandings) {
     }
 
     /** @param results its qualification, then each final round, as on their results pages */
@@ -83,10 +95,9 @@ public record AthleteResponse(
      * @param allAround          their all-around result in the competition, if it has one
      * @param team               the result of the team they competed for, where the competition ranks teams
      * @param scores             their scores in the competition, in Olympic order
-     * @param apparatusStandings a split competition's combined row: their place and total on each apparatus
      */
     public record EntryCompetition(CompetitionSummaryResponse competition, @Nullable AllAroundResult allAround,
-            @Nullable EntryTeam team, List<ApparatusScore> scores, List<ApparatusStanding> apparatusStandings) {
+            @Nullable EntryTeam team, List<ApparatusScore> scores) {
     }
 
     /**

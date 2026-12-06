@@ -8,15 +8,11 @@ import doubletuck.meet.service.CompetitionNaming.Names;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 /** The competitions of one event as the API lists them, named from the event's rankings. */
 public final class CompetitionSummaries {
 
-    private final List<Competition> competitions;
     private final Map<Competition, RankingPurposes> purposes;
     private final Map<Competition, Names> names;
 
@@ -25,17 +21,13 @@ public final class CompetitionSummaries {
      * @param rankings     the event's rankings
      */
     public CompetitionSummaries(Collection<Competition> competitions, Collection<Ranking> rankings) {
-        this.competitions = List.copyOf(competitions);
         this.purposes = CompetitionNaming.purposes(competitions, rankings);
-        this.names = CompetitionNaming.names(competitions, purposes);
+        this.names = CompetitionNaming.names(competitions, rankings, purposes);
     }
 
     public CompetitionSummaryResponse of(Competition competition) {
-        LocalDate endDate = Stream.concat(Stream.of(competition), SplitRound.parts(competition, competitions).stream())
-                .map(Competition::getEndDate)
-                .filter(date -> date.isAfter(competition.getStartDate()))
-                .max(Comparator.naturalOrder())
-                .orElse(null);
+        LocalDate endDate = competition.getEndDate().isAfter(competition.getStartDate()) ? competition.getEndDate()
+                : null;
         Names name = names.get(competition);
         return new CompetitionSummaryResponse(competition.getId(), name.slug(), name.name(), name.shortName(),
                 competition.getDiscipline(), competition.getAgeCategory(), competition.getType(),

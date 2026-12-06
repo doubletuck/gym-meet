@@ -100,7 +100,7 @@ content, so the file is meaningful on its own without its filename intact.
 | Event Start Date | `Event.startDate`. Exists to disambiguate one year's edition from another, since `Event Name` alone doesn't carry a year. Present on `PARTICIPANTS`, `JUDGES`, `RANKING`. | `Event.startDate` |
 | Competition Start Date | The calendar date this specific competition (and, for `C3`, this specific apparatus; for a competition split into parts, this part) was actually competed — sourced from the PDF's Competition Schedule pages, **never** from a page footer's report-generation timestamp (the two can disagree by a day or more). Present on `SCORES` only, in place of `Event Start Date`. Named "Start" because a large-field competition can in principle span more than one calendar day. | `Competition.date` |
 | Round | **Optional**, right after `Competition`: the elimination round within a competition held in rounds, scores reset each round (`1`, `2`, `3` — the Youth Olympic Games' mixed team final). Blank or absent otherwise; on `JUDGES`, blank means every round. Present on `SCORES`, `JUDGES` and `RANKING`. | `Competition.round` |
-| Part | Which part of a competition split across several days this row belongs to (`1`, `2`, … — US Championships' Day 1 and Day 2). Blank for an ordinary competition, and on `RANKING` rows holding the combined standings of a split competition (the whole competition). Present on `SCORES` and `RANKING`, after `Competition` (and `Round`). | `Competition.part` |
+| Part | Which part of a competition split across several days this row belongs to (`1`, `2`, … — US Championships' Day 1 and Day 2). Blank for an ordinary competition, and on `RANKING` rows holding the combined standings of a split competition (which rank all its parts together). Present on `SCORES` and `RANKING`, after `Competition` (and `Round`). | `Competition.part` |
 
 ## `EVENT.csv`
 
@@ -309,7 +309,7 @@ columns blank (the source prints only the combined grand total).
 |---|---|---|
 | Competition | The competition whose routines are ranked (metadata prefix). A mixed team's `C1`: the event's MAG and WAG Competition I of its age category | `Ranking.competitions` |
 | Round | **Optional**: see the metadata prefix | `Competition.round` |
-| Part | See the metadata prefix. Blank on combined rows of a split competition | `Competition.part` (blank → the whole competition) |
+| Part | See the metadata prefix. Blank on combined rows of a split competition | `Competition.part` (blank → every part of the split competition, ranked together) |
 | Purpose | `QUALIFYING` in a `RANKING-QUAL-*` file, `FINAL` in a `RANKING-FINAL-*` file, `INFORMATIONAL` on a split competition's part rows (daily standings that decide nothing): [RankingPurpose](../src/main/java/doubletuck/meet/domain/RankingPurpose.java). Required, and must agree with the file name and part | `Ranking.purpose` |
 | Rank | Placement in the standings | `TeamResult.rank` / `AllAroundResult.rank` |
 | Rank Status | Blank when `Rank` is printed. Otherwise required, saying why there's no rank: `INCOMPLETE` (a partial all-around, including an entry who started no apparatus at all, or a team short of counting scores), `NOC_LIMIT` (left out under two-per-country, or a final ranking's per-country limit; what a qualifying ranking marks `NR`), `HORS_CONCOURS`, `DID_NOT_FINISH`, `UNPLACED` (the source prints no place, as on US Part 2 rows or below the places a final ranking prints): [RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java) | `TeamResult.rankStatus` / `AllAroundResult.rankStatus` (`RANKED` where ranked) |
@@ -327,12 +327,12 @@ Combined standings on one apparatus for a competition split into parts — US
 Championships' two-day apparatus titles. One row per athlete in the source's
 two-day apparatus report, which lists only athletes who competed on that
 apparatus on both days; for vault, only the two-vault entrants who contested
-the vault title. All rows belong to the whole competition, so `Part` is
-always blank, and `Purpose` is `FINAL` (the apparatus format is `C1`).
+the vault title. The rows rank the parts together, so `Part` is always
+blank, and `Purpose` is `FINAL` (the apparatus format is `C1`).
 
 | Column | Description | Entity Mapping |
 |---|---|---|
-| Event Name, Discipline, Age Category, Event Start Date, Competition, Part | Metadata prefix | the whole `Competition` (`part` null) the ranking belongs to |
+| Event Name, Discipline, Age Category, Event Start Date, Competition, Part | Metadata prefix | the parts (`Competition.part` 1, 2 …) the ranking ranks together: `Ranking.competitions` |
 | Purpose | `FINAL` | `Ranking.purpose` |
 | Apparatus | Two-letter code | `Ranking.apparatus` |
 | Rank | Combined placement, as published | `ApparatusResult.rank` |
