@@ -9,18 +9,18 @@ ARG,JARDEL,Marta,3515,FIG judges database,FIG lists JARDEL Marta Patricia
 ARG,LAMANDA,Marina,3516,FIG judges database,FIG lists LAMANDA Marina Mabel
 ARG,MOLINARI,Fernando,3937,FIG judges database,FIG lists MOLINARI Fernando Sergio
 ARG,PIOVANO,Silvia,87223,FIG judges database,FIG lists PIOVANO Silvia Teresa
-AUS,GRAHAM,Kath,,FIG judges database,"Not in FIG's judges list (2026-12-06); E judge, 2026 Oceania Championships"
-AUS,KEMEI,Kip,,FIG judges database,"Not in FIG's judges list (2026-12-06); E judge, 2026 Oceania Championships"
-AUS,ROBBINS,Nicki,,FIG judges database,"Not in FIG's judges list (2026-12-06); D and E judge, 2026 Oceania Championships"
+AUS,GRAHAM,Kath,2378,FIG judges database,FIG lists GRAHAM Kathleen (identified by hand)
+AUS,KEMEI,Kip,87664,FIG judges database,FIG lists KEMEI Kipngetich (identified by hand)
+AUS,ROBBINS,Nicki,2438,FIG judges database,FIG lists ROBBINS Nicole Elizabeth (identified by hand)
 AUS,WESTON,Stacey,4604,FIG judges database,FIG lists WESTON Stacey Maree
 BOL,GUZMAN,Karen,87172,FIG judges database,FIG lists GUZMAN CALLAPA Karen Andrea
 BOL,MATURANA,Veronica,6162,FIG judges database,FIG lists MATURANA MORENO Veronica
 BOL,SILES,Claudia,87697,FIG judges database,FIG lists SILES TORRICO Claudia Yanina
-BRA,BARTH,Manuela,,FIG judges database,"Not in FIG's judges list (2026-12-06); E judge, 2026 South American Youth Games"
+BRA,BARTH,Manuela,102303,FIG judges database,FIG lists GRONI Manuela (identified by hand)
 BRA,CORDEIRO ANDRADE,Tiago,3650,FIG judges database,FIG lists ANDRADE Tiago
 BRA,FERREIRA,Patricia,3561,FIG judges database,FIG lists FERREIRA TURINA BRAGA Patricia
 BRA,GIGLIO,Vinicius,13638,FIG judges database,FIG lists CASTRO GIGLIO Vinicius
-CAN,BEJERANU,Nick,,FIG judges database,"Not in FIG's judges list (2026-12-06); E judge, 2026 Senior Pan American Championships"
+CAN,BEJERANU,Nick,12497,FIG judges database,FIG lists BEJENARU Nicolae (identified by hand)
 CHI,CABRERA,Melany,13621,FIG judges database,FIG lists CABRERA FIGUEROA Melany Alejandra
 CHI,LAGOS,Rodrigo,3936,FIG judges database,FIG lists LAGOS AHUMADA Rodrigo Alberto
 CHI,LAZO,Isabel,1987,FIG judges database,FIG lists LAZO ZELAYA Isabel
@@ -59,14 +59,14 @@ IND,DHAGE,Pravin Ramchandra,6632,FIG judges database,FIG lists DHAGE Pravin
 IND,KULKARNI,Sharvari,12083,FIG judges database,FIG lists KULKARNI Sharvari Nachiket
 IND,MANDAVKAR,Pranali Vijay,74908,FIG judges database,FIG lists MANDAVKAR Pranali
 MAS,ABDULHADI,Farah Ann,30318,FIG judges database,FIG lists ABDUL HADI Farah Ann
-MEX,MAGDALENO LEON,Charlie,,FIG judges database,"Not in FIG's judges list (2026-12-06); men's panel, 2026 American Cup"
+MEX,MAGDALENO LEON,Charlie,1984,FIG judges database,FIG lists MAGDALENO Carlos (identified by hand)
 MEX,MARTINEZ,Raul,3478,FIG judges database,FIG lists MARTINEZ RANGEL Raul
 MEX,VALENZUELA GOMEZ,César Fernando,1817,FIG judges database,FIG lists VALENZUELA GOMEZ Cesar
 NIR,O'REILLY,Aidan,5343,FIG judges database,FIG lists OREILLY Aidan
 NZL,BAKER,Shirley,4083,FIG judges database,FIG lists BAKER Shirley Dawn
 NZL,BOW,Michelle,4092,FIG judges database,FIG lists BOW Michelle Alison
 NZL,ELLIOT,Debbie,,FIG judges database,"Not in FIG's judges list (2026-12-06); line and time judge, 2026 Oceania Championships"
-NZL,GODFREY,Jacqui,,FIG judges database,"Not in FIG's judges list (2026-12-06); E judge, 2026 Oceania Championships"
+NZL,GODFREY,Jacqui,4088,FIG judges database,FIG lists GODFREY Jacquelyn (identified by hand)
 NZL,LEVIER,Xavier,,FIG judges database,"Not in FIG's judges list (2026-12-06); line and time judge, 2026 Oceania Championships"
 NZL,PALMER,Matt,54108,FIG judges database,FIG lists PALMER Matthew
 NZL,SHARP,Tracy,13443,FIG judges database,FIG lists SHARP Tracy Marie
@@ -85,7 +85,7 @@ PUR,COLÓN ROBLES,Hector Javier,1754,FIG judges database,FIG lists COLON Javier
 PUR,RAMOS NIN,Tommy,19837,FIG judges database,FIG lists RAMOS Tommy
 PUR,SUCART,José,3495,FIG judges database,FIG lists SUCART Jose Manuel
 QAT,AL-BUAINAIN,Abeer,3499,FIG judges database,FIG lists AL-BUAINAIN Abeer Ali A F
-RSA,JANSE van VUUREN,Jan Hendrik,,FIG judges database,"Not in FIG's judges list (2026-12-06); E judge, 2026 Commonwealth Games"
+RSA,JANSE van VUUREN,Jan Hendrik,2627,FIG judges database,FIG lists JANSE VAN VUUREN Jannie (identified by hand)
 RSA,WATSON,Laura,4636,FIG judges database,FIG lists WATSON Laura Jennifer
 SCO,ROSS,Caitlin Louise,87755,FIG judges database,FIG lists ROSS Caitlin
 SGP,KOH,Perry,13372,FIG judges database,FIG lists KOH Teng Guan Perry
@@ -95,7 +95,7 @@ SGP,THONG,Fionna,4196,FIG judges database,FIG lists THONG XIUJUN Fionna
 SRI,KALUKOTTAGE,Amaya Sithumini,42937,FIG judges database,FIG lists KALUKOTTAGE Amaya
 URU,ORDONEZ,Myriam,3423,FIG judges database,FIG lists ORDONEZ SOUTO Myriam Beatriz
 URU,RUGA,Monica,3528,FIG judges database,FIG lists RUGA WILKINS Monica Beatriz
-USA,HAMMOND,Nat,,FIG judges database,"Not in FIG's judges list (2026-12-06); men's panel, 2026 American Cup"
+USA,HAMMOND,Nat,4683,FIG judges database,FIG lists HAMMOND Nathanial (identified by hand)
 USA,IAVARONE,Gigi,,FIG judges database,"Not in FIG's judges list (2026-12-06); women's panel, 2026 American Cup"
 USA,NESBITT,Craig,4720,FIG judges database,FIG lists NESBITT Robert Craig
 USA,PANICHAS,Patricia,2069,FIG judges database,FIG lists PANICHAS Patricia Grace
