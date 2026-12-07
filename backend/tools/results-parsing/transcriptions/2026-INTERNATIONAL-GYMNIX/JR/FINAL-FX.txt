@@ -1,0 +1,9 @@
+# p31 Finale sol: rank|name|team|NF|D|E|DN
+1|Aulya Daniels|ÉTATS-UNIS|12.400|4.80|7.600|0.00
+2|Sofia Frenna|ITALIE|12.333|4.60|7.733|0.00
+3|Clarissa Rinaldi|ITALIE|12.300|4.80|7.800|0.30
+4|Yume Minamino|JAPON|12.167|5.10|7.367|0.30
+5|Amia Pugh-Banks|ÉTATS-UNIS|12.000|4.80|7.200|0.00
+6T|Marion Desjardins|CANADA|11.700|4.30|8.000|0.60
+6T|Taya Macey|CANADA|11.700|4.50|7.200|0.00
+8|Risora Ogawa|JAPON|11.533|5.30|6.333|0.10

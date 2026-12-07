@@ -1,0 +1,73 @@
+# p7 Start list per rotation (A7 | Coupe Senior - Senior Cup): apparatus|name|team, rotations 1-4 in order
+VT|Lara Baumgartl|ALLEMAGNE
+VT|Lea Quaas|ALLEMAGNE
+VT|Karina Schönmaier|ALLEMAGNE
+VT|Shiori Nakahama|JAPON
+VT|Asumi Morishita|JAPON
+VT|Misa Nishiyama|JAPON
+VT|Samantha Couture|CANADA 2
+VT|Zoe Tsaprailis|CANADA 2
+VT|Victoriane Charron|CANADA 2
+VT|Gabrielle Elise Fausto|CANADA 2
+VT|Mariana Alvarez Padilla|MEXIQUE
+VT|Valentina Melendez Valdez|MEXIQUE
+VT|Alejandra Gama Puente|MEXIQUE
+VT|Amalinally Navarro Obregon|MEXIQUE
+VT|Alyssa Guerrier-Calixte|CANADA 1
+VT|Lia Redick|CANADA 1
+VT|Gabrielle Black|CANADA 1
+VT|Lia-Monica Fontaine|CANADA 1
+UB|Alejandra Gama Puente|MEXIQUE
+UB|Amalinally Navarro Obregon|MEXIQUE
+UB|Mariana Alvarez Padilla|MEXIQUE
+UB|Valentina Melendez Valdez|MEXIQUE
+UB|Alyssa Guerrier-Calixte|CANADA 1
+UB|Lia Redick|CANADA 1
+UB|Gabrielle Black|CANADA 1
+UB|Lia-Monica Fontaine|CANADA 1
+UB|Lara Baumgartl|ALLEMAGNE
+UB|Karina Schönmaier|ALLEMAGNE
+UB|Lea Quaas|ALLEMAGNE
+UB|Shiori Nakahama|JAPON
+UB|Asumi Morishita|JAPON
+UB|Misa Nishiyama|JAPON
+UB|Gabrielle Elise Fausto|CANADA 2
+UB|Samantha Couture|CANADA 2
+UB|Victoriane Charron|CANADA 2
+UB|Zoe Tsaprailis|CANADA 2
+BB|Samantha Couture|CANADA 2
+BB|Victoriane Charron|CANADA 2
+BB|Gabrielle Elise Fausto|CANADA 2
+BB|Zoe Tsaprailis|CANADA 2
+BB|Mariana Alvarez Padilla|MEXIQUE
+BB|Valentina Melendez Valdez|MEXIQUE
+BB|Alejandra Gama Puente|MEXIQUE
+BB|Amalinally Navarro Obregon|MEXIQUE
+BB|Lia Redick|CANADA 1
+BB|Lia-Monica Fontaine|CANADA 1
+BB|Gabrielle Black|CANADA 1
+BB|Alyssa Guerrier-Calixte|CANADA 1
+BB|Karina Schönmaier|ALLEMAGNE
+BB|Lara Baumgartl|ALLEMAGNE
+BB|Lea Quaas|ALLEMAGNE
+BB|Misa Nishiyama|JAPON
+BB|Asumi Morishita|JAPON
+BB|Shiori Nakahama|JAPON
+FX|Samantha Couture|CANADA 2
+FX|Zoe Tsaprailis|CANADA 2
+FX|Victoriane Charron|CANADA 2
+FX|Gabrielle Elise Fausto|CANADA 2
+FX|Valentina Melendez Valdez|MEXIQUE
+FX|Mariana Alvarez Padilla|MEXIQUE
+FX|Alejandra Gama Puente|MEXIQUE
+FX|Amalinally Navarro Obregon|MEXIQUE
+FX|Alyssa Guerrier-Calixte|CANADA 1
+FX|Gabrielle Black|CANADA 1
+FX|Lia Redick|CANADA 1
+FX|Lia-Monica Fontaine|CANADA 1
+FX|Lara Baumgartl|ALLEMAGNE
+FX|Lea Quaas|ALLEMAGNE
+FX|Karina Schönmaier|ALLEMAGNE
+FX|Shiori Nakahama|JAPON
+FX|Asumi Morishita|JAPON
+FX|Misa Nishiyama|JAPON

@@ -106,6 +106,10 @@ class ScoreImporter {
             if (teamRole != null) {
                 context.getStatedTeamRoles().put(score, teamRole);
             }
+            // Optional: which of its NOC's teams the gymnast was on, where a NOC entered two
+            if (row.text("Team") != null) {
+                context.getStatedTeams().put(score, row.text("Team"));
+            }
             context.getReport().count("scores");
         }
     }

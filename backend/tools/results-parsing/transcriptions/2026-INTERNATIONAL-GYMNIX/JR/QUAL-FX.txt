@@ -1,0 +1,23 @@
+# p15 Sol: rank|Q|name|team|NF|D|E (no ND column printed)
+1|Q1|Yume Minamino|JAPON|12.833|5.20|7.633
+2|Q2|Risora Ogawa|JAPON|12.700|5.40|7.400
+3|Q3|Clarissa Rinaldi|ITALIE|12.567|4.80|7.767
+4|Q4|Taya Macey|CANADA|12.500|4.50|8.000
+5|Q5|Aulya Daniels|ÉTATS-UNIS|12.333|4.80|7.533
+6|Q6|Marion Desjardins|CANADA|12.300|4.30|8.100
+7||Hazuki Shibata|JAPON|12.300|4.70|7.600
+8|Q7|Amia Pugh-Banks|ÉTATS-UNIS|12.300|4.90|7.400
+9||Nanami Akie|JAPON|12.267|4.50|7.767
+10|Q8|Sofia Frenna|ITALIE|12.267|4.60|7.667
+11||Nikita Théodat|CANADA|12.233|4.40|7.833
+12||Giada Di Pietro|ITALIE|12.167|4.60|7.567
+13||Amariah Moore|ÉTATS-UNIS|12.100|4.60|7.500
+14||Mackenzie Grant|CANADA|11.967|4.30|7.667
+15||Maryam Saber|CANADA INDIV.|11.833|4.70|7.433
+16|R1|Alyxe Yang|BELGIQUE|11.633|4.10|7.533
+17|R2|Emma Sneesens|BELGIQUE|11.567|4.20|7.367
+18||Michelle Tapia|ITALIE|11.533|4.50|7.033
+19||Léana Makasi|BELGIQUE|11.500|4.30|7.200
+20||Zélia Caufriez|BELGIQUE|11.400|4.30|7.100
+21||Espy Chang|ÉTATS-UNIS|9.667|4.20|5.467
+||Camille Galand|BELGIQUE INDIV.|---|---|---

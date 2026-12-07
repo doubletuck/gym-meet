@@ -263,7 +263,7 @@ public class CompetitionResultsService {
      */
     private List<TeamRow> eliminated(Competition competition, List<Competition> division, List<TeamRow> shown,
             List<ApparatusColumn> columns) {
-        Set<String> nocs = shown.stream().map(TeamRow::noc).collect(Collectors.toCollection(HashSet::new));
+        Set<String> teams = shown.stream().map(TeamRow::team).collect(Collectors.toCollection(HashSet::new));
         List<TeamRow> rows = new ArrayList<>();
         for (int round = competition.getRound() - 1; round >= 1; round--) {
             int number = round;
@@ -282,7 +282,7 @@ public class CompetitionResultsService {
                     .collect(Collectors.groupingBy(TeamResultScore::getTeamResult));
             results.stream()
                     .sorted(Comparator.comparing(TeamResult::getRank, Comparator.nullsLast(Comparator.naturalOrder())))
-                    .filter(result -> nocs.add(result.getTeam().getNoc()))
+                    .filter(result -> teams.add(result.getTeam().getName()))
                     .forEach(result -> rows.add(teamRow(result, links.getOrDefault(result, List.of()), columns, number)));
         }
         return rows;
@@ -313,7 +313,8 @@ public class CompetitionResultsService {
                         mixed ? Collections.max(counted) : sum(counted)));
             }
         }
-        return new TeamRow(result.getRank(), result.getRankStatus(), result.getTeam().getNoc(), result.getTotalScore(),
+        return new TeamRow(result.getRank(), result.getRankStatus(), result.getTeam().getNoc(),
+                result.getTeam().getName(), result.getTotalScore(),
                 result.getSjPenalty(), result.getQualificationResult(), apparatusTotals, round,
                 members(contributions, columns));
     }

@@ -1,0 +1,9 @@
+# p25 Finale poutre: rank|name|team|NF|D|E|DN
+1|Misa Nishiyama|JAPON|14.133|5.80|8.333|0.00
+2|Lia-Monica Fontaine|CANADA 1|13.800|5.60|8.200|0.00
+3|Asumi Morishita|JAPON|13.467|5.10|8.367|0.00
+4|Lia Redick|CANADA 1|13.267|5.50|7.767|0.00
+5|Gabrielle Elise Fausto|CANADA 2|12.900|5.00|7.900|0.00
+6|Lea Quaas|ALLEMAGNE|11.867|5.60|6.267|0.00
+7|Valentina Melendez Valdez|MEXIQUE|11.233|4.90|6.333|0.00
+8|Karina Schönmaier|ALLEMAGNE|10.933|4.80|6.133|0.00

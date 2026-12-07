@@ -12,7 +12,7 @@ import type {
   StandingPlacing,
 } from "~/api/types";
 import { ApparatusCode, Division } from "~/components/Abbreviation";
-import { Country, Placing } from "~/components/results/parts";
+import { Placing, TeamName } from "~/components/results/parts";
 import { finishOf, type Finish } from "~/lib/finish";
 import { athleteName, formatCompetitionDate, formatScore } from "~/lib/format";
 import { competitionPath } from "~/lib/labels";
@@ -227,7 +227,9 @@ function Name({ placing, className = "" }: { placing: StandingPlacing; className
       </span>
     );
   }
-  return <span className={className}>{placing.noc ? <Country noc={placing.noc} /> : placing.team}</span>;
+  return (
+    <span className={className}>{placing.noc ? <TeamName noc={placing.noc} team={placing.team} /> : placing.team}</span>
+  );
 }
 
 function FinishTag({ finish }: { finish: Finish }) {

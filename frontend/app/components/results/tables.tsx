@@ -19,7 +19,6 @@ import { APPARATUS_LABELS, APPARATUS_ORDER, DISCIPLINE_OWNER, isMixed, type Appa
 import { Abbreviation } from "../Abbreviation";
 import { ExpandableTable, type Column } from "./ExpandableTable";
 import {
-  Country,
   DetailList,
   difficultyText,
   Gymnast,
@@ -27,6 +26,7 @@ import {
   Rank,
   RoutineScore,
   statusLabel,
+  TeamName,
 } from "./parts";
 
 function routineDetails(routine: Routine): [string, string][] {
@@ -655,7 +655,7 @@ export function TeamTable({
       cell: (row) => (
         <>
           <span className="font-medium">
-            <Country noc={row.noc} />
+            <TeamName noc={row.noc} team={row.team} />
           </span>
           {row.round != null && <span className="ml-2 text-body-sm text-ink-subtle">Round {row.round}</span>}
           <PhoneLine
@@ -722,7 +722,7 @@ export function TeamTable({
       columns={columns}
       defaultSort="#"
       rows={rows}
-      rowKey={(row) => row.noc}
+      rowKey={(row) => row.team}
       subRows={(row) => row.members}
       subRowKey={(member) => String(member.athlete.id)}
     />

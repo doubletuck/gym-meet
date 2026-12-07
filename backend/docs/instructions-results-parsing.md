@@ -315,7 +315,7 @@ decisions that come up while parsing.
   a Team Final with no per-apparatus ranks).
 - The two-per-country rule never changes a rank; it shows as `NR`.
 - **A book that ranks everyone where the rules place two per country** (2026 West Asia Championships,
-  §5.25: one competition deciding every title, the book ranking all its athletes): the titles are
+  §5.25, and the 2026 International Gymnix senior finals, §5.27: one competition deciding every title, the book ranking all its athletes): the titles are
   ranked with the limit, agreed with the user, on the event directives' "Maximum of 2 gymnasts per
   federation may qualify to each apparatus final", FIG Technical Regulations 2026 Section 2 Art. 5.3.3
   (all-around and apparatus finals, max. two per NF; the directives adopt the TR) and FIG's own
@@ -562,6 +562,8 @@ decisions that come up while parsing.
 | `L` beside an `L2` on one panel (South American Games WAG floor final) | `L1`, `L2` |
 | `MAG Technical Delegate` heading the men's sheet; one `SUPERIOR JURY` name, no function, on the women's (American Cup) | `TD`, apparatus blank, NOC blank |
 | `Reserve` printed under the beam panel, a judge of that panel (American Cup: the beam `T1`) | `R`, with that panel's apparatus |
+| `CJP` above the four panels (International Gymnix: the Superior Jury's head) | `President`, apparatus blank |
+| `T`, `L` printed twice on a panel (International Gymnix) | `T1 T2`, `L1 L2` |
 
 **One spelling per judge.** The same judge is printed differently between
 meets (`GOULET` / `GOULET JR`, `LIN WAY, Jim` / `LI LIN WAY, Jim Anthony`)
@@ -585,7 +587,10 @@ its apparatus supervisors' federations were looked up, §5.16; the Asian Games' 
 judges, given the same federations; its one `AGU` panel judge, D1 AMER Rima, is written `JOR`, as
 given by the user). `Nat` for a nation (American Cup women's sheets, two line and time judges: a US national judge) is
 written `USA` as a `NOC` correction (BRILEY Eric, `USA` on the men's sheet; TREVETHAN Donnalyn, agreed
-with the user). A federation printed with a suffix (South American Games WAG qualification,
+with the user). The International Gymnix sheets print `national` (or `National`) for the host's national
+officials, written `CAN` the same way (agreed with the user); their names are read `Surname Given` like
+the rest of the sheet (`Martinez Huberteau`: surname MARTINEZ), and none is a FIG judge
+(`data/judges/JUDGES.csv` records them with a blank FIG id). A federation printed with a suffix (South American Games WAG qualification,
 LOPEZ Silvina `ARG-B`; `ARG` on the finals sheet) is written as the federation, a `NOC` correction.
 A federation printed with the union
 (`AUS / OGU`, `OGU (AUS)`) is written as the federation; the Oceania MAG Superior Jury's plain `OGU`
@@ -651,7 +656,7 @@ meet records it.
 | Team and apparatus finals, no all-around title | `FINAL`, `NONE`, `FINAL` | `C1`, `C4`, `C3` | none in 2026 |
 | All-around decided in Competition I | `FINAL`, `C1`, `FINAL` | `C1`, `C4`, `C3`; `RANKING-FINAL-AA` of `C1` (Asian Games: 24 ranked, two per country, the others unranked) | Europeans WAG seniors, Europeans MAG seniors (ranked from the C1 scores: the book prints only the medallists), Asian Games |
 | Team decided in Competition I, all-around final | `C1`, `FINAL`, `FINAL` | `C1`, `C2`, `C3`; `RANKING-FINAL-TEAM` of `C1` | Europeans MAG juniors, Senior Pan Americans, Mediterranean Games, Commonwealth Games, Central American and Caribbean Games |
-| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals) |
+| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix |
 | One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships |
 | Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
 | One competition deciding the all-around and apparatus titles, no team title | `NONE`, `C1`, `C1` | `C1` (vault in the two-attempt shape, its `Rank` the two-vault result's: it decides the vault title); `RANKING-FINAL-AA` of `C1`, and the scores' own ranks for the apparatus titles, each two per federation (§4.2) | West Asia Championships juniors |
@@ -680,6 +685,14 @@ scores were all dropped from an individual, so it records neither on the team. T
 books list the teams all call it; the Asian Games, South American Games and West Asia
 Championships don't need to (the totals already find every member). Without either source, leave
 the column out and give the apparatus totals the source prints.
+
+**A NOC's second team.** Where a NOC entered more than one team, ranked apart (2026 International
+Gymnix seniors: `CANADA 1` and `CANADA 2`), give the team ranking a `Team` column naming each (`CAN 1`,
+`CAN 2`; blank for a NOC's only team) and key `out.team_roles`'s members by that name
+(`{'CAN 1': [...], 'CAN 2': [...], 'JPN': [...]}`). It then writes a `Team` column on the `C1` scores
+too: each member's team (the NOC for a NOC's only team), blank for an individual. The importer keeps
+the teams apart by it (import-file-model.md). Corrections to the team ranking are keyed by the team's
+name.
 
 ## 5. Source formats
 
@@ -2308,6 +2321,93 @@ slice's own entry list. There are no MAG or WAG slices.
 - **Draft EVENT.csv** (`fig_events.py`): a row per discipline; replaced by the one MIX row, with slug
   `2026-american-cup` and FIG's title.
 
+### 5.27 Organizer media book, typed in Google Docs, gym art print (International Gymnix)
+
+Gymnix's media books from Montreal, one per meet: `18386-ResultsbookMedia.pdf` (28 pages), the Senior
+Cup, and `18479-ResultsbookMedia.pdf` (33 pages), the Junior Cup. They are two FIG events, each its own
+EVENT.csv row (`WAG-SR`, `WAG-JR`), sharing the slug `2026-international-gymnix` and the Event Title
+(Titles `International Gymnix 2026 - Senior Cup` / `- Junior Cup`). FIG's record of 18386 lists the JR
+age category as well, but the senior book has no juniors: the Junior Cup is all in 18479. Parser:
+[`parse_2026_international_gymnix.py`](../tools/results-parsing/parse_2026_international_gymnix.py),
+one run per book; transcriptions in `transcriptions/2026-INTERNATIONAL-GYMNIX/` (format in its README).
+
+The books were typed in Google Docs: the cover, schedule, entries by NOC, medallists, the entry list by
+federation (with FIG licences), the entry list by team (with birth years) and the tie-break reports are
+text. Every results table, start list and judges sheet is an image of a gym art (gymart.org) print or a
+photo, transcribed by eye and checked against an OCR reading (§2.3). The "List of qualifiers" pages are
+the qualification tables' images again.
+
+**Structure** (§4.9). Team and all-around titles decided in Competition I, apparatus finals on the
+last day: format `C1`, `C1`, `FINAL`. Competition I was on 6 March (seniors) and 7 March (juniors),
+the finals on 8 March, all from the schedule (p. 3). No bibs are printed; they are assigned in
+entry-list order, seniors 101–120, juniors 201–222 (§4.1).
+
+| Report | Gives |
+|---|---|
+| Entry lists by federation and by team (text) | PARTICIPANTS: name, NOC, FIG licence, birth year; each team's gymnasts and the individuals (`INDIVIDUELLES`) |
+| Start list per rotation (image) | cross-check, and which `---` rows are DNS (below) |
+| Team results (image) | RANKING-FINAL-TEAM, and the team roles from the scores printed in bold |
+| All-around results (image) | RANKING-FINAL-AA; the vault 1 rank for C1 vault (below) |
+| Vault, bars, beam and floor qualification (images) | SCORES-C1-* |
+| Tie-break reports (text) | cross-check of the tied ranks and markers |
+| Medallists (text) | cross-check |
+| Finals start lists, results and judges (images) | SCORES-C3-*, JUDGES |
+
+**Gotchas**
+
+- **gym art sums unrounded scores.** E is the E judges' mean, so a total or a vault average can be
+  0.001 off the sum or average of the printed scores (senior MEX Alvarez Padilla's all-around 20.133
+  from 9.667 + 10.467; junior JPN's vault total 38.367 from 12.800 + 12.733 + 12.833). The parser's
+  checks allow 0.001 (`check_vault_average(..., tolerance=)`, `out.team_roles(..., tolerance=)`), and
+  the importer reports those totals as warnings: written as printed.
+- **Seniors and juniors print different columns.** Senior tables print `FS`, D, E and `ND` (the neutral
+  deduction, unsigned; `0.00` is written blank), and the senior vault adds the bonus (`FS B`). Junior
+  qualification tables print `NF`, D and E, with no `ND`. Where D + E isn't the score, the penalty is
+  derived, NF − D − E, and logged as a `ROW` correction (source `D + E - NF`; six routines). Both
+  books' finals print `NF`, D, E and `DN`.
+- **Vault 1 for the one-vault gymnasts** comes from the all-around page, which ranks the whole field on
+  vault 1 (its `R` is the C1 vault `Rank`; the vault table's rank is the `Qualification Rank`). The
+  senior page prints only the score, so D and E are blank. The junior page prints `SV`, the start value
+  (D + 10), so D is SV − 10 and E is blank.
+- **Ties.** Junior all-around ranks are shared (`T`), and the junior finals share ranks too (`1T`):
+  the book says no tie-breaks were applied, "in accordance with the new recommendations". The junior
+  qualification tables and every senior ranking break ties (best E; vault, the best vault), and the
+  tie-break reports list them.
+- **Qualification markers** (`Q1`…`Q8`, numbered in the final's draw order, written `Q`; §4.6). The
+  book prints no rule. These rules, worked out from the markers, reproduce every one, and the parser
+  checks them:
+  - Seniors: each federation's best gymnast on the apparatus goes through, then the other places by
+    rank, with no limit per country (beam Q4 Melendez Valdez, 14th, Mexico's best; Canada's third and
+    fourth floor gymnasts are through).
+  - Juniors: by rank, at most two per NOC, reserves counting toward the limit (a third compatriot
+    is left unmarked).
+- **The finals are ranked two per country.** The FIG directives say "Top 8 athletes, max 2 per
+  country" for the finals and "Maximum 2 per country for awards", but the seniors' qualification took
+  no limit, and the finals tables rank everyone: three Canadians first to third on floor. The
+  medallists page gives that bronze to GER Baumgartl, 4th in the table. FIG publishes no results for
+  either event. The senior finals are ranked the West Asia way (§4.2; agreed with the user): a third or
+  later compatriot unranked with `NOC_LIMIT`, the others ranked on. These are 15 `RANK` corrections, on
+  floor (three Canadians unranked, Baumgartl 3rd, Nishiyama 4th), beam (one Canadian, 5th) and bars
+  (one, 8th). The written finals carry a `Rank Status` column. The parser checks the ranks against the
+  rule and the medals against the medallists page. The finals tie-break report gives the places as
+  printed. No junior final has a third compatriot. The all-around rankings stay as printed: their
+  medals agree with the page.
+- **Teams are printed in French** (`ALLEMAGNE`, `ÉTATS-UNIS`, `CANADA INDIV.`), and Canada entered two
+  senior teams, `CANADA 1` and `CANADA 2`, ranked apart: a `Team` column (§4.9, A NOC's second team).
+- **`---` rows.** A `---` row is a DNS where the gymnast is on that apparatus's start list. It is also
+  a DNS where they are on no start list at all: senior JPN Kawakami and GER Pach, entered with their
+  teams and then withdrawn, kept as the teams' DNS members (agreed with the user). Otherwise no row is
+  written: junior BEL Galand, an individual, was drawn on beam only.
+- **Names.** The results print `Lia-Monica Fontaine` and the entry list `Lia Monica FONTAINE`, matched
+  without case or hyphens and written as on the entry list. The junior entry list prints `SNEESENS`;
+  FIG's licence, the Junior Europeans and the YOG print SNEESSENS (a `NAME` correction).
+- **Judges.** `CJP` is the `President` (§4.7). `national` officials are written `CAN` (§4.7).
+  Misspellings are `JUDGE_NAME` corrections (`MURILLO MAESE Adiana`, `FEGYA Lliana`, `PENAS Mariana`),
+  and so are names printed all in capitals (`LI ANNA`). One federation was misprinted: `PAR` for PER
+  DELGADO, a `NOC` correction.
+- **Birth years.** The senior entry list prints 2010 for all four Mexicans; FIG's licences give 2005,
+  2006 and 2008 (twice). With no second source, they are written as printed (§3, FIG's athlete licences).
+
 ## 6. Open items
 
 1. **Invalid vault appearance.** FIG books print a plain `0.000` with D and E
@@ -2369,3 +2469,6 @@ slice's own entry list. There are no MAG or WAG slices.
    (single ages, 11–12, 13–14, …), so they need a model of their own (age categories with age groups
    inside them, or meet-defined groups) before these results can be imported. The book is in the
    event folder; the parser fails on any group it doesn't know, so it needs extending then.
+14. **A gymnast the book leaves out.** Gymnastics Canada's report on the 2026 International Gymnix
+   names a junior individual, Nelly Dubé, whom the junior book doesn't print anywhere; nothing is
+   written for her.

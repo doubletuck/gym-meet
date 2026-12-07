@@ -1,0 +1,16 @@
+# p16-19 Tie break report (qualification): competition|apparatus|name|deciding value printed|rank or marker printed
+# Vault breaks on the best vault score, the others on the best E score. The report notes: no tie-breaks
+# for the junior all-around (p16) or the junior finals (p32), "in accordance with the new recommendations".
+QUAL|VT|Clarissa Rinaldi|12.967|Q4
+QUAL|VT|Yume Minamino|12.833|Q5
+QUAL|BB|Nanami Akie|8.233|Q3
+QUAL|BB|Risora Ogawa|7.033|4th
+QUAL|BB|Maryam Saber|7.467|Q4
+QUAL|BB|Yume Minamino|7.367|6th
+QUAL|BB|Mackenzie Grant|7.233|13th
+QUAL|BB|Giada Di Pietro|7.033|14th
+QUAL|FX|Marion Desjardins|8.100|Q6
+QUAL|FX|Hazuki Shibata|7.600|7th
+QUAL|FX|Amia Pugh-Banks|7.400|Q7
+QUAL|FX|Nanami Akie|7.767|9
+QUAL|FX|Sofia Frenna|7.667|Q8

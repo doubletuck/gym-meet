@@ -1,0 +1,23 @@
+# p13 Barres: rank|Q|name|team|NF|D|E (no ND column printed)
+1|Q1|Giada Di Pietro|ITALIE|13.033|5.70|7.333
+2|Q2|Yume Minamino|JAPON|12.967|5.70|7.267
+3|Q3|Amariah Moore|ÉTATS-UNIS|12.500|5.30|7.200
+4|Q4|Risora Ogawa|JAPON|12.333|4.80|7.533
+5|Q5|Michelle Tapia|ITALIE|12.100|4.50|7.600
+6|Q6|Aulya Daniels|ÉTATS-UNIS|12.067|4.60|7.467
+7||Espy Chang|ÉTATS-UNIS|12.000|4.40|7.600
+8||Clarissa Rinaldi|ITALIE|11.867|4.90|6.967
+9|Q7|Alyxe Yang|BELGIQUE|11.733|3.80|7.933
+10|Q8|Emma Sneesens|BELGIQUE|11.667|4.80|6.867
+11||Zélia Caufriez|BELGIQUE|11.567|4.90|6.667
+12||Sofia Frenna|ITALIE|11.533|5.40|6.133
+13|R1|Maryam Saber|CANADA INDIV.|11.433|4.80|6.633
+14|R2|Taya Macey|CANADA|11.133|4.40|6.733
+15||Hazuki Shibata|JAPON|11.000|4.60|6.400
+16||Nikita Théodat|CANADA|10.867|4.40|6.467
+17||Nanami Akie|JAPON|10.700|2.80|7.900
+18||Marion Desjardins|CANADA|10.667|3.50|7.167
+19||Amia Pugh-Banks|ÉTATS-UNIS|10.567|5.00|5.567
+20||Mackenzie Grant|CANADA|9.033|3.80|5.233
+||Léana Makasi|BELGIQUE|---|---|---
+||Camille Galand|BELGIQUE INDIV.|---|---|---

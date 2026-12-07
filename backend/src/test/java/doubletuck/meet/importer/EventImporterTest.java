@@ -85,6 +85,7 @@ class EventImporterTest {
     private static final String ASIAN_WAG = "asian/2026-ASIAN-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
     private static final String OCEANIA_MAG = "oceania/2026-OCEANIA-CHAMPIONSHIPS-MAG-SR-IMPORT.json";
     private static final String OCEANIA_WAG = "oceania/2026-OCEANIA-CHAMPIONSHIPS-WAG-SR-IMPORT.json";
+    private static final String GYMNIX_WAG = "gymnix/2026-INTERNATIONAL-GYMNIX-WAG-SR-IMPORT.json";
     private static final String WEST_ASIA_MAG = "westasia/2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-IMPORT.json";
 
     @Autowired
@@ -592,6 +593,69 @@ class EventImporterTest {
         assertEquals(TeamScoreRole.DROPPED, teamRole(score("Bayles", "Asher", CompetitionType.C1, Apparatus.UB)));
         assertEquals(TeamScoreRole.INDIVIDUAL, teamRole(score("Bayles", "Asher", CompetitionType.C1, Apparatus.BB)));
         assertEquals(ScoreStatus.DNS, score("Bayles", "Asher", CompetitionType.C1, Apparatus.BB).getRoutine().getStatus());
+    }
+
+    @Test
+    void testImport_TwoTeamsOfOneNoc_KeptApartByTheirNames() {
+        ImportReport report = importFixture(GYMNIX_WAG);
+
+        // Canada entered two teams. The warnings left are the book's sums of unrounded scores, 0.001 apart
+        assertTrue(report.getWarnings().stream().noneMatch(w -> w.contains("more than one team")
+                || w.contains("CAN 1") || w.contains("CAN team")), report.getWarnings().toString());
+        Map<String, Set<String>> members = entrantRepository.findAll().stream()
+                .filter(entrant -> entrant.getTeam() != null && entrant.getTeam().getNoc().equals("CAN"))
+                .collect(Collectors.groupingBy(entrant -> entrant.getTeam().getName(),
+                        Collectors.mapping(entrant -> entrant.getAthlete().getSurname(), Collectors.toSet())));
+        assertEquals(Set.of("CAN 1", "CAN 2"), members.keySet());
+        assertEquals(Set.of("Redick", "Black", "Fontaine", "Guerrier-Calixte"), members.get("CAN 1"));
+        assertEquals(4, members.get("CAN 2").size());
+        assertTrue(members.get("CAN 2").containsAll(Set.of("Fausto", "Charron", "Tsaprailis")));
+
+        Map<String, Double> totals = teamResultRepository.findAll().stream()
+                .filter(result -> result.getTeam().getNoc().equals("CAN"))
+                .collect(Collectors.toMap(result -> result.getTeam().getName(), TeamResult::getTotalScore));
+        assertEquals(Map.of("CAN 1", 160.1, "CAN 2", 152.567), totals);
+        // Each team's scores are its own members'
+        teamResultScoreRepository.findAll().stream()
+                .filter(link -> link.getTeamResult().getTeam().getNoc().equals("CAN"))
+                .forEach(link -> assertEquals(link.getTeamResult().getTeam().getName(),
+                        link.getScore().getEntrant().getTeam().getName()));
+        assertEquals(TeamScoreRole.DROPPED,
+                teamRole(score("Guerrier-Calixte", "Alyssa", CompetitionType.C1, Apparatus.BB)));
+        assertEquals(TeamScoreRole.COUNTING, teamRole(score("Tsaprailis", "Zoe", CompetitionType.C1, Apparatus.BB)));
+    }
+
+    @Test
+    void testImport_FinalRankedTwoPerCountry_MedalsAsAwarded() {
+        // The book ranks three Canadians 1-3 on floor; the directives limit awards to two per country, and the
+        // bronze went to Baumgartl, 4th in the table
+        importFixture(GYMNIX_WAG);
+
+        ApparatusResult guerrierCalixte = floorFinal("Guerrier-Calixte");
+        assertNull(guerrierCalixte.getRank());
+        assertEquals(RankStatus.NOC_LIMIT, guerrierCalixte.getRankStatus());
+        assertEquals(3, floorFinal("Baumgartl").getRank());
+        assertEquals(RankStatus.RANKED, floorFinal("Baumgartl").getRankStatus());
+        assertEquals(4, floorFinal("Nishiyama").getRank());
+    }
+
+    private ApparatusResult floorFinal(String surname) {
+        return apparatusResultRepository.findAll().stream()
+                .filter(result -> result.getEntrant().getAthlete().getSurname().equals(surname)
+                        && result.getRanking().getApparatus() == Apparatus.FX
+                        && result.getRanking().getPurpose() == RankingPurpose.FINAL)
+                .findFirst().orElseThrow(() -> new AssertionError("no floor final result for " + surname));
+    }
+
+    @Test
+    void testImport_NocWithTwoTeamsAndAMemberNamingNone_Warns(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(GYMNIX_WAG, dir);
+        replaceIn(dir.resolve("2026-INTERNATIONAL-GYMNIX-WAG-SR-SCORES-C1-BB.csv"), ",CAN 2,COUNTING", ",,COUNTING");
+
+        ImportReport report = eventImporter.importManifest(manifest, false);
+
+        assertTrue(report.getWarnings().stream().anyMatch(w -> w.contains("CAN has more than one team, but the "
+                + "scores file doesn't say which some of its gymnasts were on")), report.getWarnings().toString());
     }
 
     @Test

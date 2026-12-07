@@ -1,0 +1,7 @@
+# p15 Tie break report (qualification) and p27 (finals): competition|apparatus|name|E printed|rank or marker printed
+QUAL|UB|Victoriane Charron|8.000|Q8
+QUAL|UB|Zoe Tsaprailis|7.800|R1
+QUAL|FX|Gabrielle Elise Fausto|8.033|Q7
+QUAL|FX|Gabrielle Black|7.733|Q8
+FINAL|FX|Gabrielle Black|7.467|6th
+FINAL|FX|Misa Nishiyama|7.267|7th

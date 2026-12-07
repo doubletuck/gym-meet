@@ -677,12 +677,14 @@ members are the entrants whose `teamId` is the team.
 |---|---|---|---|
 | id | Long | No | Generated primary key. |
 | divisionId | Long, FK → `EventDivision` | No | A mixed team's is its MIX division. |
-| name | String | No | The team's name: the NOC code for a country's team (`BRA`), the organiser's name otherwise (`SUI 2`). |
+| name | String | No | The team's name: the NOC code for a country's team (`BRA`), the organiser's name otherwise (`SUI 2`; `CAN 1` and `CAN 2`, Canada's two senior teams at the 2026 International Gymnix). |
 | noc | Country | Yes | The country it represents. Null for a team that represents none. |
 
 Unique key: `(division_id, name)`. For a country's team, its code appears in `name`, `noc` and
 its members' `noc`: three different facts that agree for a country's team and differ for a team
-like `SUI 2`.
+like `SUI 2`. A NOC can enter more than one team in a division (2026 International Gymnix seniors:
+`CAN 1` and `CAN 2`, each `noc` `CAN`, ranked apart); each is its own `Team`, and the import files
+say which gymnasts were on which (import-file-model.md, the `Team` columns).
 
 ### 5.4 Results
 

@@ -164,7 +164,8 @@ A ranking row's `Purpose` must agree with its file name (`QUALIFYING` in
 Competition I qualifies no one to apparatus finals fails the import.
 
 An apparatus ranking is created only where some row places a score in it. Team rows
-find or create the slice's `Team` for the NOC. A ranking row with a printed rank
+find or create the slice's `Team` by name: the row's `Team` where given (a NOC's second team,
+2026 International Gymnix `CAN 2`), otherwise the NOC. A ranking row with a printed rank
 gets the rank status `RANKED`, and must leave `Rank Status` blank; one without a
 rank must state its `Rank Status`. Results worked out from scores are `RANKED`
 where ranked and otherwise unstated (the score's own status explains a DNS).
@@ -279,7 +280,9 @@ scores and reports any that don't agree as a warning:
   `INDIVIDUAL`), the links follow it — an `INDIVIDUAL` score gets none, a `DNS`
   with a stated role is linked too — and each published team apparatus total is
   checked against the sum of the NOC's `COUNTING` scores; a NOC with roles stated
-  for only some of its scored routines is reported too. Otherwise the results files don't say which
+  for only some of its scored routines is reported too. Where a NOC entered more
+  than one team, a team's scores are those whose `Team` names it; a NOC with
+  several teams and member scores naming none is reported. Otherwise the results files don't say which
   scores were dropped from a team total, or which of a NOC's athletes were on
   the team — a NOC can enter individual athletes alongside its team (the 2026
   Europeans let teams add a sixth). So the importer works it out from the

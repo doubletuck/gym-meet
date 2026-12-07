@@ -59,6 +59,7 @@ titles that aren't held.
 | Asian Championships | MAG/WAG JR, SR | Final | Final | Qual | E |
 | South American Games | MAG SR, WAG SR | Final | Final | Qual | E |
 | South American Youth Games | MAG JR, WAG JR | Final | Final | Qual | E |
+| International Gymnix (Senior Cup, Junior Cup: two FIG events) | WAG SR, WAG JR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
 | US Championships | MAG JR16, JR17, SR; WAG JR, SR | — | Final (two days combined) | Final (two days combined) | G |
 | West Asia Championships | MAG JR, WAG JR | — | Final | Final | I |

@@ -1,0 +1,59 @@
+File,Key,Field,Printed,Corrected,Category,Source,Note
+WAG-JR-SCORES-C1-VT,218,Penalty1,,-0.10,ROW,D + E - NF,"PUGH-BANKS Amia, vault 1: D 5.00 + E 8.567 against NF 13.467; the junior qualification tables print no neutral deduction column (agreed with the user)"
+WAG-JR-SCORES-C1-VT,209,Penalty2,,-0.10,ROW,D + E - NF,"TAPIA Michelle, vault 2: D 3.20 + E 8.467 against NF 11.567; as above"
+WAG-JR-SCORES-C1-BB,214,Penalty,,-0.10,ROW,D + E - NF,"SABER Maryam: D 5.20 + E 7.467 against NF 12.567; as above"
+WAG-JR-SCORES-C1-FX,220,Penalty,,-0.10,ROW,D + E - NF,"OGAWA Risora: D 5.40 + E 7.400 against NF 12.700; as above"
+WAG-JR-SCORES-C1-FX,211,Penalty,,-0.10,ROW,D + E - NF,"DESJARDINS Marion: D 4.30 + E 8.100 against NF 12.300; as above"
+WAG-JR-SCORES-C1-FX,214,Penalty,,-0.30,ROW,D + E - NF,"SABER Maryam: D 4.70 + E 7.433 against NF 11.833; as above"
+WAG-JR-PARTICIPANTS,203,Name,Emma SNEESENS,Emma SNEESSENS,NAME,FIG athlete database,"Licence 68383: FIG, the 2026 Junior European Championships and the Youth Olympic Games spell it SNEESSENS"
+WAG-JR-PARTICIPANTS,203,Surname,SNEESENS,SNEESSENS,NAME,FIG athlete database,As above
+WAG-SR-JUDGES,MURILLO MAESE Adiana,Name,MURILLO MAESE Adiana,MURILLO MAESE Adriana,JUDGE_NAME,FIG judges database,"Vault finals panel; FIG judge 12974, and her other panels, MURILLO MAESE Adriana"
+WAG-SR-JUDGES,MURILLO MAESE Adiana,Given Name,Adiana,Adriana,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,MURILLO MAESE Adrian,Name,MURILLO MAESE Adrian,MURILLO MAESE Adriana,JUDGE_NAME,FIG judges database,Bars finals panel; as above
+WAG-SR-JUDGES,MURILLO MAESE Adrian,Given Name,Adrian,Adriana,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,PENAS Mariana,Name,PENAS Mariana,PENAS Marina,JUDGE_NAME,FIG judges database,"Beam finals panel; FIG judge 102242, and her qualification panel, PENAS Marina"
+WAG-SR-JUDGES,PENAS Mariana,Given Name,Mariana,Marina,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,LI ANNA,Name,LI ANNA,LI Anna,JUDGE_NAME,FIG judges database,"Bars finals panel, printed in capitals; FIG judge 13021 and her other panels: LI Anna"
+WAG-SR-JUDGES,LI ANNA,Surname,LI ANNA,LI,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,LI ANNA,Given Name,,Anna,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,WILSON SHERI,Name,WILSON SHERI,WILSON Sheri,JUDGE_NAME,FIG judges database,"Beam finals panel, printed in capitals; her bars panel: WILSON Sheri"
+WAG-SR-JUDGES,WILSON SHERI,Surname,WILSON SHERI,WILSON,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,WILSON SHERI,Given Name,,Sheri,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,C3 VT E5,NOC Code,PAR,PER,NOC,other panels,"DELGADO Diana: PER on her bars finals and qualification panels, and FIG judge 2558 (PER)"
+WAG-SR-JUDGES,FEGYA Lliana,Name,FEGYA Lliana,FEGYA Iliana,JUDGE_NAME,FIG judges database,Every panel prints Lliana; FIG judge 12412 is FEGYA Iliana (BEL)
+WAG-SR-JUDGES,FEGYA Lliana,Given Name,Lliana,Iliana,JUDGE_NAME,FIG judges database,As above
+WAG-JR-JUDGES,FEGYA Lliana,Name,FEGYA Lliana,FEGYA Iliana,JUDGE_NAME,FIG judges database,Every panel prints Lliana; FIG judge 12412 is FEGYA Iliana (BEL)
+WAG-JR-JUDGES,FEGYA Lliana,Given Name,Lliana,Iliana,JUDGE_NAME,FIG judges database,As above
+WAG-JR-JUDGES,MURILO MAESE Adriana,Name,MURILO MAESE Adriana,MURILLO MAESE Adriana,JUDGE_NAME,FIG judges database,Vault qualification panel; FIG judge 12974 is MURILLO MAESE Adriana
+WAG-JR-JUDGES,MURILO MAESE Adriana,Surname,MURILO MAESE,MURILLO MAESE,JUDGE_NAME,FIG judges database,As above
+WAG-JR-JUDGES,EVANS PAM,Name,EVANS PAM,EVANS Pam,JUDGE_NAME,FIG judges database,"Beam finals panel, printed in capitals; FIG judge 87781 and her other panels: EVANS Pam"
+WAG-JR-JUDGES,EVANS PAM,Surname,EVANS PAM,EVANS,JUDGE_NAME,FIG judges database,As above
+WAG-JR-JUDGES,EVANS PAM,Given Name,,Pam,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,Bontcheva Marieta,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-JUDGES,Dionne Marie-Josée,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-JUDGES,Bérubé Roxanne,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-JUDGES,Tardif Catherine,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-JUDGES,Rodrigue Catherine,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-JUDGES,Martinez Huberteau,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-JUDGES,Rodrigue Roxanne,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-JR-JUDGES,Picard Geneviève,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-JR-JUDGES,Dionne Marie-Josée,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-JR-JUDGES,Bar Mihaela,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-JR-JUDGES,Martinez Huberteau,NOC Code,National,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-JR-JUDGES,Brisebois Amélie,NOC Code,National,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-JR-JUDGES,Rodrigue Roxanne,NOC Code,national,CAN,NOC,judges sheet,"A Canadian national official: the sheet prints ""national"" for a federation (agreed with the user)"
+WAG-SR-SCORES-C3-UB,111,Rank,8,,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Victoriane CHARRON (CAN): third or later of the country in the bars final; at most two per country are placed (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-UB,111,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fidb_21042); medallists page",As Rank
+WAG-SR-SCORES-C3-BB,110,Rank,5,,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Gabrielle Elise FAUSTO (CAN): third or later of the country in the beam final; at most two per country are placed (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-BB,110,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fidb_21042); medallists page",As Rank
+WAG-SR-SCORES-C3-BB,103,Rank,6,5,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Lea QUAAS (GER): beam final ranked with at most two per country (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-BB,120,Rank,7,6,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Valentina MELENDEZ VALDEZ (MEX): beam final ranked with at most two per country (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-BB,104,Rank,8,7,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Karina SCHÖNMAIER (GER): beam final ranked with at most two per country (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-FX,108,Rank,3,,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Alyssa GUERRIER-CALIXTE (CAN): third or later of the country in the floor final; at most two per country are placed (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-FX,108,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fidb_21042); medallists page",As Rank
+WAG-SR-SCORES-C3-FX,101,Rank,4,3,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Lara BAUMGARTL (GER): floor final ranked with at most two per country (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-FX,110,Rank,5,,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Gabrielle Elise FAUSTO (CAN): third or later of the country in the floor final; at most two per country are placed (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-FX,110,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fidb_21042); medallists page",As Rank
+WAG-SR-SCORES-C3-FX,106,Rank,6,,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Gabrielle BLACK (CAN): third or later of the country in the floor final; at most two per country are placed (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-SCORES-C3-FX,106,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fidb_21042); medallists page",As Rank
+WAG-SR-SCORES-C3-FX,114,Rank,7,4,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Misa NISHIYAMA (JPN): floor final ranked with at most two per country (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"

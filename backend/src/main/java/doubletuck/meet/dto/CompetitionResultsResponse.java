@@ -115,6 +115,8 @@ public record CompetitionResultsResponse(
     }
 
     /**
+     * @param team            the team's name: its NOC for a country's team, the organiser's for one of a
+     *                        NOC's several teams ({@code CAN 1}, {@code CAN 2} at the 2026 International Gymnix)
      * @param sjPenalty       a penalty on the team as a whole (negative), already deducted from the total
      * @param rankStatus      as on {@link AllAroundRow}
      * @param apparatusTotals each apparatus's total in Olympic order (a mixed team's: the men's, then the
@@ -129,6 +131,7 @@ public record CompetitionResultsResponse(
             @Nullable Integer rank,
             RankStatus rankStatus,
             String noc,
+            String team,
             @Nullable Double total,
             @Nullable Double sjPenalty,
             @Nullable QualificationResult qualification,

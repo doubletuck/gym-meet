@@ -1,0 +1,31 @@
+# p8 Judges assignments, Coupe Senior - Senior Cup, FIG ID 18386, March 6th 2026, QUALIFICATION
+# apparatus|function|name as printed|NAT as printed. Panels by icon: vault top left, bars top right,
+# beam bottom left, floor bottom right; the CJP line above them (apparatus -).
+-|CJP|LALIBERTÉ Hélène|CAN
+VT|D1|GILHOOLY Crystal|CAN
+VT|D2|KUWABARA Kana|JPN
+VT|E1|PENAS Marina|ARG
+VT|E2|LI Anna|USA
+VT|E3|SCOTT Christopher|CAN
+VT|L|COUSINEAU Julie|CAN
+UB|D1|MANN Shari|USA
+UB|D2|MORIN Josée|CAN
+UB|E1|MURILLO MAESE Adriana|MEX
+UB|E2|FEGYA Lliana|BEL
+UB|E3|IRWIN Carolyn|CAN
+UB|T|Bontcheva Marieta|national
+BB|D1|SPENCER Brady|CAN
+BB|D2|PLEINES Jutta|GER
+BB|E1|DELGADO Diana|PER
+BB|E2|EVANS Pam|USA
+BB|E3|CHIU Grace|CAN
+BB|T|HANSEN Toni|CAN
+BB|T|Dionne Marie-Josée|national
+FX|D1|ABDOU Rita|EGY
+FX|D2|BRINGAS Cynthya|CAN
+FX|E1|TARSI Madelain|ITA
+FX|E2|YAMADA Naoko|JPN
+FX|E3|SMITH Wendy|CAN
+FX|T|Bérubé Roxanne|national
+FX|L|POTHIER Michelle|CAN
+FX|L|KOMAGATA Momona|CAN

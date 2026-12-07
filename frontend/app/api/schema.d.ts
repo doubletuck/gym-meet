@@ -374,6 +374,7 @@ export interface components {
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
             noc: string;
+            team: string;
             /** Format: double */
             total: number | null;
             /** Format: double */

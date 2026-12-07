@@ -465,6 +465,7 @@ describe("TeamTable", () => {
       rank: 1,
       rankStatus: "RANKED",
       noc: "CHN",
+      team: "CHN",
       total: 164.996,
       sjPenalty: null,
       qualification: "Q",
@@ -511,11 +512,37 @@ describe("TeamTable", () => {
     expect(within(counting).queryByTitle("Dropped from the team total")).not.toBeInTheDocument();
   });
 
+  it("names each of a country's teams where it entered more than one", () => {
+    const team = (name: string, rank: number): TeamRow => ({
+      rank,
+      rankStatus: "RANKED",
+      noc: "CAN",
+      team: name,
+      total: 160.1,
+      sjPenalty: null,
+      qualification: null,
+      apparatusTotals: [],
+      round: null,
+      members: [],
+    });
+    render(
+      <TeamTable
+        rows={[team("CAN 1", 1), team("CAN 2", 3)]}
+        apparatus={[{ discipline: "WAG", apparatus: "VT" }]}
+        qualification={false}
+      />,
+    );
+
+    expect(screen.getByText("Canada 1")).toBeInTheDocument();
+    expect(screen.getByText("Canada 2")).toBeInTheDocument();
+  });
+
   it("lists apparatus totals under the team for a phone, leaving out blanks", () => {
     const team: TeamRow = {
       rank: 1,
       rankStatus: "RANKED",
       noc: "JPN",
+      team: "JPN",
       total: 252.0,
       sjPenalty: null,
       qualification: null,
@@ -545,6 +572,7 @@ describe("TeamTable", () => {
       rank: null,
       rankStatus: "UNPLACED",
       noc,
+      team: noc,
       total,
       sjPenalty,
       qualification: null,
@@ -580,6 +608,7 @@ describe("TeamTable", () => {
       rank,
       rankStatus: "RANKED",
       noc,
+      team: noc,
       total: 27.832,
       sjPenalty: null,
       qualification: null,

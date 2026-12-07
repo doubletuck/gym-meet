@@ -94,6 +94,16 @@ export function Country({ noc, club }: { noc: string; club?: string | null }) {
   );
 }
 
+/**
+ * A team by its country, or by its own name where a NOC entered more than one ("CAN 1" reads
+ * "Canada 1").
+ */
+export function TeamName({ noc, team }: { noc: string; team?: string | null }) {
+  if (!team || team === noc) return <Country noc={noc} />;
+  const number = team.startsWith(`${noc} `) ? team.slice(noc.length + 1) : null;
+  return <Country noc={noc} club={number ? `${countryName(noc)} ${number}` : team} />;
+}
+
 /** A D score as published: a leading "!" marks one under inquiry. */
 export function difficultyText(routine: Routine): string {
   const d = formatValue(routine.difficulty);

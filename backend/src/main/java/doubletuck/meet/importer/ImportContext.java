@@ -93,6 +93,8 @@ class ImportContext {
     private final List<ScorePlacing> scorePlacings = new ArrayList<>();
     // Team roles stated by the scores file (SCORES' Team Role column), by score
     private final Map<Score, TeamScoreRole> statedTeamRoles = new IdentityHashMap<>();
+    // The team each score's gymnast was on, by name, where the scores file says (SCORES' Team column)
+    private final Map<Score, String> statedTeams = new IdentityHashMap<>();
     private final List<TeamResult> teamResults = new ArrayList<>();
     private final List<AllAroundResult> allAroundResults = new ArrayList<>();
     // From the SUMMARY files only: a split competition's combined apparatus standings
@@ -243,13 +245,16 @@ class ImportContext {
         });
     }
 
-    /** The NOC's team in this slice, creating it the first time it's seen. */
-    Team team(String noc) {
-        return teams.computeIfAbsent(noc, name -> {
+    /**
+     * The slice's team of that name, creating it the first time it's seen: a NOC's team is named by
+     * its NOC, a second team of one NOC by the organiser ({@code CAN 1}, {@code CAN 2}).
+     */
+    Team team(String name, String noc) {
+        return teams.computeIfAbsent(name, key -> {
             Team team = new Team();
             team.setDivision(division);
             team.setName(name);
-            team.setNoc(name);
+            team.setNoc(noc);
             report.count("teams");
             return teamRepository.save(team);
         });

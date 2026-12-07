@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Imports {@code RANKING-*.csv} files: team standings (rows keyed by NOC),
@@ -71,7 +72,9 @@ class RankingImporter {
     private void importTeamResult(ImportContext context, CsvRow row, Ranking ranking) {
         TeamResult result = new TeamResult();
         result.setRanking(ranking);
-        result.setTeam(context.team(row.requiredText("NOC Code")));
+        // Optional: a team named apart from its NOC, where a NOC entered two (CAN 1, CAN 2)
+        String noc = row.requiredText("NOC Code");
+        result.setTeam(context.team(Objects.requireNonNullElse(row.text("Team"), noc), noc));
         result.setTotalScore(row.decimal("Total"));
         result.setSjPenalty(row.decimal("SJ Penalty"));
         result.setRank(row.integer("Rank"));

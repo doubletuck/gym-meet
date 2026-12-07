@@ -1,0 +1,41 @@
+{
+    "event" : {
+        "slug" : "2026-international-gymnix",
+        "eventTitle" : "International Gymnix 2026",
+        "title" : "International Gymnix 2026 - Junior Cup",
+        "shortName" : "Gymnix 2026",
+        "disciplines" : "WAG",
+        "ageCategory" : "JR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-03-07",
+        "endDate" : "2026-03-08",
+        "city" : "Montreal",
+        "country" : "CAN",
+        "figEventNumber" : "18479",
+        "venue" : "Centre sportif Claude-Robillard",
+        "apparatusSuppliers" : "Spieth",
+        "teamFormat" : "C1",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "FINAL"
+    },
+    "participants" : [
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C1-BB.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C1-FX.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C1-UB.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C1-VT.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C3-BB.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C3-FX.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C3-UB.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-SCORES-C3-VT.csv"
+    ],
+    "rankings" : [
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-RANKING-FINAL-AA.csv",
+        "2026-INTERNATIONAL-GYMNIX-WAG-JR-RANKING-FINAL-TEAM.csv"
+    ]
+}

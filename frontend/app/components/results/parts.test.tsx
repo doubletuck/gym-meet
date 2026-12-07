@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import { Country, Gymnast } from "./parts";
+import { Country, Gymnast, TeamName } from "./parts";
 
 describe("Gymnast", () => {
   it("links the name to the athlete's page", () => {
@@ -35,5 +35,26 @@ describe("Country", () => {
     const { container } = render(<Country noc="AIN1" club="Club X" />);
 
     expect(container).toHaveTextContent("Club X · Individual Neutral Athletes (AIN1)");
+  });
+});
+
+describe("TeamName", () => {
+  it("names a country's team by its country", () => {
+    const { container } = render(<TeamName noc="JPN" team="JPN" />);
+
+    expect(container).toHaveTextContent(/^Japan$/);
+  });
+
+  it("numbers a team where its country entered more than one, the flag standing for the country", () => {
+    const { container } = render(<TeamName noc="CAN" team="CAN 2" />);
+
+    expect(container).toHaveTextContent(/^Canada 2$/);
+    expect(screen.getByRole("img", { name: "Canada" })).toBeInTheDocument();
+  });
+
+  it("names a team the organiser named otherwise as printed", () => {
+    const { container } = render(<TeamName noc="CAN" team="Gymnix Club" />);
+
+    expect(container).toHaveTextContent(/^Gymnix Club$/);
   });
 });

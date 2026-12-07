@@ -159,6 +159,7 @@ One athlete's result on one apparatus.
 | rank | Integer, nullable | Placement as published |
 | rankStatus | String | As on [AllAroundRow](#allaroundrow-object) |
 | noc | String | IOC code |
+| team | String | The team's name: its NOC for a country's team, the organiser's for one of a NOC's several teams (`CAN 1`, `CAN 2` at the 2026 International Gymnix). Each is a row of its own |
 | total | Double, nullable | Team total as published |
 | sjPenalty | Double, nullable | Penalty on the team as a whole (negative), already deducted from `total`; the apparatus totals don't include it |
 | qualification | String, nullable | Qualification to the team final, where the ranking qualifies to one |

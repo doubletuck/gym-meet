@@ -1,0 +1,86 @@
+# p8 Start list per rotation (A9 | Coupe Junior - Junior Cup): apparatus|name|team, rotations 1-4 in order
+VT|Risora Ogawa|JAPON
+VT|Yume Minamino|JAPON
+VT|Hazuki Shibata|JAPON
+VT|Nanami Akie|JAPON
+VT|Espy Chang|ÉTATS-UNIS
+VT|Aulya Daniels|ÉTATS-UNIS
+VT|Amariah Moore|ÉTATS-UNIS
+VT|Amia Pugh-Banks|ÉTATS-UNIS
+VT|Marion Desjardins|CANADA
+VT|Mackenzie Grant|CANADA
+VT|Nikita Théodat|CANADA
+VT|Taya Macey|CANADA
+VT|Sofia Frenna|ITALIE
+VT|Michelle Tapia|ITALIE
+VT|Clarissa Rinaldi|ITALIE
+VT|Giada Di Pietro|ITALIE
+VT|Emma Sneesens|BELGIQUE
+VT|Léana Makasi|BELGIQUE
+VT|Alyxe Yang|BELGIQUE
+VT|Zélia Caufriez|BELGIQUE
+VT|Maryam Saber|CANADA INDIV.
+UB|Alyxe Yang|BELGIQUE
+UB|Emma Sneesens|BELGIQUE
+UB|Zélia Caufriez|BELGIQUE
+UB|Léana Makasi|BELGIQUE
+UB|Maryam Saber|CANADA INDIV.
+UB|Hazuki Shibata|JAPON
+UB|Risora Ogawa|JAPON
+UB|Yume Minamino|JAPON
+UB|Nanami Akie|JAPON
+UB|Espy Chang|ÉTATS-UNIS
+UB|Amia Pugh-Banks|ÉTATS-UNIS
+UB|Amariah Moore|ÉTATS-UNIS
+UB|Aulya Daniels|ÉTATS-UNIS
+UB|Mackenzie Grant|CANADA
+UB|Marion Desjardins|CANADA
+UB|Nikita Théodat|CANADA
+UB|Taya Macey|CANADA
+UB|Clarissa Rinaldi|ITALIE
+UB|Sofia Frenna|ITALIE
+UB|Giada Di Pietro|ITALIE
+UB|Michelle Tapia|ITALIE
+BB|Mackenzie Grant|CANADA
+BB|Marion Desjardins|CANADA
+BB|Taya Macey|CANADA
+BB|Nikita Théodat|CANADA
+BB|Sofia Frenna|ITALIE
+BB|Giada Di Pietro|ITALIE
+BB|Clarissa Rinaldi|ITALIE
+BB|Michelle Tapia|ITALIE
+BB|Léana Makasi|BELGIQUE
+BB|Alyxe Yang|BELGIQUE
+BB|Emma Sneesens|BELGIQUE
+BB|Zélia Caufriez|BELGIQUE
+BB|Camille Galand|BELGIQUE INDIV.
+BB|Maryam Saber|CANADA INDIV.
+BB|Hazuki Shibata|JAPON
+BB|Yume Minamino|JAPON
+BB|Risora Ogawa|JAPON
+BB|Nanami Akie|JAPON
+BB|Aulya Daniels|ÉTATS-UNIS
+BB|Amia Pugh-Banks|ÉTATS-UNIS
+BB|Espy Chang|ÉTATS-UNIS
+BB|Amariah Moore|ÉTATS-UNIS
+FX|Taya Macey|CANADA
+FX|Mackenzie Grant|CANADA
+FX|Marion Desjardins|CANADA
+FX|Nikita Théodat|CANADA
+FX|Giada Di Pietro|ITALIE
+FX|Sofia Frenna|ITALIE
+FX|Clarissa Rinaldi|ITALIE
+FX|Michelle Tapia|ITALIE
+FX|Alyxe Yang|BELGIQUE
+FX|Zélia Caufriez|BELGIQUE
+FX|Léana Makasi|BELGIQUE
+FX|Emma Sneesens|BELGIQUE
+FX|Maryam Saber|CANADA INDIV.
+FX|Nanami Akie|JAPON
+FX|Hazuki Shibata|JAPON
+FX|Yume Minamino|JAPON
+FX|Risora Ogawa|JAPON
+FX|Amariah Moore|ÉTATS-UNIS
+FX|Aulya Daniels|ÉTATS-UNIS
+FX|Espy Chang|ÉTATS-UNIS
+FX|Amia Pugh-Banks|ÉTATS-UNIS
