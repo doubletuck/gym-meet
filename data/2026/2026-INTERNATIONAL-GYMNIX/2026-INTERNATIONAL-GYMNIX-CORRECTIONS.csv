@@ -57,3 +57,11 @@ WAG-SR-SCORES-C3-FX,110,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fid
 WAG-SR-SCORES-C3-FX,106,Rank,6,,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Gabrielle BLACK (CAN): third or later of the country in the floor final; at most two per country are placed (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
 WAG-SR-SCORES-C3-FX,106,Rank Status,,NOC_LIMIT,RANK,"Directives (fidb_21128, fidb_21042); medallists page",As Rank
 WAG-SR-SCORES-C3-FX,114,Rank,7,4,RANK,"Directives (fidb_21128, fidb_21042); medallists page","Misa NISHIYAMA (JPN): floor final ranked with at most two per country (the directives: ""Maximum 2 per country for awards""; agreed with the user); the book ranks everyone"
+WAG-SR-PARTICIPANTS,117,Birth Year,2010,2008,BIRTH_DATE,FIG athlete database,"GAMA PUENTE Alejandra (licence 58248): the entry list prints 2010 for all four Mexicans; FIG's licence gives 2008-08-20 (FIG's records preferred, agreed with the user)"
+WAG-SR-PARTICIPANTS,117,Birth Date,,2008-08-20,BIRTH_DATE,FIG athlete database,As Birth Year
+WAG-SR-PARTICIPANTS,118,Birth Year,2010,2005,BIRTH_DATE,FIG athlete database,"NAVARRO OBREGON Amalinally (licence 48162): the entry list prints 2010 for all four Mexicans; FIG's licence gives 2005-06-18 (FIG's records preferred, agreed with the user)"
+WAG-SR-PARTICIPANTS,118,Birth Date,,2005-06-18,BIRTH_DATE,FIG athlete database,As Birth Year
+WAG-SR-PARTICIPANTS,119,Birth Year,2010,2008,BIRTH_DATE,FIG athlete database,"ALVAREZ PADILLA Mariana (licence 55702): the entry list prints 2010 for all four Mexicans; FIG's licence gives 2008-03-08 (FIG's records preferred, agreed with the user)"
+WAG-SR-PARTICIPANTS,119,Birth Date,,2008-03-08,BIRTH_DATE,FIG athlete database,As Birth Year
+WAG-SR-PARTICIPANTS,120,Birth Year,2010,2006,BIRTH_DATE,FIG athlete database,"MELENDEZ VALDEZ Valentina (licence 57220): the entry list prints 2010 for all four Mexicans; FIG's licence gives 2006-02-15 (FIG's records preferred, agreed with the user)"
+WAG-SR-PARTICIPANTS,120,Birth Date,,2006-02-15,BIRTH_DATE,FIG athlete database,As Birth Year

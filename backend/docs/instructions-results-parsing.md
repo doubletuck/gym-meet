@@ -180,9 +180,12 @@ A parser that silently drops or misplaces values is worse than one that stops.
    with, or a logged correction that no longer applies.
 9. **FIG's athlete licenses** — run `fig_athletes.py check <event folder>`
    (results-sourcing.md, Athletes) on the `PARTICIPANTS` files written, and
-   account for every difference it reports. A misprinted licence or birth date
-   (a day and month swapped) is a `LICENCE` or `BIRTH_DATE` correction with
-   source `FIG athlete database`, once another source agrees; a license it
+   account for every difference it reports. A misprinted licence is a `LICENCE`
+   correction with source `FIG athlete database`, once another source agrees. A
+   birth date or year that differs from FIG's is a `BIRTH_DATE` correction to
+   FIG's record (`Birth Year` and `Birth Date`), with source `FIG athlete
+   database`: FIG's record is taken as right, with or without a second source
+   (agreed with the user, December 2026); a license it
    suggests for an unlicensed entry goes in `FIG License` only when the
    athlete is certainly the same (see Linking a different spelling, §4); a
    preferred, married or transliterated name, or a lapsed licence, needs no
@@ -2406,7 +2409,8 @@ entry-list order, seniors 101–120, juniors 201–222 (§4.1).
   and so are names printed all in capitals (`LI ANNA`). One federation was misprinted: `PAR` for PER
   DELGADO, a `NOC` correction.
 - **Birth years.** The senior entry list prints 2010 for all four Mexicans; FIG's licences give 2005,
-  2006 and 2008 (twice). With no second source, they are written as printed (§3, FIG's athlete licences).
+  2006 and 2008 (twice). They are written as FIG gives them, birth year and date, as `BIRTH_DATE`
+  corrections (§3, FIG's athlete licences).
 
 ## 6. Open items
 

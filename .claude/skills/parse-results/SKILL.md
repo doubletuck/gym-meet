@@ -105,7 +105,9 @@ parser must exit non-zero on any failure. Then:
 4. Run it in place and confirm a second run produces identical files.
 5. Run `python3 -I backend/tools/results-sourcing/fig_athletes.py check data/<year>/<event>` and
    account for every difference it reports (parsing doc §3, FIG's athlete licenses): a
-   misprint confirmed by another source becomes a `CORRECTIONS.csv` row; list the rest in the
+   birth date or year that differs from FIG's becomes a `BIRTH_DATE` correction to FIG's record
+   (FIG is taken as right); any other misprint confirmed by another source becomes a
+   `CORRECTIONS.csv` row; list the rest in the
    report. Then run `python3 -I backend/tools/results-sourcing/fig_judges.py check data/<year>/<event>`
    and account for every official it reports (parsing doc §3, FIG's judges): a misspelling
    becomes a `JUDGE_NAME` correction; another form of the name FIG lists, or an official FIG
