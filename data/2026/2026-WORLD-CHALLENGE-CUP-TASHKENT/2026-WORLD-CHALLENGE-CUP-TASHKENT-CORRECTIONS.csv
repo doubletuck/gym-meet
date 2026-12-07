@@ -25,3 +25,7 @@ MAG-SR-SCORES-C3-SR,119,D,,4.800,ROW,Elevien app (18291-2026-WCC-TASHKENT-MAG-SR
 MAG-SR-SCORES-C3-SR,119,E,,7.050,ROW,Elevien app (18291-2026-WCC-TASHKENT-MAG-SR-STILLRINGS-FINALS.png),The book prints the rings final with totals only (p. 51)
 MAG-SR-SCORES-C1-VT,112,Status1,,DNS,ROW,Elevien app,On the vault start list (p. 23) but left out of the results table (p. 40); Elevien has him DNS (from the user)
 MAG-SR-SCORES-C1-VT,112,Status2,,DNS,ROW,Elevien app,On the vault start list (p. 23) but left out of the results table (p. 40); Elevien has him DNS (from the user)
+MAG-SR-JUDGES,KUDRATULLAEV Azizbek,Name,KUDRATULLAEV Azizbek,KUDRATULLAYEV Azizbek,JUDGE_NAME,FIG judges database,"FIG lists KUDRATULLAYEV Azizbek (KAZ, 31554)"
+MAG-SR-JUDGES,KUDRATULLAEV Azizbek,Surname,KUDRATULLAEV,KUDRATULLAYEV,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,MIROSNICHENKO Anastasiya,Name,MIROSNICHENKO Anastasiya,MIROSHNICHENKO Anastasiya,JUDGE_NAME,FIG judges database,"FIG lists MIROSHNICHENKO Anastasiya (UZB, 62869)"
+WAG-SR-JUDGES,MIROSNICHENKO Anastasiya,Surname,MIROSNICHENKO,MIROSHNICHENKO,JUDGE_NAME,FIG judges database,As above

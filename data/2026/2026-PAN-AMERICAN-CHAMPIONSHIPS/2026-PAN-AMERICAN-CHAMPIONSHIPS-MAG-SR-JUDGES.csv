@@ -12,10 +12,10 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,FX,L1,"PEREZ, Angel",PEREZ,Angel,DOM
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,FX,L2,"ORBEGOZO, Gianmarco",ORBEGOZO,Gianmarco,PER
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,FX,T,"RAMOS, Tommy",RAMOS,Tommy,PUR
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,D1,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,E1,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,E1,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,E2,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,E3,"HONORES, Victor",HONORES,Victor,PER
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PH,E4,"VALENZUELA, Ricardo",VALENZUELA,Ricardo,GUA
@@ -38,9 +38,9 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,VT,E5,"CORREDOR, Jaime",CORREDOR,Jaime,COL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,VT,L,"VILLAR, Domingo",VILLAR,Domingo,DOM
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,SV,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,D1,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,D1,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,E1,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,E1,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,E2,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,E3,"HONORES, Victor",HONORES,Victor,PER
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C1,PB,E4,"VALENZUELA, Marco",VALENZUELA,Marco,GUA
@@ -66,7 +66,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,FX,L1,"VILLAR, Domingo",VILLAR,Domingo,DOM
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,FX,L2,"RAMOS, Tommy",RAMOS,Tommy,PUR
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,FX,T,"LAGOS, Rodrigo",LAGOS,Rodrigo,CHI
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PH,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PH,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PH,D1,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PH,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PH,E1,"ROMERO, William",ROMERO,William,CRC
@@ -78,7 +78,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,D1,"GOULET JR, James",GOULET JR,James,CAN
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,D2,"SUCART, José",SUCART,José,PUR
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,E1,"CORDEIRO ANDRADE, Tiago",CORDEIRO ANDRADE,Tiago,BRA
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,E2,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,E2,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,E3,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,E4,"EVATT, Paul",EVATT,Paul,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,SR,E5,"PONCE, Renzo",PONCE,Renzo,PER
@@ -92,7 +92,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,VT,E5,"KISS, Renato",KISS,Renato,BRA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,VT,L,"LAGOS, Rodrigo",LAGOS,Rodrigo,CHI
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PB,SV,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PB,D1,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PB,D1,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PB,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PB,E1,"ROMERO, William",ROMERO,William,CRC
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,PB,E2,"TORO, Enrique",TORO,Enrique,ECU
@@ -103,7 +103,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,D1,"SUCART, José",SUCART,José,PUR
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,D2,"GOULET JR, James",GOULET JR,James,CAN
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,E1,"CORDEIRO ANDRADE, Tiago",CORDEIRO ANDRADE,Tiago,BRA
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,E2,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,E2,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,E3,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,E4,"EVATT, Paul",EVATT,Paul,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C2,HB,E5,"HONORES, Victor",HONORES,Victor,PER
@@ -119,7 +119,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,FX,L1,"SANCHEZ VILLALOBOS, Carlos Alberto",SANCHEZ VILLALOBOS,Carlos Alberto,VEN
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,FX,L2,"ROMAN, Maria",ROMAN,Maria,DOM
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,FX,T,"RAMOS, Tommy",RAMOS,Tommy,PUR
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,D1,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,E1,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
@@ -127,7 +127,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,E3,"VALENZUELA, Marco",VALENZUELA,Marco,GUA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,E4,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PH,E5,"ABAD, Juan José",ABAD,Juan José,ECU
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,SR,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,SR,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,SR,D1,"GOULET JR, James",GOULET JR,James,CAN
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,SR,D2,"SUCART, José",SUCART,José,PUR
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,SR,E1,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
@@ -145,14 +145,14 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,VT,E5,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,VT,L,"SANCHEZ VILLALOBOS, Carlos Alberto",SANCHEZ VILLALOBOS,Carlos Alberto,VEN
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,SV,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,D1,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,D1,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,E1,"SUCART, José",SUCART,José,PUR
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,E2,"ABAD, Juan José",ABAD,Juan José,ECU
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,E3,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,E4,"HONORES, Victor",HONORES,Victor,PER
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,PB,E5,"ROMERO, William",ROMERO,William,CRC
-2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,HB,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,HB,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,HB,D1,"SUCART, José",SUCART,José,PUR
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,HB,D2,"GOULET JR, James",GOULET JR,James,CAN
 2026 Senior Pan American Championships,MAG,SR,2026-06-17,C3,HB,E1,"PISOS, Gustavo",PISOS,Gustavo,ARG

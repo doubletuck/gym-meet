@@ -57,3 +57,14 @@ MAG-SR-PARTICIPANTS,218,Birth Date,2003-03-26,2003-02-26,BIRTH_DATE,World Gymnas
 MAG-JR-PARTICIPANTS,203,Birth Date,2011-03-11,2011-11-03,BIRTH_DATE,World Gymnastics athlete database,BAYANBAATAR Zolboo (licence 69707): day and month swapped in the entry list
 WAG-SR-PARTICIPANTS,612,Birth Date,2004-06-03,2004-06-23,BIRTH_DATE,World Gymnastics athlete database,WELIGAMA Sapumi (licence 44951): the entry list prints the 3rd; no other 2026 entry list prints her date
 WAG-JR-PARTICIPANTS,532,Birth Date,2012-10-18,2012-12-18,BIRTH_DATE,World Gymnastics athlete database,KAMANGAR Karin (licence 70253): the entry list prints October; no other 2026 entry list prints her date
+MAG-JR-JUDGES,CHEN Gan,Name,CHEN Gan,CHEN Gang,JUDGE_NAME,FIG judges database,"FIG lists CHEN Gang (CHN, 87732)"
+MAG-JR-JUDGES,CHEN Gan,Given Name,Gan,Gang,JUDGE_NAME,FIG judges database,As above
+MAG-JR-JUDGES,DAI Tengfi,Name,DAI Tengfi,DAI Tengfei,JUDGE_NAME,FIG judges database,"FIG lists DAI Tengfei (CHN, 104141)"
+MAG-JR-JUDGES,DAI Tengfi,Given Name,Tengfi,Tengfei,JUDGE_NAME,FIG judges database,As above
+MAG-JR-JUDGES,DAI Tengfi,NOC Code,AUS,CHN,NOC,FIG judges database,"Printed AUS; a host line or time judge at Zunyi, CHN; FIG lists DAI Tengfei under CHN"
+MAG-JR-JUDGES,DENG Shudi,NOC Code,AUS,CHN,NOC,FIG judges database,"Printed AUS; a host line or time judge at Zunyi, CHN; FIG lists DENG Shudi under CHN (32418)"
+MAG-JR-JUDGES,LI Xiaoyun,NOC Code,AUS,CHN,NOC,FIG judges database,"Printed AUS; a host line or time judge at Zunyi, CHN; FIG lists LI Xiaoyun under CHN (104177)"
+WAG-SR-JUDGES,AL BOUAINAIN Abeer,Name,AL BOUAINAIN Abeer,AL-BUAINAIN Abeer,JUDGE_NAME,FIG judges database,"FIG lists AL-BUAINAIN Abeer (QAT, 3499), as the 2026 Asian Games book prints her"
+WAG-SR-JUDGES,AL BOUAINAIN Abeer,Surname,AL BOUAINAIN,AL-BUAINAIN,JUDGE_NAME,FIG judges database,As above
+WAG-JR-JUDGES,AL BOUAINAIN Abeer,Name,AL BOUAINAIN Abeer,AL-BUAINAIN Abeer,JUDGE_NAME,FIG judges database,"FIG lists AL-BUAINAIN Abeer (QAT, 3499), as the 2026 Asian Games book prints her"
+WAG-JR-JUDGES,AL BOUAINAIN Abeer,Surname,AL BOUAINAIN,AL-BUAINAIN,JUDGE_NAME,FIG judges database,As above

@@ -979,7 +979,10 @@ all-around final, the top eight per apparatus to the finals (§4.9).
   (`Member`); WAG prints `SURNAME Given` with Spanish functions and seven E
   judges. Panel icons: MAG FX/PH, SR/VT, PB/HB; WAG VT/UB, BB/FX. A few names
   are spelled differently between pages (`CORDEIRO` / `CORDEIRO ANDRADE`,
-  `MENESES` / `MENESSES`); they are copied as printed.
+  `MENESES` / `MENESSES`, a full stop for the comma); each is written one way (`JUDGE_NAME`):
+  `CORDEIRO ANDRADE`, the meet's spelling, and `MENESSES DE AGUILA`, as FIG's judges database
+  lists her. So are `ANTEQUERA ECHEVARRIA, Walter` (printed `ECHEVERRIA`) and `CORBITT, Jonathan`
+  (printed `Jonatan`), and the junior book's `TORO, Henrique`, its `TORO, Enrique` elsewhere.
 
 ### 5.6 Organizer book in FIG layout, Microplus print (Mediterranean Games)
 
@@ -1391,7 +1394,7 @@ country (no `NR` printed), `R1`-`R2` (MAG vault: nine vaulters, one reserve).
   Julio Marcos FIG` (`TD`, written `MARCOS FELIPE Julio` as at Worlds), then panels under icons in
   the grid FX/PH, SR/VT, PB/HB: `function number SURNAME Given NOC`, `D1 D2 E1-E5` plus `T L1 L2`
   (FX) and `L` (VT). The right panel's labels start a few columns left of its `Number` heading.
-  `MINNAR RUAN` is written `MINNAR Ruan`. WAG pages print `Superior Jury: LARIO Helena Beatriz
+  `MINNAR RUAN` is written `MINNAAR Ruan`, as FIG's judges database lists him. WAG pages print `Superior Jury: LARIO Helena Beatriz
   Wgym President` (written `President`, NOC blank), panels VT/UB, BB/FX with `Function # Name NOC`
   and a category letter, `Time Judge 1`/`2` and `Line Judge 1`/`2` (`T1 T2`, `L1 L2`), and reserves
   `R1`-`R4` each beside an apparatus. A long name pushes its NOC onto the next line.
@@ -1692,7 +1695,10 @@ report across the books: juniors on its pages 1-2 of 5, seniors on 3-5.
   gives their federations, which are used. The two Presidents stay blank, as a Superior Jury does.
   The junior books print the same officials and spellings, corrected the same way (the WAG junior
   sheets credit the four supervisors to `AGU` on both rounds; the senior qualification sheet gives
-  their federations).
+  their federations). `AL BOUAINAIN Abeer` is written `AL-BUAINAIN Abeer`, and the MAG junior time
+  judge `CHEN Gan` `CHEN Gang`, as FIG's judges database lists them. The MAG junior finals sheet
+  credits three of the host's line judges to `AUS`; FIG lists them under `CHN`, which is written
+  (`NOC` corrections), and `DAI Tengfi` is written `DAI Tengfei`.
   The WAG qualification judges sheet is marked REVISED (floor E5 renamed TSAI I-Hsien); the
   revised sheet is the one printed.
 
@@ -2017,7 +2023,8 @@ up to four, three counting; individuals from other NOCs.
   MAG `R1 R2` per round; WAG none in qualification, `R1` in the team final; the finals' per day and
   discipline, written once for each of that day's finals. The supervisors' federations come from the
   Asian Championships and D1 AMER Rima's (`JOR`) from the user (`NOC` corrections); `AL-BUAINAIN Abeer` and `ORTEGA Jasmin Amanda` are kept as
-  printed (the Asian Championships print `AL BOUAINAIN Abeer`, `ORTEGA Jasmin`).
+  printed (the Asian Championships print `AL BOUAINAIN Abeer`, written `AL-BUAINAIN` as here, and
+  `ORTEGA Jasmin`).
 - **WAG KAZ**, ninth and first reserve team, has `* Penalty -1.0` (a wrong start order) under its total
   (`130.796*`): `SJ Penalty` `-1.0`.
 - **Finals replacements**: MAG floor ZHANG (`Q`) out for KIM Jaeho (`R1`), OKA (`Q`) for HASHIMOTO
