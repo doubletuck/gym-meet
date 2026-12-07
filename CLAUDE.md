@@ -46,7 +46,7 @@ Meets are tracked in `data/<year>/<year>-ARTISTIC-GYMNASTICS-MEETS.csv` (hand-cu
 
 Athletes' birth dates and licenses that books don't print come from the athlete reference files in `data/athletes/`: `FIG-LICENSES.csv`, FIG's licenses kept by `backend/tools/results-sourcing/fig_athletes.py` (which also checks entry lists against them), and the hand-curated `ATHLETES.csv`. The importer applies them with `--import.athletes` (see `backend/docs/results-sourcing.md`).
 
-Judges are tied to FIG's judges through the judge reference files in `data/judges/`: `FIG-JUDGES.csv`, FIG's judges kept by `backend/tools/results-sourcing/fig_judges.py` (which also checks the meets' judges against them), and the hand-curated `JUDGES.csv`, the books' officials (name and NOC as printed) tied to a FIG judge or recorded as not one. The importer doesn't apply them yet (see `backend/docs/results-sourcing.md`).
+Judges are tied to FIG's judges through the judge reference files in `data/judges/`: `FIG-JUDGES.csv`, FIG's judges kept by `backend/tools/results-sourcing/fig_judges.py` (which also checks the meets' judges against them), and the hand-curated `JUDGES.csv`, the books' officials (name and NOC as printed) tied to a FIG judge or recorded as not one. The importer reads them with every meet's judges, so an official is one `Judge` per FIG judge (see `backend/docs/results-sourcing.md`).
 
 Results PDFs are parsed into import CSVs under `data/<year>/<event>/`, which the importer (`doubletuck.meet.importer`, see `backend/docs/import-process.md`) loads into the database. Use the `parse-results` skill (`.claude/skills/parse-results/`) for any new results document. Parsers live in `backend/tools/results-parsing/` (one per meet, sharing `common.py`).
 

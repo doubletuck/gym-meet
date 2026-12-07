@@ -255,12 +255,16 @@ in `data/judges/` tie the officials the books print to FIG's judges.
 | `JUDGES.csv` | you only | Officials as the books print them (name and NOC), each tied to a FIG judge, or recorded as not one |
 
 Their columns are in [import-file-model.md](import-file-model.md#judge-reference-files). The
-importer doesn't read them yet.
+importer reads them as it imports a meet's `JUDGES` files: an official they tie to a FIG judge is
+that judge, with FIG's names, country, birth date and categories (see
+[import-process.md](import-process.md#judges)). So a new meet's officials go through `check`
+before it is imported.
 
 A judge holding both brevets has one FIG id, listed under each discipline with a category of
 its own (VERNETTI FERREIRA Edgard: MAG category 2, WAG category 3). FIG gives no validity
 period, so a category is the one FIG lists now. A judge FIG stops listing keeps their rows;
-`Last Seen` says when FIG last listed them.
+`Last Seen` says when FIG last listed them, and the importer gives them no category in that
+discipline.
 
 ### fig_judges.py
 

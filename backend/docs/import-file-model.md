@@ -23,7 +23,7 @@ cross-check/reference value, not an oversight in this document.
 | `<PREFIX>-IMPORT.json` | Manifest: the event's metadata plus every file above that belongs to this discipline+age | Discipline + Age Category |
 | `<EVENT>-CORRECTIONS.csv` | Log of values written differently from the results book (not imported) | Event folder |
 | `data/athletes/FIG-LICENSES.csv`, `data/athletes/ATHLETES.csv` | Athlete reference files: FIG's licenses, and hand-curated birth dates (see [Athlete reference files](#athlete-reference-files)) | One each, for all meets |
-| `data/judges/FIG-JUDGES.csv`, `data/judges/JUDGES.csv` | Judge reference files: FIG's judges, and the books' officials tied to them (see [Judge reference files](#judge-reference-files)); not imported yet | One each, for all meets |
+| `data/judges/FIG-JUDGES.csv`, `data/judges/JUDGES.csv` | Judge reference files: FIG's judges, and the books' officials tied to them (see [Judge reference files](#judge-reference-files)); read with every `JUDGES` file | One each, for all meets |
 
 `<PREFIX>` is exactly the `Prefix` column of the event's `EVENT.csv`:
 `<EVENT-SLUG>-<DISCIPLINE>-<AGE-CATEGORY>`, e.g.
@@ -166,9 +166,9 @@ one file per discipline+age.
 | Apparatus | The apparatus the judge is evaluating: [Apparatus](../src/main/java/doubletuck/meet/domain/Apparatus.java) | `CompetitionJudge.apparatus` |
 | Function | The function the judge is in when evaluating: [JudgeFunction](../src/main/java/doubletuck/meet/domain/JudgeFunction.java). Superior Jury roles are written as printed (`President`, `Vice-President`, `Member`, `TD` — the Technical Delegate at a World Cup, `TDA` — the Technical Delegate Assistant) and resolve through `JudgeFunction.find`; reserve judges are `R` (single, unnumbered) or `R1`…`R6` (printed `RES`/`RES 1`… at the Mediterranean Games); World Cup panels print `DS1` (Difficulty Supervisor) and, on beam, `pen5` — written as `T2` (mapping table: `instructions-results-parsing.md` §4.7) | `CompetitionJudge.function` |
 | Name | Combined name of judge as printed | |
-| Surname | Judge's surname | `Judge.surname` (the judge is found by name, or created) |
+| Surname | Judge's surname | `Judge.surname` (the judge is the FIG judge the [judge reference files](#judge-reference-files) give, else found by name and NOC, or created) |
 | Given Name | Judge's given name | `Judge.givenName` |
-| NOC Code | Federation the judge is credited to, as printed. Blank when none is printed (e.g. a Superior Jury member) | `CompetitionJudge.noc` |
+| NOC Code | Federation the judge is credited to, as printed. Blank when none is printed (e.g. a Superior Jury member) | `CompetitionJudge.noc`; `Judge.noc` for an official who isn't a FIG judge |
 
 ## `SCORES-<COMPETITION>-<APP>.csv`
 
@@ -437,8 +437,9 @@ birth date, in these columns.
 ## Judge reference files
 
 Two files in `data/judges/`, for all meets, that tie the officials of the `JUDGES` files to FIG's
-judges (see [results-sourcing.md](results-sourcing.md#judges)). The importer doesn't read them
-yet: the entity mappings below are the ones they are meant for.
+judges (see [results-sourcing.md](results-sourcing.md#judges)). The importer reads them from the
+`judges` folder of the nearest folder above a manifest that has one (see
+[import-process.md](import-process.md#judges)).
 
 ### `FIG-JUDGES.csv`
 
@@ -449,9 +450,9 @@ discipline: a judge holding both brevets has two rows with the same id. Sorted b
 |---|---|---|
 | FIG Judge ID | FIG's id for the judge (`idfig`), the same in both disciplines | `Judge.figJudgeId` |
 | Discipline | `MAG` or `WAG`: the brevet this row is | |
-| Category | FIG category, `1`–`4`, in this discipline, as FIG lists it now (FIG gives no validity period) | `Judge.category` |
-| Surname | Preferred surname, as FIG lists it (capitalised). A few have none, and FIG writes `-` or `.` | (to match) |
-| Given Name | Preferred given name, as FIG lists it | (to match) |
+| Category | FIG category, `1`–`4`, in this discipline, as FIG lists it now (FIG gives no validity period) | `Judge.magCategory` or `Judge.wagCategory`, while `Last Seen` is the discipline's latest sync |
+| Surname | Preferred surname, as FIG lists it (capitalised). A few have none, and FIG writes `-` or `.` | `Judge.surname` (and to match) |
+| Given Name | Preferred given name, as FIG lists it | `Judge.givenName` (and to match) |
 | NOC Code | The judge's federation | `Judge.noc` |
 | Birth Date | `YYYY-MM-DD` | `Judge.birthDate` |
 | Gender | As FIG lists it (`Male`, `Female`) | |

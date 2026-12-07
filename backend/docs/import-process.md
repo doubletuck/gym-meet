@@ -106,7 +106,7 @@ names the file and line.
    rankings are checked against the format.
 5. **Judges.** Each row is an official's seat (`CompetitionJudge`) on the competition its
    `Competition` and apparatus identify; with no `Round` in a competition held in rounds, on
-   every round. The official (`Judge`) is found by surname and given name, or created, so one
+   every round. The official (`Judge`) is found or created as [Judges](#judges) says, so one
    official holds seats across competitions and meets. A seat keeps the row's NOC, and in a
    mixed team's competition its panel's discipline (`Panel`).
 6. **Reconciling.** The imported scores are checked against the published
@@ -186,6 +186,31 @@ row adds; existing values are never overwritten.
 
 Athletes' birth dates, and licenses that no results book prints, also come from the
 [athlete reference files](#athlete-reference-files), applied after the results.
+
+### Judges
+
+A `JUDGES` row's official is resolved through the judge reference files (`FIG-JUDGES.csv` and
+`JUDGES.csv`, [results-sourcing.md](results-sourcing.md#judges)), read from the `judges` folder
+of the nearest folder above the manifest that has one: `data/judges/` for `data/2026/<meet>/`.
+
+1. A `JUDGES.csv` row for the official's printed **name and NOC** says who they are: a FIG
+   judge, or, with `FIG Judge ID` blank, no FIG judge.
+2. Otherwise the one FIG judge with the **same name** (case, accents and punctuation aside)
+   whose country is the NOC's is them. Home nations are FIG's GBR, and an official credited to
+   European Gymnastics (`EG`), or printed with no NOC, may be any federation's.
+3. A **FIG judge** is found by FIG id, or created, and takes FIG's names, country, birth date
+   and categories each import: `magCategory` and `wagCategory` for the brevets FIG lists in its
+   latest sync, null for one it no longer lists. "RODRIGUEZ Francisco" (CHI) and "RODRIGUEZ
+   SILVA Francisco" are one judge, Rodriguez Silva Francisco; the COL RODRIGUEZ Francisco is
+   another.
+4. **Anyone else** is found by name and the NOC printed, among judges with no FIG id, or
+   created with that NOC.
+
+The looser matches (a shorter surname, a misspelling) are `fig_judges.py check`'s to suggest,
+before a meet is imported; the importer doesn't guess. A `JUDGES.csv` row naming a FIG id
+`FIG-JUDGES.csv` lacks, or a name and NOC that several FIG judges share, is warned about once,
+and the official is treated as no FIG judge. With no `judges` folder, no official is a FIG
+judge.
 
 Names (athletes, name variants and judges) are stored in written form whatever
 capitalisation the source printed: each run of two or more capitals becomes a

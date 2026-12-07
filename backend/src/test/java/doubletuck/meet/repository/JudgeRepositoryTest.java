@@ -1,6 +1,5 @@
 package doubletuck.meet.repository;
 
-import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Judge;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,8 +31,8 @@ class JudgeRepositoryTest {
     void testSave_PersistsAllFields() {
         testJudge.setFigJudgeId("1234");
         testJudge.setBirthDate(LocalDate.of(1970, 3, 4));
-        testJudge.setDiscipline(Discipline.WAG);
-        testJudge.setCategory(1);
+        testJudge.setMagCategory(2);
+        testJudge.setWagCategory(1);
         testJudge.setNoc("ROU");
         judgeRepository.saveAndFlush(testJudge);
 
@@ -44,8 +43,8 @@ class JudgeRepositoryTest {
         assertEquals("Anca", found.getGivenName());
         assertEquals("1234", found.getFigJudgeId());
         assertEquals(LocalDate.of(1970, 3, 4), found.getBirthDate());
-        assertEquals(Discipline.WAG, found.getDiscipline());
-        assertEquals(1, found.getCategory());
+        assertEquals(2, found.getMagCategory());
+        assertEquals(1, found.getWagCategory());
         assertEquals("ROU", found.getNoc());
     }
 
@@ -54,16 +53,28 @@ class JudgeRepositoryTest {
         Judge found = judgeRepository.findById(testJudge.getId()).orElseThrow();
 
         assertNull(found.getFigJudgeId());
-        assertNull(found.getDiscipline());
-        assertNull(found.getCategory());
+        assertNull(found.getMagCategory());
+        assertNull(found.getWagCategory());
         assertNull(found.getNoc());
     }
 
     @Test
-    void testFindBySurnameAndGivenName_AsStored() {
-        assertEquals(testJudge.getId(),
-                judgeRepository.findBySurnameAndGivenName("Mihailescu Grigoras", "Anca").orElseThrow().getId());
-        assertTrue(judgeRepository.findBySurnameAndGivenName("Mihailescu Grigoras", "Ana").isEmpty());
+    void testFindByNameAndNoc_AsStoredAmongJudgesWithNoFigId() {
+        Judge romanian = judge("MIHAILESCU GRIGORAS", "Anca");
+        romanian.setNoc("ROU");
+        judgeRepository.saveAndFlush(romanian);
+
+        assertEquals(testJudge.getId(), judgeRepository
+                .findByFigJudgeIdIsNullAndSurnameAndGivenNameAndNoc("Mihailescu Grigoras", "Anca", null).orElseThrow().getId());
+        assertEquals(romanian.getId(), judgeRepository
+                .findByFigJudgeIdIsNullAndSurnameAndGivenNameAndNoc("Mihailescu Grigoras", "Anca", "ROU").orElseThrow().getId());
+        assertTrue(judgeRepository
+                .findByFigJudgeIdIsNullAndSurnameAndGivenNameAndNoc("Mihailescu Grigoras", "Ana", "ROU").isEmpty());
+
+        romanian.setFigJudgeId("1234");
+        judgeRepository.saveAndFlush(romanian);
+        assertTrue(judgeRepository
+                .findByFigJudgeIdIsNullAndSurnameAndGivenNameAndNoc("Mihailescu Grigoras", "Anca", "ROU").isEmpty());
     }
 
     @Test
@@ -75,9 +86,20 @@ class JudgeRepositoryTest {
     }
 
     @Test
-    void testCreate_FailsBecauseDuplicateName() {
+    void testCreate_FailsBecauseDuplicateNameAndNocWithoutFigJudgeId() {
         assertThrows(DataIntegrityViolationException.class,
                 () -> judgeRepository.saveAndFlush(judge("MIHAILESCU GRIGORAS", "Anca")));
+    }
+
+    @Test
+    void testCreate_SameNameAsAnotherNocOrAFigJudge_Succeeds() {
+        Judge otherNoc = judge("MIHAILESCU GRIGORAS", "Anca");
+        otherNoc.setNoc("ROU");
+        Judge figJudge = judge("MIHAILESCU GRIGORAS", "Anca");
+        figJudge.setFigJudgeId("1234");
+
+        assertDoesNotThrow(() -> judgeRepository.saveAndFlush(otherNoc));
+        assertDoesNotThrow(() -> judgeRepository.saveAndFlush(figJudge));
     }
 
     @Test
@@ -98,7 +120,7 @@ class JudgeRepositoryTest {
     @Test
     void testCreate_FailsBecauseCategoryOutOfRange() {
         Judge judge = judge("SACCHI", "Donatella");
-        judge.setCategory(5);
+        judge.setWagCategory(5);
 
         assertThrows(ConstraintViolationException.class, () -> judgeRepository.saveAndFlush(judge));
     }
