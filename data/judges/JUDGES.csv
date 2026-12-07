@@ -1,6 +1,6 @@
 NOC Code,Surname,Given Name,FIG Judge ID,Source,Note
-,BUTCHER,Steve,,FIG judges database,"Not in FIG's judges list (2026-12-06); Technical Delegate, 2026 Baku Apparatus World Cup"
-,ZINAL KIZILGUN,Radiye,,FIG judges database,"Not in FIG's judges list (2026-12-06); WAG Superior Jury President, 2026 Asian Championships and Asian Games"
+,BUTCHER,Steve,1749,FIG judges database,FIG lists BUTCHER Steven (TTO) (identified by hand)
+,ZINAL KIZILGUN,Radiye,3410,FIG judges database,FIG lists ZINAL Radie (SYR) (identified by hand)
 ARG,CHURRUCA,Maria,87168,FIG judges database,FIG lists CHURRUCA Maria Sol
 ARG,DIAZ,Marta,3558,FIG judges database,FIG lists DIAZ Marta Graciela
 ARG,GIALDI,Carlos,3935,FIG judges database,FIG lists GIALDI Carlos Walter
@@ -65,9 +65,9 @@ MEX,VALENZUELA GOMEZ,César Fernando,1817,FIG judges database,FIG lists VALENZUE
 NIR,O'REILLY,Aidan,5343,FIG judges database,FIG lists OREILLY Aidan
 NZL,BAKER,Shirley,4083,FIG judges database,FIG lists BAKER Shirley Dawn
 NZL,BOW,Michelle,4092,FIG judges database,FIG lists BOW Michelle Alison
-NZL,ELLIOT,Debbie,,FIG judges database,"Not in FIG's judges list (2026-12-06); line and time judge, 2026 Oceania Championships"
+NZL,ELLIOT,Debbie,4087,FIG judges database,FIG lists ELLIOTT Deborah Jane (identified by hand)
 NZL,GODFREY,Jacqui,4088,FIG judges database,FIG lists GODFREY Jacquelyn (identified by hand)
-NZL,LEVIER,Xavier,,FIG judges database,"Not in FIG's judges list (2026-12-06); line and time judge, 2026 Oceania Championships"
+NZL,LEVIER,Xavier,102646,FIG judges database,FIG lists LE LIEVRE Xavier (identified by hand)
 NZL,PALMER,Matt,54108,FIG judges database,FIG lists PALMER Matthew
 NZL,SHARP,Tracy,13443,FIG judges database,FIG lists SHARP Tracy Marie
 PAN,PEREZ,Estefany,106949,FIG judges database,FIG lists PEREZ MARTINEZ Estefany
@@ -96,11 +96,11 @@ SRI,KALUKOTTAGE,Amaya Sithumini,42937,FIG judges database,FIG lists KALUKOTTAGE 
 URU,ORDONEZ,Myriam,3423,FIG judges database,FIG lists ORDONEZ SOUTO Myriam Beatriz
 URU,RUGA,Monica,3528,FIG judges database,FIG lists RUGA WILKINS Monica Beatriz
 USA,HAMMOND,Nat,4683,FIG judges database,FIG lists HAMMOND Nathanial (identified by hand)
-USA,IAVARONE,Gigi,,FIG judges database,"Not in FIG's judges list (2026-12-06); women's panel, 2026 American Cup"
+USA,IAVARONE,Gigi,87782,FIG judges database,FIG lists IAVARONE Georgeann (identified by hand)
 USA,NESBITT,Craig,4720,FIG judges database,FIG lists NESBITT Robert Craig
 USA,PANICHAS,Patricia,2069,FIG judges database,FIG lists PANICHAS Patricia Grace
 USA,PHILLIPS-BANNISTER,Kristie Eileen,2298,FIG judges database,FIG lists PHILLIPS Kristie Eileen
-USA,TREVETHAN,Donnalyn,,FIG judges database,"Not in FIG's judges list (2026-12-06); a US national judge on the women's panel, 2026 American Cup"
+USA,TREVETHAN,Donnalyn,,FIG judges database,"Not in FIG's judges list (2026-12-06, confirmed by hand); a US national judge on the women's panel, 2026 American Cup"
 VEN,HERNANDEZ,Oscar,4028,FIG judges database,FIG lists HERNANDEZ Oscar Alberto
 VEN,MUJICA,Mayling,53002,FIG judges database,FIG lists MUJICA VALDERRAMA Mayling
 VEN,SANCHEZ,Carlos,13081,FIG judges database,FIG lists SANCHEZ VILLALOBOS Carlos Alberto
