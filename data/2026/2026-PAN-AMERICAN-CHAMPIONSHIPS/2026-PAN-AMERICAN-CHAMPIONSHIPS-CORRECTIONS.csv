@@ -2,7 +2,7 @@ File,Key,Field,Printed,Corrected,Category,Source,Note
 MAG-SR-SCORES-C1-VT,312,Status2,,DNS,STATUS,sporttech export,Second vault started but not performed (FAILED); the two-vault list leaves him out
 MAG-SR-JUDGES,C1 FX E1,Name,"CORDEIRO, Tiago","CORDEIRO ANDRADE, Tiago",JUDGE_NAME,other panels,Printed CORDEIRO ANDRADE on every other MAG panel of the meet
 MAG-SR-JUDGES,C1 FX E1,Surname,CORDEIRO,CORDEIRO ANDRADE,JUDGE_NAME,other panels,
-MAG-SR-JUDGES,C2 SR E2,Name,ANTEQUERA ECHEVERRIA. Walter,"ANTEQUERA ECHEVERRIA, Walter",JUDGE_NAME,other panels,A full stop printed for the comma
+MAG-SR-JUDGES,C2 SR E2,Name,ANTEQUERA ECHEVERRIA. Walter,"ANTEQUERA ECHEVARRIA, Walter",JUDGE_NAME,other panels,"A full stop printed for the comma; ECHEVARRIA as FIG lists him (BOL, 37882)"
 MAG-SR-JUDGES,C3 FX L1,Name,"SANCHEZ, Carlos","SANCHEZ VILLALOBOS, Carlos Alberto",JUDGE_NAME,WAG judges list,"Federation printed WAG: lent by the women's panel, where he is SANCHEZ VILLALOBOS Carlos Alberto (UPAG-VEN)"
 MAG-SR-JUDGES,C3 FX L1,Surname,SANCHEZ,SANCHEZ VILLALOBOS,JUDGE_NAME,WAG judges list,
 MAG-SR-JUDGES,C3 FX L1,Given Name,Carlos,Carlos Alberto,JUDGE_NAME,WAG judges list,
@@ -12,8 +12,6 @@ MAG-SR-JUDGES,C3 VT L,Surname,SANCHEZ,SANCHEZ VILLALOBOS,JUDGE_NAME,WAG judges l
 MAG-SR-JUDGES,C3 VT L,Given Name,Carlos,Carlos Alberto,JUDGE_NAME,WAG judges list,
 MAG-SR-JUDGES,C3 VT L,NOC Code,,VEN,JUDGE_NAME,WAG judges list,
 MAG-SR-JUDGES,C3 FX L2,NOC Code,,DOM,JUDGE_NAME,WAG judges list,"Federation printed WAG: lent by the women's panel, where she is ROMAN Maria (DOM)"
-WAG-SR-JUDGES,C3 FX E5,Name,MENESSES DE AGUILA Wendy Yasmina,MENESES DE AGUILA Wendy Yasmina,JUDGE_NAME,other panels,Printed MENESES on every other WAG panel of the meet
-WAG-SR-JUDGES,C3 FX E5,Surname,MENESSES DE AGUILA,MENESES DE AGUILA,JUDGE_NAME,other panels,
 MAG-SR-JUDGES,"VALENZUELA, César",Name,"VALENZUELA, César","VALENZUELA GOMEZ, Cesar",JUDGE_NAME,FIG books,As World Gymnastics prints him (2026 Worlds)
 MAG-SR-JUDGES,"VALENZUELA, César",Surname,VALENZUELA,VALENZUELA GOMEZ,JUDGE_NAME,FIG books,
 MAG-SR-JUDGES,"VALENZUELA, César",Given Name,César,Cesar,JUDGE_NAME,FIG books,
@@ -143,3 +141,18 @@ MAG-JR-JUDGES,"LIN WAY, Jim",Surname,LIN WAY,LI LIN WAY,JUDGE_NAME,FIG books,
 MAG-JR-JUDGES,"LIN WAY, Jim",Given Name,Jim,Jim Anthony,JUDGE_NAME,FIG books,
 WAG-JR-JUDGES,RUBIO NORIEGA Elisa Veronica,Name,RUBIO NORIEGA Elisa Veronica,RUBIO NORIEGA Elisa,JUDGE_NAME,FIG books,As World Gymnastics prints her (2026 Worlds)
 WAG-JR-JUDGES,RUBIO NORIEGA Elisa Veronica,Given Name,Elisa Veronica,Elisa,JUDGE_NAME,FIG books,
+MAG-JR-JUDGES,"ANTEQUERA ECHEVERRIA, Walter",Name,"ANTEQUERA ECHEVERRIA, Walter","ANTEQUERA ECHEVARRIA, Walter",JUDGE_NAME,FIG judges database,"FIG lists ANTEQUERA ECHEVARRIA Walter (BOL, 37882), as the South American Games books are written"
+MAG-JR-JUDGES,"ANTEQUERA ECHEVERRIA, Walter",Surname,ANTEQUERA ECHEVERRIA,ANTEQUERA ECHEVARRIA,JUDGE_NAME,FIG judges database,As above
+MAG-JR-JUDGES,"CORBITT, Jonatan",Name,"CORBITT, Jonatan","CORBITT, Jonathan",JUDGE_NAME,FIG judges database,"FIG lists CORBITT Jonathan (USA, 1865)"
+MAG-JR-JUDGES,"CORBITT, Jonatan",Given Name,Jonatan,Jonathan,JUDGE_NAME,FIG judges database,As above
+MAG-SR-JUDGES,"ANTEQUERA ECHEVERRIA, Walter",Name,"ANTEQUERA ECHEVERRIA, Walter","ANTEQUERA ECHEVARRIA, Walter",JUDGE_NAME,FIG judges database,"FIG lists ANTEQUERA ECHEVARRIA Walter (BOL, 37882), as the South American Games books are written"
+MAG-SR-JUDGES,"ANTEQUERA ECHEVERRIA, Walter",Surname,ANTEQUERA ECHEVERRIA,ANTEQUERA ECHEVARRIA,JUDGE_NAME,FIG judges database,As above
+MAG-SR-JUDGES,"CORBITT, Jonatan",Name,"CORBITT, Jonatan","CORBITT, Jonathan",JUDGE_NAME,FIG judges database,"FIG lists CORBITT Jonathan (USA, 1865)"
+MAG-SR-JUDGES,"CORBITT, Jonatan",Given Name,Jonatan,Jonathan,JUDGE_NAME,FIG judges database,As above
+MAG-SR-JUDGES,C2 SR E2,Surname,ANTEQUERA ECHEVERRIA,ANTEQUERA ECHEVARRIA,JUDGE_NAME,FIG judges database,"FIG lists ANTEQUERA ECHEVARRIA Walter (BOL, 37882)"
+MAG-JR-JUDGES,"TORO, Henrique",Name,"TORO, Henrique","TORO, Enrique",JUDGE_NAME,FIG judges database,"FIG lists TORO Enrique (ECU, 1800), as the meet prints him on its other panels"
+MAG-JR-JUDGES,"TORO, Henrique",Given Name,Henrique,Enrique,JUDGE_NAME,FIG judges database,As above
+WAG-JR-JUDGES,MENESES DE AGUILA Wendy Yasmina,Name,MENESES DE AGUILA Wendy Yasmina,MENESSES DE AGUILA Wendy Yasmina,JUDGE_NAME,FIG judges database,"FIG lists MENESSES DE AGUILA Wendy Yasmina (ESA, 3609), as one senior finals panel prints her"
+WAG-JR-JUDGES,MENESES DE AGUILA Wendy Yasmina,Surname,MENESES DE AGUILA,MENESSES DE AGUILA,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,MENESES DE AGUILA Wendy Yasmina,Name,MENESES DE AGUILA Wendy Yasmina,MENESSES DE AGUILA Wendy Yasmina,JUDGE_NAME,FIG judges database,"FIG lists MENESSES DE AGUILA Wendy Yasmina (ESA, 3609), as one senior finals panel prints her"
+WAG-SR-JUDGES,MENESES DE AGUILA Wendy Yasmina,Surname,MENESES DE AGUILA,MENESSES DE AGUILA,JUDGE_NAME,FIG judges database,As above

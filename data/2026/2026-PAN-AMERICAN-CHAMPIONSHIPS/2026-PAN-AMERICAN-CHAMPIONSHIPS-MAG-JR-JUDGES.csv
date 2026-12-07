@@ -2,7 +2,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,,Member,"CABALLERO, Robson",CABALLERO,Robson,
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,,Member,"BUTCHER, Steven",BUTCHER,Steven,
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,SV,"CAMACHO, Esteban",CAMACHO,Esteban,CRC
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,D1,"ASHE, Michael",ASHE,Michael,USA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,D1,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,D2,"ABAD, Juan José",ABAD,Juan José,ECU
@@ -10,8 +10,8 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,E1,"VALENZUELA, Marco",VALENZUELA,Marco,GUA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,E1,"PISOS, Gustavo",PISOS,Gustavo,ARG
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,E2,"KISS, Renato",KISS,Renato,BRA
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,E2,"TORO, Henrique",TORO,Henrique,ECU
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,E3,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,E2,"TORO, Enrique",TORO,Enrique,ECU
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,E3,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,E3,"BEJENARU, Nicolae",BEJENARU,Nicolae,CAN
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,FX,E4,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PH,E4,"ROMERO, William",ROMERO,William,CRC
@@ -31,7 +31,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,SR,E2,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,VT,E2,"KISS, Renato",KISS,Renato,BRA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,SR,E3,"EVATT, Paul",EVATT,Paul,USA
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,VT,E3,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,VT,E3,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,SR,E4,"HONORES, Victor",HONORES,Victor,PER
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,VT,E4,"MARTINEZ, Raul",MARTINEZ,Raul,MEX
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,SR,E5,"CORDEIRO ANDRADE, Tiago",CORDEIRO ANDRADE,Tiago,BRA
@@ -39,13 +39,13 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,VT,L,"RAMOS, Tommy",RAMOS,Tommy,PUR
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,SV,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,SV,"MACERONI, Maurício",MACERONI,Maurício,ARG
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,D1,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,D1,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,D1,"SUCART, José",SUCART,José,PUR
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,D2,"GOULET JR, James",GOULET JR,James,CAN
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,E1,"MOLINARI, Fernando",MOLINARI,Fernando,ARG
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,E1,"CORREDOR, Jaime",CORREDOR,Jaime,COL
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,E2,"TORO, Henrique",TORO,Henrique,ECU
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,E2,"TORO, Enrique",TORO,Enrique,ECU
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,E2,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,PB,E3,"BEJENARU, Nicolae",BEJENARU,Nicolae,CAN
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,E3,"SHAW, Evan",SHAW,Evan,USA
@@ -55,7 +55,7 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C1,HB,E5,"CORDEIRO ANDRADE, Tiago",CORDEIRO ANDRADE,Tiago,BRA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,,Member,"CABALLERO, Robson",CABALLERO,Robson,
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,SV,"MACERONI, Maurício",MACERONI,Maurício,ARG
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,SV,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,SV,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,D1,"JOHNSON, David",JOHNSON,David,USA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,D1,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,D2,"VALENZUELA GOMEZ, Cesar",VALENZUELA GOMEZ,Cesar,MEX
@@ -68,8 +68,8 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,E3,"ROMERO, William",ROMERO,William,CRC
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,E4,"CORREDOR, Jaime",CORREDOR,Jaime,COL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,E4,"SUCART, José",SUCART,José,PUR
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,E5,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,E5,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,E5,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PH,E5,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,L1,"ABAD, Juan José",ABAD,Juan José,ECU
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,L2,"PEREZ, Angel",PEREZ,Angel,DOM
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,FX,T,"ORBEGOZO, Gianmarco",ORBEGOZO,Gianmarco,PER
@@ -82,17 +82,17 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,SR,E1,"PONCE, Renzo",PONCE,Renzo,PER
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,E1,"VALENZUELA, Ricardo",VALENZUELA,Ricardo,GUA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,SR,E2,"TERNICIEN, Luis",TERNICIEN,Luis,CHI
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,E2,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,E2,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,SR,E3,"CORREDOR, Jaime",CORREDOR,Jaime,COL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,E3,"CORREDOR, Jaime",CORREDOR,Jaime,COL
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,SR,E4,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,SR,E4,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,E4,"SUCART, José",SUCART,José,PUR
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,SR,E5,"ROMERO, William",ROMERO,William,CRC
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,E5,"ROMERO, William",ROMERO,William,CRC
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,VT,L,"VILLAR, Domingo",VILLAR,Domingo,DOM
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,SV,"VELASQUEZ, Juan Carlos",VELASQUEZ,Juan Carlos,COL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,SV,"MACERONI, Maurício",MACERONI,Maurício,ARG
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,D1,"CORBITT, Jonatan",CORBITT,Jonatan,USA
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,D1,"CORBITT, Jonathan",CORBITT,Jonathan,USA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,D1,"SUCART, José",SUCART,José,PUR
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,D2,"GIGLIO, Vinicius",GIGLIO,Vinicius,BRA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,D2,"GOULET JR, James",GOULET JR,James,CAN
@@ -103,6 +103,6 @@ Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Functi
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,E3,"ROMERO, William",ROMERO,William,CRC
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,E3,"VALENZUELA, Marco",VALENZUELA,Marco,GUA
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,E4,"VALENZUELA, Marco",VALENZUELA,Marco,GUA
-2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,E4,"ANTEQUERA ECHEVERRIA, Walter",ANTEQUERA ECHEVERRIA,Walter,BOL
+2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,E4,"ANTEQUERA ECHEVARRIA, Walter",ANTEQUERA ECHEVARRIA,Walter,BOL
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,PB,E5,"TORO, Enrique",TORO,Enrique,ECU
 2026 Junior Pan American Championships,MAG,JR,2026-06-18,C3,HB,E5,"PONCE, Renzo",PONCE,Renzo,PER

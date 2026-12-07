@@ -110,7 +110,8 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local,import -Dspring-boot.run.ar
 
 The schema's migrations were squashed into one `V1__initial_schema.sql` when the data model changed
 ([data-model.md](data-model.md)). A database built by the earlier `V1`–`V11` fails Flyway's
-validation. Clear it ([Optional: Clear database](#optional-clear-database)) and import everything
+validation, and so does one built before a later edit to `V1` (no database is deployed, so the
+schema is changed in place: the judge's MAG and WAG categories, December 2026). Clear it ([Optional: Clear database](#optional-clear-database)) and import everything
 again, since every row comes from the files:
 ```shell
 mvn spring-boot:run -Dspring-boot.run.profiles=local,import -Dspring-boot.run.arguments="--import.path=../data/2026 --import.replace --import.athletes=../data/athletes"

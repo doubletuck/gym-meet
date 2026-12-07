@@ -13,6 +13,7 @@ import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.EventLevel;
 import doubletuck.meet.domain.ImportRun;
 import doubletuck.meet.domain.CompetitionJudge;
+import doubletuck.meet.domain.Judge;
 import doubletuck.meet.domain.JudgeFunction;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
@@ -57,9 +58,11 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -279,6 +282,61 @@ class EventImporterTest {
 
         ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(manifest, false));
         assertTrue(e.getMessage().contains("shortName is required"), e.getMessage());
+    }
+
+    @Test
+    void testImport_JudgesAreTiedToFigJudgesByTheReferenceFiles(@TempDir Path dir) throws IOException {
+        Files.createDirectories(dir.resolve("judges"));
+        Files.writeString(dir.resolve("judges/FIG-JUDGES.csv"), """
+                FIG Judge ID,Discipline,Category,Surname,Given Name,NOC Code,Birth Date,Gender,First Seen,Last Seen
+                39672,MAG,4,RODRIGUEZ,Francisco,MEX,1970-01-01,Male,2026-12-06,2026-12-06
+                48544,MAG,3,RODRIGUEZ,Francisco,COL,1975-02-02,Male,2026-12-06,2026-12-06
+                3941,MAG,3,RODRIGUEZ SILVA,Francisco,CHI,1981-09-30,Male,2026-12-06,2026-12-06
+                3941,WAG,2,RODRIGUEZ SILVA,Francisco,CHI,1981-09-30,Male,2026-12-06,2026-12-06
+                1,MAG,2,ABAD,Daniel,ECU,,Male,2026-01-01,2026-01-01
+                """);
+        Files.writeString(dir.resolve("judges/JUDGES.csv"), """
+                NOC Code,Surname,Given Name,FIG Judge ID,Source,Note
+                CHI,RODRIGUEZ,Francisco,3941,FIG judges database,
+                USA,TREVETHAN,Donnalyn,,FIG judges database,Not in FIG's judges list
+                """);
+        Path manifest = writeMinimalMeet(dir.resolve("2026/mini"), "5.5", "101");
+        Files.writeString(manifest, Files.readString(manifest).replace("\"scores\":",
+                "\"judges\": [ \"MINI-MAG-SR-JUDGES.csv\" ], \"scores\":"));
+        Files.writeString(manifest.resolveSibling("MINI-MAG-SR-JUDGES.csv"), """
+                Event Name,Discipline,Age Category,Event Start Date,Competition,Apparatus,Function,Name,Surname,Given Name,NOC Code
+                Mini Meet,MAG,SR,2026-03-01,C1,FX,D1,RODRIGUEZ Francisco,RODRIGUEZ,Francisco,COL
+                Mini Meet,MAG,SR,2026-03-01,C1,FX,D2,RODRIGUEZ Francisco,RODRIGUEZ,Francisco,CHI
+                Mini Meet,MAG,SR,2026-03-01,C1,FX,E1,RODRIGUEZ SILVA Francisco,RODRIGUEZ SILVA,Francisco,CHI
+                Mini Meet,MAG,SR,2026-03-01,C1,FX,E2,TREVETHAN Donnalyn,TREVETHAN,Donnalyn,USA
+                Mini Meet,MAG,SR,2026-03-01,C1,FX,E3,TREVETHAN Donnalyn,TREVETHAN,Donnalyn,CAN
+                Mini Meet,MAG,SR,2026-03-01,C1,FX,E4,ABAD Daniel,ABAD,Daniel,ECU
+                """);
+
+        ImportReport report = eventImporter.importManifest(manifest, false);
+
+        assertEquals(List.of(), report.getWarnings());
+        Map<JudgeFunction, Judge> seats = seatRepository.findAll().stream()
+                .collect(Collectors.toMap(CompetitionJudge::getFunction, CompetitionJudge::getJudge));
+        // The NOC tells the namesakes apart, and JUDGES.csv ties the CHI one to FIG's compound surname
+        assertEquals("48544", seats.get(JudgeFunction.D1).getFigJudgeId());
+        Judge chilean = seats.get(JudgeFunction.D2);
+        assertEquals("3941", chilean.getFigJudgeId());
+        assertEquals(chilean.getId(), seats.get(JudgeFunction.E1).getId());
+        assertEquals(List.of("Rodriguez Silva", "Francisco", "CHI"),
+                List.of(chilean.getSurname(), chilean.getGivenName(), chilean.getNoc()));
+        assertEquals(LocalDate.of(1981, 9, 30), chilean.getBirthDate());
+        assertEquals(List.of(3, 2), List.of(chilean.getMagCategory(), chilean.getWagCategory()));
+        // Not a FIG judge: told apart by the NOC printed
+        Judge trevethan = seats.get(JudgeFunction.E2);
+        assertNull(trevethan.getFigJudgeId());
+        assertEquals("USA", trevethan.getNoc());
+        assertNotEquals(trevethan.getId(), seats.get(JudgeFunction.E3).getId());
+        // A FIG judge FIG no longer lists keeps the id but no category
+        Judge abad = seats.get(JudgeFunction.E4);
+        assertEquals("1", abad.getFigJudgeId());
+        assertNull(abad.getMagCategory());
+        assertEquals(5, judgeRepository.count());
     }
 
     @Test

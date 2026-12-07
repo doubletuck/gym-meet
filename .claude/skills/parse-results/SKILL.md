@@ -106,7 +106,10 @@ parser must exit non-zero on any failure. Then:
 5. Run `python3 -I backend/tools/results-sourcing/fig_athletes.py check data/<year>/<event>` and
    account for every difference it reports (parsing doc §3, FIG's athlete licenses): a
    misprint confirmed by another source becomes a `CORRECTIONS.csv` row; list the rest in the
-   report.
+   report. Then run `python3 -I backend/tools/results-sourcing/fig_judges.py check data/<year>/<event>`
+   and account for every official it reports (parsing doc §3, FIG's judges): a misspelling
+   becomes a `JUDGE_NAME` correction; another form of the name FIG lists, or an official FIG
+   doesn't list, a `data/judges/JUDGES.csv` row (propose them; `--rows` drafts the first kind).
 6. If any Java code changed, run `mvn -q test` in `backend/` — all tests must pass.
 
 ## 5. Report and document

@@ -393,17 +393,21 @@ An official, filled from the books and completed from FIG's judges database
 | Field | Type | Nullable | Description |
 |---|---|---|---|
 | id | Long | No | Generated primary key. |
-| figJudgeId | String | Yes | FIG's judge id (`idfig`), as `Athlete.licenseNumber` is for athletes. Unique when set. |
-| surname | String | No | Family name, in the same written form as `Athlete.surname`. |
-| givenName | String | No | Given name, in the same written form. |
-| birthDate | LocalDate | Yes | From FIG. Helps tell same-named officials apart. |
-| discipline | Discipline | Yes | The discipline of the judge's FIG record (their brevet), `MAG` or `WAG`. A panel's discipline is the seat's (`CompetitionJudge.discipline`): 11 officials in the 2026 files sat on both men's and women's panels. |
-| category | Integer | Yes | FIG category, `1`–`4`, **as FIG lists it now**. FIG gives no validity period, so a judge's category at a past meet isn't known. |
-| noc | String | Yes | FIG's country for the judge. |
+| figJudgeId | String | Yes | FIG's judge id (`idfig`), as `Athlete.licenseNumber` is for athletes. Unique when set. Null for an official FIG doesn't list (a national judge). |
+| surname | String | No | Family name, in the same written form as `Athlete.surname`. FIG's for a FIG judge, whatever form a book prints. |
+| givenName | String | No | Given name, in the same written form; FIG's for a FIG judge. |
+| birthDate | LocalDate | Yes | From FIG. |
+| magCategory | Integer | Yes | FIG category of the judge's MAG brevet, `1`–`4`, **as FIG lists it now**; null with no MAG brevet, or one FIG no longer lists. FIG gives no validity period, so a judge's category at a past meet isn't known. |
+| wagCategory | Integer | Yes | The same for the WAG brevet. A judge holding both (VERNETTI FERREIRA Edgard: MAG 2, WAG 3) has one FIG id and both categories. A panel's discipline is the seat's (`CompetitionJudge.discipline`), not the brevet's. |
+| noc | String | Yes | FIG's country for a FIG judge; for anyone else, the NOC printed. |
 
-Unique key: `(surname, given_name)`. Two officials with the same name would be told apart by hand,
-using `figJudgeId`. None are known so far. Whether someone holding both a MAG and a WAG brevet has
-one FIG record or two is still to be seen.
+Unique keys: `fig_judge_id`, and `(surname, given_name, noc, fig_judge_id)` with nulls not
+distinct, so officials with no FIG id are unique by name and NOC. A FIG judge is one `Judge`
+whatever name or NOC the books print ("RODRIGUEZ Francisco" (CHI) at the South American Games
+is FIG's RODRIGUEZ SILVA Francisco), and same-named judges are told apart by FIG id (FIG's
+RODRIGUEZ Francisco of MEX and of COL). The importer resolves officials through the judge
+reference files (import-process.md, Judges). The `Last Seen` dates of `FIG-JUDGES.csv` are sync
+bookkeeping and stay there; a judge's categories are as of the latest sync.
 
 ### `CompetitionJudge`
 
@@ -782,8 +786,6 @@ empty or are worked out:
 - **Subdivision and start order** on `Score`, **competition end dates** (every competition ends the
   day it starts), `Competition.match` and `name`, `TeamResultScore.countedScore`, and the division's
   `rules` summary (the mixed divisions already imported, YOG and American Cup, need one).
-- **Judges' FIG data:** `figJudgeId`, birth date, discipline, category and NOC, to come from FIG's
-  judges database through a tool like `fig_athletes.py`.
 
 The 2026 DTB Mixed Cup and Swiss Cup, the first meets to need `match`, `name` and `countedScore`,
 wait for the redesigned files.

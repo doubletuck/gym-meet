@@ -13,13 +13,16 @@ import doubletuck.meet.repository.JudgeRepository;
 import doubletuck.meet.service.CompetitionNaming;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
  * Imports {@code JUDGES.csv}: each row is an official's seat on the competition(s) its round and
- * apparatus identify. The official is found by name, or created.
+ * apparatus identify. The official is a FIG judge where the judge reference files
+ * ({@link JudgeReference}) say so, found by FIG id and kept as FIG lists them; anyone else is found by
+ * name and the NOC printed. Either is created when not found.
  */
 @Component
 class JudgeImporter {
@@ -34,6 +37,8 @@ class JudgeImporter {
 
     void importFile(ImportContext context, String fileName) {
         Set<String> competitionsWithoutScores = new LinkedHashSet<>();
+        JudgeReference reference = JudgeReference.find(context.getDirectory());
+        Set<String> warned = new HashSet<>();
         for (CsvRow row : CsvRow.read(context.file(fileName))) {
             CompetitionType type = row.requiredCode("Competition", CompetitionType::find);
             Apparatus apparatus = row.code("Apparatus", Apparatus::find);
@@ -47,7 +52,7 @@ class JudgeImporter {
             }
 
             JudgeFunction function = row.requiredCode("Function", JudgeFunction::find);
-            Judge judge = judge(context, row.requiredText("Surname"), row.requiredText("Given Name"));
+            Judge judge = judge(context, reference, row, warned);
             for (Competition competition : competitions) {
                 CompetitionJudge seat = new CompetitionJudge();
                 seat.setCompetition(competition);
@@ -64,15 +69,44 @@ class JudgeImporter {
                 + competition + " were skipped because no scores were imported for that competition"));
     }
 
-    private Judge judge(ImportContext context, String surname, String givenName) {
-        return judgeRepository.findBySurnameAndGivenName(PersonName.normalize(surname), PersonName.normalize(givenName))
-                .orElseGet(() -> {
+    private Judge judge(ImportContext context, JudgeReference reference, CsvRow row, Set<String> warned) {
+        String surname = row.requiredText("Surname");
+        String givenName = row.requiredText("Given Name");
+        String noc = row.text("NOC Code");
+        JudgeReference.Resolution resolution = reference.resolve(surname, givenName, noc);
+        if (resolution.problem() != null && warned.add(surname + " " + givenName + " " + noc)) {
+            context.getReport().warn(row.location() + ": " + surname + " " + givenName
+                    + (noc == null ? "" : " (" + noc + ")") + ": " + resolution.problem());
+        }
+        if (resolution.figJudge() != null) {
+            return figJudge(context, resolution.figJudge());
+        }
+        return judgeRepository.findByFigJudgeIdIsNullAndSurnameAndGivenNameAndNoc(PersonName.normalize(surname),
+                PersonName.normalize(givenName), noc).orElseGet(() -> {
                     Judge judge = new Judge();
                     judge.setSurname(surname);
                     judge.setGivenName(givenName);
+                    judge.setNoc(noc);
                     context.getReport().count("judges created");
                     return judgeRepository.save(judge);
                 });
+    }
+
+    /** The FIG judge's {@code Judge}, created or brought up to date with what FIG lists now. */
+    private Judge figJudge(ImportContext context, JudgeReference.FigJudge fig) {
+        Judge judge = judgeRepository.findByFigJudgeId(fig.id()).orElse(null);
+        if (judge == null) {
+            judge = new Judge();
+            judge.setFigJudgeId(fig.id());
+            context.getReport().count("judges created");
+        }
+        judge.setSurname(fig.surname());
+        judge.setGivenName(fig.givenName());
+        judge.setNoc(fig.noc());
+        judge.setBirthDate(fig.birthDate());
+        judge.setMagCategory(fig.magCategory());
+        judge.setWagCategory(fig.wagCategory());
+        return judgeRepository.save(judge);
     }
 
     /**

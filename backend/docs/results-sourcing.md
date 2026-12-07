@@ -5,7 +5,9 @@ skill: which files track the meets, what the meet folder holds, and the
 [`fig_events.py`](../tools/results-sourcing/fig_events.py) script that fills both from the
 World Gymnastics (FIG) site. It also covers the athlete reference files and
 [`fig_athletes.py`](../tools/results-sourcing/fig_athletes.py), which keeps FIG's athlete licenses
-for birth dates and for checking entry lists (see [Athletes](#athletes)). Turning the folder's PDFs into import files is
+for birth dates and for checking entry lists (see [Athletes](#athletes)), and the judge reference
+files and [`fig_judges.py`](../tools/results-sourcing/fig_judges.py), which keeps FIG's judges for
+checking judging panels (see [Judges](#judges)). Turning the folder's PDFs into import files is
 [instructions-results-parsing.md](instructions-results-parsing.md); loading them is
 [import-process.md](import-process.md).
 
@@ -174,7 +176,7 @@ own column; how `EventLevel` classifies events is still to be settled.
 python3 -I -m unittest discover -s backend/tools/results-sourcing
 ```
 
-They cover both scripts, everything except the network calls.
+They cover all three scripts, everything except the network calls.
 
 ## Athletes
 
@@ -240,6 +242,74 @@ date blank and the printed birth year in `Note`: a to-do list for the hand-curat
 `check` and `missing` first sync any discipline last synced more than 30 days ago, or every
 discipline with `--refresh`; otherwise they make no request.
 
+## Judges
+
+Results books print a judge's name and federation, often in a shorter or longer form than
+FIG's: "RODRIGUEZ Francisco" for FIG's "RODRIGUEZ SILVA Francisco". The name alone can name
+two people: FIG lists a RODRIGUEZ Francisco under MEX and another under COL. Two reference files
+in `data/judges/` tie the officials the books print to FIG's judges.
+
+| File | Written by | What it holds |
+|---|---|---|
+| `FIG-JUDGES.csv` | `fig_judges.py` only; never edit it | FIG's MAG and WAG judges, one row per judge and discipline |
+| `JUDGES.csv` | you only | Officials as the books print them (name and NOC), each tied to a FIG judge, or recorded as not one |
+
+Their columns are in [import-file-model.md](import-file-model.md#judge-reference-files). The
+importer reads them as it imports a meet's `JUDGES` files: an official they tie to a FIG judge is
+that judge, with FIG's names, country, birth date and categories (see
+[import-process.md](import-process.md#judges)). So a new meet's officials go through `check`
+before it is imported.
+
+A judge holding both brevets has one FIG id, listed under each discipline with a category of
+its own (VERNETTI FERREIRA Edgard: MAG category 2, WAG category 3). FIG gives no validity
+period, so a category is the one FIG lists now. A judge FIG stops listing keeps their rows;
+`Last Seen` says when FIG last listed them, and the importer gives them no category in that
+discipline.
+
+### fig_judges.py
+
+```sh
+python3 -I backend/tools/results-sourcing/fig_judges.py sync   [--discipline MAG] [--max-age 30]
+python3 -I backend/tools/results-sourcing/fig_judges.py search --lastname RODRIGUEZ [--given Francisco] \
+    [--country CHI] [--id 3941] [--discipline MAG] [--online]
+python3 -I backend/tools/results-sourcing/fig_judges.py check  data/2026/2026-SOUTH-AMERICAN-GAMES [--refresh]
+python3 -I backend/tools/results-sourcing/fig_judges.py check  data --rows > suggested.csv
+```
+
+**`sync`** downloads every judge of each discipline, one request per discipline (about 1,300
+MAG and 1,300 WAG), and merges them into `FIG-JUDGES.csv` by FIG id and discipline: a new judge
+is added, a listed one updated (and any change of name, country, birth date or category
+printed), and one no longer listed kept. With `--max-age`, a discipline synced within that many
+days is not downloaded.
+
+**`search`** looks judges up in `FIG-JUDGES.csv`, as `fig_athletes.py search` does athletes. With
+`--online` it asks FIG with the same criteria first (FIG searches by surname, country, id and
+discipline, not given name) and merges what comes back.
+
+**`check <JUDGES.csv or folder>…`** takes each official of the meets' `JUDGES` files, by name
+and NOC as printed, once however many seats they hold. An official is settled by a `JUDGES.csv`
+row, or by the one FIG judge of that name and NOC. Names compare without case, accents or
+punctuation, and NOCs as federations: FIG lists the home nations' judges under GBR, and the
+judges a European Championships book credits to European Gymnastics (`EG`) under their own
+federation. For each official not settled it reports:
+
+- the FIG judges of that NOC listed under another form of the name: shorter or longer
+  ("BAKER Shirley" for "BAKER Shirley Dawn"), spaced differently ("ABDULHADI" for "ABDUL HADI"),
+  or with a compound surname cut or extended ("RODRIGUEZ" for "RODRIGUEZ SILVA", "CORDEIRO
+  ANDRADE" for "ANDRADE") and the given names agreeing;
+- failing those, FIG judges of that NOC with a similar name, a letter or two apart ("CORBITT
+  Jonatan" for "CORBITT Jonathan"), and the same name under another NOC;
+- several FIG judges of that name and NOC, or with no NOC printed, of that name.
+
+With `--rows`, it prints instead the officials with exactly one judge of the first kind as
+`JUDGES.csv` rows, to review and add. `check` changes nothing. A name the book has wrong, a
+misspelling, is corrected through the meet's `CORRECTIONS.csv` (`JUDGE_NAME`); a shorter or
+longer form of a name is the book's, and goes in `JUDGES.csv`; so does an official FIG doesn't
+list (a national judge, a Technical Delegate), with `FIG Judge ID` blank.
+
+`check` first syncs any discipline last synced more than 30 days ago, or every discipline with
+`--refresh`; otherwise it makes no request.
+
 ## The FIG site
 
 The script uses the JSON API behind the site's event search. It is undocumented and may
@@ -252,6 +322,7 @@ change; these calls are the ones the site's own pages make:
 | `/api/sportevents/<id>/` | One event: venue, level, suppliers, categories and its files, including `Results book (Media)` |
 | `/asset.php?id=fidb_<asset>` | A file |
 | `/api/athletes.php?function=searchLicenses&discipline=&country=&idlicense=&lastname=` | Active athlete licenses matching the criteria, any of which may be empty (`discipline`: `MAG`, `WAG`). Each has `idgymnastlicense` (the FIG license a results book prints), `gymnastid` (FIG's id for the person), `preferredlastname`, `preferredfirstname`, `birth`, `gender`, `country`, `licensestatus` (the date the license was issued or renewed) and `validto`. Used by `fig_athletes.py` |
+| `/api/judges.php?function=search&discipline=&country=&id=&category=&lastname=` | Judges matching the criteria, any of which may be empty (`discipline`: `MAG`, `WAG`; `category`: `1`–`4`). Each has `idfig` (FIG's id for the judge, the same in both disciplines), `discipline`, `category`, `preferredlastname`, `preferredfirstname`, `birth`, `gender` and `country`; no validity dates. Used by `fig_judges.py` |
 
 The "has results" flag in the search list is not reliable (some events with a book show none),
 which is why `sync` uses the results call and the event's file list.
