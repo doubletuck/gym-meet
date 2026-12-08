@@ -43,11 +43,12 @@ class JudgeImporter {
             CompetitionType type = row.requiredCode("Competition", CompetitionType::find);
             Apparatus apparatus = row.code("Apparatus", Apparatus::find);
             Integer round = row.integer("Round");
+            Integer match = row.integer("Match");
             Discipline panel = panel(context, row, apparatus);
-            List<Competition> competitions = context.competitionsForJudge(type, apparatus, round);
+            List<Competition> competitions = context.competitionsForJudge(type, apparatus, round, match);
             if (competitions.isEmpty()) {
                 competitionsWithoutScores.add(type + (apparatus != null ? " " + apparatus : "")
-                        + (round != null ? " round " + round : ""));
+                        + (round != null ? " round " + round : "") + (match != null ? " match " + match : ""));
                 continue;
             }
 

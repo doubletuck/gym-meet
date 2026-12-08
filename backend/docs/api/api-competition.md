@@ -91,8 +91,9 @@ The competition's `purposes` say which it is.
 #### Names and slugs
 
 A competition is named from its rankings, so no competition is called a final it
-wasn't, or a qualification it wasn't. A competition with a stored name (none yet) takes that as its
-`name`; its `shortName` and `slug` are still worked out as below.
+wasn't, or a qualification it wasn't. A competition with a stored name (the 2026 DTB Mixed Cup's
+"Gold Final" and "Bronze Final") takes that as its `name`; its `shortName` and `slug` are still
+worked out as below.
 
 | Competition | Name | Slug |
 |---|---|---|
@@ -101,6 +102,7 @@ wasn't, or a qualification it wasn't. A competition with a stored name (none yet
 | Competition I with final and qualifying rankings | The titles it decided, then what it qualified for: "Team and All-Around Final · Apparatus Qualification" (South American Games), "All-Around Final · Team and Apparatus Qualification" (Asian Games), "Team Final · All-Around and Apparatus Qualification" (Commonwealth Games) | `qualification` |
 | Competition I with final rankings only | "Team and All-Around Final" (Oceania), "All-Around and Apparatus Final" (US Championships) | from the name: `team-and-all-around-final` |
 | A part | Its combined standings' name (named as a competition would be from the combined rankings, e.g. "All-Around and Apparatus Final"), then ", Part <n>" | theirs, then `-part-<n>` |
+| A match (contests side by side) | As its competition, then ", Match <n>" (the short name too), unless it has a stored name: the DTB Mixed Cup's "Gold Final" (short name "Team Final, Match 1") | theirs, then `-match-<n>`: `team-final-match-1` |
 
 ### ScoreRow Object
 

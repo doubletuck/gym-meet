@@ -107,6 +107,18 @@ class CompetitionNamingTest {
     }
 
     @Test
+    void testNames_Matches_SluggedApartUnderTheirStoredNames() {
+        Competition gold = competition(CompetitionType.C4, null, null);
+        gold.setMatch(1);
+        gold.setName("Gold Final");
+        Competition unnamed = competition(CompetitionType.C4, null, null);
+        unnamed.setMatch(2);
+
+        assertNames("Gold Final", "Team Final, Match 1", "team-final-match-1", gold);
+        assertNames("Team Final, Match 2", "Team Final, Match 2", "team-final-match-2", unnamed);
+    }
+
+    @Test
     void testPurposes_PrefersTheRankingDecidingTheMost() {
         Competition c1 = competition(CompetitionType.C1, null, null);
         Competition c3 = competition(CompetitionType.C3, Apparatus.VT, null);

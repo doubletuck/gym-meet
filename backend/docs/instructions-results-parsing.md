@@ -667,6 +667,7 @@ meet records it.
 | Team and all-around finals, no apparatus finals | `FINAL`, `FINAL`, `NONE` | `C1` (one vault), `C4`, `C2` | Youth Olympic Games MAG and WAG |
 | Mixed team (`MIX`) | `FINAL`, `NONE`, `NONE` | No `C1` of its own: its `RANKING-QUAL-TEAM` rows of `C1` rank the men's and women's Competition I. `C4` in elimination rounds (`Round` 1, 2, 3, scores reset each round): rounds 1 and 2 `QUALIFYING`, the last `FINAL` (`out.ranking(..., last_round=3)`) | Youth Olympic Games (§5.23) |
 | A meet that is only a mixed team | MIX `FINAL`, `NONE`, `NONE` | MIX: `C4` rounds 1–3 as above, with no qualification ranking, and its own `PARTICIPANTS`, each row with the gymnast's discipline. No MAG or WAG slices | American Cup (§5.26; competition-models.md §8.6) |
+| A mixed team with its own qualification, the final in matches | MIX `FINAL`, `NONE`, `NONE` | MIX only, its own `PARTICIPANTS`: `C1` with its routines (`SCORES-C1-<MAG\|WAG>-<APP>`) and `RANKING-QUAL-TEAM`; `C4` matches side by side (`common.with_match`: `Match` 1, 2 and `Competition Name`), placed together by one `RANKING-FINAL-TEAM` with `Match` blank. Every score's `Team Role` stated | DTB Mixed Cup (§5.28; competition-models.md §8.7) |
 
 If a meet doesn't fit any of these, stop and discuss the model change first.
 
@@ -2412,6 +2413,51 @@ entry-list order, seniors 101–120, juniors 201–222 (§4.1).
   2006 and 2008 (twice). They are written as FIG gives them, birth year and date, as `BIRTH_DATE`
   corrections (§3, FIG's athlete licences).
 
+### 5.28 Organizer media book, CABI-Berlin print (DTB Mixed Cup)
+
+The DTB Pokal Stuttgart Mixed Cup's media book (`18390-ResultsbookMedia.pdf`, 33 pages): the same
+CABI-Berlin print as Cottbus (§5.3), but every results page here has text. Pages 1, 4, 19 and 33 are cover
+art. Parser:
+[`parse_2026_dtb_pokal_mixed_cup.py`](../tools/results-parsing/parse_2026_dtb_pokal_mixed_cup.py).
+
+**Structure** (§4.9; competition-models.md §8.7). Four NOCs' mixed teams, three men and three women
+each, all on 21 March (no schedule; every page header and FIG's record give that one day). A
+qualification ("Round 1 - 3", three rotations; `C1`): each team on three men's and three women's
+apparatus of its choice, two gymnasts on each, both counting. Then the Gold Final (top two) and the
+Bronze Final (third and fourth), `C4` matches 1 and 2, each team on one men's and one women's
+apparatus, two gymnasts each, both counting.
+
+| Report | Gives |
+|---|---|
+| Entry List WAG, Entry List MAG | `MIX-SR-PARTICIPANTS`: bib, birth year, FIG code, `Given SURNAME`, the NOC on each country's first row; "12 Participants" checked |
+| Start lists ("MIXED-CUP MAG/WAG" and "Final MAG/WAG", Sub / Rotation) | cross-check: every routine listed, two apparatus side by side per block. The Final's Sub 1 is the Bronze Final, Sub 2 the Gold Final |
+| Apparatus results ("MIXED-CUP MAG", "Final WAG" … "Result <apparatus>") | `SCORES-C1-*`, `SCORES-C4-*`: D, E-Total, Pen, Bonus, Total; vault on a "1st Vault" line under the gymnast's |
+| "Result after Rotation 3", "Result Bronze Final", "Result Gold FInal" | `RANKING-QUAL-TEAM`, `RANKING-FINAL-TEAM`: each team's ten apparatus totals (`0.000` where it didn't compete: written blank) and total |
+
+**Gotchas**
+
+- **Apparatus placings aren't written.** Each results page ranks its gymnasts; the parser checks the
+  ranks, but a mixed team's scores leave `Rank` blank (import-file-model.md, Mixed team; agreed with
+  the user).
+- **Pen and Bonus share signs, not columns**: a penalty prints negative, a bonus `+0.1`, except on
+  vault, where the bonus prints unsigned (SEIFERT `0.1`). The parser takes negative as penalty,
+  anything else as bonus, and the arithmetic check confirms each.
+- **The WAG rotation 1 start list is missing** (only MAG's rotation 1 is printed). The parser checks
+  that its eight routines (GER and AUS vault, SUI bars, CAN beam) are the only ones on no start list.
+- **No Q markers** on the qualification: every team went on to a match, so all four are `Q`, from the
+  finals' start lists (agreed with the user), as at Cottbus (§5.3), not logged as corrections.
+- **The final placings.** The Bronze Final page ranks AUS 1 and CAN 2; the final ranking places them
+  3 and 4 (`RANK` corrections). The Gold Final page prints SUI's men's parallel bars total as `13.500`
+  (TAMSEL's alone); SEIFERT 14.450 + TAMSEL 13.500 = 27.950, which the team total 53.600 confirms (a
+  `SCORE` correction). Its heading prints "Gold FInal"; the `Competition Name` is written `Gold Final`.
+- **Names.** The book prints `Ó` for `Ö` (`STÓHR`, `SCHÓNMAIER`), on every page: written STÖHR and
+  SCHÖNMAIER (FIG: STOEHR, SCHOENMAIER). `Samira Raffin` prints her surname in title case: the last word is
+  taken as the surname, written RAFFIN. All three are `NAME` corrections; the `Name` stays as printed.
+- **CHRONOPOULOS Ioannis** is entered for CAN; FIG lists his licence (37076) under GRE. Kept CAN, as
+  entered.
+- **Draft EVENT.csv** (`fig_events.py`): a row per discipline; replaced by the one MIX row, slug
+  `2026-dtb-pokal-mixed-cup`, Short Name `DTB Mixed Cup 2026`.
+
 ## 6. Open items
 
 1. **Invalid vault appearance.** FIG books print a plain `0.000` with D and E
@@ -2476,3 +2522,6 @@ entry-list order, seniors 101–120, juniors 201–222 (§4.1).
 14. **A gymnast the book leaves out.** Gymnastics Canada's report on the 2026 International Gymnix
    names a junior individual, Nelly Dubé, whom the junior book doesn't print anywhere; nothing is
    written for her.
+15. **Apparatus placings in a mixed competition.** The 2026 DTB Mixed Cup ranks each apparatus in
+   its qualification and each match; not written, as a ranking has no discipline to keep the men's and
+   women's floor apart (data-model.md §8). Add one if mixed apparatus placings are wanted.

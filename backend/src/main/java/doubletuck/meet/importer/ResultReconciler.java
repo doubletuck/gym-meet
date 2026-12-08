@@ -172,10 +172,23 @@ class ResultReconciler {
      * mixed team's members are the gymnasts whose scores counted (competition-models.md §8.4).
      * Where two of its gymnasts tie for the best, both count (2026 Youth Olympic Games, GER men's
      * floor). Each is recorded as on the team, through their entrant of the mixed division.
+     *
+     * <p>Where the scores file states the team roles, they are taken instead: a pair whose two
+     * scores both count (2026 DTB Mixed Cup), each total checked on its discipline's apparatus.
      */
     private void linkMixedTeamScores(ImportContext context, TeamResult team,
             List<ImportContext.PublishedTeamTotal> totals) {
         String noc = team.getTeam().getNoc();
+        Set<Competition> competitions = team.getRanking().getCompetitions();
+        List<Score> stated = context.getScores().stream()
+                .filter(score -> competitions.contains(score.getCompetition())
+                        && score.getEntrant().getNoc().equals(noc))
+                .toList();
+        if (stated.stream().anyMatch(context.getStatedTeamRoles()::containsKey)) {
+            linkStatedRoles(context, team, stated, totals,
+                    totals.get(0).location() + ": " + team.getTeam().getName() + " mixed team");
+            return;
+        }
         List<Score> scores = team.getRanking().getCompetitions().stream()
                 .flatMap(competition -> scoreRepository.findResultsByCompetition(competition).stream())
                 .filter(score -> score.getEntrant().getNoc().equals(noc) && score.getRoutine().getScore() != null)
@@ -273,13 +286,17 @@ class ResultReconciler {
         for (ImportContext.PublishedTeamTotal total : totals) {
             double counted = members.stream()
                     .filter(score -> score.getApparatus() == total.apparatus()
+                            && (total.discipline() == null
+                                    || score.getEntrant().getAthlete().getDiscipline() == total.discipline())
                             && stated.getOrDefault(score, TeamScoreRole.COUNTING) == TeamScoreRole.COUNTING)
                     .map(score -> score.getRoutine().getScore())
                     .filter(Objects::nonNull)
                     .mapToDouble(Double::doubleValue)
                     .sum();
             if (Math.abs(counted - total.total()) >= TOLERANCE) {
-                context.getReport().warn(location + ": its counting " + total.apparatus() + " scores add up to "
+                context.getReport().warn(location + ": its counting "
+                        + (total.discipline() != null ? total.discipline() + " " : "") + total.apparatus()
+                        + " scores add up to "
                         + String.format("%.3f", counted) + ", not the published " + total.total());
             }
         }

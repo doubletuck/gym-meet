@@ -62,6 +62,9 @@ class ScoreImporter {
             Apparatus apparatus = row.requiredCode("Apparatus", Apparatus::find);
             Integer round = row.integer("Round");
             Integer part = row.integer("Part");
+            // Optional: one of several contests held side by side, and the competition's published name
+            Integer match = row.integer("Match");
+            String name = row.text("Competition Name");
             if (row.date("Competition Start Date") == null) {
                 throw row.error("'Competition Start Date' is required");
             }
@@ -74,8 +77,14 @@ class ScoreImporter {
                 if (!CompetitionNaming.apparatusOrder(fileDiscipline).contains(apparatus)) {
                     throw row.error(apparatus + " isn't a " + fileDiscipline + " apparatus");
                 }
+                // A ranking has no discipline, so the men's and women's floor of one mixed competition
+                // would be ranked together
+                if (row.text("Rank") != null) {
+                    throw row.error("a mixed team's scores leave 'Rank' blank: the men's and women's placings "
+                            + "can't be told apart in its apparatus rankings");
+                }
             }
-            Competition competition = context.competitionForScores(type, apparatus, round, part,
+            Competition competition = context.competitionForScores(type, apparatus, round, part, match, name,
                     row.date("Competition Start Date"), row);
 
             Score score = new Score();

@@ -1,0 +1,43 @@
+{
+    "event" : {
+        "slug" : "2026-dtb-pokal-mixed-cup",
+        "title" : "DTB Pokal Stuttgart Mixed Cup 2026",
+        "shortName" : "DTB Mixed Cup 2026",
+        "disciplines" : "MIX",
+        "ageCategory" : "SR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-03-21",
+        "endDate" : "2026-03-21",
+        "city" : "Stuttgart",
+        "country" : "GER",
+        "figEventNumber" : "18390",
+        "venue" : "Porsche Arena Stuttgart",
+        "apparatusSuppliers" : "Spieth",
+        "teamFormat" : "FINAL",
+        "aaFormat" : "NONE",
+        "apparatusFormat" : "NONE"
+    },
+    "participants" : [
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-PARTICIPANTS.csv"
+    ],
+    "judges" : [],
+    "scores" : [
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-FX.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-HB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-PH.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-VT.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-BB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-FX.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-UB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-VT.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-MAG-PB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-MAG-VT.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-WAG-BB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-WAG-UB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-WAG-VT.csv"
+    ],
+    "rankings" : [
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-RANKING-FINAL-TEAM.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-RANKING-QUAL-TEAM.csv"
+    ]
+}

@@ -84,6 +84,13 @@ def with_round(header):
     i = header.index('Competition') + 1
     return header[:i] + ['Round'] + header[i:]
 
+def with_match(header, name=False):
+    """A header with `Match` after `Part`: a competition held as contests side by side (the 2026 DTB Mixed
+    Cup's gold and bronze finals). With `name` (SCORES only), `Competition Name` follows it: the name the
+    book prints for the competition ("Gold Final")."""
+    i = header.index('Part') + 1
+    return header[:i] + ['Match'] + (['Competition Name'] if name else []) + header[i:]
+
 def mixed_judges_header():
     """JUDGES header for a mixed slice: `Round` (blank: every round), and `Panel`, the discipline of the
     panel the judge sat on, since both disciplines have a floor panel."""
@@ -216,7 +223,8 @@ class Output:
 
     def ranking(self, prefix, kind, header, rows, event, left_out_from=None, last_round=None):
         """`<prefix>-RANKING-{QUAL,FINAL}-<kind>.csv` (kind `TEAM`, `AA` or an apparatus code): standings
-        whose rows each name the competition they rank (`Competition`, `Part`). The parser's header has
+        whose rows each name the competition they rank (`Competition`, `Part`, and `Match` where the header
+        has it: blank ranks every match together). The parser's header has
         neither `Purpose` nor `Rank Status`; they're added here.
 
         - Purpose follows the event's format (EVENT.csv): a ranking of C1 for a title its own final
@@ -230,7 +238,7 @@ class Output:
           earlier round (its `Round` column) is `QUALIFYING`.
         - Corrections apply next, then every blank rank gets its Rank Status (`rank_status`)."""
         header = list(header)
-        header.insert(header.index('Part') + 1, 'Purpose')
+        header.insert(header.index('Match' if 'Match' in header else 'Part') + 1, 'Purpose')
         header.insert(header.index('Rank') + 1, 'Rank Status')
         title_format = event[FORMAT_COLUMNS.get(kind, 'Apparatus Format')]
         if not title_format:
@@ -295,7 +303,8 @@ class Output:
         """Adds `Team Role` to the prefix's Competition I SCORES files, from who the book's team report
         lists on each team (`members`: {team: bibs}, the team as `team_key` names it: its NOC, or its
         `Team` where the ranking names teams), so a member none of whose scores counted is on the team
-        too. Call it once the prefix's SCORES files and its team ranking of C1 are written.
+        too. Call it once the prefix's SCORES files and its team ranking of C1 are written. A mixed slice's
+        files name the discipline (`SCORES-C1-MAG-FX`), matched to the ranking's `MAG FX Total`.
 
         For each team with a row in that ranking: a member's score is `COUNTING` where it is one of the
         fewest top members' scores adding up to the team's printed `<APP> Total` (on vault, the first
@@ -322,14 +331,15 @@ class Output:
         for team in totals:
             if not members.get(team):
                 raise SystemExit(f'{prefix}: team {team} is ranked, but no members were given')
-        for name in [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-SCORES-C1-[A-Z]{{2}}\.csv', f)]:
+        for name in [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-SCORES-C1-((MAG|WAG)-)?[A-Z]{{2}}\.csv', f)]:
             path = os.path.join(self.dir, name)
             with open(path, encoding='utf-8') as f:
                 reader = csv.DictReader(f)
                 header = [h for h in reader.fieldnames if h not in ('Team', 'Team Role')] + \
                     (['Team'] if named else []) + ['Team Role']
                 rows = list(reader)
-            apparatus = rows[0]['Apparatus'] if rows else ''
+            discipline = re.search(r'-SCORES-C1-(MAG|WAG)-', name)
+            apparatus = (f'{discipline.group(1)} ' if discipline else '') + (rows[0]['Apparatus'] if rows else '')
             score = 'Total1' if 'Total1' in header else 'Total'
             for team, team_totals in totals.items():
                 noc = nocs[team]

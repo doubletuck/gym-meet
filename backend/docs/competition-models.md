@@ -17,6 +17,7 @@ it before the model change. The rules settled here move into
 | 6 | Youth Olympic Games, mixed team included: `parse_2026_youth_olympic_games.py`; one event with MAG, WAG and MIX divisions; a mixed slice with no entry list, its qualification a ranking over the MAG and WAG Competition I, its final in `C4` rounds 1–3; `Round` and (judges) `Panel` columns; `Judge.discipline` (V11); the qualification as a ranking page (`/api/rankings/{id}/results`), round 3 reading back through the rounds, members' careers sharing the medal | Done (§8.5) |
 
 | 7 | Data model v2 ([data-model.md](data-model.md)): an event made of divisions, entrants per division with their team, judges and their seats, a ranking with competitions of its own (a split competition's combined standings rank its parts, with no whole-row competition), a meet that is only a mixed team entered in its MIX division | Done (December 2026) |
+| 8 | DTB Mixed Cup (§8.7): `Match` and `Competition Name` columns filling `Competition.match` and `name`; a mixed slice with a Competition I of its own; a mixed team's stated team roles (two scores counting) | Done (December 2026) |
 
 Sections 1–6 describe the model before step 1 and keep its terms. Sections 7 and 8 record the
 design as it was decided, step by step; the entities as they stand are in
@@ -658,6 +659,29 @@ Stored as the YOG mixed final without its qualification (agreed with the user):
   score links. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
 - **One gymnast per discipline's apparatus per team per round**, which the importer needs to link
   each apparatus total to its score; the parser checks it.
+
+### 8.7 A mixed team's own qualification, and a final in matches (DTB Mixed Cup, Stuttgart 2026)
+
+The 2026 DTB Pokal Stuttgart Mixed Cup (`data/2026/2026-DTB-POKAL-MIXED-CUP/`, §5.28 of the parsing
+doc), all on 21 March: four NOCs' teams of three men and three women. A qualification in three
+rotations, each team choosing three men's and three women's apparatus and putting up two gymnasts on
+each, both scores counting. Then the top two meet in the Gold Final and the third and fourth in the
+Bronze Final, held side by side, each team on one men's and one women's apparatus, two gymnasts each,
+both counting.
+
+Stored as (agreed with the user):
+
+- **MIX SR** only, with its own `PARTICIPANTS`, as at the American Cup (§8.6); format team `FINAL`, AA
+  and apparatus `NONE`.
+- **`C1`**, the qualification, with routines of its own (unlike the YOG's, a ranking of the MAG and WAG
+  Competition I): `RANKING-QUAL-TEAM` of it, every team `Q` (each went on to a match).
+- **`C4` match 1 "Gold Final" and match 2 "Bronze Final"** (`Competition.match`, `name`), placed
+  together by one `FINAL` ranking of both: GER 1, SUI 2 from the Gold Final, AUS 3, CAN 4 from the
+  Bronze Final, which the book ranks 1 and 2 (`RANK` corrections).
+- **Every score `COUNTING`**, stated in the files (`Team Role`): the importer's rule for mixed teams
+  without stated roles, the best single score, doesn't fit a pair.
+- **No apparatus placings**: the book ranks each apparatus, but a ranking has no discipline, so the
+  men's and women's floor would be ranked together (data-model.md §8).
 
 ## 9. Terminology
 

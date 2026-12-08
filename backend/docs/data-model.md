@@ -786,8 +786,13 @@ empty or are worked out:
 - **Rosters:** `DivisionEntrant.teamId` comes from the score links (§5.5), so a gymnast on a roster
   who never competed is on no team (the 2026 American Cup: PAES, WEISBERG and ANDREW).
 - **Subdivision and start order** on `Score`, **competition end dates** (every competition ends the
-  day it starts), `Competition.match` and `name`, `TeamResultScore.countedScore`, and the division's
-  `rules` summary (the mixed divisions already imported, YOG and American Cup, need one).
+  day it starts), `TeamResultScore.countedScore`, and the division's `rules` summary (the mixed
+  divisions already imported, YOG, American Cup and DTB Mixed Cup, need one).
+- **Apparatus placings in a mixed competition.** A `Ranking` has no discipline, so the men's and the
+  women's floor of one mixed competition can't be ranked apart. Mixed scores files give no `Rank`
+  (the 2026 DTB Mixed Cup prints placings for each apparatus; they decide nothing). A discipline on
+  the ranking would hold them.
 
-The 2026 DTB Mixed Cup and Swiss Cup, the first meets to need `match`, `name` and `countedScore`,
-wait for the redesigned files.
+`Competition.match` and `name` are filled from the files' `Match` and `Competition Name` columns,
+first for the 2026 DTB Mixed Cup. The 2026 Swiss Cup, which needs `countedScore` too, waits for the
+redesigned files.

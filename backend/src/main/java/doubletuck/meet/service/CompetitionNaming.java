@@ -30,8 +30,9 @@ import java.util.stream.Stream;
  * (or {@code vault-qualification} at an apparatus-format meet) for a Competition I that
  * qualified anyone, otherwise one from its name ({@code team-and-all-around-final});
  * {@code team-final}, {@code all-around-final}, {@code beam-final}. An elimination round adds
- * {@code -round-1}, and a split competition's parts add {@code -part-1}, {@code -part-2} to the name of its
- * combined standings ({@link #combinedNames}).
+ * {@code -round-1}, a split competition's parts add {@code -part-1}, {@code -part-2} to the name of its
+ * combined standings ({@link #combinedNames}), and matches held side by side add {@code -match-1},
+ * {@code -match-2}.
  */
 public final class CompetitionNaming {
 
@@ -172,6 +173,11 @@ public final class CompetitionNaming {
             shortName += ", Part " + competition.getPart();
             slug += "-part-" + competition.getPart();
         }
+        if (competition.getMatch() != null) {
+            name += ", Match " + competition.getMatch();
+            shortName += ", Match " + competition.getMatch();
+            slug += "-match-" + competition.getMatch();
+        }
         if (competition.getName() != null && !competition.getName().isBlank()) {
             name = competition.getName();
         }
@@ -238,13 +244,14 @@ public final class CompetitionNaming {
         };
     }
 
-    /** Competitions in the order they're held, apparatus in Olympic order, then elimination rounds and parts. */
+    /** Competitions in the order they're held, apparatus in Olympic order, then elimination rounds, parts and matches. */
     public static Comparator<Competition> order() {
         return Comparator.comparingInt((Competition competition) -> TYPE_ORDER.indexOf(competition.getType()))
                 .thenComparingInt(competition -> competition.getApparatus() == null ? -1
                         : apparatusOrder(competition.getDiscipline()).indexOf(competition.getApparatus()))
                 .thenComparing(Competition::getRound, Comparator.nullsFirst(Comparator.naturalOrder()))
-                .thenComparing(Competition::getPart, Comparator.nullsFirst(Comparator.naturalOrder()));
+                .thenComparing(Competition::getPart, Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(Competition::getMatch, Comparator.nullsFirst(Comparator.naturalOrder()));
     }
 
     /** Of a competition's rankings of one type, the one deciding the most. */

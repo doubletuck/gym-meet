@@ -50,7 +50,8 @@ class RankingImporter {
             CompetitionType type = row.requiredCode("Competition", CompetitionType::find);
             Integer round = row.integer("Round");
             Integer part = row.integer("Part");
-            List<Competition> competitions = context.competitionsForResults(type, round, part, row);
+            List<Competition> competitions = context.competitionsForResults(type, round, part, row.integer("Match"),
+                    row);
             RankingPurpose purpose = row.requiredCode("Purpose", RankingPurpose::find);
             RankingPurpose expected = part != null ? RankingPurpose.INFORMATIONAL : filePurpose;
             if (purpose != expected) {

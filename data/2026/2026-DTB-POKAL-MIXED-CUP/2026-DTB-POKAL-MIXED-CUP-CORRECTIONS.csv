@@ -1,0 +1,7 @@
+File,Key,Field,Printed,Corrected,Category,Source,Note
+MIX-SR-PARTICIPANTS,326,Surname,STÓHR,STÖHR,NAME,FIG athlete database,"Silja STÖHR (GER): the book prints Ó for Ö everywhere; FIG lists her as STOEHR Silja, licence 51900"
+MIX-SR-PARTICIPANTS,325,Surname,SCHÓNMAIER,SCHÖNMAIER,NAME,FIG athlete database,"Karina SCHÖNMAIER (GER): the book prints Ó for Ö everywhere; FIG lists her as SCHOENMAIER Karina, licence 54757"
+MIX-SR-PARTICIPANTS,341,Surname,Raffin,RAFFIN,NAME,FIG athlete database,"Samira RAFFIN (SUI): the book prints her surname in title case (Samira Raffin); FIG lists RAFFIN Samira, licence 49659"
+MIX-SR-RANKING-FINAL-TEAM,SUI,MAG PB Total,13.500,27.950,SCORE,Gold Final parallel bars results,"The Gold Final team page prints TAMSEL's 13.500 alone; SEIFERT 14.450 + TAMSEL 13.500 = 27.950, and the team total 53.600 = 27.950 + 25.650"
+MIX-SR-RANKING-FINAL-TEAM,AUS,Rank,1,3,RANK,match format,"The book ranks the Bronze Final 1-2; the final placings rank the Gold Final's two teams 1-2 and the Bronze Final's 3-4 (agreed with the user)"
+MIX-SR-RANKING-FINAL-TEAM,CAN,Rank,2,4,RANK,match format,As above

@@ -60,7 +60,8 @@ class ImportContext {
             QualificationResult qualification, String location) {
     }
 
-    private record CompetitionKey(CompetitionType type, Apparatus apparatus, Integer round, Integer part) {
+    private record CompetitionKey(CompetitionType type, Apparatus apparatus, Integer round, Integer part,
+            Integer match) {
     }
 
     private record RankingKey(List<Competition> competitions, RankingType type, Apparatus apparatus,
@@ -168,30 +169,39 @@ class ImportContext {
 
     /**
      * The competition a SCORES row was earned in, creating it the first time it's
-     * seen. Scores are what establish a competition and its date.
+     * seen. Scores are what establish a competition, its date and its published name.
      */
     Competition competitionForScores(CompetitionType type, Apparatus apparatus, Integer round, Integer part,
-            LocalDate date, CsvRow row) {
-        CompetitionKey key = new CompetitionKey(type, competitionApparatus(type, apparatus), round, part);
+            Integer match, String name, LocalDate date, CsvRow row) {
+        CompetitionKey key = new CompetitionKey(type, competitionApparatus(type, apparatus), round, part, match);
         Competition competition = competitions.get(key);
         if (competition == null) {
-            competition = create(key, date);
-        } else if (!competition.getStartDate().equals(date)) {
-            report.warn(row.location() + ": competition date " + date + " differs from " + competition.getStartDate()
-                    + " already recorded for the " + describe(key) + " competition");
+            competition = create(key, name, date);
+        } else {
+            if (!competition.getStartDate().equals(date)) {
+                report.warn(row.location() + ": competition date " + date + " differs from "
+                        + competition.getStartDate() + " already recorded for the " + describe(key) + " competition");
+            }
+            if (!Objects.equals(competition.getName(), name)) {
+                report.warn(row.location() + ": competition name " + name + " differs from "
+                        + competition.getName() + " already recorded for the " + describe(key) + " competition");
+            }
         }
         return competition;
     }
 
     /**
      * The competitions whose routines a RANKING row ranks, named by its {@code Competition},
-     * {@code Round} and {@code Part}: one, except a mixed team's ranking of C1, which has no
-     * routines of its own and ranks the Competition I of its sibling MAG and WAG divisions (the same
-     * event and age category), imported before it, and a split competition's combined standings (part
-     * blank), which rank all its parts. A competition must already exist from the scores.
+     * {@code Round}, {@code Part} and {@code Match}: one, except a mixed team's ranking of a C1 with no
+     * routines of its own, which ranks the Competition I of its sibling MAG and WAG divisions (the same
+     * event and age category), imported before it; a split competition's combined standings (part
+     * blank), which rank all its parts; and the placings across matches held side by side (match
+     * blank: the DTB Mixed Cup's gold and bronze finals). A competition must already exist from the scores.
      */
-    List<Competition> competitionsForResults(CompetitionType type, Integer round, Integer part, CsvRow row) {
-        if (isMixed() && type == CompetitionType.C1) {
+    List<Competition> competitionsForResults(CompetitionType type, Integer round, Integer part, Integer match,
+            CsvRow row) {
+        boolean ownC1 = competitions.keySet().stream().anyMatch(key -> key.type() == CompetitionType.C1);
+        if (isMixed() && type == CompetitionType.C1 && !ownC1) {
             List<Competition> ranked = new ArrayList<>();
             for (Discipline other : List.of(Discipline.MAG, Discipline.WAG)) {
                 ranked.add(siblingDivisions.stream()
@@ -205,20 +215,24 @@ class ImportContext {
             }
             return ranked;
         }
-        CompetitionKey key = new CompetitionKey(type, null, round, part);
+        CompetitionKey key = new CompetitionKey(type, null, round, part, match);
         Competition competition = competitions.get(key);
         if (competition != null) {
             return List.of(competition);
         }
-        if (part == null) {
-            List<Competition> parts = competitions.entrySet().stream()
+        if (part == null || match == null) {
+            List<Competition> together = competitions.entrySet().stream()
                     .filter(entry -> entry.getKey().type() == type && entry.getKey().apparatus() == null
-                            && Objects.equals(entry.getKey().round(), round) && entry.getKey().part() != null)
-                    .sorted(Comparator.comparing(entry -> entry.getKey().part()))
+                            && Objects.equals(entry.getKey().round(), round)
+                            && (part == null || part.equals(entry.getKey().part()))
+                            && (match == null || match.equals(entry.getKey().match())))
+                    .sorted(Comparator.comparing((Map.Entry<CompetitionKey, Competition> entry) ->
+                                    Objects.requireNonNullElse(entry.getKey().part(), 0))
+                            .thenComparing(entry -> Objects.requireNonNullElse(entry.getKey().match(), 0)))
                     .map(Map.Entry::getValue)
                     .toList();
-            if (!parts.isEmpty()) {
-                return parts;
+            if (!together.isEmpty()) {
+                return together;
             }
         }
         throw row.error("no scores were imported for the " + describe(key) + " competition this row ranks");
@@ -264,15 +278,18 @@ class ImportContext {
      * The competitions a judge served on: normally one, but a Superior Jury role
      * (no apparatus) in a competition held per apparatus -- the apparatus finals --
      * presides over all of them, a judge with no round given in a competition held
-     * in elimination rounds served every round, and a judge of a split competition served every part.
+     * in elimination rounds served every round, a judge with no match given in a competition held in
+     * matches served every match, and a judge of a split competition served every part.
      * Empty when no scores were imported for it.
      */
-    List<Competition> competitionsForJudge(CompetitionType type, Apparatus apparatus, Integer round) {
+    List<Competition> competitionsForJudge(CompetitionType type, Apparatus apparatus, Integer round,
+            Integer match) {
         boolean everyApparatus = apparatus == null && isPerApparatus(type);
         return competitions.entrySet().stream()
                 .filter(entry -> entry.getKey().type() == type
                         && (everyApparatus || entry.getKey().apparatus() == competitionApparatus(type, apparatus))
-                        && (round == null || round.equals(entry.getKey().round())))
+                        && (round == null || round.equals(entry.getKey().round()))
+                        && (match == null || match.equals(entry.getKey().match())))
                 .map(Map.Entry::getValue)
                 .toList();
     }
@@ -285,7 +302,7 @@ class ImportContext {
         return isPerApparatus(type) ? apparatus : null;
     }
 
-    private Competition create(CompetitionKey key, LocalDate date) {
+    private Competition create(CompetitionKey key, String name, LocalDate date) {
         Competition competition = new Competition();
         competition.setDivision(division);
         competition.setStartDate(date);
@@ -294,6 +311,8 @@ class ImportContext {
         competition.setApparatus(key.apparatus());
         competition.setRound(key.round());
         competition.setPart(key.part());
+        competition.setMatch(key.match());
+        competition.setName(name);
         competition = competitionService.createCompetition(competition);
         competitions.put(key, competition);
         report.count("competitions");
@@ -303,6 +322,7 @@ class ImportContext {
     private static String describe(CompetitionKey key) {
         return key.type() + (key.apparatus() != null ? " " + key.apparatus() : "")
                 + (key.round() != null ? " round " + key.round() : "")
-                + (key.part() != null ? " part " + key.part() : "");
+                + (key.part() != null ? " part " + key.part() : "")
+                + (key.match() != null ? " match " + key.match() : "");
     }
 }
