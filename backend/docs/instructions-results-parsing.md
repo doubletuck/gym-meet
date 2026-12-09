@@ -312,6 +312,9 @@ decisions that come up while parsing.
   The West Asia Championships book (§5.25) prints tied totals with different ranks and a note under
   the table giving the E scores that broke the tie (WAG juniors beam: ISMAIL 3rd, E 6.43, over GEHA,
   E 5.13, both 8.63); those E scores are written, D blank.
+  The Senior Team International book (§5.30) breaks every tie on E, then D, and shares the rank on
+  equal E and D (MAG vault BURBAIL and VAZZOLA 18th, parallel bars BANKS and RAUBAL 1st, WAG vault
+  CERTAIN, MULLER and GOTTHARDT 5th); the parser checks every rank against that rule.
   Where a better source publishes the tie-break the book leaves out
   (sporttech.io's export ranks equal totals by E score, while the Junior Pan
   Americans book prints them tied), take that rank and log it as a
@@ -400,6 +403,11 @@ decisions that come up while parsing.
   `-0.3` on vault and `SJ Penalty` `-0.3` on the all-around ranking (agreed with the user). The
   importer checks an all-around total against the routine scores plus that one penalty, so it
   warns for these athletes (GEHA: 36.63 against 37.53); the warning is expected.
+- **A bonus the tables print no column for** (2026 Senior Team International, §5.30): eleven MAG
+  routines on floor, rings, parallel bars and high bar print a total 0.1 above D + E − penalty, and
+  British Gymnastics' own prints agree; the totals make the team scores, and no pommel horse, vault or
+  WAG routine does it. Taken to be a stick bonus: `B` `0.1`, each a `SCORE` correction (printed blank,
+  source the arithmetic), so the routines add up (agreed with the user).
 - **A score never goes below zero.** Where D + E + bonus − penalty is negative,
   the printed total is `0.000` and the components are kept as printed (African
   Championships MAG pommel horse MGBAKOBO: 1.000 + 4.300 − 6.000; WAG bars
@@ -572,6 +580,7 @@ decisions that come up while parsing.
 | `T`, `L` printed twice on a panel (International Gymnix) | `T1 T2`, `L1 L2` |
 | `Superior Jury:` names with no function (Trofeo Città di Jesolo: two on the junior sheet, one on the senior) | `Member`, apparatus blank, NOC blank (agreed with the user) |
 | `Line 1`, `Line 2`, `Time 1`, `Time 2` rows; `NATIONAL JUDGE` in a cell, no name (Trofeo Città di Jesolo) | `L1`, `L2`, `T1`, `T2`; no row for an unnamed judge |
+| `SJ` heading each discipline's sheet, one name (Senior Team International) | `TD`, apparatus blank, NOC as printed |
 
 **One spelling per judge.** The same judge is printed differently between
 meets (`GOULET` / `GOULET JR`, `LIN WAY, Jim` / `LI LIN WAY, Jim Anthony`)
@@ -665,7 +674,8 @@ meet records it.
 | All-around decided in Competition I | `FINAL`, `C1`, `FINAL` | `C1`, `C4`, `C3`; `RANKING-FINAL-AA` of `C1` (Asian Games: 24 ranked, two per country, the others unranked) | Europeans WAG seniors, Europeans MAG seniors (ranked from the C1 scores: the book prints only the medallists), Asian Games |
 | Team decided in Competition I, all-around final | `C1`, `FINAL`, `FINAL` | `C1`, `C2`, `C3`; `RANKING-FINAL-TEAM` of `C1` | Europeans MAG juniors, Senior Pan Americans, Mediterranean Games, Commonwealth Games, Central American and Caribbean Games |
 | Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix, Trofeo Città di Jesolo |
-| One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships |
+| One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships, Senior Team International WAG |
+| One competition deciding only the team title | `C1`, `NONE`, `NONE` | `C1` (single-attempt vault); `RANKING-FINAL-TEAM` of `C1` | Senior Team International MAG |
 | Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
 | One competition deciding the all-around and apparatus titles, no team title | `NONE`, `C1`, `C1` | `C1` (vault in the two-attempt shape, its `Rank` the two-vault result's: it decides the vault title); `RANKING-FINAL-AA` of `C1`, and the scores' own ranks for the apparatus titles, each two per federation (§4.2) | West Asia Championships juniors |
 | Apparatus competition | `NONE`, `NONE`, `FINAL` | `C1` and `C3` per apparatus | Apparatus World Cups, World Challenge Cups |
@@ -2538,6 +2548,65 @@ junior final. Format `C1`, `C1`, `FINAL`; the medallists page dates team and all
   kept as printed: PEROTTI's and BIANCHI's are in FIG's athlete database as printed (checked by the user;
   not in `FIG-LICENSES.csv` at the last sync), and CAO's and MOREAU's are not found there, probably
   lapsed.
+
+### 5.30 Organizer media book, typed in Word, bgscore print scanned (Senior Team International)
+
+British Gymnastics' media book for the 2026 Senior Team International, Stoke-on-Trent
+(`18677-ResultsbookMedia.pdf`, 34 pages; `MAG-SR`, `WAG-SR`, Title `Senior Team International 2026`,
+Short Name `Stoke-on-Trent 2026`). Parser:
+[`parse_2026_senior_team_international.py`](../tools/results-parsing/parse_2026_senior_team_international.py),
+one run for both prefixes.
+
+**Structure** (§4.9). A team match of five nations (MAG) and four (WAG): one competition per
+discipline, MAG 12 September, WAG 13 September (Competition Schedule), every entrant on their nation's
+team. It decided the team titles and the WAG all-around title (the medallists page dates them to the
+competition days); the apparatus tables rank each apparatus, with no title, and the book prints no MAG
+all-around ranking. Formats: MAG `C1`, `NONE`, `NONE`; WAG `C1`, `C1`, `NONE` (agreed with the user).
+MAG counts each team's best four scores per apparatus, WAG its best three.
+
+| Report | Gives |
+|---|---|
+| Competition Schedule, Number of Entries by NOC, Medallists by Event, Medal Standings | competition days; cross-checks |
+| Entry list by bib numbers | PARTICIPANTS: name, NOC, FIG licence, bib (text) |
+| Start list per subdivision and rotation (pictures) | cross-check: each team's line-up per apparatus |
+| Judge's Assignments | JUDGES (text) |
+| Results, one table per apparatus (pictures) | SCORES-C1-* |
+| Team Results (pictures) | RANKING-FINAL-TEAM: totals only |
+| All-Around Results, WAG (picture) | RANKING-FINAL-AA |
+| Results - Tie Break Report (MAG floor, WAG vault; every step printed `null`) | cross-check of ranks |
+
+**Gotchas**
+
+- **The results are pictures.** The start lists, results and tie-break reports (bgscore JasperReports
+  prints) have no text layer and were transcribed by eye into
+  `transcriptions/2026-SENIOR-TEAM-INTERNATIONAL/`. British Gymnastics publishes the same prints with
+  text (`https://www.british-gymnastics.org/results/9996749/results.html`: one PDF per table, team
+  rankings and team scores; kept in the event folder, `Mens_Artistic_Senior_Team_-_*.pdf`,
+  `Womens_Artistic_Senior_Team_-_*.pdf`). The parser compares every transcription with them value by
+  value; they agreed with no change.
+- **Team apparatus totals aren't printed**: the team results give totals only. They are the best four
+  (MAG) or three (WAG) scores, checked against the printed totals; BG's Team Scores print stars each
+  counting score, checked against the roles `out.team_roles` writes. Where two tied scores share the
+  last counting place, BG's star decides which counts (WAG GER floor: MAYR, not GOTTHARDT, 11.450).
+- **An unprinted 0.1 on eleven MAG routines** (floor, rings, parallel bars, high bar): written as `B`
+  0.1 by corrections (§4.3).
+- **MAG vault** is one vault each (no vault final). MOULLEC (starred on the start list: "* indicates 2
+  Vaults") prints a second line, D 4.80, E 4.800, Score 13.850, that doesn't add up; his result is his
+  first vault. The line isn't written (agreed with the user).
+- **Start lists name gymnasts who have no score** (printed 16 November, after the meet): MAG GRAF on
+  five apparatus, RAUBAL and PFYL on pommel horse, MATTEO on rings; WAG OZGUL on vault, beam and floor,
+  LEAT on bars, HAVARD on vault. No rows (agreed with the user); the parser checks the rest of the start
+  lists against the results.
+- **The medallists page's WAG line-ups** name two gymnasts who weren't entered (France: Ming
+  GHERARDI, not HAVARD; Germany: Lara BAUMGARTL, not GOTTHARDT). The results win (§3).
+- **Partial all-arounders are ranked** (WAG 14th–23rd, `0.000` printed where they had no routine):
+  the printed ranks are written, as at Jesolo (§5.29), apparatus totals blank where `0.000`.
+- **Names.** The entry list prints `PAGES Noemie`, the results `Noémie`: the entry list's is written,
+  the parser compares names without accents. The judges print `Given Surname`; the surname is the last
+  word except `Tanguy Le Roch` (LE ROCH, FIG's judges list). `Giampetro Rivoli` is FIG's RIVOLI
+  Giampietro, a `JUDGE_NAME` correction. `fig_athletes.py` finds the German umlaut transliterations
+  (SCHAEFER, MUELLER, OEZGUEL in FIG's licences; no change) and two printed licences FIG doesn't list
+  (ZAPF 44839, CERTAIN 57397; kept, probably lapsed).
 
 ## 6. Open items
 

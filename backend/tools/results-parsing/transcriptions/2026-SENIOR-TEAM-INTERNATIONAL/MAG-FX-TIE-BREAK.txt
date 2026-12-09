@@ -1,0 +1,25 @@
+# p32-33 Results - Tie Break Report (MAG floor; every step printed "null"): rank|Name (bib)|Total
+1|JARMAN Jake (31)|14.500
+2|GIUBELLINI Luca (11)|13.500
+3|BANKS Oakley (32)|13.500
+4|MACCHIATI Mario (44)|13.350
+5|BELLIL Swaimy (20)|13.200
+6|GALLI Lorenzo (43)|13.000
+7|ZAPF Valentin (53)|13.000
+8|DELAYE Antonin (22)|13.000
+9|SCOTT Sol (36)|13.000
+10|MATTEO Steven (45)|12.800
+11|BURBAIL Alphonce (21)|12.700
+12|MANSARD Anthony (23)|12.700
+13|AYMES Lorenzo (19)|12.300
+14|RAUBAL Ian (9)|12.300
+15|TULLOCH Courtney (34)|12.300
+16|MOULLEC Alan (24)|12.150
+17|VALLE Fabrizio (46)|12.050
+18|RIVA Mirco (12)|11.950
+19|WAGNER Mika (52)|11.850
+20|HOSSEINI Milan (51)|11.850
+21|VAZZOLA Diego (47)|11.450
+22|SISSAKIS Dario (48)|11.250
+23|RANDEGGER Tim (8)|10.500
+24|PFYL Marco (7)|10.150

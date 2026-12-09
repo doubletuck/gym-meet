@@ -1,0 +1,5 @@
+# p31 Team results: Team|Total|Rank
+Great Britain|158.850|1
+France|148.000|2
+Germany|146.000|3
+Switzerland|142.150|4

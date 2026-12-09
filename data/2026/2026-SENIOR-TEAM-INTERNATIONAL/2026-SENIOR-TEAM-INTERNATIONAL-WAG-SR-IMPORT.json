@@ -1,0 +1,36 @@
+{
+    "event" : {
+        "slug" : "2026-senior-team-international",
+        "title" : "Senior Team International 2026",
+        "shortName" : "Stoke-on-Trent 2026",
+        "disciplines" : "WAG",
+        "ageCategory" : "SR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-09-12",
+        "endDate" : "2026-09-13",
+        "city" : "Stoke-on-Trent",
+        "country" : "GBR",
+        "figEventNumber" : "18677",
+        "venue" : "Fenton Manor Sports Complex",
+        "apparatusSuppliers" : "Gymnova",
+        "teamFormat" : "C1",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "NONE"
+    },
+    "participants" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-SCORES-C1-BB.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-SCORES-C1-FX.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-SCORES-C1-UB.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-SCORES-C1-VT.csv"
+    ],
+    "rankings" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-RANKING-FINAL-AA.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-WAG-SR-RANKING-FINAL-TEAM.csv"
+    ]
+}

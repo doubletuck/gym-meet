@@ -1,0 +1,18 @@
+# p34 Results - Tie Break Report (WAG vault; every step printed "null"): rank|Name (bib)|Total
+1|KINSELLA Alice (4)|13.850
+2|ROPER Emily (1)|13.300
+3|SCHAFER Jesenia (57)|13.250
+4|PONDART Lana (29)|13.150
+5|CERTAIN Juliette (25)|13.050
+5|MULLER Janoah (54)|13.050
+5|GOTTHARDT Marlene (56)|13.050
+8|ROPER Abigail (2)|13.050
+9|DEVILLARD Coline (26)|13.000
+10|GRANT Shanna-Kae (3)|13.000
+11|CEREGHETTI Caterina (15)|12.850
+12|MBIDA NKOU Shilo (16)|12.800
+13|LAKE Crystelle (5)|12.750
+14|MAYR Madita (55)|12.500
+15|PAGES Noémie (28)|12.400
+16|HARTMANN Daria (14)|12.250
+17|SUHL Frederika (59)|11.800

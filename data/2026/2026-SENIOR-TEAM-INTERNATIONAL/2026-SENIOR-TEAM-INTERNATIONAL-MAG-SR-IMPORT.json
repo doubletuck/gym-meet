@@ -1,0 +1,37 @@
+{
+    "event" : {
+        "slug" : "2026-senior-team-international",
+        "title" : "Senior Team International 2026",
+        "shortName" : "Stoke-on-Trent 2026",
+        "disciplines" : "MAG",
+        "ageCategory" : "SR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-09-12",
+        "endDate" : "2026-09-13",
+        "city" : "Stoke-on-Trent",
+        "country" : "GBR",
+        "figEventNumber" : "18677",
+        "venue" : "Fenton Manor Sports Complex",
+        "apparatusSuppliers" : "Gymnova",
+        "teamFormat" : "C1",
+        "aaFormat" : "NONE",
+        "apparatusFormat" : "NONE"
+    },
+    "participants" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-SCORES-C1-FX.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-SCORES-C1-HB.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-SCORES-C1-PB.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-SCORES-C1-PH.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-SCORES-C1-SR.csv",
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-SCORES-C1-VT.csv"
+    ],
+    "rankings" : [
+        "2026-SENIOR-TEAM-INTERNATIONAL-MAG-SR-RANKING-FINAL-TEAM.csv"
+    ]
+}

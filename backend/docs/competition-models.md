@@ -63,6 +63,8 @@ titles that aren't held.
 | International Gymnix (Senior Cup, Junior Cup: two FIG events) | WAG SR, WAG JR | Final | Final | Qual | E |
 | Trofeo Città di Jesolo | WAG SR, WAG JR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
+| Senior Team International | WAG SR | Final | Final | — | F |
+| Senior Team International | MAG SR | Final | — | — | F (no all-around title) |
 | US Championships | MAG JR16, JR17, SR; WAG JR, SR | — | Final (two days combined) | Final (two days combined) | G |
 | West Asia Championships | MAG JR, WAG JR | — | Final | Final | I |
 | Apparatus World Cups (Antalya, Baku, Cairo, Cottbus, Osijek) | MAG SR, WAG SR | — | — | Qual | H |
@@ -77,6 +79,8 @@ Models:
 - **D.** The team title is decided in the first session. The all-around title goes to a final.
 - **E.** The team and all-around titles are decided in the first session. Apparatus finals follow.
 - **F.** One session decides everything. There are no apparatus titles and nothing follows it.
+  Senior Team International MAG has no all-around title either: the session decides only the team
+  title (format `C1`, `NONE`, `NONE`).
 - **G.** The all-around is competed twice, on two days. The all-around and apparatus titles go
   to the combined totals. There is no team title.
 - **H.** Apparatus titles only.

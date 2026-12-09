@@ -1,0 +1,6 @@
+# p25 Team results: Team|Total|Rank
+Great Britain|310.500|1
+Italy|304.850|2
+France|304.400|3
+Switzerland|290.650|4
+Germany|281.050|5

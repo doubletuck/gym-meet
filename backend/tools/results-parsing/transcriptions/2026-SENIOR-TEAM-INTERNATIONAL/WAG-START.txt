@@ -1,0 +1,17 @@
+# pp. 13-16 Start list per subdivision and rotation (subdivision 1): rotation|APP|NOC|bibs in printed order.
+1|VT|SUI|14 16 15
+1|UB|GER|57 54 58 59
+1|BB|GBR|5 3 2 1 4 60
+1|FX|FRA|25 27 29 28 26
+2|VT|FRA|28 25 29 26 27
+2|UB|SUI|16 13 15 18
+2|BB|GER|56 57 55 54 58 59
+2|FX|GBR|1 5 2 4 3
+3|VT|GBR|1 4 2 3 5
+3|UB|FRA|29 27 25 28
+3|BB|SUI|16 13 18 17 14 15
+3|FX|GER|56 55 54 57 58 59
+4|VT|GER|56 55 57 54 58 59
+4|UB|GBR|2 3 5 1 4 60
+4|BB|FRA|27 29 28 26 25
+4|FX|SUI|15 16 17 14
