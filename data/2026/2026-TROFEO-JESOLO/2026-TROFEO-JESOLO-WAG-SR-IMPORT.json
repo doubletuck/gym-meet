@@ -1,0 +1,40 @@
+{
+    "event" : {
+        "slug" : "2026-trofeo-jesolo",
+        "title" : "XVII Trofeo Citt\u00e0 di Jesolo",
+        "shortName" : "Jesolo 2026",
+        "disciplines" : "WAG",
+        "ageCategory" : "SR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-03-28",
+        "endDate" : "2026-03-29",
+        "city" : "Jesolo",
+        "country" : "ITA",
+        "figEventNumber" : "18539",
+        "venue" : "PalaTurismo",
+        "apparatusSuppliers" : "Gymnova",
+        "teamFormat" : "C1",
+        "aaFormat" : "C1",
+        "apparatusFormat" : "FINAL"
+    },
+    "participants" : [
+        "2026-TROFEO-JESOLO-WAG-SR-PARTICIPANTS.csv"
+    ],
+    "judges" : [
+        "2026-TROFEO-JESOLO-WAG-SR-JUDGES.csv"
+    ],
+    "scores" : [
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C1-BB.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C1-FX.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C1-UB.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C1-VT.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C3-BB.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C3-FX.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C3-UB.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-SCORES-C3-VT.csv"
+    ],
+    "rankings" : [
+        "2026-TROFEO-JESOLO-WAG-SR-RANKING-FINAL-AA.csv",
+        "2026-TROFEO-JESOLO-WAG-SR-RANKING-FINAL-TEAM.csv"
+    ]
+}

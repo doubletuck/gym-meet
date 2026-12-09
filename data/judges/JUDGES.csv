@@ -2,6 +2,7 @@ NOC Code,Surname,Given Name,FIG Judge ID,Source,Note
 ,BUTCHER,Steve,1749,FIG judges database,FIG lists BUTCHER Steven (TTO) (identified by hand)
 ,ZINAL KIZILGUN,Radiye,3410,FIG judges database,FIG lists ZINAL Radie (SYR) (identified by hand)
 ARG,CHURRUCA,Maria,87168,FIG judges database,FIG lists CHURRUCA Maria Sol
+ARG,D'ALOIA,Paola,3513,FIG judges database,FIG lists DALOIA Paola
 ARG,DIAZ,Marta,3558,FIG judges database,FIG lists DIAZ Marta Graciela
 ARG,GIALDI,Carlos,3935,FIG judges database,FIG lists GIALDI Carlos Walter
 ARG,GOMEZ,Ignacio,106215,FIG judges database,FIG lists GOMEZ IGNACIO VALENTIN
@@ -62,14 +63,17 @@ ECU,SOLEDISPA,Marcia,3429,FIG judges database,FIG lists SOLEDISPA SORNOZA Marcia
 ENG,DAVISON,Stephen Mark,87756,FIG judges database,FIG lists DAVISON Stephen
 ENG,LINCOLN,Bradley,87473,FIG judges database,FIG lists LINCOLN Brad (GBR)
 ESA,BERNABÉ RODEZNO,José Douglas,3991,FIG judges database,FIG lists BERNABE Douglas
+ESP,GARCIA,Zeltia,13087,FIG judges database,FIG lists GARCIA BEN Zeltia Natividade
 GBR,MORGAN,Deborah Kaye,2142,FIG judges database,FIG lists MORGAN Deborah
 GBR,TOVEY,Glynis Clare,2154,FIG judges database,FIG lists TOVEY Glynis
+GER,SCHLIPP,Kerstin,,2026 Trofeo Città di Jesolo,"FIG lists no SCHLIPP; its only GER Kerstin is BRAND Kerstin (2451), not linked without evidence"
 GUA,GOMEZ PORRAS,Ana Sofía,68963,FIG judges database,FIG lists GOMEZ PORRAS Sofia
 GUA,VALENZUELA REYES,Marco Vinicio,62516,FIG judges database,FIG lists VALENZUELA Marco
 GUA,VALENZUELA REYES,Ricardo Jose,62515,FIG judges database,FIG lists VALENZUELA Ricardo
 IND,DHAGE,Pravin Ramchandra,6632,FIG judges database,FIG lists DHAGE Pravin
 IND,KULKARNI,Sharvari,12083,FIG judges database,FIG lists KULKARNI Sharvari Nachiket
 IND,MANDAVKAR,Pranali Vijay,74908,FIG judges database,FIG lists MANDAVKAR Pranali
+ITA,BASLA,Carmen,2025,FIG judges database,FIG lists BASLA Carmen Maria
 ITA,TARSI,Madelain,4529,FIG judges database,FIG lists TARSI Madelain Beatrice
 MAS,ABDULHADI,Farah Ann,30318,FIG judges database,FIG lists ABDUL HADI Farah Ann
 MEX,MAGDALENO LEON,Charlie,1984,FIG judges database,FIG lists MAGDALENO Carlos (identified by hand)

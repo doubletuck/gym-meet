@@ -159,7 +159,7 @@ A parser that silently drops or misplaces values is worse than one that stops.
    printed score, for every routine.
 2. **Aggregates** — all-around totals = sum of apparatus scores; team
    apparatus totals = best counting scores; a two-vault result = the average
-   truncated to 3 decimals (rounded in some books, §5.22) + any combined bonus; multi-part totals = the sum of
+   truncated to 3 decimals (rounded in some books, §5.22, §5.29) + any combined bonus; multi-part totals = the sum of
    the parts.
 3. **Ranks** — never decrease down a table, totals never increase, tied ranks
    have equal totals.
@@ -181,7 +181,10 @@ A parser that silently drops or misplaces values is worse than one that stops.
 9. **FIG's athlete licenses** — run `fig_athletes.py check <event folder>`
    (results-sourcing.md, Athletes) on the `PARTICIPANTS` files written, and
    account for every difference it reports. A misprinted licence is a `LICENCE`
-   correction with source `FIG athlete database`, once another source agrees. A
+   correction with source `FIG athlete database`: a printed licence FIG doesn't
+   list that is a digit or two off the same athlete's FIG licence is corrected
+   to FIG's with no second source (agreed with the user, December 2026, Jesolo);
+   any other needs another source to agree. A
    birth date or year that differs from FIG's is a `BIRTH_DATE` correction to
    FIG's record (`Birth Year` and `Birth Date`), with source `FIG athlete
    database`: FIG's record is taken as right, with or without a second source
@@ -567,6 +570,8 @@ decisions that come up while parsing.
 | `Reserve` printed under the beam panel, a judge of that panel (American Cup: the beam `T1`) | `R`, with that panel's apparatus |
 | `CJP` above the four panels (International Gymnix: the Superior Jury's head) | `President`, apparatus blank |
 | `T`, `L` printed twice on a panel (International Gymnix) | `T1 T2`, `L1 L2` |
+| `Superior Jury:` names with no function (Trofeo Città di Jesolo: two on the junior sheet, one on the senior) | `Member`, apparatus blank, NOC blank (agreed with the user) |
+| `Line 1`, `Line 2`, `Time 1`, `Time 2` rows; `NATIONAL JUDGE` in a cell, no name (Trofeo Città di Jesolo) | `L1`, `L2`, `T1`, `T2`; no row for an unnamed judge |
 
 **One spelling per judge.** The same judge is printed differently between
 meets (`GOULET` / `GOULET JR`, `LIN WAY, Jim` / `LI LIN WAY, Jim Anthony`)
@@ -659,7 +664,7 @@ meet records it.
 | Team and apparatus finals, no all-around title | `FINAL`, `NONE`, `FINAL` | `C1`, `C4`, `C3` | none in 2026 |
 | All-around decided in Competition I | `FINAL`, `C1`, `FINAL` | `C1`, `C4`, `C3`; `RANKING-FINAL-AA` of `C1` (Asian Games: 24 ranked, two per country, the others unranked) | Europeans WAG seniors, Europeans MAG seniors (ranked from the C1 scores: the book prints only the medallists), Asian Games |
 | Team decided in Competition I, all-around final | `C1`, `FINAL`, `FINAL` | `C1`, `C2`, `C3`; `RANKING-FINAL-TEAM` of `C1` | Europeans MAG juniors, Senior Pan Americans, Mediterranean Games, Commonwealth Games, Central American and Caribbean Games |
-| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix |
+| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix, Trofeo Città di Jesolo |
 | One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships |
 | Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
 | One competition deciding the all-around and apparatus titles, no team title | `NONE`, `C1`, `C1` | `C1` (vault in the two-attempt shape, its `Rank` the two-vault result's: it decides the vault title); `RANKING-FINAL-AA` of `C1`, and the scores' own ranks for the apparatus titles, each two per federation (§4.2) | West Asia Championships juniors |
@@ -2458,6 +2463,82 @@ apparatus, two gymnasts each, both counting.
 - **Draft EVENT.csv** (`fig_events.py`): a row per discipline; replaced by the one MIX row, slug
   `2026-dtb-pokal-mixed-cup`, Short Name `DTB Mixed Cup 2026`.
 
+### 5.29 Organizer media book, GymResult print (Trofeo Città di Jesolo)
+
+The Trofeo Città di Jesolo media book (`18539-ResultsbookMedia.pdf`, 107 pages), one FIG event with
+both divisions (`WAG-SR`, `WAG-JR`, one Title, Short Name `Jesolo 2026`). It is a GymResult
+(Italian) print with a text layer on every page and decimal commas. Parser:
+[`parse_2026_trofeo_jesolo.py`](../tools/results-parsing/parse_2026_trofeo_jesolo.py), one run
+for both prefixes.
+
+**Structure** (§4.9). The team and all-around titles were decided in Competition I (28 March: juniors
+10:00, seniors 15:00), and the apparatus finals were on 29 March, each rotation one senior and one
+junior final. Format `C1`, `C1`, `FINAL`; the medallists page dates team and all-around to 28 March.
+
+| Report | Gives |
+|---|---|
+| Number of Entries by NOC, Entry List by NOC | PARTICIPANTS: name, NOC, FIG licence, birth year, category. No bibs |
+| Start lists per subdivision and rotation | cross-check. Each team's whole squad is listed on each apparatus, so these don't say who competed |
+| Team Results | RANKING-FINAL-TEAM, and the team members on each apparatus (`out.team_roles`) |
+| All Around | RANKING-FINAL-AA, every bib, and every first vault |
+| Individual Apparatus (qualification and finals) | SCORES-C1-*, SCORES-C3-* |
+| Tie-break reports, Medallists, Medals Standing | cross-checks |
+| Jury Panels (four sheets) | JUDGES, read by word position (`pdftotext -bbox`) |
+
+**Gotchas**
+
+- **Bibs come from the results.** The all-around report lists everyone who competed, with bib, name
+  and country. Each is matched to the entry list by name and NOC. The entries by NOC page counts 103,
+  one more each for BEL, FRA and ITA than the entry list's 100; none of the three competed. One of
+  them is CALACIURA Eleonora (ITA, bib 90), drawn on senior bars and in no results; no row.
+- **Positions.** The team pages print four apparatus side by side: a member's `bib NAME` starts about
+  ten characters left of its column's `D`, and the values run to `TOT`'s right edge, so names and
+  values get different column boundaries. The start lists' headings don't sit over their columns;
+  each page's columns are found by grouping its entries' start positions. Elsewhere a value goes
+  under the header label (`D`, `E`, `P`, `B`) whose right edge it ends nearest (§2.6).
+- **Penalties** print unsigned (`0,1`, `0,300`), and every bars and beam row prints `0,000`. Written
+  negative, `0,000` blank.
+- **Vault.** The vault table lists only the two-vault gymnasts. Every first vault comes from the
+  all-around report (its `No.1`/`No.2` lines print D and E to two decimals, checked against the
+  table). The all-around report's vault rank ranks every vault done, second vaults included: junior
+  BES, who didn't vault, is 63rd of 42 vaulters and 21 second vaults. So C1 vault `Rank` is blank, as
+  at the Junior Pan Americans (§4.5). WAG's +0.2 prints under `B` on vault 2's line and is the
+  `Combined Bonus`. **The two-vault result is the average rounded half up**, not truncated (VAN EIJKEN:
+  (14.333 + 13.300) / 2 + 0.2 = 14.0165, printed 14.017).
+- **Ties across a page break.** A table prints the first row of a page with the previous page's rank
+  where the two are tied on total. Its tie-break report breaks the tie, as the table does elsewhere:
+  junior vault VALEROS (19th, report 20th), senior beam BOTEZ (28th, report and all-around page 29th).
+  The report's ranks are written, as `TIE_BREAK` corrections (agreed with the user).
+- **The senior all-around tie-break page swaps the first tie's sums**: AJALLA 37.667, CRIVELLARO 38.133,
+  where their scores give 38.133 and 37.667. The ranks follow the true sums; the parser checks each
+  tie's sums as a set.
+- **Partial all-arounders are ranked** below the full ones (juniors 42–43, seniors 52–57). The printed
+  ranks are written (agreed with the user, as at the Oceania Championships, §4.3).
+- **Qualification markers** follow the usual rule, checked by the parser: eight `Q` and three reserves
+  by rank, two per NOC, reserves counting toward it.
+- **Senior vault final.** PASS Ruby (AUS, `Q`, on the finals start list) is not in the results, and
+  the book gives no reason: no row (§4.6, Koper). ESPONDA prints `DNF`, vault 1 `0,000 0,000 0,000` and
+  vault 2 `DNS`. She crashed vault 1, which was judged (11.750), then withdrew from the final, so the
+  score was never counted officially. She is written as printed (agreed with the user): vault 1
+  `INVALID_VAULT`, D, E and total `0.000`, vault 2 `DNS`, no result or rank.
+- **Two senior teams for Italy** (`ITALY - 1`, `ITALY - 2`, ranked 5th and 3rd): a `Team` column,
+  `ITA 1` and `ITA 2` (§4.9). Every other team prints `- 1` and is its NOC.
+- **Judges.** The sheets' columns are vault, bars, beam and floor icons on all four sheets. The finals
+  sheets add each panel's rotation, which follows the schedule. Names are printed in capitals in
+  either order (`LALIBERTE HELENE`, `LINDA BALUGANI`). The parser keeps `Name` as printed and splits it
+  with a list of the given-name-first forms, the surname checked against FIG's judges. Each finals
+  sheet's last row, beam `Time 2` (GARCIA ZELTIA), runs onto the next page: it is in the text layer
+  but off the printed table, and it is written (agreed with the user). The junior vault `Line 1`
+  CASTIGLIONE prints no federation: `ITA` (a `NOC` correction).
+- **Names.** Three surnames are misprinted on the entry list and every results page: `GARCIA BERBE`,
+  `SCHUBERT` and `DE WILD`, written GARCIA BERBEL, SCHUBERTH and DE WILDE as FIG's licences give them
+  (`NAME` corrections; the first and last confirmed by other 2026 books too). `fig_athletes.py` also
+  finds six printed licences FIG doesn't list. CHU's 58433 and LI's 62810 are one digit off FIG's
+  58443 and 62816: FIG is the source of truth, so they are `LICENCE` corrections. The other four are
+  kept as printed: PEROTTI's and BIANCHI's are in FIG's athlete database as printed (checked by the user;
+  not in `FIG-LICENSES.csv` at the last sync), and CAO's and MOREAU's are not found there, probably
+  lapsed.
+
 ## 6. Open items
 
 1. **Invalid vault appearance.** FIG books print a plain `0.000` with D and E
@@ -2525,3 +2606,5 @@ apparatus, two gymnasts each, both counting.
 15. **Apparatus placings in a mixed competition.** The 2026 DTB Mixed Cup ranks each apparatus in
    its qualification and each match; not written, as a ranking has no discipline to keep the men's and
    women's floor apart (data-model.md §8). Add one if mixed apparatus placings are wanted.
+16. **Superior Jury with no role.** The 2026 Trofeo Città di Jesolo sheets print `Superior Jury:` names
+   with no function, written `Member`. Revisit if the model gets a plain Superior Jury function.
