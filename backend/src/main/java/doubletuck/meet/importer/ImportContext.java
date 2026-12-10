@@ -96,6 +96,8 @@ class ImportContext {
     private final Map<Score, TeamScoreRole> statedTeamRoles = new IdentityHashMap<>();
     // The team each score's gymnast was on, by name, where the scores file says (SCORES' Team column)
     private final Map<Score, String> statedTeams = new IdentityHashMap<>();
+    // What a counting score added to its team's total where that isn't its routine score (SCORES' Counted Score)
+    private final Map<Score, Double> statedCountedScores = new IdentityHashMap<>();
     private final List<TeamResult> teamResults = new ArrayList<>();
     private final List<AllAroundResult> allAroundResults = new ArrayList<>();
     // From the SUMMARY files only: a split competition's combined apparatus standings

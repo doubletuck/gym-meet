@@ -165,8 +165,8 @@ One athlete's result on one apparatus.
 | total | Double, nullable | Team total as published |
 | sjPenalty | Double, nullable | Penalty on the team as a whole (negative), already deducted from `total`; the apparatus totals don't include it |
 | qualification | String, nullable | Qualification to the team final, where the ranking qualifies to one |
-| apparatusTotals | List | `{discipline, apparatus, total}` for each apparatus with counting scores, in the order of `apparatus` above: the sum of the scores counting toward the team, or for a mixed team, which counts one score an apparatus, the best of them (two gymnasts tied for it both count) |
-| round | Integer, nullable | On a final elimination round's page, the earlier round that printed this place, for a team it eliminated: the 2026 Youth Olympic Games' mixed team round 3 lists its 4 teams, then round 2's places 5–8 (`round` 2), then round 1's 9–12 (`round` 1). Every place is one a round printed; `null` otherwise |
+| apparatusTotals | List | `{discipline, apparatus, total}` for each apparatus with counting scores, in the order of `apparatus` above: the sum of what the scores counting toward the team added (each score's `countedScore`, else its `score`); for a mixed team's qualification over the men's and women's Competition I (the Youth Olympic Games), which counts one score an apparatus, the best of them (two gymnasts tied for it both count) |
+| round | Integer, nullable | On a final elimination round's page, the earlier round that printed this place, for a team it eliminated: the 2026 Youth Olympic Games' mixed team round 3 lists its 4 teams, then round 2's places 5–8 (`round` 2), then round 1's 9–12 (`round` 1). A round held in matches gives the places of the ranking of all its matches: the 2026 Swiss Cup's final lists FRA 1 and GER 2, then SUI 3 (`round` 2, the semi-finals), then USA 3 and CHN 4 (`round` 1, the knockout's two matches ranked together). Every place is one a round printed or ranked; `null` otherwise |
 | members | List | [TeamMember](#teammember-object) objects: the gymnasts with a score in the team's result, in bib order |
 
 ### TeamMember Object
@@ -177,4 +177,4 @@ The scores that made up a team's apparatus totals, and those left out of them, b
 |-------|------|-------------|
 | athlete | Object | `{id, surname, givenName}` |
 | noc | String | The country the gymnast competed for (IOC code) |
-| scores | List | `{discipline, apparatus, score, role}` for each apparatus the gymnast has a score on in the team's result, in the order of `apparatus` above: `score` is the routine's score as added into the apparatus total (for vault, the first vault; nullable, e.g. did not start), `role` is `COUNTING` or `DROPPED` |
+| scores | List | `{discipline, apparatus, score, role, countedScore}` for each apparatus the gymnast has a score on in the team's result, in the order of `apparatus` above: `score` is the routine's score (for vault, the first vault; nullable, e.g. did not start), `role` is `COUNTING` or `DROPPED`, and `countedScore` what a counting score added to the apparatus total where that isn't `score` (the 2026 Swiss Cup: a score counted twice, 27.600 for 13.800; a two-vault result), `null` otherwise |

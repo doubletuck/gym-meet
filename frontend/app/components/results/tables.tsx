@@ -611,19 +611,35 @@ function memberScore(member: TeamMember, column: ApparatusColumn): MemberScore |
   return member.scores.find((score) => score.discipline === column.discipline && score.apparatus === column.apparatus);
 }
 
-/** A team member's score: struck through and greyed when it was dropped from the team total. */
+/**
+ * A team member's score: struck through and greyed when it was dropped from the team total. Where the
+ * team counted it as something other than the routine's score (a score counted twice, a two-vault
+ * result), what it added to the total, dotted-underlined, with the routine's score in its title.
+ */
 function MemberScoreText({ score }: { score: MemberScore | undefined }) {
   if (!score) {
     return null;
   }
-  return score.role === "DROPPED" ? (
-    <span className="line-through opacity-55" title="Dropped from the team total">
-      {formatScore(score.score)}
-      <span className="sr-only"> (dropped)</span>
-    </span>
-  ) : (
-    <>{formatScore(score.score)}</>
-  );
+  if (score.role === "DROPPED") {
+    return (
+      <span className="line-through opacity-55" title="Dropped from the team total">
+        {formatScore(score.score)}
+        <span className="sr-only"> (dropped)</span>
+      </span>
+    );
+  }
+  if (score.countedScore != null) {
+    return (
+      <span
+        className="underline decoration-dotted underline-offset-2"
+        title={`Counted as ${formatScore(score.countedScore)} toward the team total (routine score ${formatScore(score.score)})`}
+      >
+        {formatScore(score.countedScore)}
+        <span className="sr-only"> (counted toward the team total; routine score {formatScore(score.score)})</span>
+      </span>
+    );
+  }
+  return <>{formatScore(score.score)}</>;
 }
 
 /**

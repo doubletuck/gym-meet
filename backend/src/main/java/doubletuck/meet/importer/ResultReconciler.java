@@ -231,8 +231,10 @@ class ResultReconciler {
 
     private void link(ImportContext context, TeamResult team, List<Score> scores, Predicate<Score> counting) {
         for (Score score : scores) {
+            boolean counts = counting.test(score);
             teamResultScoreRepository.save(new TeamResultScore(team, score,
-                    counting.test(score) ? TeamContributionRole.COUNTING : TeamContributionRole.DROPPED));
+                    counts ? TeamContributionRole.COUNTING : TeamContributionRole.DROPPED,
+                    counts ? context.getStatedCountedScores().get(score) : null));
             context.getReport().count("team score links");
         }
     }
@@ -267,7 +269,8 @@ class ResultReconciler {
     /**
      * Links the scores as the file states their roles (a score with none stated counts),
      * leaving individuals' scores unlinked, then checks each published apparatus total is
-     * the sum of the scores linked as counting.
+     * the sum of what the scores linked as counting added: the file's counted score where it
+     * gives one (a doubled score, a two-vault average), else the routine score.
      */
     private void linkStatedRoles(ImportContext context, TeamResult team, List<Score> scores,
             List<ImportContext.PublishedTeamTotal> totals, String location) {
@@ -289,7 +292,7 @@ class ResultReconciler {
                             && (total.discipline() == null
                                     || score.getEntrant().getAthlete().getDiscipline() == total.discipline())
                             && stated.getOrDefault(score, TeamScoreRole.COUNTING) == TeamScoreRole.COUNTING)
-                    .map(score -> score.getRoutine().getScore())
+                    .map(score -> context.getStatedCountedScores().getOrDefault(score, score.getRoutine().getScore()))
                     .filter(Objects::nonNull)
                     .mapToDouble(Double::doubleValue)
                     .sum();

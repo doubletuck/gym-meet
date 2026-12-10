@@ -97,10 +97,13 @@ def mixed_judges_header():
     header = with_round(JUDGES)
     return header[:header.index('Apparatus')] + ['Panel'] + header[header.index('Apparatus'):]
 
-def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False, rank_status=False):
+def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False, rank_status=False,
+                 counted_score=False):
     """SCORES-* header: single-routine or two-attempt vault shape, with or without qualification columns.
     The vault shape's optional `Combined SJ Penalty` follows `Combined Bonus`; the optional `Team Role`
-    comes last; `rounds` adds `Round`; `rank_status` adds `Rank Status` after `Rank` (why a score's rank
+    comes next to last, and `counted_score` adds `Counted Score` after it (what a counting score added to
+    its team's total where that isn't its routine score: the 2026 Swiss Cup's doubled score and two-vault
+    averages); `rounds` adds `Round`; `rank_status` adds `Rank Status` after `Rank` (why a score's rank
     is blank: a third compatriot left out of a final ranking the book prints in full)."""
     cols = VAULT if vault else ROUTINE
     if vault and combined_sj_penalty:
@@ -108,7 +111,8 @@ def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds
     meta = SCORE_META
     if rank_status:
         meta = meta[:meta.index('Rank') + 1] + ['Rank Status'] + meta[meta.index('Rank') + 1:]
-    header = meta + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else [])
+    header = meta + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else []) + \
+        (['Counted Score'] if counted_score else [])
     return with_round(header) if rounds else header
 
 
@@ -139,12 +143,21 @@ def row_key(name, row):
     """How a CORRECTIONS row names the row it corrects: the bib, a team ranking's team (`team_key`), or a judge's
     `Competition Apparatus Function` (apparatus `-` when blank; a mixed team's with its `Panel` before it). A judge correction can instead name
     the judge as printed, for every row with that name. A judge of one round of a competition held in
-    rounds has the round after the competition (`C4 2 WAG FX E2`)."""
+    rounds has the round after the competition (`C4 2 WAG FX E2`). A team ranking file holding a team in
+    several competitions (the 2026 Swiss Cup's qualifying rankings of Competition I and of rounds 1 and 2)
+    names the row by competition, round and team where the team alone matches more than one: see
+    `round_key`."""
     if 'JUDGES' in name:
         rnd = f'{row["Round"]} ' if row.get('Round') else ''
         panel = f'{row["Panel"]} ' if row.get('Panel') else ''
         return f'{row["Competition"]} {rnd}{panel}{row["Apparatus"] or "-"} {row["Function"]}'
     return row.get('Bib') or row.get('Bib Number') or team_key(row)
+
+def round_key(row):
+    """A team ranking row's key with its competition and round (`C4 1 GER`), for a file that ranks the team
+    more than once (`row_key`)."""
+    rnd = f' {row["Round"]}' if row.get('Round') else ''
+    return f'{row["Competition"]}{rnd} {team_key(row)}'
 
 class Corrections:
     """`<event>-CORRECTIONS.csv`: the values written differently from the results book, and why
@@ -175,6 +188,8 @@ class Corrections:
             if c['Field'] not in header:
                 self.err(f'correction {label} {c["Key"]}: no column {c["Field"]!r}'); continue
             hits = [r for r, (key, _) in zip(rows, keys) if key == c['Key']]
+            if not hits and '-RANKING-' in name and 'NOC Code' in header:
+                hits = [r for r in rows if round_key(r) == c['Key']]
             if not hits and 'JUDGES' in name:
                 # A judge's printed name corrects every panel they sat on
                 hits = [r for r, (_, printed) in zip(rows, keys) if printed == c['Key']]

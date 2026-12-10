@@ -259,7 +259,8 @@ public class CompetitionResultsService {
 
     /**
      * The teams a final round's earlier rounds eliminated, at the places those rounds printed: the
-     * round before's, then the one before that (competition-models.md §8.4). Nothing is computed.
+     * round before's, then the one before that (competition-models.md §8.4). Nothing is computed. A round
+     * held in matches is placed by the team ranking of all its matches (the 2026 Swiss Cup's knockout).
      */
     private List<TeamRow> eliminated(Competition competition, List<Competition> division, List<TeamRow> shown,
             List<ApparatusColumn> columns) {
@@ -267,13 +268,16 @@ public class CompetitionResultsService {
         List<TeamRow> rows = new ArrayList<>();
         for (int round = competition.getRound() - 1; round >= 1; round--) {
             int number = round;
-            Optional<Ranking> ranking = division.stream()
+            Set<Competition> inRound = division.stream()
                     .filter(earlier -> earlier.getType() == competition.getType()
                             && Objects.equals(earlier.getApparatus(), competition.getApparatus())
                             && earlier.getPart() == null && Objects.equals(earlier.getRound(), number))
-                    .findFirst()
-                    .flatMap(earlier -> CompetitionNaming.preferred(
-                            CompetitionNaming.own(rankingRepository.findByCompetition(earlier), earlier), RankingType.TEAM));
+                    .collect(Collectors.toSet());
+            Optional<Ranking> ranking = CompetitionNaming.preferred(inRound.stream()
+                    .flatMap(earlier -> rankingRepository.findByCompetition(earlier).stream())
+                    .filter(candidate -> candidate.getCompetitions().equals(inRound)
+                            && candidate.getDiscipline() == competition.getDiscipline())
+                    .toList(), RankingType.TEAM);
             if (ranking.isEmpty()) {
                 continue;
             }
@@ -299,24 +303,31 @@ public class CompetitionResultsService {
      */
     static TeamRow teamRow(TeamResult result, List<TeamResultScore> contributions, List<ApparatusColumn> columns,
             @Nullable Integer round) {
-        // A mixed team counts one score an apparatus: two gymnasts tied for it both count
-        boolean mixed = result.getRanking().getDiscipline() == Discipline.MIX;
+        // A mixed team's qualification over the men's and women's Competition I counts one score an
+        // apparatus: two gymnasts tied for it both count, and the total is that score
+        boolean bestOnly = result.getRanking().getDiscipline() == Discipline.MIX
+                && RankingSummaries.ranksOtherDivisions(result.getRanking());
         List<ApparatusTotal> apparatusTotals = new ArrayList<>();
         for (ApparatusColumn column : columns) {
             List<Double> counted = contributions.stream()
                     .filter(link -> link.getRole() == TeamContributionRole.COUNTING && isIn(link.getScore(), column))
-                    .map(link -> link.getScore().getRoutine().getScore())
+                    .map(CompetitionResultsService::counted)
                     .filter(Objects::nonNull)
                     .toList();
             if (!counted.isEmpty()) {
                 apparatusTotals.add(new ApparatusTotal(column.discipline(), column.apparatus(),
-                        mixed ? Collections.max(counted) : sum(counted)));
+                        bestOnly ? Collections.max(counted) : sum(counted)));
             }
         }
         return new TeamRow(result.getRank(), result.getRankStatus(), result.getTeam().getNoc(),
                 result.getTeam().getName(), result.getTotalScore(),
                 result.getSjPenalty(), result.getQualificationResult(), apparatusTotals, round,
                 members(contributions, columns));
+    }
+
+    /** What a counting score added to its team's total: its counted score where one is stored, else its routine score. */
+    private static @Nullable Double counted(TeamResultScore link) {
+        return link.getCountedScore() != null ? link.getCountedScore() : link.getScore().getRoutine().getScore();
     }
 
     /** The team's gymnasts in bib order, each with their scores in the result, in the columns' order. */
@@ -334,7 +345,8 @@ public class CompetitionResultsService {
                                 .map(link -> new MemberScore(column.discipline(), column.apparatus(),
                                         link.getScore().getRoutine().getScore(),
                                         link.getRole() == TeamContributionRole.COUNTING
-                                                ? TeamScoreRole.COUNTING : TeamScoreRole.DROPPED)))
+                                                ? TeamScoreRole.COUNTING : TeamScoreRole.DROPPED,
+                                        link.getCountedScore())))
                         .toList()))
                 .toList();
     }

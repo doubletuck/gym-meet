@@ -475,12 +475,12 @@ describe("TeamTable", () => {
         {
           athlete: { id: 1, surname: "Zhang", givenName: "Yihan" },
           noc: "CHN",
-          scores: [{ discipline: "WAG", apparatus: "BB", score: 13.266, role: "DROPPED" }],
+          scores: [{ discipline: "WAG", apparatus: "BB", score: 13.266, role: "DROPPED", countedScore: null }],
         },
         {
           athlete: { id: 2, surname: "Zhang", givenName: "Qingying" },
           noc: "CHN",
-          scores: [{ discipline: "WAG", apparatus: "BB", score: 15.1, role: "COUNTING" }],
+          scores: [{ discipline: "WAG", apparatus: "BB", score: 15.1, role: "COUNTING", countedScore: null }],
         },
       ],
     };
@@ -510,6 +510,36 @@ describe("TeamTable", () => {
     const counting = screen.getByRole("link", { name: "Qingying Zhang" }).closest("tr")!;
     expect(within(counting).getAllByRole("cell")[3]).toHaveTextContent(/^15\.100$/);
     expect(within(counting).queryByTitle("Dropped from the team total")).not.toBeInTheDocument();
+  });
+
+  it("shows what a score added to the team total where the team counted it differently", async () => {
+    const team: TeamRow = {
+      rank: 1,
+      rankStatus: "RANKED",
+      noc: "SUI",
+      team: "SUI",
+      total: 91.15,
+      sjPenalty: null,
+      qualification: "Q",
+      apparatusTotals: [{ discipline: "MAG", apparatus: "VT", total: 27.6 }],
+      round: null,
+      members: [
+        {
+          athlete: { id: 1, surname: "Langenegger", givenName: "Florian" },
+          noc: "SUI",
+          // The two-vault result, 13.800, counted twice
+          scores: [{ discipline: "MAG", apparatus: "VT", score: 14.05, role: "COUNTING", countedScore: 27.6 }],
+        },
+      ],
+    };
+    render(<TeamTable rows={[team]} apparatus={[{ discipline: "MAG", apparatus: "VT" }]} qualification={false} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Show details" }));
+
+    const row = screen.getByRole("link", { name: "Florian Langenegger" }).closest("tr")!;
+    const cell = within(row).getAllByRole("cell")[2];
+    expect(cell).toHaveTextContent("27.600 (counted toward the team total; routine score 14.050)");
+    expect(within(cell).getByTitle("Counted as 27.600 toward the team total (routine score 14.050)")).toBeInTheDocument();
   });
 
   it("names each of a country's teams where it entered more than one", () => {

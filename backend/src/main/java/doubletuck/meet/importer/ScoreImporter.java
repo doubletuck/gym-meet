@@ -115,6 +115,15 @@ class ScoreImporter {
             if (teamRole != null) {
                 context.getStatedTeamRoles().put(score, teamRole);
             }
+            // Optional: what the score added to its team's total, where that isn't its routine score (a
+            // doubled score, a two-vault average)
+            Double countedScore = row.decimal("Counted Score");
+            if (countedScore != null) {
+                if (teamRole != TeamScoreRole.COUNTING) {
+                    throw row.error("'Counted Score' is given only on a COUNTING score");
+                }
+                context.getStatedCountedScores().put(score, countedScore);
+            }
             // Optional: which of its NOC's teams the gymnast was on, where a NOC entered two
             if (row.text("Team") != null) {
                 context.getStatedTeams().put(score, row.text("Team"));

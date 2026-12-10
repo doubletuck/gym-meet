@@ -11,12 +11,14 @@ import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.domain.TeamContributionRole;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamResultScore;
+import doubletuck.meet.dto.CompetitionResultsResponse;
 import doubletuck.meet.repository.CompetitionJudgeRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.TeamResultRepository;
 import doubletuck.meet.repository.TeamResultScoreRepository;
+import doubletuck.meet.service.CompetitionResultsService;
 import doubletuck.meet.service.CompetitionService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,7 +47,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @DataJpaTest
 @ActiveProfiles("test")
 @Import({ EventImporter.class, EntrantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
-        JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class })
+        JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class,
+        CompetitionResultsService.class })
 class MatchImportTest {
 
     private static final String MIX = "2026-DTB-POKAL-MIXED-CUP-MIX-SR-IMPORT.json";
@@ -70,6 +73,9 @@ class MatchImportTest {
 
     @Autowired
     private CompetitionJudgeRepository seatRepository;
+
+    @Autowired
+    private CompetitionResultsService competitionResultsService;
 
     @Test
     void testImport_QualificationAndTwoMatches_NamedAsPrinted() {
@@ -118,6 +124,21 @@ class MatchImportTest {
                 "426 PH", "427 FX", "427 HB", "427 PH"), links(germany));
         assertTrue(teamResultScoreRepository.findByTeamResultIn(List.of(germany)).stream()
                 .allMatch(link -> link.getRole() == TeamContributionRole.COUNTING));
+    }
+
+    @Test
+    void testResults_Qualification_ApparatusTotalsAddBothScoresOfEachPair() {
+        eventImporter.importManifest(fixture(), false);
+        Competition qualification = competitionRepository.findAll().stream()
+                .filter(competition -> competition.getType() == CompetitionType.C1).findFirst().orElseThrow();
+
+        CompetitionResultsResponse.TeamRow germany = competitionResultsService.findResults(qualification.getId())
+                .orElseThrow().teams().stream().filter(row -> row.team().equals("GER")).findFirst().orElseThrow();
+        // Women's vault: 14.150 + 13.300, not the better of the two
+        assertEquals(List.of("MAG FX 24.15", "MAG PH 27.4", "MAG HB 26.75", "WAG VT 27.45", "WAG UB 26.55",
+                "WAG FX 24.4"), germany.apparatusTotals().stream()
+                .map(total -> total.discipline() + " " + total.apparatus() + " " + total.total())
+                .toList());
     }
 
     @Test

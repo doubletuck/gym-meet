@@ -120,8 +120,9 @@ public record CompetitionResultsResponse(
      * @param sjPenalty       a penalty on the team as a whole (negative), already deducted from the total
      * @param rankStatus      as on {@link AllAroundRow}
      * @param apparatusTotals each apparatus's total in Olympic order (a mixed team's: the men's, then the
-     *                        women's): the sum of the scores counting toward the team, or for a mixed team,
-     *                        which counts one score an apparatus, the best of them
+     *                        women's): the sum of what its counting scores added to the team's total; for a
+     *                        mixed team's qualification over the men's and women's Competition I, which counts
+     *                        one score an apparatus, the best of them
      * @param round           on a final round's page, the earlier elimination round that printed this place,
      *                        for a team it eliminated; null otherwise
      * @param members         the gymnasts with a score in the team's result, in bib order, each with the
@@ -145,11 +146,13 @@ public record CompetitionResultsResponse(
     }
 
     /**
-     * @param score the routine's score, as added into the apparatus total: for vault, the first vault
-     * @param role  {@code COUNTING} or {@code DROPPED}
+     * @param score        the routine's score: for vault, the first vault
+     * @param role         {@code COUNTING} or {@code DROPPED}
+     * @param countedScore what the score added to the team's total where that isn't {@code score}: a score
+     *                     counted twice, a two-vault result (the 2026 Swiss Cup); null otherwise
      */
     public record MemberScore(Discipline discipline, Apparatus apparatus, @Nullable Double score,
-            TeamScoreRole role) {
+            TeamScoreRole role, @Nullable Double countedScore) {
     }
 
     public record ApparatusStandings(Apparatus apparatus, List<ApparatusStandingRow> rows) {

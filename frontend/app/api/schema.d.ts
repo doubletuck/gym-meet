@@ -281,6 +281,8 @@ export interface components {
             score: number | null;
             /** @enum {string} */
             role: "COUNTING" | "DROPPED" | "INDIVIDUAL";
+            /** Format: double */
+            countedScore: number | null;
         };
         PartResult: {
             /** Format: int32 */

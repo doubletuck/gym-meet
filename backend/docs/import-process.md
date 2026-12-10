@@ -288,7 +288,11 @@ scores and reports any that don't agree as a warning:
   `INDIVIDUAL`), the links follow it — an `INDIVIDUAL` score gets none, a `DNS`
   with a stated role is linked too — and each published team apparatus total is
   checked against the sum of the NOC's `COUNTING` scores; a NOC with roles stated
-  for only some of its scored routines is reported too. Where a NOC entered more
+  for only some of its scored routines is reported too. A `COUNTING` score's optional
+  `Counted Score` is what it added to the total where that isn't its routine score (the
+  2026 Swiss Cup: a score counted twice, a two-vault average); it is stored on the link
+  (`TeamResultScore.countedScore`) and taken in the sum instead. Given on a score that isn't
+  `COUNTING`, it fails the import. Where a NOC entered more
   than one team, a team's scores are those whose `Team` names it; a NOC with
   several teams and member scores naming none is reported. Otherwise the results files don't say which
   scores were dropped from a team total, or which of a NOC's athletes were on

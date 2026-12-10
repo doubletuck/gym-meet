@@ -753,12 +753,16 @@ The tests, in order:
 A round can hold matches. The Swiss Cup's round 1 is two matches (2 v 5, 3 v 4), whose winners go
 on to round 2.
 
+A meet's summed rounds held in one session are rotations, not parts: the DTB Mixed Cup's "Round 1 - 3"
+and the Swiss Cup's preliminary rounds 1–3, where each gymnast is up in only some rounds, are one `C1`
+(agreed with the user, December 2026). Parts are for a competition held over separate days.
+
 | Meet | Competitions |
 |---|---|
 | YOG 2026, Worlds 2027 | `C4` rounds 1, 2, 3 (qualification: a ranking of MAG and WAG `C1`) |
 | American Cup 2026 | `C4` rounds 1, 2, 3 |
 | DTB Mixed Cup 2026 | `C1`; `C4` match 1 "Gold Final", `C4` match 2 "Bronze Final" |
-| Swiss Cup 2026 | `C1` parts 1, 2, 3; `C4` round 1 match 1 "2 v 5", round 1 match 2 "3 v 4"; round 2 "Semi-final"; round 3 "Final" |
+| Swiss Cup 2026 | `C1` "Preliminary Rounds"; `C4` round 1 match 1 "Knockout Round 2 vs 5", round 1 match 2 "Knockout Round 3 vs 4"; round 2 "Semi-finals"; round 3 "Final" |
 
 ## 7. Changes from v1
 
@@ -786,13 +790,13 @@ empty or are worked out:
 - **Rosters:** `DivisionEntrant.teamId` comes from the score links (§5.5), so a gymnast on a roster
   who never competed is on no team (the 2026 American Cup: PAES, WEISBERG and ANDREW).
 - **Subdivision and start order** on `Score`, **competition end dates** (every competition ends the
-  day it starts), `TeamResultScore.countedScore`, and the division's `rules` summary (the mixed
-  divisions already imported, YOG, American Cup and DTB Mixed Cup, need one).
+  day it starts), and the division's `rules` summary (the mixed
+  divisions already imported, YOG, American Cup, DTB Mixed Cup and Swiss Cup, need one).
 - **Apparatus placings in a mixed competition.** A `Ranking` has no discipline, so the men's and the
   women's floor of one mixed competition can't be ranked apart. Mixed scores files give no `Rank`
   (the 2026 DTB Mixed Cup prints placings for each apparatus; they decide nothing). A discipline on
   the ranking would hold them.
 
 `Competition.match` and `name` are filled from the files' `Match` and `Competition Name` columns,
-first for the 2026 DTB Mixed Cup. The 2026 Swiss Cup, which needs `countedScore` too, waits for the
-redesigned files.
+first for the 2026 DTB Mixed Cup; `TeamResultScore.countedScore` from the scores' `Counted Score`, first for
+the 2026 Swiss Cup.

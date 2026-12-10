@@ -18,6 +18,7 @@ it before the model change. The rules settled here move into
 
 | 7 | Data model v2 ([data-model.md](data-model.md)): an event made of divisions, entrants per division with their team, judges and their seats, a ranking with competitions of its own (a split competition's combined standings rank its parts, with no whole-row competition), a meet that is only a mixed team entered in its MIX division | Done (December 2026) |
 | 8 | DTB Mixed Cup (§8.7): `Match` and `Competition Name` columns filling `Competition.match` and `name`; a mixed slice with a Competition I of its own; a mixed team's stated team roles (two scores counting) | Done (December 2026) |
+| 9 | Swiss Cup (§8.8): the `Counted Score` column filling `TeamResultScore.countedScore` (a doubled score, a two-vault average); a round held in matches, read back on the final's page; a mixed team's apparatus totals shown as sums (only the qualification over the men's and women's Competition I shows its best score) | Done (December 2026) |
 
 Sections 1–6 describe the model before step 1 and keep its terms. Sections 7 and 8 record the
 design as it was decided, step by step; the entities as they stand are in
@@ -687,6 +688,40 @@ Stored as (agreed with the user):
   without stated roles, the best single score, doesn't fit a pair.
 - **No apparatus placings**: the book ranks each apparatus, but a ranking has no discipline, so the
   men's and women's floor would be ranked together (data-model.md §8).
+
+### 8.8 Summed rounds with a doubled score, then a knockout (Swiss Cup Zürich 2026)
+
+The 2026 Swiss Cup Zürich (`data/2026/2026-SWISS-CUP/`, §5.31 of the parsing doc; the meet's
+[competition rules](https://www.gymnastics.sport/asset.php?id=fidb_22266)), all on 7 November: five
+NOCs' teams of two men and two women.
+
+- **Preliminary rounds 1–3**, summed, in one session (16:10): round 1 one man and one woman a team, round
+  2 the other two, round 3 one of each again, each on an apparatus of their choice (women only on vault
+  in round 1, men only in round 2). Each team may press a buzzer before one routine, which then counts
+  twice. The winner goes to the semi-finals, 2nd–5th to the knockout.
+- **Knockout** (2 v 5, 3 v 4), the two gymnasts who didn't do round 3; **semi-finals**, three teams, one
+  man and one woman; **final**, two teams, all four gymnasts. Scores reset each round.
+- **Every vault is two vaults**, averaged (WAG adds 0.2 for two vaults), and the team counts the average.
+
+Stored as (agreed with the user):
+
+- **MIX SR** only, with its own `PARTICIPANTS`, as at the DTB (§8.7); format team `FINAL`, AA and
+  apparatus `NONE`.
+- **`C1` "Preliminary Rounds"**, one competition: its rounds are rotations, not parts (data-model.md §6).
+  `RANKING-QUAL-TEAM` of it, all five `Q`: the book prints `Q` (to the semi-finals) and `*` (to the
+  knockout), and every team went on.
+- **`C4` round 1, matches 1 "Knockout Round 2 vs 5" and 2 "Knockout Round 3 vs 4"**, ranked together in
+  one `QUALIFYING` ranking, as the DTB's matches are (§8.7): the winners 1–2 and the losers 3–4, each pair
+  by its total (FRA 1, GER 2, USA 3, CHN 4), where the book ranks each match 1–2 (`RANK` corrections).
+  The rules use the knockout's best score to set the semi-finals' order.
+- **`C4` round 2 "Semi-finals"** (`QUALIFYING`, FRA and GER `Q`, SUI 3rd) and **round 3 "Final"**
+  (`FINAL`, FRA 1, GER 2). Places 3–5 stay where those rounds give them (§8.4, decision 3): the final's
+  page lists SUI 3rd from the semi-finals, then USA 3rd and CHN 4th from the knockout. No bronze is stored.
+- **The buzzer and the vault average as counted scores** (`TeamResultScore.countedScore`, data-model.md
+  §5.5; the archived mixed-team decisions chose it over a weight): each such score states what it added
+  to the team's total (`Counted Score`: LANGENEGGER's vault 13.800, doubled, 27.600; every two-vault
+  result), and the apparatus totals add those. Every score `COUNTING`.
+- **No apparatus placings**, as at the DTB.
 
 ## 9. Terminology
 
