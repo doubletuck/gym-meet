@@ -100,7 +100,9 @@ public class RankingResultsService {
         List<Ranking> together = SplitRound.together(lead, division);
         List<ApparatusColumn> columns = CompetitionNaming.columns(lead.getDiscipline());
         List<Apparatus> order = CompetitionNaming.apparatusOrder(lead.getDiscipline());
+        // A ranking of a round's matches (the DTB's final, the Swiss Cup's knockout) has no parts
         List<CompetitionResultsService.Part> parts = SplitRound.parts(lead).stream()
+                .filter(part -> part.getPart() != null)
                 .map(part -> new CompetitionResultsService.Part(part.getPart(),
                         scoreRepository.findResultsByCompetition(part), partAllAround(part, division)))
                 .toList();

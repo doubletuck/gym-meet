@@ -19,6 +19,7 @@ import doubletuck.meet.repository.TeamResultRepository;
 import doubletuck.meet.repository.TeamResultScoreRepository;
 import doubletuck.meet.service.CompetitionResultsService;
 import doubletuck.meet.service.CompetitionService;
+import doubletuck.meet.service.RankingResultsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 @Import({ EventImporter.class, EntrantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
         JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class,
-        CompetitionResultsService.class })
+        CompetitionResultsService.class, RankingResultsService.class })
 class SwissCupImportTest {
 
     private static final String MIX = "2026-SWISS-CUP-MIX-SR-IMPORT.json";
@@ -69,6 +70,9 @@ class SwissCupImportTest {
 
     @Autowired
     private CompetitionResultsService competitionResultsService;
+
+    @Autowired
+    private RankingResultsService rankingResultsService;
 
     @Test
     void testImport_PreliminaryRoundsThenAKnockoutInMatches_NamedAsPrinted() {
@@ -109,6 +113,18 @@ class SwissCupImportTest {
                 .sorted(Comparator.comparing(TeamResult::getRank))
                 .map(result -> result.getTeam().getNoc() + " " + result.getRank())
                 .toList());
+    }
+
+    @Test
+    void testFindResults_KnockoutRankingOfMatches_ListsItsTeams() {
+        eventImporter.importManifest(fixture(), false);
+        Ranking knockout = ranking(CompetitionType.C4, 1);
+
+        // Its two matches are not parts: the page has its teams and nothing by part
+        assertEquals(List.of("FRA 1", "GER 2", "USA 3", "CHN 4"),
+                rankingResultsService.findResults(knockout.getId()).orElseThrow().teams().stream()
+                        .map(row -> row.noc() + " " + row.rank())
+                        .toList());
     }
 
     @Test
