@@ -35,7 +35,7 @@ Public, cached and revalidated like the [Event API](api-event.md)'s `GET` endpoi
 | Status | Description |
 |--------|-------------|
 | 200 OK | Returns [RankingResultsResponse](#rankingresultsresponse-object) |
-| 404 Not Found | No such ranking, or one that isn't a page of its own: a competition's own (read it with the competition's results), or a split competition's combined ranking other than the one listing its page |
+| 404 Not Found | No such ranking, or one that isn't a page of its own: a competition's own (read it with the competition's results), a split competition's combined ranking other than the one listing its page, or a ranking of a round's matches (the DTB Mixed Cup's final placings), shown on each match's page |
 
 ---
 

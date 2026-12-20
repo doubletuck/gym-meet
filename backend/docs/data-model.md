@@ -751,7 +751,8 @@ The tests, in order:
 - Are the contests parallel, with different teams? Then they're `match`es.
 
 A round can hold matches. The Swiss Cup's round 1 is two matches (2 v 5, 3 v 4), whose winners go
-on to round 2.
+on to round 2. A ranking of a round's matches is each match's own ranking, not a page of its own: each
+match's page lists its own teams at their places in it.
 
 A meet's summed rounds held in one session are rotations, not parts: the DTB Mixed Cup's "Round 1 - 3"
 and the Swiss Cup's preliminary rounds 1–3, where each gymnast is up in only some rounds, are one `C1`

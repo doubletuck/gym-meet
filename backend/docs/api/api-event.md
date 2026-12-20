@@ -245,7 +245,7 @@ Who competed. Athletes and nations count those with a completed routine.
 |-------|------|-------------|
 | athletes | int | Athletes with a completed routine |
 | nations | int | Their NOCs |
-| teams | int | Teams ranked: in a division, every team in its team rankings; in a competition, those in its team ranking deciding the most |
+| teams | int | Teams ranked: in a division, every team in its team rankings; in a competition, those in its team ranking deciding the most; in a match, its own teams |
 | routines | int | Completed routines, each vault attempt counted |
 
 ### CompetitionOutcome Object
@@ -254,7 +254,7 @@ Who competed. Athletes and nations count those with a completed routine.
 |-------|------|-------------|
 | competitionId | Long | The competition, as listed in `competitions` |
 | participation | [Participation](#participation-object) | Who competed in it |
-| standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
+| standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. A match placed by the ranking of its round's matches lists only its own teams: the DTB Mixed Cup's Bronze Final its bronze medallist (AUS 3), a Swiss Cup knockout match its best team as leader (GER, 2nd in the knockout). Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
 
 ### RankingOutcome Object
 

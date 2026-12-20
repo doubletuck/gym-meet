@@ -24,16 +24,29 @@ public final class SplitRound {
     private SplitRound() {
     }
 
-    /** Whether the ranking ranks a split competition's parts together: more than one competition of its division. */
+    /**
+     * Whether the ranking ranks a split competition's parts together: more than one competition of its division,
+     * not a round's matches.
+     */
     public static boolean isCombined(Ranking ranking) {
-        return ranking.getCompetitions().size() > 1 && ranking.getCompetitions().stream()
+        return ranking.getCompetitions().size() > 1 && !ranksMatches(ranking) && ranking.getCompetitions().stream()
                 .allMatch(competition -> sameDivision(competition.getDivision(), ranking.getDivision()));
     }
 
-    /** Whether the ranking is one of the competition's own: of its division, ranking it alone. */
+    /**
+     * Whether the ranking is one of the competition's own: of its division, ranking it alone, or ranking the
+     * matches of its round together (the DTB's Gold and Bronze Finals; each match shows its own teams' places).
+     */
     public static boolean isOwn(Ranking ranking, Competition competition) {
-        return ranking.getCompetitions().size() == 1 && ranking.getCompetitions().contains(competition)
+        return (ranking.getCompetitions().size() == 1 || ranksMatches(ranking))
+                && ranking.getCompetitions().contains(competition)
                 && sameDivision(ranking.getDivision(), competition.getDivision());
+    }
+
+    /** Whether the ranking ranks a round's matches together: more than one competition, each a match. */
+    public static boolean ranksMatches(Ranking ranking) {
+        return ranking.getCompetitions().size() > 1
+                && ranking.getCompetitions().stream().allMatch(competition -> competition.getMatch() != null);
     }
 
     private static boolean sameDivision(EventDivision a, EventDivision b) {

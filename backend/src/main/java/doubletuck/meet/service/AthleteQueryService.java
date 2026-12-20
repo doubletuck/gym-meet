@@ -394,7 +394,7 @@ public class AthleteQueryService {
                 .toList())).orElse(null);
     }
 
-    private static MixedTeamResult mixedTeamResult(TeamResult result, CompetitionSummaries summaries,
+    private MixedTeamResult mixedTeamResult(TeamResult result, CompetitionSummaries summaries,
             List<Ranking> eventRankings) {
         Ranking ranking = result.getRanking();
         String slug;
@@ -404,7 +404,13 @@ public class AthleteQueryService {
             slug = page.slug();
             name = page.name();
         } else {
-            CompetitionSummaryResponse page = summaries.of(ranking.getCompetitions().iterator().next());
+            // A ranking of a round's matches: the match the team was in
+            Competition competition = SplitRound.ranksMatches(ranking)
+                    ? teamResultScoreRepository.findByTeamResultIn(List.of(result)).stream()
+                            .map(link -> link.getScore().getCompetition())
+                            .findFirst().orElse(ranking.getCompetitions().iterator().next())
+                    : ranking.getCompetitions().iterator().next();
+            CompetitionSummaryResponse page = summaries.of(competition);
             slug = page.slug();
             name = page.name();
         }

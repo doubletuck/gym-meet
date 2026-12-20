@@ -68,7 +68,7 @@ The competition's `purposes` say which it is.
 | competition | [CompetitionSummaryResponse](#competitionsummaryresponse-object) | The competition itself |
 | apparatus | List | `{discipline, apparatus, scores}` for each apparatus with scores, in Olympic order (MAG: FX, PH, SR, VT, PB, HB; WAG: VT, UB, BB, FX; a mixed competition: the men's, then the women's, since both have floor); `discipline` is the gymnasts'; `scores` is a list of [ScoreRow](#scorerow-object) ranked as published, unranked rows (e.g. did not start) last |
 | allAround | List | [AllAroundRow](#allaroundrow-object) objects ranked as published |
-| teams | List | [TeamRow](#teamrow-object) objects ranked as published |
+| teams | List | [TeamRow](#teamrow-object) objects ranked as published. A match placed by the ranking of its round's matches lists its own teams at their places there: the DTB Mixed Cup's Bronze Final lists AUS 3 and CAN 4, the Swiss Cup's "Knockout Round 2 vs 5" FRA 1 and CHN 4 |
 
 ### CompetitionSummaryResponse Object
 

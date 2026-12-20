@@ -104,6 +104,8 @@ public class CompetitionResultsService {
 
         Optional<Ranking> teamRanking = CompetitionNaming.preferred(rankings, RankingType.TEAM);
         List<TeamResult> teamResults = teamRanking.map(teamResultRepository::findByRanking).orElse(List.of());
+        // A ranking of a round's matches: this match's teams, and only their scores here
+        boolean match = teamRanking.map(SplitRound::ranksMatches).orElse(false);
         // How each score figured for its team: in the preferred team ranking where it's part of a
         // team there, otherwise in the competition's other team rankings (the qualifying standings
         // of teams not in the final)
@@ -119,6 +121,9 @@ public class CompetitionResultsService {
                 continue;
             }
             for (TeamResultScore link : teamResultScoreRepository.findByTeamResultIn(results)) {
+                if (SplitRound.ranksMatches(ranking) && !link.getScore().getCompetition().equals(competition)) {
+                    continue;
+                }
                 roleByScore.put(link.getScore().getId(), link.getRole());
                 if (teamRanking.isPresent() && ranking.getId().equals(teamRanking.get().getId())) {
                     contributions.computeIfAbsent(link.getTeamResult(), result -> new ArrayList<>()).add(link);
@@ -143,6 +148,7 @@ public class CompetitionResultsService {
                 .toList();
 
         List<TeamRow> teams = new ArrayList<>(teamResults.stream()
+                .filter(result -> !match || contributions.containsKey(result))
                 .sorted(Comparator.comparing(TeamResult::getRank, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(result -> teamRow(result, contributions.getOrDefault(result, List.of()), columns, null))
                 .toList());

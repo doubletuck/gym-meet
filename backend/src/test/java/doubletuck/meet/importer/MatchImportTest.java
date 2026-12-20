@@ -12,14 +12,17 @@ import doubletuck.meet.domain.TeamContributionRole;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamResultScore;
 import doubletuck.meet.dto.CompetitionResultsResponse;
+import doubletuck.meet.dto.EventDetailResponse.CompetitionOutcome;
 import doubletuck.meet.repository.CompetitionJudgeRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.DivisionEntrantRepository;
 import doubletuck.meet.repository.RankingRepository;
+import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamResultRepository;
 import doubletuck.meet.repository.TeamResultScoreRepository;
 import doubletuck.meet.service.CompetitionResultsService;
 import doubletuck.meet.service.CompetitionService;
+import doubletuck.meet.service.EventOutcomes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,6 +80,9 @@ class MatchImportTest {
     @Autowired
     private CompetitionResultsService competitionResultsService;
 
+    @Autowired
+    private ScoreRepository scoreRepository;
+
     @Test
     void testImport_QualificationAndTwoMatches_NamedAsPrinted() {
         assertEquals(List.of(), eventImporter.importManifest(fixture(), false).getWarnings());
@@ -88,6 +94,41 @@ class MatchImportTest {
         assertEquals(List.of("C1 null null", "C4 1 Gold Final", "C4 2 Bronze Final"), competitions.stream()
                 .map(competition -> competition.getType() + " " + competition.getMatch() + " " + competition.getName())
                 .toList());
+    }
+
+    @Test
+    void testFindResults_GoldAndBronzeFinals_EachListsItsOwnTeams() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of(List.of("GER 1", "SUI 2"), List.of("AUS 3", "CAN 4")), List.of(1, 2).stream()
+                .map(match -> competitionResultsService.findResults(match(match).getId()).orElseThrow().teams()
+                        .stream()
+                        .map(row -> row.noc() + " " + row.rank())
+                        .toList())
+                .toList());
+    }
+
+    @Test
+    void testOutcome_BronzeFinal_ItsBronzeMedallistOnly() {
+        eventImporter.importManifest(fixture(), false);
+        EventOutcomes outcomes = new EventOutcomes(competitionRepository.findAll(), rankingRepository.findAll(),
+                scoreRepository.findAll(), teamResultRepository.findAll(), List.of(), List.of());
+
+        assertEquals(List.of("GER 1", "SUI 2"), placings(outcomes.of(match(1))));
+        assertEquals(List.of("AUS 3"), placings(outcomes.of(match(2))));
+    }
+
+    private static List<String> placings(CompetitionOutcome outcome) {
+        return outcome.standings().stream()
+                .flatMap(standing -> standing.placings().stream())
+                .map(placing -> placing.noc() + " " + placing.rank())
+                .toList();
+    }
+
+    private Competition match(int match) {
+        return competitionRepository.findAll().stream()
+                .filter(competition -> Objects.equals(competition.getMatch(), match))
+                .findFirst().orElseThrow();
     }
 
     @Test

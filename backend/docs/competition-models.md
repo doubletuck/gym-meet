@@ -683,7 +683,9 @@ Stored as (agreed with the user):
   Competition I): `RANKING-QUAL-TEAM` of it, every team `Q` (each went on to a match).
 - **`C4` match 1 "Gold Final" and match 2 "Bronze Final"** (`Competition.match`, `name`), placed
   together by one `FINAL` ranking of both: GER 1, SUI 2 from the Gold Final, AUS 3, CAN 4 from the
-  Bronze Final, which the book ranks 1 and 2 (`RANK` corrections).
+  Bronze Final, which the book ranks 1 and 2 (`RANK` corrections). The ranking has no page of its
+  own: each match's page lists its two teams at their places in it, and the Bronze Final's medallist is
+  AUS alone.
 - **Every score `COUNTING`**, stated in the files (`Team Role`): the importer's rule for mixed teams
   without stated roles, the best single score, doesn't fit a pair.
 - **No apparatus placings**: the book ranks each apparatus, but a ranking has no discipline, so the
@@ -713,6 +715,7 @@ Stored as (agreed with the user):
 - **`C4` round 1, matches 1 "Knockout Round 2 vs 5" and 2 "Knockout Round 3 vs 4"**, ranked together in
   one `QUALIFYING` ranking, as the DTB's matches are (§8.7): the winners 1–2 and the losers 3–4, each pair
   by its total (FRA 1, GER 2, USA 3, CHN 4), where the book ranks each match 1–2 (`RANK` corrections).
+  Each match's page lists its two teams at those places (FRA 1, CHN 4; GER 2, USA 3).
   The rules use the knockout's best score to set the semi-finals' order.
 - **`C4` round 2 "Semi-finals"** (`QUALIFYING`, FRA and GER `Q`, SUI 3rd) and **round 3 "Final"**
   (`FINAL`, FRA 1, GER 2). Places 3–5 stay where those rounds give them (§8.4, decision 3): the final's

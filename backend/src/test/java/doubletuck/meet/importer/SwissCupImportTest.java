@@ -10,15 +10,19 @@ import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.domain.TeamResult;
 import doubletuck.meet.domain.TeamResultScore;
 import doubletuck.meet.dto.CompetitionResultsResponse;
+import doubletuck.meet.dto.EventDetailResponse.CompetitionOutcome;
+import doubletuck.meet.dto.EventDetailResponse.Placing;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusTotal;
 import doubletuck.meet.dto.CompetitionResultsResponse.MemberScore;
 import doubletuck.meet.dto.CompetitionResultsResponse.TeamRow;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.RankingRepository;
+import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamResultRepository;
 import doubletuck.meet.repository.TeamResultScoreRepository;
 import doubletuck.meet.service.CompetitionResultsService;
 import doubletuck.meet.service.CompetitionService;
+import doubletuck.meet.service.EventOutcomes;
 import doubletuck.meet.service.RankingResultsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -74,6 +78,9 @@ class SwissCupImportTest {
     @Autowired
     private RankingResultsService rankingResultsService;
 
+    @Autowired
+    private ScoreRepository scoreRepository;
+
     @Test
     void testImport_PreliminaryRoundsThenAKnockoutInMatches_NamedAsPrinted() {
         assertEquals(List.of(), eventImporter.importManifest(fixture(), false).getWarnings());
@@ -116,15 +123,41 @@ class SwissCupImportTest {
     }
 
     @Test
-    void testFindResults_KnockoutRankingOfMatches_ListsItsTeams() {
+    void testFindResults_KnockoutMatch_ListsItsOwnTeamsAtTheirKnockoutPlaces() {
         eventImporter.importManifest(fixture(), false);
-        Ranking knockout = ranking(CompetitionType.C4, 1);
 
-        // Its two matches are not parts: the page has its teams and nothing by part
-        assertEquals(List.of("FRA 1", "GER 2", "USA 3", "CHN 4"),
-                rankingResultsService.findResults(knockout.getId()).orElseThrow().teams().stream()
+        assertEquals(List.of(List.of("FRA 1", "CHN 4"), List.of("GER 2", "USA 3")), List.of(1, 2).stream()
+                .map(match -> matchResults(match).teams().stream()
                         .map(row -> row.noc() + " " + row.rank())
-                        .toList());
+                        .toList())
+                .toList());
+    }
+
+    @Test
+    void testFindResults_KnockoutRankingOfMatches_NotAPageOfItsOwn() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertTrue(rankingResultsService.findResults(ranking(CompetitionType.C4, 1).getId()).isEmpty());
+    }
+
+    @Test
+    void testOutcome_KnockoutMatch_LedByItsOwnBestTeam() {
+        eventImporter.importManifest(fixture(), false);
+        List<Competition> competitions = competitionRepository.findAll();
+        EventOutcomes outcomes = new EventOutcomes(competitions, rankingRepository.findAll(),
+                scoreRepository.findAll(), teamResultRepository.findAll(), List.of(), List.of());
+
+        assertEquals(List.of("1 FRA 2", "2 GER 2"), competitions.stream()
+                .filter(competition -> competition.getMatch() != null)
+                .sorted(Comparator.comparing(Competition::getMatch))
+                .map(competition -> {
+                    CompetitionOutcome outcome = outcomes.of(competition);
+                    return competition.getMatch() + " " + outcome.standings().stream()
+                            .flatMap(standing -> standing.placings().stream())
+                            .map(Placing::noc)
+                            .collect(Collectors.joining(",")) + " " + outcome.participation().teams();
+                })
+                .toList());
     }
 
     @Test
@@ -181,6 +214,13 @@ class SwissCupImportTest {
 
     private static String text(ApparatusTotal total) {
         return total.discipline() + " " + total.apparatus() + " " + total.total();
+    }
+
+    private CompetitionResultsResponse matchResults(int match) {
+        Competition competition = competitionRepository.findAll().stream()
+                .filter(candidate -> Objects.equals(candidate.getMatch(), match))
+                .findFirst().orElseThrow();
+        return competitionResultsService.findResults(competition.getId()).orElseThrow();
     }
 
     private CompetitionResultsResponse results(CompetitionType type, Integer round) {
