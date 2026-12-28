@@ -15,7 +15,8 @@
         "apparatusSuppliers" : "Spieth",
         "teamFormat" : "FINAL",
         "aaFormat" : "NONE",
-        "apparatusFormat" : "NONE"
+        "apparatusFormat" : "NONE",
+        "rules" : "Each team has two men and two women, usually from one NOC. In the preliminary rounds, one man and one woman compete in each of three rotations. All six scores count, and each team chooses one to count twice. The winner goes to the semi-finals, and the other four teams meet in knockout matches, 2nd against 5th and 3rd against 4th. The two match winners join the semi-finals, and the top two of those three teams reach the final. One man and one woman compete in the knockout and semi-finals, and all four gymnasts in the final. Every score counts, and scores reset after each stage. A vault score is the average of two vaults. Source: https://www.gymnastics.sport/asset.php?id=fidb_22266"
     },
     "participants" : [
         "2026-SWISS-CUP-MIX-SR-PARTICIPANTS.csv"

@@ -28,7 +28,8 @@ import lombok.ToString;
 @Table(name = "team_result", uniqueConstraints = {
         @UniqueConstraint(name = "uk_team_result", columnNames = { "ranking_id", "team_id" })
 }, indexes = {
-        @Index(name = "ix_team_result_team", columnList = "team_id")
+        @Index(name = "ix_team_result_team", columnList = "team_id"),
+        @Index(name = "ix_team_result_next_competition", columnList = "next_competition_id")
 })
 public class TeamResult extends BaseEntity {
 
@@ -62,4 +63,10 @@ public class TeamResult extends BaseEntity {
     @Column(name = "qualification_result_code", length = 10)
     @Enumerated(EnumType.STRING)
     private QualificationResult qualificationResult;
+
+    // The competition the team went on to; null where it went no further or the files don't say
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "next_competition_id", foreignKey = @ForeignKey(name = "fk_team_result_next_competition"))
+    @ToString.Exclude
+    private Competition nextCompetition;
 }

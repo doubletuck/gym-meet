@@ -60,6 +60,11 @@ public class Ranking extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private RankingPurpose purpose;
 
+    @NotNull(message = "Rank basis is required")
+    @Column(name = "rank_basis_code", nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    private RankBasis rankBasis = RankBasis.PRINTED;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "ranking_competition",
             joinColumns = @JoinColumn(name = "ranking_id", foreignKey = @ForeignKey(name = "fk_ranking_competition_ranking")),

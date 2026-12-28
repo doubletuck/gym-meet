@@ -691,6 +691,14 @@ meet records it.
 
 If a meet doesn't fit any of these, stop and discuss the model change first.
 
+**A mixed team's extra columns.** Write these where the book or the rules give them (import-file-model.md):
+
+- `common.with_team` adds `Team` to `PARTICIPANTS`, for a book that lists each team's members.
+- `common.with_rotation` adds `Rotation` to a `SCORES` file.
+- `common.NEXT` ends a team ranking's header with `Next Round` and `Next Match`. `out.ranking` stops unless
+  exactly the teams marked `Q` have one.
+- `out.ranking(..., rank_basis='ADJUSTED')`, or `'CALCULATED'`, writes `Rank Basis`.
+
 **Team roles.** Where a source says who was up for each team on each apparatus, write every
 score's `Team Role` (`COUNTING`, `DROPPED`, `INDIVIDUAL`; import-file-model.md) and the team
 ranking's apparatus totals as the sums of the `COUNTING` scores, checked against the printed team
@@ -2312,7 +2320,7 @@ slice's own entry list. There are no MAG or WAG slices.
 
 | Report | Gives |
 |---|---|
-| Gym Roster (pp. 3–4) | `MIX-SR-PARTICIPANTS`: bib, `Given SURNAME`, FIG licence, `Men`/`Women` (each row's `Discipline`, `MAG` or `WAG`); a count per NOC, checked. No birth years |
+| Gym Roster (pp. 3–4) | `MIX-SR-PARTICIPANTS`: bib, `Given SURNAME`, FIG licence, `Men`/`Women` (each row's `Discipline`, `MAG` or `WAG`), and the NOC as the `Team`; a count per NOC, checked. No birth years |
 | Medal Winners, Medal Count (pp. 5–6) | cross-check: the top three, each listing every gymnast who competed for it |
 | Apparatus Selection Verification (pp. 7–14, printed the day before) | cross-check: each gymnast's planned apparatus per round. Prints full names (`Isaac NUNEZ FARFAN`), checked by the surname's first word |
 | Rotation Schedule, one per round (pp. 15–17) | cross-check: who was up in each round |
@@ -2463,9 +2471,12 @@ apparatus, two gymnasts each, both counting.
   vault, where the bonus prints unsigned (SEIFERT `0.1`). The parser takes negative as penalty,
   anything else as bonus, and the arithmetic check confirms each.
 - **The WAG rotation 1 start list is missing** (only MAG's rotation 1 is printed). The parser checks
-  that its eight routines (GER and AUS vault, SUI bars, CAN beam) are the only ones on no start list.
+  that its eight routines (GER and AUS vault, SUI bars, CAN beam) are the only ones on no start list, and
+  gives them `Rotation` 1. The other qualification routines take theirs from their start list. Each final is
+  a single rotation, so its scores have none.
 - **No Q markers** on the qualification: every team went on to a match, so all four are `Q`, from the
-  finals' start lists (agreed with the user), as at Cottbus (§5.3), not logged as corrections.
+  finals' start lists (agreed with the user), as at Cottbus (§5.3), not logged as corrections. `Next Match`
+  says which final each went to.
 - **The final placings.** The Bronze Final page ranks AUS 1 and CAN 2; the final ranking places them
   3 and 4 (`RANK` corrections). The Gold Final page prints SUI's men's parallel bars total as `13.500`
   (TAMSEL's alone); SEIFERT 14.450 + TAMSEL 13.500 = 27.950, which the team total 53.600 confirms (a
@@ -2653,10 +2664,9 @@ buzzer), as one `C1`; then `C4` round 1 (the knockout, matches 1 "2 vs 5" and 2 
   XIE Chenyi, starred; ZHANG Yangyu did round 3 instead (high bar, doubled) and the knockout, and XIE
   competed no more. The parser allows exactly this change.
 - **Markers.** The preliminary ranking prints `Q` (to the semi-finals) and `*` (to the knockout): every
-  team went on, so all are `Q`. The knockout and semi-finals print `Q`, the final `W` (not written).
-- **The knockout's matches are ranked together** (FRA 1, GER 2, USA 3, CHN 4: winners, then losers, each
-  by total), three `RANK` corrections keyed by competition and round (`C4 1 GER`), since the file ranks
-  each team more than once.
+  team went on, so all are `Q`, and `Next Round` and `Next Match` say to which. The knockout and semi-finals print `Q`, the final `W` (not written).
+- **Each knockout match is a ranking of its own**, 1–2 as printed, with its `Match`.
+- **Rotations.** The team page's three rounds are the `C1` scores' `Rotation`.
 - **No bibs, licences or birth years.** Licences are `LICENCE` corrections from FIG's list (Karina
   Schönmaier: FIG's SCHOENMAIER, 54757); surnames are the last word, as printed (`Qin`), as at West Asia.
 - **Judges** (§4.7): one sheet for every competition, `Given Surname`, written with the surname

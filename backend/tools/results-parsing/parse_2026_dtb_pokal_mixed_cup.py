@@ -91,14 +91,14 @@ def participants():
             ENTRIES[bib] = {'Discipline': disc, 'NOC': noc, 'Year': year, 'Licence': licence, 'Name': name}
             rows.append({'Event Name': EVENT['Title'], 'Discipline': disc, 'Age Category': AGE,
                          'Event Start Date': EVENT['Start Date'], 'Order': str(order), 'NOC Code': noc,
-                         'Bib Number': bib, 'FIG License': licence, 'Name': name, 'Surname': surname,
+                         'Team': noc, 'Bib Number': bib, 'FIG License': licence, 'Name': name, 'Surname': surname,
                          'Given Name': given, 'Birth Year': year, 'Birth Date': ''})
         if order != count:
             err(f'{disc} entry list: {order} rows, the page says {count} Participants')
     per_team = collections.Counter((e['NOC'], e['Discipline']) for e in ENTRIES.values())
     if set(per_team.values()) != {TEAM_SIZE} or len(per_team) != 2 * len(NOC_OF):
         err(f'entries per team: {dict(per_team)}')
-    out.csv(f'{PREFIX}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    out.csv(f'{PREFIX}-PARTICIPANTS.csv', common.with_team(common.PARTICIPANTS), rows)
 
 def check_identity(ctx, bib, name, noc, year=None):
     e = ENTRIES.get(bib)
@@ -222,14 +222,14 @@ SL_HEAD = re.compile(r'^\s*(MIXED-CUP|Final) (MAG|WAG)\s+Sub (\d) / Rotation (\d
 SL_ENTRY = re.compile(r'(\d+) (\d{3}) (\S.*?)\s{2,}([A-Z]{3})\b')
 
 def start_lists():
-    """Every start list -> [(competition, sub, discipline, apparatus, bib)]. Two apparatus side by side,
+    """Every start list -> [(competition, sub, rotation, discipline, apparatus, bib)]. Two apparatus side by side,
     named on the line above their entries."""
     entries = []
     for i, page in enumerate(PAGES):
         m = SL_HEAD.search(page)
         if not m:
             continue
-        comp, disc, sub = 'C1' if m[1] == 'MIXED-CUP' else 'C4', m[2], int(m[3])
+        comp, disc, sub, rotation = 'C1' if m[1] == 'MIXED-CUP' else 'C4', m[2], int(m[3]), int(m[4])
         pair = None
         for line in page.splitlines():
             names = [n for n in re.split(r'\s{2,}', line.strip()) if n]
@@ -241,7 +241,7 @@ def start_lists():
             for e in SL_ENTRY.finditer(line):
                 app = pair[0] if e.start() < 60 else pair[1]
                 check_identity(f'p{i + 1} start list', e[2], e[3], e[4])
-                entries.append((comp, sub, disc, app, e[2]))
+                entries.append((comp, sub, rotation, disc, app, e[2]))
     return entries
 
 # ---------------------------------------------------------------- checks across reports
@@ -273,8 +273,9 @@ def check_teams(comp, routines, rows, match=None):
 
 def check_start_lists(entries, routines):
     """Every start-list entry has its routine, and every routine is on a start list, except the eight of the
-    women's rotation 1 of qualification, whose page the book doesn't have."""
-    listed = {(comp, disc, app, bib) for comp, _, disc, app, bib in entries}
+    women's rotation 1 of qualification, whose page the book doesn't have. Sets each qualification routine's
+    `Rotation`, those eight's included; returns the final's subdivisions {(discipline, apparatus, bib): sub}."""
+    listed = {(comp, disc, app, bib) for comp, _, _, disc, app, bib in entries}
     done = {(r['Competition'], r['Discipline'], r['Apparatus'], r['Bib']) for r in routines}
     for e in sorted(listed - done):
         err(f'start list {e}: no routine')
@@ -283,7 +284,14 @@ def check_start_lists(entries, routines):
         err(f'routines on no start list: {sorted(unlisted)}')
     if any(sub != 1 for comp, sub, *_ in entries if comp == 'C1'):
         err('qualification start lists: a subdivision other than 1')
-    return {(disc, app, bib): sub for comp, sub, disc, app, bib in entries if comp == 'C4'}
+    rotation_of = {(disc, app, bib): rotation for comp, _, rotation, disc, app, bib in entries if comp == 'C1'}
+    for r in routines:
+        # The finals are one rotation each, so theirs says nothing and isn't written
+        r['Rotation'] = str(rotation_of.get((r['Discipline'], r['Apparatus'], r['Bib']), 1)) \
+            if r['Competition'] == 'C1' else ''
+    if {r for comp, _, r, *_ in entries if comp == 'C4'} != {1}:
+        err('the finals: a rotation other than 1')
+    return {(disc, app, bib): sub for comp, sub, _, disc, app, bib in entries if comp == 'C4'}
 
 # ---------------------------------------------------------------- files
 def score_rows(routines, match=None):
@@ -292,7 +300,7 @@ def score_rows(routines, match=None):
         number, name = match(r) if match else ('', '')
         rows.append({'Event Name': EVENT['Title'], 'Discipline': 'MIX', 'Age Category': AGE,
                      'Competition Start Date': COMPETITION_DATE, 'Competition': r['Competition'], 'Part': '',
-                     'Match': number, 'Competition Name': name, 'Apparatus': r['Apparatus'],
+                     'Match': number, 'Competition Name': name, 'Apparatus': r['Apparatus'], 'Rotation': r['Rotation'],
                      # The book's apparatus placings aren't written: see the module docstring
                      'Rank': '', 'Bib': r['Bib'], 'Name': ENTRIES[r['Bib']]['Name'], 'NOC Code': r['NOC'],
                      'Status': 'COMPLETED', 'D': r['D'], 'E': r['E'], 'B': r['B'], 'Penalty': r['Penalty'],
@@ -301,6 +309,8 @@ def score_rows(routines, match=None):
 
 def write_scores(comp, rows, team_role):
     header = common.with_match(common.score_header(False, False, team_role=team_role), name=True)
+    if comp == 'C1':
+        header = common.with_rotation(header)
     for disc in APPS:
         for app in APPS[disc]:
             got = [r for r in rows if ENTRIES[r['Bib']]['Discipline'] == disc and r['Apparatus'] == app]
@@ -311,7 +321,9 @@ def ranking_rows(comp, rows, qualification):
     return [{'Event Name': EVENT['Title'], 'Discipline': 'MIX', 'Age Category': AGE,
              'Event Start Date': EVENT['Start Date'], 'Competition': comp, 'Part': '', 'Match': '',
              'Rank': t['Rank'], 'NOC Code': t['NOC'], **{f'{c} Total': v for c, v in t['totals'].items()},
-             'SJ Penalty': '', 'Total': t['Total'], 'Qualification': qualification} for t in rows]
+             'SJ Penalty': '', 'Total': t['Total'], 'Qualification': qualification,
+             # The finals have no round: each is a match
+             'Next Round': '', 'Next Match': str(match_of_noc[t['NOC']]) if qualification else ''} for t in rows]
 
 # ---------------------------------------------------------------- run
 participants()
@@ -347,13 +359,13 @@ write_scores('C1', score_rows(qual), team_role=False)
 write_scores('C4', score_rows(final, match), team_role=True)
 
 header = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Match', 'Rank',
-          'NOC Code'] + [f'{c} Total' for c in TEAM_COLUMNS] + ['SJ Penalty', 'Total', 'Qualification']
+          'NOC Code'] + [f'{c} Total' for c in TEAM_COLUMNS] + ['SJ Penalty', 'Total', 'Qualification'] + common.NEXT
 qual_rows = ranking_rows('C1', team_pages.get(None, []), 'Q')
 out.ranking(PREFIX, 'TEAM', header, qual_rows, EVENT)
 # The final placings: the Gold Final's places 1-2, then the Bronze Final's (printed 1-2, written 3-4 as
 # RANK corrections); its SUI parallel bars total is a SCORE correction
 final_rows = ranking_rows('C4', team_pages.get(1, []) + team_pages.get(2, []), '')
-out.ranking(PREFIX, 'TEAM', header, final_rows, EVENT)
+out.ranking(PREFIX, 'TEAM', header, final_rows, EVENT, rank_basis='ADJUSTED')
 # Checked as written, after the corrections
 for number in (1, 2):
     teams_in = [{'Rank': str(int(r['Rank']) - 2 * (number - 1)), 'NOC': r['NOC Code'], 'Total': r['Total'],

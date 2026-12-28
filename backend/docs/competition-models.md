@@ -663,9 +663,9 @@ Stored as the YOG mixed final without its qualification (agreed with the user):
   discipline, `MAG` or `WAG`. There are no MAG or WAG slices: until the v2 migration (December 2026) the
   MAG and WAG prefixes held only the entry lists, as empty divisions. Gymnasts entered but never put
   up (BRA's PAES, planned for rounds 2 and 3, after BRA was out) are entrants with no results, and
-  are on no team until the files carry rosters.
-- **Members and medallists**: the gymnasts who competed in any round, the members derived from the
-  score links. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
+  are on their team through the file's `Team` column.
+- **Members and medallists**: the roster's gymnasts. Every member of the three medalling teams
+  competed. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
 - **One gymnast per discipline's apparatus per team per round**, which the importer needs to link
   each apparatus total to its score; the parser checks it.
 
@@ -686,7 +686,7 @@ Stored as (agreed with the user):
   Competition I): `RANKING-QUAL-TEAM` of it, every team `Q` (each went on to a match).
 - **`C4` match 1 "Gold Final" and match 2 "Bronze Final"** (`Competition.match`, `name`), placed
   together by one `FINAL` ranking of both: GER 1, SUI 2 from the Gold Final, AUS 3, CAN 4 from the
-  Bronze Final, which the book ranks 1 and 2 (`RANK` corrections). The ranking has no page of its
+  Bronze Final, which the book ranks 1 and 2 (`RANK` corrections, `Rank Basis` `ADJUSTED`). The ranking has no page of its
   own: each match's page lists its two teams at their places in it, and the Bronze Final's medallist is
   AUS alone.
 - **Every score `COUNTING`**, stated in the files (`Team Role`): the importer's rule for mixed teams
@@ -715,14 +715,14 @@ Stored as (agreed with the user):
 - **`C1` "Preliminary Rounds"**, one competition: its rounds are rotations, not parts (data-model.md §6).
   `RANKING-QUAL-TEAM` of it, all five `Q`: the book prints `Q` (to the semi-finals) and `*` (to the
   knockout), and every team went on.
-- **`C4` round 1, matches 1 "Knockout Round 2 vs 5" and 2 "Knockout Round 3 vs 4"**, ranked together in
-  one `QUALIFYING` ranking, as the DTB's matches are (§8.7): the winners 1–2 and the losers 3–4, each pair
-  by its total (FRA 1, GER 2, USA 3, CHN 4), where the book ranks each match 1–2 (`RANK` corrections).
-  Each match's page lists its two teams at those places (FRA 1, CHN 4; GER 2, USA 3).
+- **`C4` round 1, matches 1 "Knockout Round 2 vs 5" and 2 "Knockout Round 3 vs 4"**, each with a
+  `QUALIFYING` ranking of its own, 1–2 as the book prints (FRA 1, CHN 2; GER 1, USA 2). They decide only
+  who goes on, so they are not ranked together as the DTB's finals are ([mixed-teams.md](mixed-teams.md#41-ranks)).
   The rules use the knockout's best score to set the semi-finals' order.
 - **`C4` round 2 "Semi-finals"** (`QUALIFYING`, FRA and GER `Q`, SUI 3rd) and **round 3 "Final"**
   (`FINAL`, FRA 1, GER 2). Places 3–5 stay where those rounds give them (§8.4, decision 3): the final's
-  page lists SUI 3rd from the semi-finals, then USA 3rd and CHN 4th from the knockout. No bronze is stored.
+  page lists SUI 3rd from the semi-finals, then USA and CHN with no place from the knockout, by total. No
+  bronze is stored.
 - **The buzzer and the vault average as counted scores** (`TeamResultScore.countedScore`, data-model.md
   §5.5; the archived mixed-team decisions chose it over a weight): each such score states what it added
   to the team's total (`Counted Score`: LANGENEGGER's vault 13.800, doubled, 27.600; every two-vault

@@ -123,8 +123,9 @@ public record CompetitionResultsResponse(
      *                        women's): the sum of what its counting scores added to the team's total; for a
      *                        mixed team's qualification over the men's and women's Competition I, which counts
      *                        one score an apparatus, the best of them
-     * @param round           on a final round's page, the earlier elimination round that printed this place,
-     *                        for a team it eliminated; null otherwise
+     * @param round           on a final round's page, the earlier elimination round that eliminated the team;
+     *                        null otherwise. Its rank is the place that round printed, or null where the
+     *                        round's matches were each ranked apart
      * @param members         the gymnasts with a score in the team's result, in bib order, each with the
      *                        scores that made up the apparatus totals and those left out of them
      */

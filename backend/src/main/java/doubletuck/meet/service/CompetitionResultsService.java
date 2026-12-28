@@ -6,6 +6,7 @@ import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
+import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -266,7 +267,8 @@ public class CompetitionResultsService {
     /**
      * The teams a final round's earlier rounds eliminated, at the places those rounds printed: the
      * round before's, then the one before that (competition-models.md §8.4). Nothing is computed. A round
-     * held in matches is placed by the team ranking of all its matches (the 2026 Swiss Cup's knockout).
+     * whose matches are each ranked apart (the 2026 Swiss Cup's knockout) gives its losers no place: they
+     * are listed unranked, the highest total first.
      */
     private List<TeamRow> eliminated(Competition competition, List<Competition> division, List<TeamRow> shown,
             List<ApparatusColumn> columns) {
@@ -284,18 +286,37 @@ public class CompetitionResultsService {
                     .filter(candidate -> candidate.getCompetitions().equals(inRound)
                             && candidate.getDiscipline() == competition.getDiscipline())
                     .toList(), RankingType.TEAM);
-            if (ranking.isEmpty()) {
-                continue;
-            }
-            List<TeamResult> results = teamResultRepository.findByRanking(ranking.get());
+            boolean placed = ranking.isPresent();
+            List<TeamResult> results = placed ? teamResultRepository.findByRanking(ranking.get())
+                    : matchResults(inRound);
             Map<TeamResult, List<TeamResultScore>> links = teamResultScoreRepository.findByTeamResultIn(results).stream()
                     .collect(Collectors.groupingBy(TeamResultScore::getTeamResult));
+            Comparator<TeamResult> order = placed
+                    ? Comparator.comparing(TeamResult::getRank, Comparator.nullsLast(Comparator.naturalOrder()))
+                    : Comparator.comparing(TeamResult::getTotalScore, Comparator.nullsLast(Comparator.reverseOrder()));
             results.stream()
-                    .sorted(Comparator.comparing(TeamResult::getRank, Comparator.nullsLast(Comparator.naturalOrder())))
+                    .sorted(order)
                     .filter(result -> teams.add(result.getTeam().getName()))
-                    .forEach(result -> rows.add(teamRow(result, links.getOrDefault(result, List.of()), columns, number)));
+                    .map(result -> teamRow(result, links.getOrDefault(result, List.of()), columns, number))
+                    .forEach(row -> rows.add(placed ? row : unplaced(row)));
         }
         return rows;
+    }
+
+    /** The team results of a round's matches, each match's from its own ranking. */
+    private List<TeamResult> matchResults(Set<Competition> matches) {
+        return matches.stream()
+                .filter(match -> match.getMatch() != null)
+                .flatMap(match -> CompetitionNaming.preferred(
+                        CompetitionNaming.own(rankingRepository.findByCompetition(match), match), RankingType.TEAM).stream())
+                .flatMap(ranking -> teamResultRepository.findByRanking(ranking).stream())
+                .toList();
+    }
+
+    /** The row without its rank, which was its place in one match and not in the round. */
+    private static TeamRow unplaced(TeamRow row) {
+        return new TeamRow(null, RankStatus.UNPLACED, row.noc(), row.team(), row.total(), row.sjPenalty(),
+                row.qualification(), row.apparatusTotals(), row.round(), row.members());
     }
 
     /** Whether the score is on the column's apparatus, by a gymnast of its discipline. */
@@ -305,7 +326,7 @@ public class CompetitionResultsService {
     }
 
     /**
-     * @param round on a final round's page, the earlier round that printed the place; null otherwise
+     * @param round on a final round's page, the earlier round that eliminated the team; null otherwise
      */
     static TeamRow teamRow(TeamResult result, List<TeamResultScore> contributions, List<ApparatusColumn> columns,
             @Nullable Integer round) {

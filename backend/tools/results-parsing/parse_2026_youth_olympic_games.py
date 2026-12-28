@@ -631,12 +631,15 @@ def mixed_files(qual, rounds):
     def row(t, competition, number):
         r = {'Event Name': ev['Title'], 'Discipline': 'MIX', 'Age Category': AGE,
              'Event Start Date': ev['Start Date'], 'Competition': competition, 'Round': number, 'Part': '',
-             'Rank': t['Rank'], 'NOC Code': t['NOC'], 'SJ Penalty': '', 'Total': t['Total'], 'Qualification': t['Q']}
+             'Rank': t['Rank'], 'NOC Code': t['NOC'], 'SJ Penalty': '', 'Total': t['Total'], 'Qualification': t['Q'],
+             # Qualification leads to round 1, and each round to the one after it
+             'Next Round': str(int(number or 0) + 1) if t['Q'] == 'Q' else '', 'Next Match': ''}
         for (disc, app), name in zip([(d, a) for _, d, a in MIX_COLUMNS], MIX_APPS):
             v = t['cells'].get((disc, app), '')
             r[f'{name} Total'] = '' if v.startswith('CR-') else v
         return r
-    hdr = head + ['Rank', 'NOC Code'] + [f'{a} Total' for a in MIX_APPS] + ['SJ Penalty', 'Total', 'Qualification']
+    hdr = head + ['Rank', 'NOC Code'] + [f'{a} Total' for a in MIX_APPS] + \
+          ['SJ Penalty', 'Total', 'Qualification'] + common.NEXT
     qualifying = [row(t, 'C1', '') for t in qual] + \
                  [row(t, 'C4', str(n)) for n, teams in enumerate(rounds[:-1], 1) for t in teams]
     out.ranking(PREFIX['MIX'], 'TEAM', hdr, qualifying, ev, last_round=len(rounds))

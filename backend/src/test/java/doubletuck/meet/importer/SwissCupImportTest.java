@@ -4,6 +4,7 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -23,7 +24,6 @@ import doubletuck.meet.repository.TeamResultScoreRepository;
 import doubletuck.meet.service.CompetitionResultsService;
 import doubletuck.meet.service.CompetitionService;
 import doubletuck.meet.service.EventOutcomes;
-import doubletuck.meet.service.RankingResultsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,6 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 @Import({ EventImporter.class, EntrantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
         JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class,
-        CompetitionResultsService.class, RankingResultsService.class })
+        CompetitionResultsService.class })
 class SwissCupImportTest {
 
     private static final String MIX = "2026-SWISS-CUP-MIX-SR-IMPORT.json";
@@ -74,9 +73,6 @@ class SwissCupImportTest {
 
     @Autowired
     private CompetitionResultsService competitionResultsService;
-
-    @Autowired
-    private RankingResultsService rankingResultsService;
 
     @Autowired
     private ScoreRepository scoreRepository;
@@ -109,24 +105,29 @@ class SwissCupImportTest {
     }
 
     @Test
-    void testImport_KnockoutMatches_RankedTogether() {
+    void testImport_KnockoutMatches_EachRankedAsPrinted() {
         eventImporter.importManifest(fixture(), false);
-        Ranking knockout = ranking(CompetitionType.C4, 1);
 
-        assertEquals(Set.of(1, 2), knockout.getCompetitions().stream().map(Competition::getMatch)
-                .collect(Collectors.toSet()));
-        assertEquals(RankingPurpose.QUALIFYING, knockout.getPurpose());
-        assertEquals(List.of("FRA 1", "GER 2", "USA 3", "CHN 4"), teamResultRepository.findByRanking(knockout).stream()
-                .sorted(Comparator.comparing(TeamResult::getRank))
-                .map(result -> result.getTeam().getNoc() + " " + result.getRank())
+        List<Ranking> knockout = rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getCompetitions().stream()
+                        .allMatch(competition -> Objects.equals(competition.getRound(), 1)))
+                .sorted(Comparator.comparing(ranking -> ranking.getCompetitions().iterator().next().getMatch()))
+                .toList();
+        assertEquals(List.of(List.of("FRA 1", "CHN 2"), List.of("GER 1", "USA 2")), knockout.stream()
+                .map(ranking -> teamResultRepository.findByRanking(ranking).stream()
+                        .sorted(Comparator.comparing(TeamResult::getRank))
+                        .map(result -> result.getTeam().getNoc() + " " + result.getRank())
+                        .toList())
                 .toList());
+        assertTrue(knockout.stream().allMatch(ranking -> ranking.getCompetitions().size() == 1
+                && ranking.getPurpose() == RankingPurpose.QUALIFYING && ranking.getRankBasis() == RankBasis.PRINTED));
     }
 
     @Test
-    void testFindResults_KnockoutMatch_ListsItsOwnTeamsAtTheirKnockoutPlaces() {
+    void testFindResults_KnockoutMatch_ListsItsOwnTeams() {
         eventImporter.importManifest(fixture(), false);
 
-        assertEquals(List.of(List.of("FRA 1", "CHN 4"), List.of("GER 2", "USA 3")), List.of(1, 2).stream()
+        assertEquals(List.of(List.of("FRA 1", "CHN 2"), List.of("GER 1", "USA 2")), List.of(1, 2).stream()
                 .map(match -> matchResults(match).teams().stream()
                         .map(row -> row.noc() + " " + row.rank())
                         .toList())
@@ -134,10 +135,85 @@ class SwissCupImportTest {
     }
 
     @Test
-    void testFindResults_KnockoutRankingOfMatches_NotAPageOfItsOwn() {
+    void testImport_TeamsGoingOn_LinkedToTheirNextCompetition() {
         eventImporter.importManifest(fixture(), false);
 
-        assertTrue(rankingResultsService.findResults(ranking(CompetitionType.C4, 1).getId()).isEmpty());
+        // The preliminary winner skips the knockout; the losers of a match and the third semi-finalist go no further
+        assertEquals(List.of("C1 CHN Knockout Round 2 vs 5", "C1 FRA Knockout Round 2 vs 5",
+                "C1 GER Knockout Round 3 vs 4", "C1 SUI Semi-finals", "C1 USA Knockout Round 3 vs 4",
+                "C4 1 FRA Semi-finals", "C4 1 GER Semi-finals", "C4 2 FRA Final", "C4 2 GER Final"),
+                teamResultRepository.findAll().stream()
+                        .filter(result -> result.getNextCompetition() != null)
+                        .map(result -> {
+                            Competition from = result.getRanking().getCompetitions().iterator().next();
+                            return from.getType() + (from.getRound() != null ? " " + from.getRound() : "") + " "
+                                    + result.getTeam().getNoc() + " " + result.getNextCompetition().getName();
+                        })
+                        .sorted()
+                        .toList());
+    }
+
+    @Test
+    void testImport_NextRoundHeldInMatches_WithoutTheMatch_Fails(@TempDir Path dir) throws IOException {
+        assertTrue(failureReplacing(dir, "89.800,Q,1,1", "89.800,Q,1,").contains("name 2 competitions"));
+    }
+
+    @Test
+    void testImport_NextRoundForATeamNotMarkedQ_Fails(@TempDir Path dir) throws IOException {
+        assertTrue(failureReplacing(dir, "27.050,,,", "27.050,,3,").contains("isn't marked Q"));
+    }
+
+    @Test
+    void testImport_NextRoundIsTheRowsOwn_Fails(@TempDir Path dir) throws IOException {
+        assertTrue(failureReplacing(dir, "27.200,Q,3,", "27.200,Q,2,").contains("name the competition this row ranks"));
+    }
+
+    @Test
+    void testImport_TeamWithNoScoresWhereItGoesOnTo_Warns(@TempDir Path dir) throws IOException {
+        copyFixtures(dir);
+        replaceInQualifying(dir, "91.150,Q,2,", "91.150,Q,3,");
+
+        List<String> warnings = eventImporter.importManifest(dir.resolve(MIX), false).getWarnings();
+
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.getFirst().contains("SUI has no scores in the competition it is said to go on to"),
+                warnings.getFirst());
+    }
+
+    @Test
+    void testImport_PreliminaryRotations_StoredOnTheScores() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("1 106 HB", "1 206 FX", "2 105 VT", "2 205 BB", "3 105 PH", "3 206 BB"),
+                scoreRepository.findAll().stream()
+                        .filter(score -> score.getCompetition().getType() == CompetitionType.C1
+                                && score.getEntrant().getNoc().equals("SUI"))
+                        .map(score -> score.getRotation() + " " + score.getEntrant().getBibNumber() + " "
+                                + score.getApparatus())
+                        .sorted()
+                        .toList());
+        assertTrue(scoreRepository.findAll().stream()
+                .filter(score -> score.getCompetition().getType() == CompetitionType.C4)
+                .allMatch(score -> score.getRotation() == null));
+    }
+
+    @Test
+    void testImport_Replacing_LoadsTheTeamsAndTheirNextCompetitionsAgain() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of(), eventImporter.importManifest(fixture(), true).getWarnings());
+
+        assertEquals(5, competitionRepository.count());
+        assertEquals(9, teamResultRepository.findAll().stream()
+                .filter(result -> result.getNextCompetition() != null).count());
+    }
+
+    @Test
+    void testImport_RulesSummary_StoredOnTheDivision() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertTrue(competitionRepository.findAll().getFirst().getDivision().getRules()
+                .startsWith("Each team has two men and two women"));
     }
 
     @Test
@@ -206,10 +282,24 @@ class SwissCupImportTest {
     void testResults_Final_ListsTheTeamsEarlierRoundsEliminated_EveryMatch() {
         eventImporter.importManifest(fixture(), false);
 
-        assertEquals(List.of("FRA 1 null", "GER 2 null", "SUI 3 2", "USA 3 1", "CHN 4 1"),
+        assertEquals(List.of("FRA 1 null", "GER 2 null", "SUI 3 2", "USA null 1", "CHN null 1"),
                 results(CompetitionType.C4, 3).teams().stream()
                         .map(row -> row.team() + " " + row.rank() + " " + row.round())
                         .toList());
+    }
+
+    private void replaceInQualifying(Path dir, String target, String replacement) throws IOException {
+        Path file = dir.resolve("2026-SWISS-CUP-MIX-SR-RANKING-QUAL-TEAM.csv");
+        String text = Files.readString(file);
+        assertTrue(text.contains(target), target);
+        Files.writeString(file, text.replace(target, replacement));
+    }
+
+    private String failureReplacing(Path dir, String target, String replacement) throws IOException {
+        copyFixtures(dir);
+        replaceInQualifying(dir, target, replacement);
+        return assertThrows(ImportException.class, () -> eventImporter.importManifest(dir.resolve(MIX), false))
+                .getMessage();
     }
 
     private static String text(ApparatusTotal total) {

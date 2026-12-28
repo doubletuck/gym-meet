@@ -496,6 +496,7 @@ for a team, its `TeamResultScore`s.
 | combinedBonus | Double | Yes | A bonus applied to the combined two-vault result rather than to either attempt (e.g. WAG's +0.2). Null otherwise. |
 | combinedSjPenalty | Double | Yes | A Superior Jury penalty on the combined two-vault result rather than on either attempt, as printed (negative), already deducted from `totalScore` — 2026 Baku World Cup WAG qualification, MAKOVICKOVA Patricie: `-0.3`. Null otherwise. Whether this should instead be one SJ penalty per apparatus score is an open question (`instructions-results-parsing.md` §6). |
 | subdivision | Integer | Yes | The subdivision the gymnast competed in, when the book prints it. The same on all of a gymnast's scores in one competition. |
+| rotation | Integer | Yes | The rotation the routine was in, when the competition is held in several and the book prints them (2026 DTB Mixed Cup and Swiss Cup qualifications). |
 | startOrder | Integer | Yes | The gymnast's place in the order on this apparatus, when the book prints it. |
 | totalScore | Double | Yes | The result the apparatus final is decided on. For a two-vault entry, the combined result as published (the attempts' average plus `combinedBonus` and `combinedSjPenalty`); otherwise equal to `routine.score`. Null when there's no valid result (e.g. the first vault or an expected second vault was `DNS`). |
 
@@ -615,6 +616,7 @@ Standings over the routines of one or more competitions, published for a purpose
 | type | RankingType | No | What it orders: `TEAM`, `AA` or `APPARATUS`. |
 | apparatus | Apparatus | Yes | Set only on an `APPARATUS` ranking. |
 | purpose | RankingPurpose | No | `QUALIFYING` (picks who goes to a later competition; the only purpose whose results carry Q/R/NR), `FINAL` (a title's final placings and medals), `INFORMATIONAL` (orders results but decides nothing: qualification's single-vault list, an all-around or team final's per-apparatus placings, one part's standings). |
+| rankBasis | RankBasis | No | How its ranks were set: `PRINTED`, the default, `ADJUSTED` or `CALCULATED` (below). |
 | competitions | Set of `Competition` (join table `ranking_competition`) | No | The competitions whose routines it ranks. Usually one. |
 
 A ranking of several competitions:
@@ -625,12 +627,26 @@ A ranking of several competitions:
 - **Matches:** the DTB Mixed Cup's final placings rank the gold final (places 1–2) and the bronze
   final (3–4).
 - **Rounds:** a mixed final's rounds 1 and 2 are each `QUALIFYING` (Q to the next round), and
-  round 3 is `FINAL`. The Swiss Cup's knockout is one `QUALIFYING` ranking of its two matches.
+  round 3 is `FINAL`. The Swiss Cup's knockout decides only who goes on, so each of its two matches
+  has a `QUALIFYING` ranking of its own.
 
 A competition's per-apparatus placings printed with its scores become `APPARATUS` rankings of it:
 in a Competition I that qualifies for apparatus finals, `QUALIFYING` (vault: the two lists in
 §4); in one that decides the apparatus titles itself, and in an apparatus final, `FINAL`;
 elsewhere, `INFORMATIONAL`.
+
+#### `RankBasis`
+
+How a ranking's ranks were set. It applies to the whole ranking.
+
+| Value | Long Name | Meaning |
+|---|---|---|
+| PRINTED | Printed | The source prints the ranks. |
+| ADJUSTED | Adjusted | Final places replace the printed ranks. The DTB Mixed Cup's bronze final prints 1 and 2, stored as 3 and 4. |
+| CALCULATED | Calculated | The source prints no ranking, so the ranks were worked out from the meet's rules. |
+
+Only mixed divisions state it so far. Other meets whose `CORRECTIONS.csv` changes a rank are stored as
+`PRINTED`.
 
 #### `RankStatus`
 
@@ -701,7 +717,10 @@ One row per team or gymnast in a ranking. All three carry:
 
 **`TeamResult`** adds `teamId` (FK → `Team`) and `sjPenalty` (a penalty on the team as a whole,
 as printed, negative, already deducted from `totalScore`, e.g. 2026 Senior Pan Americans MAG CUB,
-`-1.0`). Unique key: `(ranking_id, team_id)`.
+`-1.0`). It also adds `nextCompetitionId` (FK → `Competition`), the competition the team went on to.
+Teams from one ranking can go to different ones: the Swiss Cup's preliminary winner to the semi-finals,
+the others to the knockout. It is null where the team went no further or the files don't say.
+Unique key: `(ranking_id, team_id)`.
 
 **`AllAroundResult`** adds `entrantId` and `sjPenalty`. `totalScore` is the sum of the athlete's
 `Score.routine.score` values in the ranked competitions (vault: the first vault only). For a
@@ -791,11 +810,11 @@ Oceania and Pan American Championships.
 The model holds more than today's import files say. Until the files are redesigned, these stay
 empty or are worked out:
 
-- **Rosters:** `DivisionEntrant.teamId` comes from the score links (§5.5), so a gymnast on a roster
-  who never competed is on no team (the 2026 American Cup: PAES, WEISBERG and ANDREW).
+- **Rosters:** `DivisionEntrant.teamId` comes from the entry list's `Team` where the file has one (the
+  2026 American Cup, DTB Mixed Cup and Swiss Cup). Elsewhere it comes from the score links (§5.5), so a
+  gymnast on a roster who never competed is on no team.
 - **Subdivision and start order** on `Score`, **competition end dates** (every competition ends the
-  day it starts), and the division's `rules` summary (the mixed
-  divisions already imported, YOG, American Cup, DTB Mixed Cup and Swiss Cup, need one).
+  day it starts), and the division's `rules` summary outside the four mixed divisions of 2026.
 - **Apparatus placings in a mixed competition.** A `Ranking` has no discipline, so the men's and the
   women's floor of one mixed competition can't be ranked apart. Mixed scores files give no `Rank`
   (the 2026 DTB Mixed Cup prints placings for each apparatus; they decide nothing). A discipline on

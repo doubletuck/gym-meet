@@ -31,9 +31,9 @@ total). Every score counts for its team (`Team Role` COUNTING).
 - Apparatus placings: each details page ranks its gymnasts; a mixed team's SCORES leave `Rank` blank. They
   are checked, not written.
 - Q markers: the preliminary ranking prints Q (to the semi-finals) for the winner and * (to the knockout)
-  for the rest; every team went on, so all five are `Q` (agreed with the user).
-- The knockout's two matches are one ranking: winners above losers, each by its total (RANK corrections;
-  agreed with the user, as the DTB Mixed Cup's final placings, competition-models.md §8.7).
+  for the rest; every team went on, so all five are `Q` (agreed with the user), and `Next Round` and
+  `Next Match` say to which.
+- The knockout's two matches are a ranking each, 1-2 as printed (mixed-teams.md §4.1).
 - The Choice of Apparatus page is the plan printed that morning, in icons only; it isn't read.
 """
 import collections, os, re, sys
@@ -115,9 +115,9 @@ def participants():
         given, surname = name.rsplit(' ', 1)
         rows.append({'Event Name': EVENT['Title'], 'Discipline': disc, 'Age Category': AGE,
                      'Event Start Date': EVENT['Start Date'], 'Order': str(order), 'NOC Code': NOC_OF[team],
-                     'Bib Number': bib, 'FIG License': '', 'Name': name, 'Surname': surname, 'Given Name': given,
+                     'Team': NOC_OF[team], 'Bib Number': bib, 'FIG License': '', 'Name': name, 'Surname': surname, 'Given Name': given,
                      'Birth Year': '', 'Birth Date': ''})
-    out.csv(f'{PREFIX}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    out.csv(f'{PREFIX}-PARTICIPANTS.csv', common.with_team(common.PARTICIPANTS), rows)
 
 def entry(ctx, name, disc=None, noc=None):
     e = ENTRIES.get(name)
@@ -536,6 +536,7 @@ def score_row(r):
     row = {'Event Name': EVENT['Title'], 'Discipline': 'MIX', 'Age Category': AGE,
            'Competition Start Date': COMPETITION_DATE, 'Competition': comp, 'Round': str(rnd or ''), 'Part': '',
            'Match': str(match or ''), 'Competition Name': NAMES[r['Key']], 'Apparatus': r['Apparatus'],
+           'Rotation': str(r['PrelimRound'] or ''),
            # The book's apparatus placings aren't written: see the module docstring
            'Rank': '', 'Bib': e['Bib'], 'Name': r['Name'], 'NOC Code': e['NOC'], 'Team Role': 'COUNTING',
            # Blank where the team counted the routine's own score
@@ -554,24 +555,35 @@ def write_scores(routines):
                 got.sort(key=lambda r: (str(r['Key']), int(ENTRIES[r['Name']]['Bib'])))
                 header = common.with_match(common.score_header(app == 'VT', False, team_role=True, rounds=True,
                                                                counted_score=True), name=True)
+                if comp == 'C1':
+                    header = common.with_rotation(header)
                 out.csv(f'{PREFIX}-SCORES-{comp}-{disc}-{app}.csv', header, [score_row(r) for r in got])
 
-def ranking_rows(key, teams, routines):
+def next_stage(key, noc, team_data):
+    """The (round, match) of C4 the team marked Q or * goes on to: the first later stage whose page has it."""
+    later = list(NAMES)[list(NAMES).index(key) + 1:]
+    found = next((k for k in later if k[1] != key[1] and any(t['NOC'] == noc for t in team_data.get(k, []))), None)
+    if found is None:
+        err(f'{NAMES[key]} {noc}: goes on, but is on no later page'); return '', ''
+    return str(found[1]), str(found[2] or '')
+
+def ranking_rows(key, team_data, routines):
     comp, rnd, match = key
     rows = []
-    for t in teams:
+    for t in team_data.get(key, []):
+        goes_on = t['Marker'] in ('Q', '*')
+        next_round, next_match = next_stage(key, t['NOC'], team_data) if goes_on else ('', '')
         totals = {c: Decimal(0) for c in TEAM_COLUMNS}
         for r in routines:
             if r['Key'] == key and r['NOC'] == t['NOC']:
                 totals[f'{r["Discipline"]} {r["Apparatus"]}'] += counted(r)
         rows.append({'Event Name': EVENT['Title'], 'Discipline': 'MIX', 'Age Category': AGE,
                      'Event Start Date': EVENT['Start Date'], 'Competition': comp, 'Round': str(rnd or ''), 'Part': '',
-                     # The knockout's matches are ranked together
-                     'Match': '', 'Rank': t['Rank'], 'NOC Code': t['NOC'],
+                     'Match': str(match or ''), 'Rank': t['Rank'], 'NOC Code': t['NOC'],
                      **{f'{c} Total': f'{v:.3f}' if v else '' for c, v in totals.items()},
                      'SJ Penalty': '', 'Total': t['Total'],
                      # The preliminary ranking's Q and * both go on (to the semi-finals, the knockout)
-                     'Qualification': 'Q' if t['Marker'] in ('Q', '*') else ''})
+                     'Qualification': 'Q' if goes_on else '', 'Next Round': next_round, 'Next Match': next_match})
     return rows
 
 # ---------------------------------------------------------------- run
@@ -596,19 +608,13 @@ write_scores(routines)
 
 header = common.with_match(common.with_round(
     ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank', 'NOC Code']
-    + [f'{c} Total' for c in TEAM_COLUMNS] + ['SJ Penalty', 'Total', 'Qualification']))
+    + [f'{c} Total' for c in TEAM_COLUMNS] + ['SJ Penalty', 'Total', 'Qualification'] + common.NEXT))
 qualifying = []
 for key in [k for k in NAMES if k[1] != LAST_ROUND]:
-    qualifying += ranking_rows(key, team_data.get(key, []), routines)
-# The knockout's matches each rank 1-2; ranked together (RANK corrections): the winners 1-2, the losers
-# 3-4, each pair by its total
+    qualifying += ranking_rows(key, team_data, routines)
 out.ranking(PREFIX, 'TEAM', header, qualifying, EVENT, last_round=LAST_ROUND)
-# Checked as written, after the corrections
-knockout = sorted((r for r in qualifying if r['Round'] == '1'), key=lambda r: (r['Qualification'] != 'Q', -D(r['Total'])))
-if [r['Rank'] for r in knockout] != ['1', '2', '3', '4']:
-    err(f'knockout ranks as written: {[(r["NOC Code"], r["Rank"]) for r in knockout]}')
 final_key = ('C4', LAST_ROUND, None)
-out.ranking(PREFIX, 'TEAM', header, ranking_rows(final_key, team_data.get(final_key, []), routines), EVENT,
+out.ranking(PREFIX, 'TEAM', header, ranking_rows(final_key, team_data, routines), EVENT,
             last_round=LAST_ROUND)
 
 out.manifest(PREFIX, EVENT)

@@ -5,6 +5,7 @@ import doubletuck.meet.domain.CompetitionJudge;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
@@ -23,6 +24,7 @@ import doubletuck.meet.repository.TeamResultScoreRepository;
 import doubletuck.meet.service.CompetitionResultsService;
 import doubletuck.meet.service.CompetitionService;
 import doubletuck.meet.service.EventOutcomes;
+import doubletuck.meet.service.RankingResultsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 @Import({ EventImporter.class, EntrantImporter.class, ScoreImporter.class, RankingImporter.class, FormatChecker.class,
         JudgeImporter.class, ResultReconciler.class, AthleteMatcher.class, CompetitionService.class, ImportLog.class,
-        CompetitionResultsService.class })
+        CompetitionResultsService.class, RankingResultsService.class })
 class MatchImportTest {
 
     private static final String MIX = "2026-DTB-POKAL-MIXED-CUP-MIX-SR-IMPORT.json";
@@ -79,6 +81,9 @@ class MatchImportTest {
 
     @Autowired
     private CompetitionResultsService competitionResultsService;
+
+    @Autowired
+    private RankingResultsService rankingResultsService;
 
     @Autowired
     private ScoreRepository scoreRepository;
@@ -149,6 +154,43 @@ class MatchImportTest {
         assertTrue(teamResultScoreRepository.findByTeamResultIn(List.of(switzerland)).stream()
                 .allMatch(link -> link.getScore().getCompetition().getMatch() == 1
                         && link.getRole() == TeamContributionRole.COUNTING));
+    }
+
+    @Test
+    void testImport_FinalPlacesWrittenOverPrintedRanks_BasisAdjusted() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(RankBasis.ADJUSTED, teamRanking(RankingPurpose.FINAL).getRankBasis());
+        assertEquals(RankBasis.PRINTED, teamRanking(RankingPurpose.QUALIFYING).getRankBasis());
+    }
+
+    @Test
+    void testImport_RowsOfOneRankingWithTwoBases_Fails(@TempDir Path dir) throws IOException {
+        copyFixtures(dir);
+        Path file = dir.resolve("2026-DTB-POKAL-MIXED-CUP-MIX-SR-RANKING-FINAL-TEAM.csv");
+        Files.writeString(file, Files.readString(file).replace(",ADJUSTED,CAN,", ",CALCULATED,CAN,"));
+
+        ImportException e = assertThrows(ImportException.class,
+                () -> eventImporter.importManifest(dir.resolve(MIX), false));
+        assertTrue(e.getMessage().contains("Rank Basis CALCULATED differs from ADJUSTED"), e.getMessage());
+    }
+
+    @Test
+    void testImport_QualifiedTeams_LinkedToTheirMatch() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("AUS Bronze Final", "CAN Bronze Final", "GER Gold Final", "SUI Gold Final"),
+                teamResultRepository.findByRanking(teamRanking(RankingPurpose.QUALIFYING)).stream()
+                        .map(result -> result.getTeam().getNoc() + " " + result.getNextCompetition().getName())
+                        .sorted()
+                        .toList());
+    }
+
+    @Test
+    void testFindResults_RankingOfMatches_NotAPageOfItsOwn() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertTrue(rankingResultsService.findResults(teamRanking(RankingPurpose.FINAL).getId()).isEmpty());
     }
 
     @Test

@@ -91,6 +91,7 @@ class ScoreImporter {
             score.setEntrant(entrant);
             score.setCompetition(competition);
             score.setApparatus(apparatus);
+            score.setRotation(row.integer("Rotation"));
             // The two-attempt vault shape suffixes each attempt's columns with 1 or 2
             if (row.hasColumn("Status1")) {
                 score.setRoutine(routine(row, "1"));

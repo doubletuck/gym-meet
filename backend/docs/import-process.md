@@ -88,7 +88,8 @@ names the file and line.
    entrant's NOC. Some entry lists print a country's NOC only on its first
    row; it carries down to the rows below. A mixed team with an entry list of its own (a meet
    that is only a mixed team: the 2026 American Cup) enters its gymnasts from it, each with
-   their own discipline, `MAG` or `WAG` (a row giving `MIX` is an error). Otherwise its files
+   their own discipline, `MAG` or `WAG` (a row giving `MIX` is an error). A row's optional `Team`
+   puts the gymnast on that team, whether or not they compete. Otherwise its files
    name its gymnasts by their bibs in the same event and age category's MAG and WAG divisions.
    Each gymnast whose score the mixed team uses (a routine in its final rounds, or a
    Competition I score counting toward its qualification) gets an entrant of the mixed division
@@ -175,7 +176,11 @@ men's and the women's floor of one mixed competition would be ranked together. T
 find or create the slice's `Team` by name: the row's `Team` where given (a NOC's second team,
 2026 International Gymnix `CAN 2`), otherwise the NOC. A ranking row with a printed rank
 gets the rank status `RANKED`, and must leave `Rank Status` blank; one without a
-rank must state its `Rank Status`. Results worked out from scores are `RANKED`
+rank must state its `Rank Status`. The optional `Rank Basis` says how the ranks were set, and blank
+means `PRINTED`; rows of one ranking that disagree fail the import. A team row's optional `Next Round`
+and `Next Match` link it to the `C4` competition the team went on to. The import fails if they don't
+name exactly one other competition, or if the team isn't marked `Q`, and reports a team with no scores
+there. Results worked out from scores are `RANKED`
 where ranked and otherwise unstated (the score's own status explains a DNS).
 
 ### Matching athletes
@@ -311,11 +316,11 @@ scores and reports any that don't agree as a warning:
   team total is then checked against the sum of its published apparatus totals
   plus any team penalty (`SJ Penalty`). Each team ranking is worked out on its
   own, including a final ranking of the qualification's routines.
-- **Team members.** An entrant is recorded as on the team (`DivisionEntrant.team`) where the
-  links show it: one of their scores counted, or the scores file states their role as `COUNTING`
+- **Team members.** An entrant is recorded as on the team (`DivisionEntrant.team`) where the entry
+  list states it (`Team`), or else where the links show it: one of their scores counted, or the scores file states their role as `COUNTING`
   or `DROPPED`. A member none of whose scores counted, worked out from the totals, isn't recorded,
-  and nor is anyone where every score was left counting because no group fitted. A mixed team's
-  members are the gymnasts whose scores counted, through their entrants of the mixed division.
+  and nor is anyone where every score was left counting because no group fitted. Where the entry list
+  states no team, a mixed team's members are the gymnasts whose scores counted, through their entrants of the mixed division.
   Without stated roles, each of its apparatus totals is its best score there (both, on a tie);
   with them (the 2026 DTB Mixed Cup, a pair's two scores counting), they are followed as above,
   each total checked on its discipline's apparatus (`MAG FX Total` against the men's floor).

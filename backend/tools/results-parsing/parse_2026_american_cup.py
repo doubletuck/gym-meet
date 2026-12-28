@@ -102,9 +102,9 @@ def participants():
         if not surname or not given: err(f'roster bib {bib}: name split {e["Printed"]!r}')
         rows.append({'Event Name': ev['Title'], 'Discipline': e['Discipline'], 'Age Category': AGE,
                      'Event Start Date': ev['Start Date'], 'Order': str(len(rows) + 1), 'NOC Code': e['NOC'],
-                     'Bib Number': bib, 'FIG License': e['Licence'], 'Name': f'{surname} {given}',
+                     'Team': e['NOC'], 'Bib Number': bib, 'FIG License': e['Licence'], 'Name': f'{surname} {given}',
                      'Surname': surname, 'Given Name': given, 'Birth Year': '', 'Birth Date': ''})
-    out.csv(f'{PREFIX["MIX"]}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    out.csv(f'{PREFIX["MIX"]}-PARTICIPANTS.csv', common.with_team(common.PARTICIPANTS), rows)
     # The written name (after corrections) is every results row's name
     for r in rows:
         ENTRIES[r['Bib Number']]['Name'] = r['Name']
@@ -406,11 +406,12 @@ def judges():
 def mixed_files(rounds):
     ev = event('MIX')
     head = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Round', 'Part']
-    hdr = head + ['Rank', 'NOC Code'] + [f'{a} Total' for a in APPS] + ['SJ Penalty', 'Total', 'Qualification']
+    hdr = head + ['Rank', 'NOC Code'] + [f'{a} Total' for a in APPS] + ['SJ Penalty', 'Total', 'Qualification'] + common.NEXT
     def row(t, number):
         r = {'Event Name': ev['Title'], 'Discipline': 'MIX', 'Age Category': AGE,
              'Event Start Date': ev['Start Date'], 'Competition': 'C4', 'Round': str(number), 'Part': '',
-             'Rank': t['Rank'], 'NOC Code': t['NOC'], 'SJ Penalty': '', 'Total': t['Total'], 'Qualification': t['Q']}
+             'Rank': t['Rank'], 'NOC Code': t['NOC'], 'SJ Penalty': '', 'Total': t['Total'], 'Qualification': t['Q'],
+             'Next Round': str(number + 1) if t['Q'] else '', 'Next Match': ''}
         cells = {f'{m["Discipline"]} {m["Apparatus"]}': m['Total'] for m in t['members']}
         for a in APPS:
             r[f'{a} Total'] = cells.get(a, '')

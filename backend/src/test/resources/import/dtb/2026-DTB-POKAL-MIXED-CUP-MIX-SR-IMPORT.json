@@ -15,7 +15,8 @@
         "apparatusSuppliers" : "Spieth",
         "teamFormat" : "FINAL",
         "aaFormat" : "NONE",
-        "apparatusFormat" : "NONE"
+        "apparatusFormat" : "NONE",
+        "rules" : "Each of the four teams is one NOC, with three men and three women. In qualification, a team chooses three men's and three women's apparatus and two gymnasts compete on each. All 12 scores count, added across three rotations. The top two teams meet in the Gold Final and the other two in the Bronze Final. In each final, a team has two gymnasts on one men's and one women's apparatus and all four scores count. Scores reset for the finals. Source: https://www.gymnastics.sport/asset.php?id=fidb_20937"
     },
     "participants" : [
         "2026-DTB-POKAL-MIXED-CUP-MIX-SR-PARTICIPANTS.csv"

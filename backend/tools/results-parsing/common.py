@@ -91,6 +91,21 @@ def with_match(header, name=False):
     i = header.index('Part') + 1
     return header[:i] + ['Match'] + (['Competition Name'] if name else []) + header[i:]
 
+def with_team(header):
+    """A PARTICIPANTS header with `Team` after `NOC Code`: a book that lists each team's members, so that one
+    who never competes is on the team too (mixed-teams.md §4.3)."""
+    i = header.index('NOC Code') + 1
+    return header[:i] + ['Team'] + header[i:]
+
+def with_rotation(header):
+    """A SCORES header with `Rotation` after `Apparatus`: a competition held in rotations that the book gives
+    each routine's (the 2026 DTB Mixed Cup and Swiss Cup qualifications)."""
+    i = header.index('Apparatus') + 1
+    return header[:i] + ['Rotation'] + header[i:]
+
+# A team ranking's columns for where each team marked Q goes on to: a `Round` and a `Match` of C4
+NEXT = ['Next Round', 'Next Match']
+
 def mixed_judges_header():
     """JUDGES header for a mixed slice: `Round` (blank: every round), and `Panel`, the discipline of the
     panel the judge sat on, since both disciplines have a floor panel."""
@@ -236,7 +251,8 @@ class Output:
                 w.writerow([r[h] for h in header])
         print(f'{name}: {len(rows)} rows')
 
-    def ranking(self, prefix, kind, header, rows, event, left_out_from=None, last_round=None):
+    def ranking(self, prefix, kind, header, rows, event, left_out_from=None, last_round=None,
+                rank_basis=None):
         """`<prefix>-RANKING-{QUAL,FINAL}-<kind>.csv` (kind `TEAM`, `AA` or an apparatus code): standings
         whose rows each name the competition they rank (`Competition`, `Part`, and `Match` where the header
         has it: blank ranks every match together). The parser's header has
@@ -251,10 +267,18 @@ class Output:
           with the teams or athletes it leaves out added unranked, as the qualifying ranking has them.
         - `last_round`: for a competition held in elimination rounds, the deciding one; a row of an
           earlier round (its `Round` column) is `QUALIFYING`.
+        - `rank_basis`: `ADJUSTED` (final places written over a match's printed ranks) or `CALCULATED` (the
+          book prints no ranking), written on every row as `Rank Basis`; without it the ranks are as printed.
+        - A header with `NEXT` says where each team goes on to: in a qualifying ranking every `Q` row, and no
+          other, must; a final ranking's columns are dropped.
         - Corrections apply next, then every blank rank gets its Rank Status (`rank_status`)."""
         header = list(header)
         header.insert(header.index('Match' if 'Match' in header else 'Part') + 1, 'Purpose')
         header.insert(header.index('Rank') + 1, 'Rank Status')
+        if rank_basis:
+            header.insert(header.index('Rank Status') + 1, 'Rank Basis')
+            for r in rows:
+                r['Rank Basis'] = rank_basis
         title_format = event[FORMAT_COLUMNS.get(kind, 'Apparatus Format')]
         if not title_format:
             raise SystemExit(f'{prefix}: EVENT.csv has no {FORMAT_COLUMNS.get(kind, "Apparatus Format")}')
@@ -291,6 +315,13 @@ class Output:
                         raise SystemExit(f'{name}: {r.get("Bib") or team_key(r)} is ranked and marked NR')
                     r['Rank Status'] = 'NOC_LIMIT'
             header.remove('Qualification')
+        if NEXT[0] in header:
+            if final:
+                header = [h for h in header if h not in NEXT]
+            for r in [] if final else rows:
+                if (r['Qualification'] == 'Q') != any(r[h] for h in NEXT):
+                    raise SystemExit(f'{name}: {team_key(r)} is marked {r["Qualification"]!r}, but goes on to '
+                                     f'{[r[h] for h in NEXT]}')
         participants = self.participants_of(prefix)
         for r in rows:
             if not r['Rank'] and not r['Rank Status']:
@@ -392,6 +423,7 @@ class Output:
         # An optional Slug names the event's address, shared by a meet's divisions; an optional Event Title
         # names the meet where its divisions have titles of their own
         slug = {'slug': event['Slug']} if event.get('Slug') else {}
+        rules = {'rules': event['Rules']} if event.get('Rules') else {}
         event_title = {'eventTitle': event['Event Title']} if event.get('Event Title') else {}
         manifest = {
             'event': {**slug, **event_title, 'title': event['Title'], 'shortName': event['Short Name'],
@@ -399,7 +431,7 @@ class Output:
                       'ageCategory': event['Age Category'], 'level': event['Level'],
                       'startDate': event['Start Date'], 'endDate': event['End Date'], 'city': event['City'],
                       'country': event['Country'], 'figEventNumber': event['FIG Event Number'],
-                      'venue': event['Venue'], 'apparatusSuppliers': event['Apparatus Suppliers'], **formats},
+                      'venue': event['Venue'], 'apparatusSuppliers': event['Apparatus Suppliers'], **formats, **rules},
             'participants': [f for f in files if f.startswith(prefix + '-PARTICIPANTS')],
             'judges': [f for f in files if f.startswith(prefix + '-JUDGES')],
             'scores': [f for f in files if f.startswith(prefix + '-SCORES-')],

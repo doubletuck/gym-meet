@@ -129,6 +129,7 @@ One row per discipline+age sub-event making up the competition.
 | Team Format | Where the team title was decided: `C1` (in Competition I), `FINAL` (in the team final, `C4`) or `NONE` (not contested): [TitleFormat](../src/main/java/doubletuck/meet/domain/TitleFormat.java). Required | `EventDivision.teamFormat` |
 | AA Format | Likewise the all-around title (`FINAL`: the all-around final, `C2`). Required | `EventDivision.allAroundFormat` |
 | Apparatus Format | Likewise the apparatus titles (`FINAL`: the apparatus finals, `C3`; `C1`: Competition I's placings, or for a split competition its combined standings, decide them). Required | `EventDivision.apparatusFormat` |
+| Rules | **Optional.** A short, plain-language summary of how the division was run, with a link to its source. Write one for every mixed division. Copied to the manifest as `rules` | `EventDivision.rules` |
 
 The format is copied into each manifest (`teamFormat`, `aaFormat`,
 `apparatusFormat`), and the importer checks the files against it
@@ -146,6 +147,7 @@ One row per athlete entry.
 |---|---|---|
 | Order | Entry-list position, as printed | |
 | NOC Code | Country code the athlete is entered under, as printed — 3 characters, or 4 for FIG's numbered neutral-athlete codes (`AIN1`, `AIN2`). Some entry lists print it only on each country's first row; it applies to the rows below until the next one | `DivisionEntrant.noc` |
+| Team | **Optional**, right after `NOC Code`: the team the gymnast is designated for, where the book lists each team's members. It is the team's name as the ranking files give it, which is the NOC for a NOC's only team. The gymnast is on the team even if they never compete (2026 American Cup) | `DivisionEntrant.team` |
 | Bib Number | Assigned bib number to uniquely identify the athlete in the division: the one the results print, where an entry list prints other numbers (2026 South American Games) | `DivisionEntrant.bibNumber` |
 | FIG License | FIG license number assigned to the gymnast | `Athlete.licenseNumber` |
 | Name | Combined name exactly as printed — `SURNAME Given Name` in FIG sources, `Given Surname` in US Championships | |
@@ -198,6 +200,7 @@ qualifies for apparatus finals.
 |---|:-:|:-:|:-:|:-:|---|---|
 | Competition | ✓ | ✓ | ✓ | ✓ | Which competition this result is from | `Competition.type` |
 | Apparatus | ✓ | ✓ | ✓ | ✓ | Two-letter code | `Score.apparatus` (also `Competition.apparatus` for `C3`, and for `C1` at an apparatus World Cup) |
+| Rotation | ✓ | ✓ | ✓ | ✓ | **Optional**, right after `Apparatus`: the rotation the routine was in, as a number, when the competition has several and the book prints them (2026 DTB Mixed Cup and Swiss Cup, `C1`). Applies to vault files too. Blank otherwise | `Score.rotation` |
 | Rank | ✓ | ✓ | ✓ | ✓ | Published apparatus placement. Duplicate values for ties are legitimate, copied as printed. Blank where the source prints no per-apparatus rank (e.g. the 2026 Worlds Team Final) | `ApparatusResult.rank` in the competition's apparatus ranking (data-model.md §5.1) |
 | Rank Status | ✓ | ✓ | ✓ | ✓ | **Optional**, right after `Rank`: why `Rank` is blank, as on the rankings ([RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java)); blank where ranked (a status given with a rank fails the import). Written where a book ranks every athlete but the title is ranked with a per-country limit: the 2026 West Asia Championships MAG juniors, two per federation, a third compatriot `NOC_LIMIT` (a `RANK` correction); the 2026 International Gymnix senior apparatus finals (`C3`), two per country. A missing column or blank cell on an unranked row leaves the result's rank status empty | `ApparatusResult.rankStatus` in the competition's apparatus ranking |
 | Bib | ✓ | ✓ | ✓ | ✓ | Identifies the athlete, joins to `PARTICIPANTS.csv` | *(join key to `DivisionEntrant.bibNumber` — not re-stored on `Score`)* |
@@ -319,6 +322,7 @@ columns blank (the source prints only the combined grand total).
 | Purpose | `QUALIFYING` in a `RANKING-QUAL-*` file, `FINAL` in a `RANKING-FINAL-*` file, `INFORMATIONAL` on a split competition's part rows (daily standings that decide nothing): [RankingPurpose](../src/main/java/doubletuck/meet/domain/RankingPurpose.java). Required, and must agree with the file name and part | `Ranking.purpose` |
 | Rank | Placement in the standings | `TeamResult.rank` / `AllAroundResult.rank` |
 | Rank Status | Blank when `Rank` is printed. Otherwise required, saying why there's no rank: `INCOMPLETE` (a partial all-around, including an entry who started no apparatus at all, or a team short of counting scores), `NOC_LIMIT` (left out under two-per-country, or a final ranking's per-country limit; what a qualifying ranking marks `NR`), `HORS_CONCOURS`, `DID_NOT_FINISH`, `UNPLACED` (the source prints no place, as on US Part 2 rows or below the places a final ranking prints): [RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java) | `TeamResult.rankStatus` / `AllAroundResult.rankStatus` (`RANKED` where ranked) |
+| Rank Basis | **Optional**, right after `Rank Status`: how the ranking's ranks were set, the same on all its rows. `PRINTED`, `ADJUSTED` (final places written over a match's printed ranks, 2026 DTB Mixed Cup) or `CALCULATED` (the book prints no ranking): [RankBasis](../src/main/java/doubletuck/meet/domain/RankBasis.java). Blank means `PRINTED` | `Ranking.rankBasis` |
 | Bib | Identifies the athlete. **All-Around ranking only** | |
 | Name | Athlete name as printed. **All-Around ranking only** | |
 | NOC Code | Country/federation the row represents | `Team.noc` (and `Team.name`, unless `Team` is given) of the `TeamResult` |
@@ -327,6 +331,7 @@ columns blank (the source prints only the combined grand total).
 | SJ Penalty | Penalty on the row as a whole, distinct from an individual routine's `Penalty`, as printed (negative) and already deducted from `Total` — e.g. a team penalty (2026 Senior Pan Americans MAG CUB, `-1.000`). Where a book takes part of a team penalty off an apparatus total (2026 Asian Championships WAG juniors LBN, beam), the whole penalty is written here and the apparatus total as the sum of its counting scores | `TeamResult.sjPenalty` / `AllAroundResult.sjPenalty` |
 | Total | Grand total | `TeamResult.totalScore` / `AllAroundResult.totalScore` |
 | Qualification | [QualificationResult](../src/main/java/doubletuck/meet/domain/QualificationResult.java). `RANKING-QUAL-*` only: a final ranking qualifies no one, and a marker on one fails the import. The 2026 Worlds All-Around qualification also uses `R4` | `TeamResult.qualificationResult` / `AllAroundResult.qualificationResult` |
+| Next Round, Next Match | **Optional**, last columns, `RANKING-QUAL-TEAM` only: the `Round` and `Match` of the team final (`C4`) that a team marked `Q` went on to. Leave one blank where the competition has none: the DTB Mixed Cup's finals have only a match. The import fails if they name no competition, several, or the row's own, or if the team isn't marked `Q` | `TeamResult.nextCompetition` |
 
 ## `RANKING-FINAL-<APP>.csv`
 
@@ -384,10 +389,10 @@ is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Di
   together in `RANKING-FINAL-TEAM` with `Match` blank. Every score states its `Team Role`: a pair's two
   scores both count toward its apparatus total.
 - **Summed rounds, a doubled score, and a knockout in matches** (2026 Swiss Cup): the preliminary rounds
-  are one `C1` (`SCORES-C1-<MAG|WAG>-<APP>`, its rounds rotations, not parts); then `C4` rounds 1–3, round
+  are one `C1` (`SCORES-C1-<MAG|WAG>-<APP>`, its rounds rotations, not parts: `Rotation`); then `C4` rounds 1–3, round
   1 held as two matches (`Round` 1, `Match` 1 and 2), each competition with its `Competition Name` as
-  printed. `RANKING-QUAL-TEAM` holds the rankings of `C1`, of round 1 (`Match` blank: both matches ranked
-  together) and of round 2; `RANKING-FINAL-TEAM` round 3. Vault is the two-attempt shape in every
+  printed. `RANKING-QUAL-TEAM` holds the rankings of `C1`, of each round 1 match (ranked 1–2
+  as printed) and of round 2; `RANKING-FINAL-TEAM` round 3. Vault is the two-attempt shape in every
   competition. A score counted twice, and every two-vault result, gives its `Counted Score`, and the
   apparatus totals add those.
 

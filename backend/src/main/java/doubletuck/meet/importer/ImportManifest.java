@@ -25,6 +25,7 @@ public record ImportManifest(
      * @param teamFormat      where the team title was decided: {@code C1}, {@code FINAL} or {@code NONE}
      * @param aaFormat        likewise the all-around title
      * @param apparatusFormat likewise the apparatus titles
+     * @param rules           a short summary of how the division was run, with a link to its source; optional
      */
     public record ManifestEvent(
             String slug,
@@ -43,7 +44,8 @@ public record ImportManifest(
             String apparatusSuppliers,
             String teamFormat,
             String aaFormat,
-            String apparatusFormat) {
+            String apparatusFormat,
+            String rules) {
     }
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
