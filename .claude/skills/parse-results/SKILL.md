@@ -13,6 +13,8 @@ the accumulated knowledge live in the repo — read them, don't work from memory
   conventions (§4), and notes per source format (§5). Read §5's matching section in full.
 - `backend/docs/data-model.md` — the entities, especially `EventDivision` (the formats), `Competition`, `Ranking`, `Score` and `TeamResultScore`; §8 lists what the import files don't fill yet.
 - `backend/docs/competition-models.md` — how each way a meet is run maps onto competitions and rankings (§2: every meet so far).
+- `backend/docs/mixed-teams.md` — required for a meet with a mixed team: the format sheet, how to store its
+  stages and rankings, which formats are supported, and the expected results of each meet so far.
 - `backend/tools/results-parsing/` — `common.py` (shared helpers), `contact_sheet.py`
   (map a scanned book), `ocr_pages.swift` + `ocr_draft.py` (OCR drafts of scanned tables,
   macOS), and one existing parser per source format to start from.
@@ -58,6 +60,16 @@ depend on them.
 Work out every competition's date (§4.4) — from a Competition Schedule page, never footer
 timestamps; if there is none, propose an inference and confirm it.
 
+**If the meet has a mixed team, complete its format sheet before writing any code**
+(`backend/docs/mixed-teams.md` §2). Every mixed meet sets its own rules, so don't copy another meet's answers.
+
+1. Find the meet's directives or competition rules, and answer every question for the meet and for each
+   stage. Write "Not stated" where no source gives an answer.
+2. Choose the competitions and rankings from §3 and §4, and compare the format with the supported formats
+   (§6) and the known gaps (§7). An unsupported format needs the importer extended first.
+3. List the expected results: the stages in order, the places, each team's members and the medallists.
+4. Show the user the sheet, and **stop until they confirm it**. Then add it to §8.
+
 **Ask before writing any code** if the meet needs anything the model or the CSV standard
 doesn't have yet (a new enum value, a new column, a new competition shape, a 4-character code,
 an unknown judge function). Explain the options and recommend one; make the change (code,
@@ -93,7 +105,8 @@ tests, docs) only once the user agrees.
 ## 4. Check
 
 Implement every check in parsing doc §3 that applies — arithmetic, aggregates, rank order,
-counts, cross-source agreement, identity against the entry list, finals vs qualifiers. The
+counts, cross-source agreement, identity against the entry list, finals vs qualifiers. For a mixed
+team, also check the files against its format sheet and expected results (`mixed-teams.md` §8). The
 parser must exit non-zero on any failure. Then:
 
 1. Run it against a **scratch copy** of the event folder (the session's scratchpad), not the
@@ -121,6 +134,8 @@ parser must exit non-zero on any failure. Then:
 - Update `instructions-results-parsing.md` with what this source taught: extend the matching
   §5 section (or add one for a new format), add any new convention to §4, and keep §6 open
   items current. Update `import-file-model.md` / `data-model.md` if columns or meanings changed.
+- For a mixed team, update its sheet in `mixed-teams.md` §8 with anything the book showed to be different,
+  after the user agrees, and keep §6 and §7 current.
 - If the meets list (`data/<year>/<year>-ARTISTIC-GYMNASTICS-MEETS.csv`) lists this meet, make
   sure its `Folder` names the event folder and set its Status to `Parsed` (or run
   `fig_events.py sync`, which sets it from the folder).

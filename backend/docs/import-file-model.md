@@ -352,6 +352,8 @@ blank, and `Purpose` is `FINAL` (the apparatus format is `C1`).
 
 ## Mixed team (`MIX`)
 
+Complete the meet's format sheet in [mixed-teams.md](mixed-teams.md#2-format-sheet) before you write these files.
+
 A mixed team (the Youth Olympic Games: one NOC's men and women together; competition-models.md §8)
 is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Disciplines` `MIX`.
 

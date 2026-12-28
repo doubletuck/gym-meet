@@ -651,7 +651,8 @@ finals line judges lent by the women's panel print `WAG` as their federation
 Map the meet onto competitions and rankings (`data-model.md`; the design and every meet so far:
 `competition-models.md`) before parsing, and settle its **format** with the user: for the team,
 all-around and apparatus titles, `C1` (Competition I decided it), `FINAL` (its own final did) or
-`NONE` (not held), written in `EVENT.csv` (`Team Format`, `AA Format`, `Apparatus Format`).
+`NONE` (not held), written in `EVENT.csv` (`Team Format`, `AA Format`, `Apparatus Format`). For a mixed
+team, complete a format sheet first ([mixed-teams.md](mixed-teams.md#2-format-sheet)).
 
 **Which competition holds the routines.** `C1` is Competition I, every entrant's, whatever the book
 calls it ("Qualification", "Final", "Team Final and Individual Qualification"); `C2`, `C3` and `C4` are

@@ -750,6 +750,9 @@ The tests, in order:
 - Does each step decide who goes to the next? Then it's a `round`.
 - Are the contests parallel, with different teams? Then they're `match`es.
 
+For a mixed team, [mixed-teams.md](mixed-teams.md#3-store-the-stages) gives the full procedure for storing stages
+and rankings.
+
 A round can hold matches. The Swiss Cup's round 1 is two matches (2 v 5, 3 v 4), whose winners go
 on to round 2. A ranking of a round's matches is each match's own ranking, not a page of its own: each
 match's page lists its own teams at their places in it.

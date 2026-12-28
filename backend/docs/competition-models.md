@@ -515,6 +515,9 @@ Decided after step 6:
 
 ## 8. Mixed teams (Youth Olympic Games, Dakar 2026)
 
+[mixed-teams.md](mixed-teams.md) states the current requirements for mixed teams, and it takes precedence where
+the two documents differ. This section records how each meet was first analyzed and is stored today.
+
 Source: `data/2026/2026-YOUTH-OLYMPIC-GAMES/18178-ResultsbookMedia.pdf` (123 pages, FIG
 layout). The format is on pages 3–6, the mixed team on pages 103–119. Rules:
 [Rules for the Youth Olympic Games 2026](https://www.gymnastics.sport/publicdir/rules/files/en_1.7%20-%20Rules%20for%20the%20Youth%20Olympic%20Games%202026.pdf).
