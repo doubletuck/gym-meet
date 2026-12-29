@@ -62,6 +62,9 @@ class ScoreImporter {
             Apparatus apparatus = row.requiredCode("Apparatus", Apparatus::find);
             Integer round = row.integer("Round");
             Integer part = row.integer("Part");
+            // Optional: one of several contests held side by side, and the competition's published name
+            Integer match = row.integer("Match");
+            String name = row.text("Competition Name");
             if (row.date("Competition Start Date") == null) {
                 throw row.error("'Competition Start Date' is required");
             }
@@ -74,14 +77,21 @@ class ScoreImporter {
                 if (!CompetitionNaming.apparatusOrder(fileDiscipline).contains(apparatus)) {
                     throw row.error(apparatus + " isn't a " + fileDiscipline + " apparatus");
                 }
+                // A ranking has no discipline, so the men's and women's floor of one mixed competition
+                // would be ranked together
+                if (row.text("Rank") != null) {
+                    throw row.error("a mixed team's scores leave 'Rank' blank: the men's and women's placings "
+                            + "can't be told apart in its apparatus rankings");
+                }
             }
-            Competition competition = context.competitionForScores(type, apparatus, round, part,
+            Competition competition = context.competitionForScores(type, apparatus, round, part, match, name,
                     row.date("Competition Start Date"), row);
 
             Score score = new Score();
             score.setEntrant(entrant);
             score.setCompetition(competition);
             score.setApparatus(apparatus);
+            score.setRotation(row.integer("Rotation"));
             // The two-attempt vault shape suffixes each attempt's columns with 1 or 2
             if (row.hasColumn("Status1")) {
                 score.setRoutine(routine(row, "1"));
@@ -105,6 +115,19 @@ class ScoreImporter {
             TeamScoreRole teamRole = row.code("Team Role", TeamScoreRole::find);
             if (teamRole != null) {
                 context.getStatedTeamRoles().put(score, teamRole);
+            }
+            // Optional: what the score added to its team's total, where that isn't its routine score (a
+            // doubled score, a two-vault average)
+            Double countedScore = row.decimal("Counted Score");
+            if (countedScore != null) {
+                if (teamRole != TeamScoreRole.COUNTING) {
+                    throw row.error("'Counted Score' is given only on a COUNTING score");
+                }
+                context.getStatedCountedScores().put(score, countedScore);
+            }
+            // Optional: which of its NOC's teams the gymnast was on, where a NOC entered two
+            if (row.text("Team") != null) {
+                context.getStatedTeams().put(score, row.text("Team"));
             }
             context.getReport().count("scores");
         }

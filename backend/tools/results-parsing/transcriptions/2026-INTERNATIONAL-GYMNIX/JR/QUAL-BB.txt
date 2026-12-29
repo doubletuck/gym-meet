@@ -1,0 +1,23 @@
+# p14 Poutre: rank|Q|name|team|NF|D|E (no ND column printed)
+1|Q1|Hazuki Shibata|JAPON|12.900|5.50|7.400
+2|Q2|Sofia Frenna|ITALIE|12.867|5.20|7.667
+3|Q3|Nanami Akie|JAPON|12.733|4.50|8.233
+4||Risora Ogawa|JAPON|12.733|5.70|7.033
+5|Q4|Maryam Saber|CANADA INDIV.|12.567|5.20|7.467
+6||Yume Minamino|JAPON|12.567|5.20|7.367
+7|Q5|Taya Macey|CANADA|12.467|4.70|7.767
+8|Q6|Amariah Moore|ÉTATS-UNIS|12.400|4.50|7.900
+9|Q7|Alyxe Yang|BELGIQUE|12.333|4.60|7.733
+10|Q8|Amia Pugh-Banks|ÉTATS-UNIS|12.200|4.60|7.600
+11||Aulya Daniels|ÉTATS-UNIS|12.167|4.70|7.467
+12|R1|Michelle Tapia|ITALIE|12.067|4.70|7.367
+13||Mackenzie Grant|CANADA|11.933|4.70|7.233
+14||Giada Di Pietro|ITALIE|11.933|4.90|7.033
+15||Nikita Théodat|CANADA|11.767|4.40|7.367
+16||Clarissa Rinaldi|ITALIE|11.667|5.20|6.467
+17||Marion Desjardins|CANADA|11.467|4.40|7.067
+18||Espy Chang|ÉTATS-UNIS|11.367|4.60|6.767
+19|R2|Emma Sneesens|BELGIQUE|11.300|4.70|6.600
+20||Camille Galand|BELGIQUE INDIV.|11.000|5.00|6.000
+21||Zélia Caufriez|BELGIQUE|10.933|4.70|6.233
+22||Léana Makasi|BELGIQUE|10.233|3.70|6.533

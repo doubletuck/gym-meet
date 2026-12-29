@@ -1,0 +1,29 @@
+# p21-22 Finales Internationales Senior, start list per apparatus: apparatus|name|team in start order
+VT|Karina Schönmaier|ALLEMAGNE
+VT|Valentina Melendez Valdez|MEXIQUE
+VT|Lia-Monica Fontaine|CANADA 1
+VT|Gabrielle Black|CANADA 1
+UB|Victoriane Charron|CANADA 2
+UB|Lia Redick|CANADA 1
+UB|Lea Quaas|ALLEMAGNE
+UB|Misa Nishiyama|JAPON
+UB|Alejandra Gama Puente|MEXIQUE
+UB|Lia-Monica Fontaine|CANADA 1
+UB|Karina Schönmaier|ALLEMAGNE
+UB|Asumi Morishita|JAPON
+BB|Gabrielle Elise Fausto|CANADA 2
+BB|Lia-Monica Fontaine|CANADA 1
+BB|Lea Quaas|ALLEMAGNE
+BB|Asumi Morishita|JAPON
+BB|Lia Redick|CANADA 1
+BB|Karina Schönmaier|ALLEMAGNE
+BB|Misa Nishiyama|JAPON
+BB|Valentina Melendez Valdez|MEXIQUE
+FX|Gabrielle Black|CANADA 1
+FX|Alyssa Guerrier-Calixte|CANADA 1
+FX|Gabrielle Elise Fausto|CANADA 2
+FX|Lia Redick|CANADA 1
+FX|Misa Nishiyama|JAPON
+FX|Valentina Melendez Valdez|MEXIQUE
+FX|Lia-Monica Fontaine|CANADA 1
+FX|Lara Baumgartl|ALLEMAGNE

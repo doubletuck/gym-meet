@@ -1,0 +1,30 @@
+# p9 Judges assignments, Coupe Junior - Junior Cup, FIG ID 18479, "MARCH 7th 2025" (sic), QUALIFICATION
+# apparatus|function|name as printed|NAT as printed; vault top left, bars top right, beam bottom left, floor bottom right
+-|CJP|LALIBERTÉ Hélène|CAN
+VT|D1|HANSEN Toni|CAN
+VT|D2|PLEINES Jutta|GER
+VT|E1|MURILO MAESE Adriana|MEX
+VT|E2|EVANS Pam|USA
+VT|E3|COUSINEAU Julie|CAN
+VT|L|IRWIN Carolyn|CAN
+UB|D1|WILSON Sheri|CAN
+UB|D2|KUWABARA Kana|JPN
+UB|E1|PENAS Marina|ARG
+UB|E2|TARSI Madelain|ITA
+UB|E3|KOMAGATA Momona|CAN
+UB|T|Picard Geneviève|national
+BB|D1|ABDOU Rita|EGY
+BB|D2|SPENCER Brady|CAN
+BB|E1|DELGADO Diana|PER
+BB|E2|LI Anna|USA
+BB|E3|POTHIER Michelle|CAN
+BB|T|SMITH Wendy|CAN
+BB|T|Dionne Marie-Josée|national
+FX|D1|MANN Shari|USA
+FX|D2|GILHOOLY Crystal|CAN
+FX|E1|FEGYA Lliana|BEL
+FX|E2|YAMADA Naoko|JPN
+FX|E3|CHIU Grace|CAN
+FX|T|BRINGAS Cynthya|CAN
+FX|L|SCOTT Christopher|CAN
+FX|L|MORIN Josée|CAN

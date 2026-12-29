@@ -256,6 +256,8 @@ export interface components {
             apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
             /** Format: double */
             total: number;
+            /** Format: double */
+            doubled: number | null;
         };
         AthleteRef: {
             /** Format: int64 */
@@ -281,6 +283,18 @@ export interface components {
             score: number | null;
             /** @enum {string} */
             role: "COUNTING" | "DROPPED" | "INDIVIDUAL";
+            /** Format: double */
+            countedScore: number | null;
+            /** Format: double */
+            doubled: number | null;
+            /** Format: int32 */
+            rotation: number | null;
+        };
+        NextCompetition: {
+            /** Format: int64 */
+            id: number;
+            slug: string;
+            name: string;
         };
         PartResult: {
             /** Format: int32 */
@@ -301,6 +315,8 @@ export interface components {
             event: components["schemas"]["EventRef"];
             ranking: components["schemas"]["RankingSummaryResponse"];
             teams: components["schemas"]["TeamRow"][];
+            /** @enum {string|null} */
+            teamRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
             apparatus: components["schemas"]["ApparatusScores"][];
             allAround: components["schemas"]["AllAroundRow"][];
             apparatusStandings: components["schemas"]["ApparatusStandings"][];
@@ -362,6 +378,8 @@ export interface components {
             qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
             /** @enum {string} */
             teamRole: "COUNTING" | "DROPPED" | "INDIVIDUAL";
+            /** Format: double */
+            doubledScore: number | null;
         };
         TeamMember: {
             athlete: components["schemas"]["AthleteRef"];
@@ -374,15 +392,18 @@ export interface components {
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
             noc: string;
+            team: string;
             /** Format: double */
             total: number | null;
             /** Format: double */
             sjPenalty: number | null;
             /** @enum {string|null} */
             qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
+            nextCompetition: components["schemas"]["NextCompetition"] | null;
             apparatusTotals: components["schemas"]["ApparatusTotal"][];
             /** Format: int32 */
             round: number | null;
+            stage: string | null;
             members: components["schemas"]["TeamMember"][];
         };
         Division: {
@@ -429,6 +450,10 @@ export interface components {
             round: number | null;
             /** Format: int32 */
             part: number | null;
+            /** Format: int32 */
+            match: number | null;
+            stage: string | null;
+            matchName: string | null;
             purposes: components["schemas"]["RankingPurposes"];
             /** Format: date */
             startDate: string;
@@ -442,6 +467,7 @@ export interface components {
             ageCategory: "SR" | "JR" | "JR16" | "JR17";
             title: string;
             figEventNumber: string | null;
+            rules: string | null;
             rankings: components["schemas"]["RankingSummaryResponse"][];
             competitions: components["schemas"]["CompetitionSummaryResponse"][];
             participation: components["schemas"]["Participation"];
@@ -565,6 +591,8 @@ export interface components {
             apparatus: components["schemas"]["ApparatusScores"][];
             allAround: components["schemas"]["AllAroundRow"][];
             teams: components["schemas"]["TeamRow"][];
+            /** @enum {string|null} */
+            teamRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
         };
         AthleteSummaryResponse: {
             /** Format: int64 */
@@ -623,6 +651,8 @@ export interface components {
             qualificationRank: number | null;
             /** @enum {string|null} */
             qualification: "Q" | "R1" | "R2" | "R3" | "R4" | "NR" | null;
+            /** Format: double */
+            doubledScore: number | null;
         };
         ApparatusStanding: {
             /** @enum {string} */

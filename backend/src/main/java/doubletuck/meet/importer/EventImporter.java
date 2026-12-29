@@ -135,6 +135,7 @@ public class EventImporter {
         division.setTeamFormat(teamFormat);
         division.setAllAroundFormat(aaFormat);
         division.setApparatusFormat(apparatusFormat);
+        division.setRules(rules(manifest.event()));
         division = divisionRepository.save(division);
 
         ImportContext context = new ImportContext(manifestFile.getParent(), manifest, division, report,
@@ -213,6 +214,10 @@ public class EventImporter {
     private static String figEventNumber(ImportManifest.ManifestEvent source) {
         return source.figEventNumber() == null || source.figEventNumber().isBlank() ? null
                 : source.figEventNumber().trim();
+    }
+
+    private static String rules(ImportManifest.ManifestEvent source) {
+        return source.rules() == null || source.rules().isBlank() ? null : source.rules().trim();
     }
 
     private Event updateShortName(Event event, ImportManifest.ManifestEvent source, ImportReport report) {

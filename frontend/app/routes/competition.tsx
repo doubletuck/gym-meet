@@ -13,6 +13,7 @@ import {
   VaultTable,
   firstVaults,
   standingsApparatus,
+  teamApparatus,
   vaultFinalQualifying,
 } from "~/components/results/tables";
 import { formatCompetitionDate } from "~/lib/format";
@@ -20,6 +21,7 @@ import { columnKey, isMixed, ranksFirstVault, VAULT_FINAL_QUALIFYING, type Appar
 import { Abbreviation, ApparatusCode, Division } from "~/components/Abbreviation";
 import { ApparatusChipLabel, apparatusChipClass, CHIP, PRESSED, UNPRESSED } from "~/components/Choice";
 import { CompetitionNav, DivisionNav } from "~/components/results/CompetitionNav";
+import { SourceNote } from "~/components/results/parts";
 
 /**
  * Finds the competition the address names, or a ranking with no competition of its own (a mixed
@@ -150,7 +152,7 @@ function ViewNav({ views, current, athleteId }: { views: View[]; current?: View;
 
 /**
  * The event, which division and competition these results are, and the way to the event's other
- * results: its divisions, the division's competitions, and a tab's apparatus, rounds or parts.
+ * results: its divisions, the division's competitions, and a tab's apparatus, rounds, matches or parts.
  */
 function Header({
   eventSlug,
@@ -198,15 +200,6 @@ function Header({
       </div>
       <CompetitionNav {...where} athleteId={athleteId} />
     </>
-  );
-}
-
-function SourceNote({ eventTitle }: { eventTitle: string }) {
-  return (
-    <p className="mt-6 text-body-sm text-ink-subtle">
-      Results as published in the official results of the {eventTitle}. Ranks, ties and totals are shown as printed, not
-      recalculated.
-    </p>
   );
 }
 
@@ -277,7 +270,10 @@ function Ranking({ id, title, eventSlug }: { id: number; title: string; eventSlu
             <StandingsTable key={apparatus} apparatus={apparatus} rows={rows} athleteId={athleteId} />
           ))}
       </div>
-      <SourceNote eventTitle={results.event.title} />
+      <SourceNote
+        eventTitle={results.event.title}
+        rankBasis={current?.key === "teams" ? results.teamRankBasis : null}
+      />
     </>
   );
 }
@@ -317,7 +313,11 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
       <div className="mt-4">
         {!current && <p className="text-ink-muted">No results have been published for this competition.</p>}
         {current?.key === "teams" && (
-          <TeamTable rows={results.teams} apparatus={columns} qualification={qualifying.teams} />
+          <TeamTable
+            rows={results.teams}
+            apparatus={teamApparatus(columns, results.teams)}
+            qualification={qualifying.teams}
+          />
         )}
         {current?.key === "all-around" && (
           <AllAroundTable
@@ -366,7 +366,10 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
             ))}
       </div>
 
-      <SourceNote eventTitle={results.event.title} />
+      <SourceNote
+        eventTitle={results.event.title}
+        rankBasis={current?.key === "teams" ? results.teamRankBasis : null}
+      />
     </>
   );
 }

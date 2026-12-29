@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -98,9 +99,13 @@ public final class EventOutcomes {
 
     public CompetitionOutcome of(Competition competition) {
         List<Ranking> own = CompetitionNaming.own(rankings, competition);
+        List<Score> scores = scoresByCompetition.getOrDefault(competition.getId(), List.of());
+        // A match is placed by the ranking of its round's matches: only its own teams' places
+        Set<String> teams = scores.stream().map(score -> score.getEntrant().getNoc()).collect(Collectors.toSet());
+        Predicate<Placing> inMatch = placing -> competition.getMatch() == null || teams.contains(placing.noc());
         return new CompetitionOutcome(competition.getId(),
-                participation(scoresByCompetition.getOrDefault(competition.getId(), List.of()), teamsOf(own)),
-                standings(competition.getDiscipline(), competition.getApparatus(), own));
+                participation(scores, competition.getMatch() == null ? teamsOf(own) : teams.size()),
+                standings(competition.getDiscipline(), competition.getApparatus(), own, inMatch));
     }
 
     /**
@@ -110,18 +115,26 @@ public final class EventOutcomes {
      */
     public RankingOutcome of(Ranking page) {
         if (!SplitRound.isCombined(page)) {
-            return new RankingOutcome(page.getId(), null, standings(page.getDiscipline(), null, List.of(page)));
+            return new RankingOutcome(page.getId(), null, standings(page.getDiscipline(), null, List.of(page),
+                    placing -> true));
         }
         List<Ranking> together = SplitRound.together(page, rankings);
         List<Score> scores = page.getCompetitions().stream()
                 .flatMap(part -> scoresByCompetition.getOrDefault(part.getId(), List.of()).stream())
                 .toList();
         return new RankingOutcome(page.getId(), participation(scores, teamsOf(together)),
-                standings(page.getDiscipline(), null, together));
+                standings(page.getDiscipline(), null, together, placing -> true));
     }
 
-    /** Who competed across the competitions of one division (and the teams in its rankings). */
-    public Participation division(Collection<Competition> division, Collection<Ranking> divisionRankings) {
+    /**
+     * Who competed across the competitions of one division (and the teams in its rankings).
+     *
+     * @param counted the scores of other divisions' competitions that counted toward its teams (a mixed team's
+     *                qualification): their gymnasts and nations took part in this division, but their routines
+     *                are the other divisions'
+     */
+    public Participation division(Collection<Competition> division, Collection<Ranking> divisionRankings,
+            Collection<Score> counted) {
         List<Score> scores = division.stream()
                 .flatMap(competition -> scoresByCompetition.getOrDefault(competition.getId(), List.of()).stream())
                 .toList();
@@ -130,7 +143,13 @@ public final class EventOutcomes {
                 .flatMap(ranking -> teamResultsByRanking.getOrDefault(ranking.getId(), List.of()).stream())
                 .map(result -> result.getTeam().getId())
                 .collect(Collectors.toSet());
-        return participation(scores, teams.size());
+        Participation own = participation(scores, teams.size());
+        if (counted.isEmpty()) {
+            return own;
+        }
+        Participation together = participation(Stream.concat(scores.stream(), counted.stream()).toList(),
+                teams.size());
+        return new Participation(together.athletes(), together.nations(), own.teams(), own.routines());
     }
 
     private int teamsOf(List<Ranking> own) {
@@ -146,7 +165,8 @@ public final class EventOutcomes {
         for (Score score : scores) {
             int completed = (completed(score.getRoutine()) ? 1 : 0) + (completed(score.getSecondRoutine()) ? 1 : 0);
             if (completed > 0) {
-                athletes.add(score.getEntrant().getId());
+                // Not the entrant: a gymnast in two divisions of a meet is two
+                athletes.add(score.getEntrant().getAthlete().getId());
                 nations.add(score.getEntrant().getNoc());
                 routines += completed;
             }
@@ -159,12 +179,13 @@ public final class EventOutcomes {
     }
 
     /** @param apparatus the competition's, at an apparatus-format meet's qualification; otherwise null */
-    private List<Standing> standings(Discipline discipline, @Nullable Apparatus apparatus, List<Ranking> own) {
+    private List<Standing> standings(Discipline discipline, @Nullable Apparatus apparatus, List<Ranking> own,
+            Predicate<Placing> shown) {
         List<Standing> standings = new ArrayList<>();
         own.stream()
                 .filter(ranking -> ranking.getPurpose() == RankingPurpose.FINAL)
                 .sorted(byTypeAndApparatus(discipline))
-                .map(ranking -> standing(ranking, 3))
+                .map(ranking -> standing(ranking, 3, shown))
                 .forEach(standings::add);
         if (own.stream().anyMatch(ranking -> ranking.getPurpose() == RankingPurpose.QUALIFYING)) {
             List<Ranking> qualifying = own.stream()
@@ -173,13 +194,13 @@ public final class EventOutcomes {
             Stream.of(RankingType.TEAM, RankingType.AA)
                     .map(type -> CompetitionNaming.preferred(qualifying, type))
                     .flatMap(Optional::stream)
-                    .map(ranking -> standing(ranking, 1))
+                    .map(ranking -> standing(ranking, 1, shown))
                     .forEach(standings::add);
             // A championship qualifies to every apparatus final at once; only an apparatus-format
             // meet's qualification, one competition per apparatus, has a single apparatus leader
             if (apparatus != null) {
                 CompetitionNaming.preferred(qualifying, RankingType.APPARATUS)
-                        .map(ranking -> standing(ranking, 1))
+                        .map(ranking -> standing(ranking, 1, shown))
                         .ifPresent(standings::add);
             }
         }
@@ -193,9 +214,14 @@ public final class EventOutcomes {
                         : order.indexOf(ranking.getApparatus()));
     }
 
-    private Standing standing(Ranking ranking, int places) {
-        List<Placing> placings = placingsByRanking.getOrDefault(ranking.getId(), List.of()).stream()
-                .filter(placing -> placing.rank() <= places)
+    /** The placings in the top {@code places} among those shown; a match's leader is its best team. */
+    private Standing standing(Ranking ranking, int places, Predicate<Placing> shown) {
+        List<Placing> all = placingsByRanking.getOrDefault(ranking.getId(), List.of());
+        List<Placing> candidates = all.stream().filter(shown).toList();
+        int limit = places == 1 && candidates.size() < all.size()
+                ? candidates.stream().mapToInt(Placing::rank).min().orElse(1) : places;
+        List<Placing> placings = candidates.stream()
+                .filter(placing -> placing.rank() <= limit)
                 .sorted(Comparator.comparingInt(Placing::rank)
                         .thenComparing(Placing::score, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(EventOutcomes::nameOf))

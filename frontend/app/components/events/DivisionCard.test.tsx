@@ -66,6 +66,19 @@ function rowOf(name: string) {
 }
 
 describe("DivisionCard", () => {
+  it("explains how the division was run, where that's recorded, linking to the published rules", () => {
+    const rules = "Scores reset every round. Source: https://example.org/rules.pdf (section 7.4)";
+    const { rerender } = render(<DivisionCard eventSlug="e" division={{ ...wag, rules }} />, { wrapper: MemoryRouter });
+
+    expect(screen.getByText("Scores reset every round.")).toBeInTheDocument();
+    const source = screen.getByRole("link", { name: "Read the published rules" });
+    expect(source).toHaveAttribute("href", "https://example.org/rules.pdf");
+    expect(source.closest("p")).toHaveTextContent("(section 7.4)");
+
+    rerender(<DivisionCard eventSlug="e" division={wag} />);
+    expect(screen.queryByText("How this competition works")).not.toBeInTheDocument();
+  });
+
   it("counts who competed in the division", () => {
     render(
       <MemoryRouter>

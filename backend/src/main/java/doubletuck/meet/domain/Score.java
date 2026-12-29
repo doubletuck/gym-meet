@@ -80,6 +80,10 @@ public class Score extends BaseEntity {
     @Column(name = "subdivision")
     private Integer subdivision;
 
+    // The share of a competition held in rotations that the routine was in, when the book prints it
+    @Column(name = "rotation")
+    private Integer rotation;
+
     // The gymnast's place in the order on this apparatus, when the book prints it
     @Column(name = "start_order")
     private Integer startOrder;

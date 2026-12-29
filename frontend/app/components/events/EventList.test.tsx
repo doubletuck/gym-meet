@@ -93,6 +93,14 @@ describe("EventFilterBar", () => {
     expect(onChange).toHaveBeenLastCalledWith({ ...NO_FILTERS, tiers: [] });
   });
 
+  it("offers mixed team events as MIXED", () => {
+    const { onChange } = bar(NO_FILTERS);
+
+    fireEvent.click(screen.getByRole("button", { name: "MIXED" }));
+
+    expect(onChange).toHaveBeenLastCalledWith({ ...NO_FILTERS, discipline: "MIX" });
+  });
+
   it("sets one discipline and age at a time, All turning them off", () => {
     const { onChange } = bar({ ...NO_FILTERS, discipline: "WAG" });
 

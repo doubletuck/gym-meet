@@ -88,10 +88,12 @@ names the file and line.
    entrant's NOC. Some entry lists print a country's NOC only on its first
    row; it carries down to the rows below. A mixed team with an entry list of its own (a meet
    that is only a mixed team: the 2026 American Cup) enters its gymnasts from it, each with
-   their own discipline, `MAG` or `WAG` (a row giving `MIX` is an error). Otherwise its files
+   their own discipline, `MAG` or `WAG` (a row giving `MIX` is an error). A row's optional `Team`
+   puts the gymnast on that team, whether or not they compete. Otherwise its files
    name its gymnasts by their bibs in the same event and age category's MAG and WAG divisions.
    Each gymnast whose score the mixed team uses (a routine in its final rounds, or a
-   Competition I score counting toward its qualification) gets an entrant of the mixed division,
+   Competition I score counting toward its qualification) gets an entrant of the mixed division
+   (a gymnast already entered in it from its own entry list keeps that entrant),
    copying the bib, NOC, club and entry status, and their final-round scores belong to it.
 3. **Scores.** Each row creates a `Score`, and the first score of a competition
    creates the `Competition` (see [Competitions](#competitions)). A `!` before a D
@@ -101,12 +103,13 @@ names the file and line.
    [Rankings](#rankings)).
 4. **Rankings.** Team, all-around and combined apparatus standings
    (`RANKING-*` files) become rankings of the competition their `Competition`,
-   `Round` and `Part` identify (see [Rankings](#rankings)); a mixed team's `C1`
-   ranking ranks the MAG and WAG Competition I together. Then the competitions and
+   `Round`, `Part` and `Match` identify (see [Rankings](#rankings)); a mixed team's `C1`
+   ranking ranks the MAG and WAG Competition I together, unless the mixed slice has a
+   Competition I of its own (the 2026 DTB Mixed Cup). Then the competitions and
    rankings are checked against the format.
 5. **Judges.** Each row is an official's seat (`CompetitionJudge`) on the competition its
    `Competition` and apparatus identify; with no `Round` in a competition held in rounds, on
-   every round. The official (`Judge`) is found or created as [Judges](#judges) says, so one
+   every round, and with no `Match` in one held in matches, on every match. The official (`Judge`) is found or created as [Judges](#judges) says, so one
    official holds seats across competitions and meets. A seat keeps the row's NOC, and in a
    mixed team's competition its panel's discipline (`Panel`).
 6. **Reconciling.** The imported scores are checked against the published
@@ -115,8 +118,8 @@ names the file and line.
 ### Competitions
 
 The files name a competition by its type, `C1`–`C4` ([data-model.md](data-model.md)
-§2). A score's competition is its `Competition` and `Part`, plus its apparatus when
-the competition is held one per apparatus:
+§2). A score's competition is its `Competition`, `Round`, `Part` and `Match`, plus its
+apparatus when the competition is held one per apparatus:
 
 - **Apparatus finals** (`C3`) — always one competition per apparatus.
 - **Competition I at an apparatus World Cup** — one competition per apparatus. A
@@ -127,7 +130,11 @@ the competition is held one per apparatus:
 The competition's start date is the `Competition Start Date` of its scores, and it ends the
 same day (no file gives an end date yet). A split competition is a competition per part; its
 combined standings (rows with `Part` blank) are rankings of all its parts, and no competition is
-created for them. Every ranking row ranks competitions whose scores must already be imported:
+created for them. A competition held in matches side by side (the 2026 DTB Mixed Cup's Gold
+Final, match 1, and Bronze Final, match 2) is a competition per match, named by its scores'
+`Competition Name` (a competition's rows giving two names are reported); ranking rows with
+`Match` blank rank every match together (the final placings, 1-4). Every ranking row ranks
+competitions whose scores must already be imported:
 a final ranking of `C1`
 (2026 Asian Championships and South American Games: the team and all-around titles;
 2026 Asian Games: the all-around title; 2026 Oceania Championships: both) creates
@@ -142,7 +149,7 @@ every apparatus final. A judge of a split competition sits on every part.
 Each ranking is one competition's routines ranked for one purpose
 ([data-model.md](data-model.md) §5), created the first time a row needs it. A split competition's
 combined standings rank all its parts, and a mixed team's qualification the men's and women's
-Competition I:
+Competition I (or the mixed slice's own, where it has one):
 
 | File content | Ranking |
 |---|---|
@@ -163,10 +170,17 @@ A ranking row's `Purpose` must agree with its file name (`QUALIFYING` in
 `INFORMATIONAL`. `Qualification` or `Qualification Rank` on a score where
 Competition I qualifies no one to apparatus finals fails the import.
 
-An apparatus ranking is created only where some row places a score in it. Team rows
-find or create the slice's `Team` for the NOC. A ranking row with a printed rank
+An apparatus ranking is created only where some row places a score in it. A mixed team's
+scores give no `Rank` (one that does fails the import): a ranking has no discipline, so the
+men's and the women's floor of one mixed competition would be ranked together. Team rows
+find or create the slice's `Team` by name: the row's `Team` where given (a NOC's second team,
+2026 International Gymnix `CAN 2`), otherwise the NOC. A ranking row with a printed rank
 gets the rank status `RANKED`, and must leave `Rank Status` blank; one without a
-rank must state its `Rank Status`. Results worked out from scores are `RANKED`
+rank must state its `Rank Status`. The optional `Rank Basis` says how the ranks were set, and blank
+means `PRINTED`; rows of one ranking that disagree fail the import. A team row's optional `Next Round`
+and `Next Match` link it to the `C4` competition the team went on to. The import fails if they don't
+name exactly one other competition, or if the team isn't marked `Q`, and reports a team with no scores
+there. Results worked out from scores are `RANKED`
 where ranked and otherwise unstated (the score's own status explains a DNS).
 
 ### Matching athletes
@@ -279,7 +293,13 @@ scores and reports any that don't agree as a warning:
   `INDIVIDUAL`), the links follow it — an `INDIVIDUAL` score gets none, a `DNS`
   with a stated role is linked too — and each published team apparatus total is
   checked against the sum of the NOC's `COUNTING` scores; a NOC with roles stated
-  for only some of its scored routines is reported too. Otherwise the results files don't say which
+  for only some of its scored routines is reported too. A `COUNTING` score's optional
+  `Counted Score` is what it added to the total where that isn't its routine score (the
+  2026 Swiss Cup: a score counted twice, a two-vault average); it is stored on the link
+  (`TeamResultScore.countedScore`) and taken in the sum instead. Given on a score that isn't
+  `COUNTING`, it fails the import. Where a NOC entered more
+  than one team, a team's scores are those whose `Team` names it; a NOC with
+  several teams and member scores naming none is reported. Otherwise the results files don't say which
   scores were dropped from a team total, or which of a NOC's athletes were on
   the team — a NOC can enter individual athletes alongside its team (the 2026
   Europeans let teams add a sixth). So the importer works it out from the
@@ -296,11 +316,14 @@ scores and reports any that don't agree as a warning:
   team total is then checked against the sum of its published apparatus totals
   plus any team penalty (`SJ Penalty`). Each team ranking is worked out on its
   own, including a final ranking of the qualification's routines.
-- **Team members.** An entrant is recorded as on the team (`DivisionEntrant.team`) where the
-  links show it: one of their scores counted, or the scores file states their role as `COUNTING`
+- **Team members.** An entrant is recorded as on the team (`DivisionEntrant.team`) where the entry
+  list states it (`Team`), or else where the links show it: one of their scores counted, or the scores file states their role as `COUNTING`
   or `DROPPED`. A member none of whose scores counted, worked out from the totals, isn't recorded,
-  and nor is anyone where every score was left counting because no group fitted. A mixed team's
-  members are the gymnasts whose scores counted, through their entrants of the mixed division.
+  and nor is anyone where every score was left counting because no group fitted. Where the entry list
+  states no team, a mixed team's members are the gymnasts whose scores counted, through their entrants of the mixed division.
+  Without stated roles, each of its apparatus totals is its best score there (both, on a tie);
+  with them (the 2026 DTB Mixed Cup, a pair's two scores counting), they are followed as above,
+  each total checked on its discipline's apparatus (`MAG FX Total` against the men's floor).
 - **All-around totals** against the sum of the athlete's scores in the ranked
   competition, plus any penalty on the result (`SJ Penalty`); for a split
   competition's combined total, against the sum of the parts' totals. A published

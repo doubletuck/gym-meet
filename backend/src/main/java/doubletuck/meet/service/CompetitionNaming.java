@@ -11,12 +11,14 @@ import doubletuck.meet.dto.CompetitionSummaryResponse.RankingPurposes;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -30,8 +32,9 @@ import java.util.stream.Stream;
  * (or {@code vault-qualification} at an apparatus-format meet) for a Competition I that
  * qualified anyone, otherwise one from its name ({@code team-and-all-around-final});
  * {@code team-final}, {@code all-around-final}, {@code beam-final}. An elimination round adds
- * {@code -round-1}, and a split competition's parts add {@code -part-1}, {@code -part-2} to the name of its
- * combined standings ({@link #combinedNames}).
+ * {@code -round-1}, a split competition's parts add {@code -part-1}, {@code -part-2} to the name of its
+ * combined standings ({@link #combinedNames}), and matches held side by side add {@code -match-1},
+ * {@code -match-2}.
  */
 public final class CompetitionNaming {
 
@@ -62,6 +65,76 @@ public final class CompetitionNaming {
 
     /** A competition's name, its short name (under an apparatus already shown) and its slug. */
     public record Names(String name, String shortName, String slug) {
+    }
+
+    /**
+     * The stage of the meet a competition is, as the source names it.
+     *
+     * @param name      its stored name; for a match, the words its round's matches' names share ("Knockout
+     *                  Round", "Final"); null where none is stored or none are shared
+     * @param matchName the rest of a match's stored name ("2 vs 5", "Gold"), or all of it where none are shared;
+     *                  null for a match with nothing of its own, and for anything else
+     */
+    public record Stage(@Nullable String name, @Nullable String matchName) {
+    }
+
+    /** @param competitions whole divisions' competitions: a match's stage is found among its round's matches */
+    public static Map<Competition, Stage> stages(Collection<Competition> competitions) {
+        Map<Competition, Stage> stages = new HashMap<>();
+        for (Competition competition : competitions) {
+            stages.put(competition, stage(competition, competitions));
+        }
+        return stages;
+    }
+
+    private static Stage stage(Competition competition, Collection<Competition> competitions) {
+        String name = storedName(competition);
+        if (competition.getMatch() == null) {
+            // A part's stored name would be the part's, not its stage's
+            return new Stage(competition.getPart() == null ? name : null, null);
+        }
+        List<String> names = competitions.stream()
+                .filter(other -> other.getMatch() != null && SplitRound.sameRound(other, competition))
+                .map(CompetitionNaming::storedName)
+                .toList();
+        if (names.stream().anyMatch(Objects::isNull)) {
+            return new Stage(null, name);
+        }
+        if (names.size() == 1) {
+            return new Stage(name, null);
+        }
+        List<List<String>> words = names.stream().map(other -> Arrays.asList(other.trim().split("\\s+"))).toList();
+        List<String> own = Arrays.asList(name.trim().split("\\s+"));
+        int leading = shared(words);
+        if (leading > 0) {
+            return new Stage(join(own.subList(0, leading)), join(own.subList(leading, own.size())));
+        }
+        int trailing = shared(words.stream().map(List::reversed).toList());
+        int split = own.size() - trailing;
+        return new Stage(join(own.subList(split, own.size())), join(own.subList(0, split)));
+    }
+
+    /** How many words every list starts with. */
+    private static int shared(List<List<String>> words) {
+        int shortest = words.stream().mapToInt(List::size).min().orElse(0);
+        int count = 0;
+        while (count < shortest) {
+            String word = words.getFirst().get(count);
+            int index = count;
+            if (!words.stream().allMatch(other -> other.get(index).equals(word))) {
+                break;
+            }
+            count++;
+        }
+        return count;
+    }
+
+    private static @Nullable String join(List<String> words) {
+        return words.isEmpty() ? null : String.join(" ", words);
+    }
+
+    private static @Nullable String storedName(Competition competition) {
+        return competition.getName() == null || competition.getName().isBlank() ? null : competition.getName();
     }
 
     /**
@@ -172,10 +245,12 @@ public final class CompetitionNaming {
             shortName += ", Part " + competition.getPart();
             slug += "-part-" + competition.getPart();
         }
-        if (competition.getName() != null && !competition.getName().isBlank()) {
-            name = competition.getName();
+        if (competition.getMatch() != null) {
+            name += ", Match " + competition.getMatch();
+            shortName += ", Match " + competition.getMatch();
+            slug += "-match-" + competition.getMatch();
         }
-        return new Names(name, shortName, slug);
+        return new Names(Objects.requireNonNullElse(storedName(competition), name), shortName, slug);
     }
 
     /** The titles the competition's rankings are for, with this purpose: "Team", "All-Around", "Apparatus". */
@@ -238,13 +313,14 @@ public final class CompetitionNaming {
         };
     }
 
-    /** Competitions in the order they're held, apparatus in Olympic order, then elimination rounds and parts. */
+    /** Competitions in the order they're held, apparatus in Olympic order, then elimination rounds, parts and matches. */
     public static Comparator<Competition> order() {
         return Comparator.comparingInt((Competition competition) -> TYPE_ORDER.indexOf(competition.getType()))
                 .thenComparingInt(competition -> competition.getApparatus() == null ? -1
                         : apparatusOrder(competition.getDiscipline()).indexOf(competition.getApparatus()))
                 .thenComparing(Competition::getRound, Comparator.nullsFirst(Comparator.naturalOrder()))
-                .thenComparing(Competition::getPart, Comparator.nullsFirst(Comparator.naturalOrder()));
+                .thenComparing(Competition::getPart, Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(Competition::getMatch, Comparator.nullsFirst(Comparator.naturalOrder()));
     }
 
     /** Of a competition's rankings of one type, the one deciding the most. */

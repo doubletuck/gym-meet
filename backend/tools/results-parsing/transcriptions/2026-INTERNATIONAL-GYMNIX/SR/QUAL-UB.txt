@@ -1,0 +1,21 @@
+# p12 Bars: rank|Q|name|team|FS|D|E|ND
+1|Q1|Karina Schönmaier|ALLEMAGNE|13.200|5.00|8.200|0.00
+2|Q2|Alejandra Gama Puente|MEXIQUE|13.067|5.10|7.967|0.00
+3|Q3|Lia-Monica Fontaine|CANADA 1|13.000|5.60|7.400|0.00
+4|Q4|Asumi Morishita|JAPON|12.967|5.60|7.367|0.00
+5|Q5|Misa Nishiyama|JAPON|12.933|6.30|6.633|0.00
+6|Q6|Lia Redick|CANADA 1|12.867|5.40|7.467|0.00
+7|Q7|Lea Quaas|ALLEMAGNE|12.833|5.10|7.733|0.00
+8|Q8|Victoriane Charron|CANADA 2|12.600|4.60|8.000|0.00
+9|R1|Zoe Tsaprailis|CANADA 2|12.600|4.80|7.800|0.00
+10|R2|Shiori Nakahama|JAPON|12.433|5.40|7.033|0.00
+11||Gabrielle Black|CANADA 1|12.400|4.60|7.800|0.00
+12||Amalinally Navarro Obregon|MEXIQUE|12.233|4.50|7.733|0.00
+13||Samantha Couture|CANADA 2|12.100|4.20|7.900|0.00
+14||Alyssa Guerrier-Calixte|CANADA 1|11.667|3.50|8.167|0.00
+15||Lara Baumgartl|ALLEMAGNE|10.900|4.70|6.200|0.00
+16||Valentina Melendez Valdez|MEXIQUE|9.867|4.20|5.667|0.00
+17||Mariana Alvarez Padilla|MEXIQUE|9.667|4.80|5.167|0.30
+18||Gabrielle Elise Fausto|CANADA 2|8.800|3.20|5.600|0.00
+||Saki Kawakami|JAPON|---|---|---|---
+||Charleen Pach|ALLEMAGNE|---|---|---|---

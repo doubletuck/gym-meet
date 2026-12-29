@@ -126,6 +126,16 @@ class MixedTeamImportTest {
     }
 
     @Test
+    void testImport_QualificationOverTheMenAndWomen_LeadsToRound1() {
+        importAll();
+
+        TeamResult china = teamResult(mixedRanking(RankingPurpose.QUALIFYING, CompetitionType.C1), "CHN");
+        assertEquals(1, china.getNextCompetition().getRound());
+        assertEquals(Discipline.MIX, china.getNextCompetition().getDiscipline());
+        assertNull(teamResult(mixedRanking(RankingPurpose.QUALIFYING, CompetitionType.C1), "GER").getNextCompetition());
+    }
+
+    @Test
     void testImport_QualificationTieForTheBestScore_BothCount() {
         importAll();
 

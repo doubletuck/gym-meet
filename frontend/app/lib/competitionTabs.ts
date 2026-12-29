@@ -1,17 +1,17 @@
-import type { Apparatus, DivisionCompetitions } from "~/api/types";
+import type { Apparatus, CompetitionSummary, DivisionCompetitions } from "~/api/types";
 
-/** One competition (or ranking) a tab opens: an apparatus's final, a round, a part, or the tab's only one. */
+/** One competition (or ranking) a tab opens: an apparatus's final, a round, a match, a part, or the tab's only one. */
 export type TabMember = {
   slug: string;
   /** The apparatus, for an apparatus final or an apparatus-format meet's qualification */
   apparatus: Apparatus | null;
-  /** "Round 1", "Part 2", "Combined"; empty for an apparatus, shown by its code, or a tab's only member */
+  /** "Round 1", "2 vs 5", "Part 2", "Combined"; empty for an apparatus, shown by its code, or a tab's only member */
   label: string;
 };
 
 /**
  * A tab on a division's results: a competition, or competitions read as one, each held on its own
- * apparatus (the apparatus finals), round (a mixed team final) or part (a two-day final).
+ * apparatus (the apparatus finals), round (a mixed team final), match (a knockout) or part (a two-day final).
  */
 export type CompetitionTab = {
   /** The same in every division that holds it ("qualification", "C3-apparatus"), to keep the tab on switching */
@@ -22,8 +22,10 @@ export type CompetitionTab = {
   endDate: string | null;
 };
 
-const SUFFIX_SLUG = /(-round-\d+)?(-part-\d+)?$/;
-const SUFFIX_NAME = /(, Round \d+)?(, Part \d+)?$/;
+const SUFFIX_SLUG = /(-round-\d+)?(-part-\d+)?(-match-\d+)?$/;
+// A stage with a name of its own is a tab apart from the other rounds
+const MATCH_SLUG = /(-part-\d+)?(-match-\d+)?$/;
+const SUFFIX_NAME = /(, Round \d+)?(, Part \d+)?(, Match \d+)?$/;
 
 /**
  * "Qualification" for a Competition I named for the titles it decided and qualified
@@ -34,10 +36,22 @@ function tabLabel(name: string, shortName: string): string {
   return base.includes(" · ") ? shortName.replace(SUFFIX_NAME, "") : base;
 }
 
+/** What tells a competition apart within its tab. A named stage's round is the tab itself. */
+function memberLabel({ stage, round, part, match, matchName }: CompetitionSummary): string {
+  return [
+    round != null && stage == null ? `Round ${round}` : null,
+    part != null ? `Part ${part}` : null,
+    match != null ? (matchName ?? `Match ${match}`) : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 /**
  * A division's results as tabs, in the order they're held: a ranking with no competition of its
  * own first (a mixed team's qualification), then each competition, with a meet's apparatus finals
- * (or apparatus-format qualification) as one tab, and a competition's rounds or parts as one tab. A
+ * (or apparatus-format qualification) as one tab, and a competition's rounds, matches or parts as one tab.
+ * A stage the meet named (the Swiss Cup's "Semi-finals") has a tab of its own, under that name. A
  * split competition's combined standings, a ranking named like its parts, lead its parts' tab.
  */
 export function competitionTabs(division: Pick<DivisionCompetitions, "rankings" | "competitions">): CompetitionTab[] {
@@ -52,17 +66,17 @@ export function competitionTabs(division: Pick<DivisionCompetitions, "rankings" 
   };
 
   for (const competition of division.competitions) {
-    const { slug, name, shortName, type, apparatus, round, part, startDate, endDate } = competition;
+    const { slug, name, shortName, type, apparatus, stage, startDate, endDate } = competition;
     if (apparatus) {
       // Named for the apparatus as a whole, not its first ("Vault Qualification")
       const label = type === "C3" ? "Apparatus Finals" : shortName.replace(SUFFIX_NAME, "");
       add(`${type}-apparatus`, label, { slug, apparatus, label: "" }, startDate, endDate);
     } else {
-      const label = round != null ? `Round ${round}` : part != null ? `Part ${part}` : "";
       add(
-        slug.replace(SUFFIX_SLUG, ""),
-        tabLabel(name, shortName),
-        { slug, apparatus: null, label },
+        slug.replace(stage != null ? MATCH_SLUG : SUFFIX_SLUG, ""),
+        // Matches whose names share no words are named for the title they're for ("Team Final")
+        stage ?? tabLabel(competition.match != null ? shortName : name, shortName),
+        { slug, apparatus: null, label: memberLabel(competition) },
         startDate,
         endDate,
       );

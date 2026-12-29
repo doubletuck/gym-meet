@@ -1,0 +1,28 @@
+# p12 Saut 1/2 and 2/2: rank|Q|name|team|Total, then V|#|NF|D|E (no ND or bonus column printed)
+1|Q1|Amia Pugh-Banks|ÉTATS-UNIS|13.200
+V|1|13.467|5.00|8.567
+V|2|12.933|4.20|8.733
+2|Q2|Nikita Théodat|CANADA|13.017
+V|1|13.033|4.20|8.833
+V|2|13.000|3.60|9.400
+3|Q3|Taya Macey|CANADA|12.917
+V|1|13.067|4.20|8.867
+V|2|12.767|3.60|9.167
+4||Maryam Saber|CANADA INDIV.|12.767
+V|1|13.033|4.20|8.833
+V|2|12.500|3.60|8.900
+5|Q4|Clarissa Rinaldi|ITALIE|12.467
+V|1|12.967|4.20|8.767
+V|2|11.967|3.20|8.767
+6|Q5|Yume Minamino|JAPON|12.467
+V|1|12.100|4.60|7.500
+V|2|12.833|4.20|8.633
+7|Q6|Zélia Caufriez|BELGIQUE|12.317
+V|1|12.200|3.80|8.400
+V|2|12.433|3.60|8.833
+8|Q7|Giada Di Pietro|ITALIE|12.300
+V|1|12.700|4.20|8.500
+V|2|11.900|3.20|8.700
+9||Michelle Tapia|ITALIE|11.883
+V|1|12.200|3.60|8.600
+V|2|11.567|3.20|8.467

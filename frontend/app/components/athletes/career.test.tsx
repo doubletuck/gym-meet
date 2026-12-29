@@ -61,6 +61,9 @@ function competition(
     apparatus,
     round: null,
     part: null,
+    match: null,
+    stage: null,
+    matchName: null,
     purposes: PURPOSES[type],
     startDate: "2026-10-18",
     endDate: null,
@@ -209,6 +212,7 @@ describe("CareerResults", () => {
       total: 13.9,
       qualificationRank: null,
       qualification: null,
+      doubledScore: null,
       ...overrides,
     };
   }

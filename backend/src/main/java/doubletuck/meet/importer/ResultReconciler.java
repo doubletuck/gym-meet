@@ -89,17 +89,29 @@ class ResultReconciler {
      *
      * <p>An entrant is recorded as on the team where that is known: their score counted, or the
      * file states their role. A member none of whose scores counted isn't.
+     *
+     * <p>Where a NOC entered more than one team, the scores file names each member's team, and a
+     * team's scores are its NOC's less those naming another team.
      */
     private void linkTeamScores(ImportContext context, TeamResult team, List<ImportContext.PublishedTeamTotal> totals) {
         String noc = team.getTeam().getNoc();
         Set<Competition> competitions = team.getRanking().getCompetitions();
         Set<Apparatus> apparatusWithTotals = totals.stream().map(ImportContext.PublishedTeamTotal::apparatus)
                 .collect(Collectors.toSet());
+        Map<Score, String> statedTeams = context.getStatedTeams();
         List<Score> nocScores = context.getScores().stream()
                 .filter(score -> competitions.contains(score.getCompetition())
-                        && score.getEntrant().getNoc().equals(noc))
+                        && score.getEntrant().getNoc().equals(noc)
+                        && statedTeams.getOrDefault(score, team.getTeam().getName()).equals(team.getTeam().getName()))
                 .toList();
-        String location = totals.get(0).location() + ": " + noc + " team";
+        String location = totals.get(0).location() + ": " + team.getTeam().getName() + " team";
+        boolean nocsTeams = context.getTeams().values().stream()
+                .filter(other -> noc.equals(other.getNoc()) && other != team.getTeam()).findAny().isPresent();
+        if (nocsTeams && nocScores.stream().filter(score -> !statedTeams.containsKey(score))
+                .anyMatch(score -> context.getStatedTeamRoles().get(score) != TeamScoreRole.INDIVIDUAL)) {
+            context.getReport().warn(location + ": " + noc + " has more than one team, but the scores file "
+                    + "doesn't say which some of its gymnasts were on");
+        }
         // A stated role covers a member who didn't start too; worked out from the totals, only scores count
         if (nocScores.stream().anyMatch(context.getStatedTeamRoles()::containsKey)) {
             linkStatedRoles(context, team, nocScores, totals, location);
@@ -160,10 +172,23 @@ class ResultReconciler {
      * mixed team's members are the gymnasts whose scores counted (competition-models.md §8.4).
      * Where two of its gymnasts tie for the best, both count (2026 Youth Olympic Games, GER men's
      * floor). Each is recorded as on the team, through their entrant of the mixed division.
+     *
+     * <p>Where the scores file states the team roles, they are taken instead: a pair whose two
+     * scores both count (2026 DTB Mixed Cup), each total checked on its discipline's apparatus.
      */
     private void linkMixedTeamScores(ImportContext context, TeamResult team,
             List<ImportContext.PublishedTeamTotal> totals) {
         String noc = team.getTeam().getNoc();
+        Set<Competition> competitions = team.getRanking().getCompetitions();
+        List<Score> stated = context.getScores().stream()
+                .filter(score -> competitions.contains(score.getCompetition())
+                        && score.getEntrant().getNoc().equals(noc))
+                .toList();
+        if (stated.stream().anyMatch(context.getStatedTeamRoles()::containsKey)) {
+            linkStatedRoles(context, team, stated, totals,
+                    totals.get(0).location() + ": " + team.getTeam().getName() + " mixed team");
+            return;
+        }
         List<Score> scores = team.getRanking().getCompetitions().stream()
                 .flatMap(competition -> scoreRepository.findResultsByCompetition(competition).stream())
                 .filter(score -> score.getEntrant().getNoc().equals(noc) && score.getRoutine().getScore() != null)
@@ -206,8 +231,10 @@ class ResultReconciler {
 
     private void link(ImportContext context, TeamResult team, List<Score> scores, Predicate<Score> counting) {
         for (Score score : scores) {
+            boolean counts = counting.test(score);
             teamResultScoreRepository.save(new TeamResultScore(team, score,
-                    counting.test(score) ? TeamContributionRole.COUNTING : TeamContributionRole.DROPPED));
+                    counts ? TeamContributionRole.COUNTING : TeamContributionRole.DROPPED,
+                    counts ? context.getStatedCountedScores().get(score) : null));
             context.getReport().count("team score links");
         }
     }
@@ -242,7 +269,8 @@ class ResultReconciler {
     /**
      * Links the scores as the file states their roles (a score with none stated counts),
      * leaving individuals' scores unlinked, then checks each published apparatus total is
-     * the sum of the scores linked as counting.
+     * the sum of what the scores linked as counting added: the file's counted score where it
+     * gives one (a doubled score, a two-vault average), else the routine score.
      */
     private void linkStatedRoles(ImportContext context, TeamResult team, List<Score> scores,
             List<ImportContext.PublishedTeamTotal> totals, String location) {
@@ -261,13 +289,17 @@ class ResultReconciler {
         for (ImportContext.PublishedTeamTotal total : totals) {
             double counted = members.stream()
                     .filter(score -> score.getApparatus() == total.apparatus()
+                            && (total.discipline() == null
+                                    || score.getEntrant().getAthlete().getDiscipline() == total.discipline())
                             && stated.getOrDefault(score, TeamScoreRole.COUNTING) == TeamScoreRole.COUNTING)
-                    .map(score -> score.getRoutine().getScore())
+                    .map(score -> context.getStatedCountedScores().getOrDefault(score, score.getRoutine().getScore()))
                     .filter(Objects::nonNull)
                     .mapToDouble(Double::doubleValue)
                     .sum();
             if (Math.abs(counted - total.total()) >= TOLERANCE) {
-                context.getReport().warn(location + ": its counting " + total.apparatus() + " scores add up to "
+                context.getReport().warn(location + ": its counting "
+                        + (total.discipline() != null ? total.discipline() + " " : "") + total.apparatus()
+                        + " scores add up to "
                         + String.format("%.3f", counted) + ", not the published " + total.total());
             }
         }
@@ -290,7 +322,7 @@ class ResultReconciler {
         double expected = totals.stream().mapToDouble(ImportContext.PublishedTeamTotal::total).sum()
                 + penalty(team.getSjPenalty());
         if (Math.abs(team.getTotalScore() - expected) >= TOLERANCE) {
-            context.getReport().warn(totals.get(0).location() + ": " + team.getTeam().getNoc() + " team total "
+            context.getReport().warn(totals.get(0).location() + ": " + team.getTeam().getName() + " team total "
                     + team.getTotalScore() + " differs from its apparatus totals and penalty, "
                     + String.format("%.3f", expected));
         }

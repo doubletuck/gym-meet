@@ -17,6 +17,8 @@ it before the model change. The rules settled here move into
 | 6 | Youth Olympic Games, mixed team included: `parse_2026_youth_olympic_games.py`; one event with MAG, WAG and MIX divisions; a mixed slice with no entry list, its qualification a ranking over the MAG and WAG Competition I, its final in `C4` rounds 1–3; `Round` and (judges) `Panel` columns; `Judge.discipline` (V11); the qualification as a ranking page (`/api/rankings/{id}/results`), round 3 reading back through the rounds, members' careers sharing the medal | Done (§8.5) |
 
 | 7 | Data model v2 ([data-model.md](data-model.md)): an event made of divisions, entrants per division with their team, judges and their seats, a ranking with competitions of its own (a split competition's combined standings rank its parts, with no whole-row competition), a meet that is only a mixed team entered in its MIX division | Done (December 2026) |
+| 8 | DTB Mixed Cup (§8.7): `Match` and `Competition Name` columns filling `Competition.match` and `name`; a mixed slice with a Competition I of its own; a mixed team's stated team roles (two scores counting) | Done (December 2026) |
+| 9 | Swiss Cup (§8.8): the `Counted Score` column filling `TeamResultScore.countedScore` (a doubled score, a two-vault average); a round held in matches, read back on the final's page; a mixed team's apparatus totals shown as sums (only the qualification over the men's and women's Competition I shows its best score) | Done (December 2026) |
 
 Sections 1–6 describe the model before step 1 and keep its terms. Sections 7 and 8 record the
 design as it was decided, step by step; the entities as they stand are in
@@ -59,7 +61,11 @@ titles that aren't held.
 | Asian Championships | MAG/WAG JR, SR | Final | Final | Qual | E |
 | South American Games | MAG SR, WAG SR | Final | Final | Qual | E |
 | South American Youth Games | MAG JR, WAG JR | Final | Final | Qual | E |
+| International Gymnix (Senior Cup, Junior Cup: two FIG events) | WAG SR, WAG JR | Final | Final | Qual | E |
+| Trofeo Città di Jesolo | WAG SR, WAG JR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
+| Senior Team International | WAG SR | Final | Final | — | F |
+| Senior Team International | MAG SR | Final | — | — | F (no all-around title) |
 | US Championships | MAG JR16, JR17, SR; WAG JR, SR | — | Final (two days combined) | Final (two days combined) | G |
 | West Asia Championships | MAG JR, WAG JR | — | Final | Final | I |
 | Apparatus World Cups (Antalya, Baku, Cairo, Cottbus, Osijek) | MAG SR, WAG SR | — | — | Qual | H |
@@ -74,6 +80,8 @@ Models:
 - **D.** The team title is decided in the first session. The all-around title goes to a final.
 - **E.** The team and all-around titles are decided in the first session. Apparatus finals follow.
 - **F.** One session decides everything. There are no apparatus titles and nothing follows it.
+  Senior Team International MAG has no all-around title either: the session decides only the team
+  title (format `C1`, `NONE`, `NONE`).
 - **G.** The all-around is competed twice, on two days. The all-around and apparatus titles go
   to the combined totals. There is no team title.
 - **H.** Apparatus titles only.
@@ -507,6 +515,9 @@ Decided after step 6:
 
 ## 8. Mixed teams (Youth Olympic Games, Dakar 2026)
 
+[mixed-teams.md](mixed-teams.md) states the current requirements for mixed teams, and it takes precedence where
+the two documents differ. This section records how each meet was first analyzed and is stored today.
+
 Source: `data/2026/2026-YOUTH-OLYMPIC-GAMES/18178-ResultsbookMedia.pdf` (123 pages, FIG
 layout). The format is on pages 3–6, the mixed team on pages 103–119. Rules:
 [Rules for the Youth Olympic Games 2026](https://www.gymnastics.sport/publicdir/rules/files/en_1.7%20-%20Rules%20for%20the%20Youth%20Olympic%20Games%202026.pdf).
@@ -652,11 +663,71 @@ Stored as the YOG mixed final without its qualification (agreed with the user):
   discipline, `MAG` or `WAG`. There are no MAG or WAG slices: until the v2 migration (December 2026) the
   MAG and WAG prefixes held only the entry lists, as empty divisions. Gymnasts entered but never put
   up (BRA's PAES, planned for rounds 2 and 3, after BRA was out) are entrants with no results, and
-  are on no team until the files carry rosters.
-- **Members and medallists**: the gymnasts who competed in any round, the members derived from the
-  score links. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
+  are on their team through the file's `Team` column.
+- **Members and medallists**: the roster's gymnasts. Every member of the three medalling teams
+  competed. The Medal Winners page lists exactly these (CHN and USA six each, JPN four).
 - **One gymnast per discipline's apparatus per team per round**, which the importer needs to link
   each apparatus total to its score; the parser checks it.
+
+### 8.7 A mixed team's own qualification, and a final in matches (DTB Mixed Cup, Stuttgart 2026)
+
+The 2026 DTB Pokal Stuttgart Mixed Cup (`data/2026/2026-DTB-POKAL-MIXED-CUP/`, §5.28 of the parsing
+doc), all on 21 March: four NOCs' teams of three men and three women. A qualification in three
+rotations, each team choosing three men's and three women's apparatus and putting up two gymnasts on
+each, both scores counting. Then the top two meet in the Gold Final and the third and fourth in the
+Bronze Final, held side by side, each team on one men's and one women's apparatus, two gymnasts each,
+both counting.
+
+Stored as (agreed with the user):
+
+- **MIX SR** only, with its own `PARTICIPANTS`, as at the American Cup (§8.6); format team `FINAL`, AA
+  and apparatus `NONE`.
+- **`C1`**, the qualification, with routines of its own (unlike the YOG's, a ranking of the MAG and WAG
+  Competition I): `RANKING-QUAL-TEAM` of it, every team `Q` (each went on to a match).
+- **`C4` match 1 "Gold Final" and match 2 "Bronze Final"** (`Competition.match`, `name`), placed
+  together by one `FINAL` ranking of both: GER 1, SUI 2 from the Gold Final, AUS 3, CAN 4 from the
+  Bronze Final, which the book ranks 1 and 2 (`RANK` corrections, `Rank Basis` `ADJUSTED`). The ranking has no page of its
+  own: each match's page lists its two teams at their places in it, and the Bronze Final's medallist is
+  AUS alone.
+- **Every score `COUNTING`**, stated in the files (`Team Role`): the importer's rule for mixed teams
+  without stated roles, the best single score, doesn't fit a pair.
+- **No apparatus placings**: the book ranks each apparatus, but a ranking has no discipline, so the
+  men's and women's floor would be ranked together (data-model.md §8).
+
+### 8.8 Summed rounds with a doubled score, then a knockout (Swiss Cup Zürich 2026)
+
+The 2026 Swiss Cup Zürich (`data/2026/2026-SWISS-CUP/`, §5.31 of the parsing doc; the meet's
+[competition rules](https://www.gymnastics.sport/asset.php?id=fidb_22266)), all on 7 November: five
+NOCs' teams of two men and two women.
+
+- **Preliminary rounds 1–3**, summed, in one session (16:10): round 1 one man and one woman a team, round
+  2 the other two, round 3 one of each again, each on an apparatus of their choice (women only on vault
+  in round 1, men only in round 2). Each team may press a buzzer before one routine, which then counts
+  twice. The winner goes to the semi-finals, 2nd–5th to the knockout.
+- **Knockout** (2 v 5, 3 v 4), the two gymnasts who didn't do round 3; **semi-finals**, three teams, one
+  man and one woman; **final**, two teams, all four gymnasts. Scores reset each round.
+- **Every vault is two vaults**, averaged (WAG adds 0.2 for two vaults), and the team counts the average.
+
+Stored as (agreed with the user):
+
+- **MIX SR** only, with its own `PARTICIPANTS`, as at the DTB (§8.7); format team `FINAL`, AA and
+  apparatus `NONE`.
+- **`C1` "Preliminary Rounds"**, one competition: its rounds are rotations, not parts (data-model.md §6).
+  `RANKING-QUAL-TEAM` of it, all five `Q`: the book prints `Q` (to the semi-finals) and `*` (to the
+  knockout), and every team went on.
+- **`C4` round 1, matches 1 "Knockout Round 2 vs 5" and 2 "Knockout Round 3 vs 4"**, each with a
+  `QUALIFYING` ranking of its own, 1–2 as the book prints (FRA 1, CHN 2; GER 1, USA 2). They decide only
+  who goes on, so they are not ranked together as the DTB's finals are ([mixed-teams.md](mixed-teams.md#41-ranks)).
+  The rules use the knockout's best score to set the semi-finals' order.
+- **`C4` round 2 "Semi-finals"** (`QUALIFYING`, FRA and GER `Q`, SUI 3rd) and **round 3 "Final"**
+  (`FINAL`, FRA 1, GER 2). Places 3–5 stay where those rounds give them (§8.4, decision 3): the final's
+  page lists SUI 3rd from the semi-finals, then USA and CHN with no place from the knockout, by total. No
+  bronze is stored.
+- **The buzzer and the vault average as counted scores** (`TeamResultScore.countedScore`, data-model.md
+  §5.5; the archived mixed-team decisions chose it over a weight): each such score states what it added
+  to the team's total (`Counted Score`: LANGENEGGER's vault 13.800, doubled, 27.600; every two-vault
+  result), and the apparatus totals add those. Every score `COUNTING`.
+- **No apparatus placings**, as at the DTB.
 
 ## 9. Terminology
 

@@ -1,5 +1,5 @@
 import { Choice, Toggle } from "~/components/Choice";
-import { type Age, type EventFilters, type Tier, TIERS } from "~/lib/eventFilters";
+import { type Age, DISCIPLINES, type EventFilters, type Tier, TIERS } from "~/lib/eventFilters";
 
 /**
  * The events list's filters: year, name search, level tiers (several at once, each with how many
@@ -66,10 +66,7 @@ export function EventFilterBar({
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <Choice
           label="Discipline"
-          options={[
-            { value: "MAG", label: "MAG" },
-            { value: "WAG", label: "WAG" },
-          ]}
+          options={DISCIPLINES}
           value={filters.discipline}
           onChange={(discipline) => onChange({ ...filters, discipline })}
         />

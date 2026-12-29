@@ -4,6 +4,7 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.BonusDetail;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.ScoreStatus;
 import doubletuck.meet.domain.TeamScoreRole;
@@ -21,13 +22,15 @@ import java.util.Map;
  * @param apparatus  each apparatus's scores in Olympic order, ranked as published
  * @param allAround  all-around standings
  * @param teams      team standings
+ * @param teamRankBasis how the ranks of {@code teams} were set; null where it has none
  */
 public record CompetitionResultsResponse(
         EventRef event,
         CompetitionSummaryResponse competition,
         List<ApparatusScores> apparatus,
         List<AllAroundRow> allAround,
-        List<TeamRow> teams) {
+        List<TeamRow> teams,
+        @Nullable RankBasis teamRankBasis) {
 
     public record EventRef(String slug, String title) {
     }
@@ -39,8 +42,12 @@ public record CompetitionResultsResponse(
     public record ApparatusScores(Discipline discipline, Apparatus apparatus, List<ScoreRow> scores) {
     }
 
-    /** @param total the scores counting toward the team on the discipline's apparatus */
-    public record ApparatusTotal(Discipline discipline, Apparatus apparatus, double total) {
+    /**
+     * @param total   the scores counting toward the team on the discipline's apparatus
+     * @param doubled the result of the score among them that the team counted twice; null where there is none
+     */
+    public record ApparatusTotal(Discipline discipline, Apparatus apparatus, double total,
+            @Nullable Double doubled) {
     }
 
     /**
@@ -58,6 +65,8 @@ public record CompetitionResultsResponse(
      * @param qualificationRank  placement in the ranking that decides the apparatus final
      * @param teamRole           what the score does for its team: counting toward the
      *                           team's total, dropped from it, or an individual's
+     * @param doubledScore       what the team's total counted, twice {@code total}, for a score that counted
+     *                           twice; null otherwise
      */
     public record ScoreRow(
             @Nullable Integer rank,
@@ -72,7 +81,8 @@ public record CompetitionResultsResponse(
             @Nullable Double total,
             @Nullable Integer qualificationRank,
             @Nullable QualificationResult qualification,
-            TeamScoreRole teamRole) {
+            TeamScoreRole teamRole,
+            @Nullable Double doubledScore) {
     }
 
     /** @param difficultyInquiry the D score was under inquiry, printed with a leading "!" */
@@ -115,38 +125,63 @@ public record CompetitionResultsResponse(
     }
 
     /**
+     * @param team            the team's name: its NOC for a country's team, the organiser's for one of a
+     *                        NOC's several teams ({@code CAN 1}, {@code CAN 2} at the 2026 International Gymnix)
      * @param sjPenalty       a penalty on the team as a whole (negative), already deducted from the total
      * @param rankStatus      as on {@link AllAroundRow}
      * @param apparatusTotals each apparatus's total in Olympic order (a mixed team's: the men's, then the
-     *                        women's): the sum of the scores counting toward the team, or for a mixed team,
-     *                        which counts one score an apparatus, the best of them
-     * @param round           on a final round's page, the earlier elimination round that printed this place,
-     *                        for a team it eliminated; null otherwise
+     *                        women's): the sum of what its counting scores added to the team's total; for a
+     *                        mixed team's qualification over the men's and women's Competition I, which counts
+     *                        one score an apparatus, the best of them
+     * @param nextCompetition the competition the team went on to; null where it went no further or the source
+     *                        doesn't say
+     * @param round           on a final round's page, the earlier elimination round that eliminated the team;
+     *                        null otherwise. Its rank is the place that round printed, or null where the
+     *                        round's matches were each ranked apart
+     * @param stage           the stored name of the stage {@code round} is ("Knockout Round"); null where it
+     *                        has none
      * @param members         the gymnasts with a score in the team's result, in bib order, each with the
-     *                        scores that made up the apparatus totals and those left out of them
+     *                        scores that made up the apparatus totals and those left out of them; then a mixed
+     *                        team's other members, who have none
      */
     public record TeamRow(
             @Nullable Integer rank,
             RankStatus rankStatus,
             String noc,
+            String team,
             @Nullable Double total,
             @Nullable Double sjPenalty,
             @Nullable QualificationResult qualification,
+            @Nullable NextCompetition nextCompetition,
             List<ApparatusTotal> apparatusTotals,
             @Nullable Integer round,
+            @Nullable String stage,
             List<TeamMember> members) {
     }
 
-    /** @param noc the country the gymnast competed for */
+    /** A competition a team went on to, by its name and its address within the division. */
+    public record NextCompetition(Long id, String slug, String name) {
+    }
+
+    /**
+     * @param noc    the country the gymnast competed for
+     * @param scores none for a member of a mixed team who didn't compete in the result's competition
+     */
     public record TeamMember(AthleteRef athlete, String noc, List<MemberScore> scores) {
     }
 
     /**
-     * @param score the routine's score, as added into the apparatus total: for vault, the first vault
-     * @param role  {@code COUNTING} or {@code DROPPED}
+     * @param score        the routine's score: for vault, the first vault
+     * @param role         {@code COUNTING} or {@code DROPPED}
+     * @param countedScore what the score added to the team's total where that isn't {@code score}: a score
+     *                     counted twice, a two-vault result (the 2026 Swiss Cup); null otherwise
+     * @param doubled      the score's result (for two vaults, their average) where {@code countedScore} is twice
+     *                     it; null otherwise
+     * @param rotation     the rotation it was done in, where the competition had several and the source says
      */
     public record MemberScore(Discipline discipline, Apparatus apparatus, @Nullable Double score,
-            TeamScoreRole role) {
+            TeamScoreRole role, @Nullable Double countedScore, @Nullable Double doubled,
+            @Nullable Integer rotation) {
     }
 
     public record ApparatusStandings(Apparatus apparatus, List<ApparatusStandingRow> rows) {

@@ -1,0 +1,22 @@
+# p29 Coupe Junior - Junior Cup - Tous âges Finale saut: rank|name|team|Total, then V|#|NF|D|E|DN
+1|Amia Pugh-Banks|ÉTATS-UNIS|13.267
+V|1|13.700|5.00|8.700|0.00
+V|2|12.833|4.20|8.633|0.00
+2|Yume Minamino|JAPON|13.000
+V|1|12.900|4.20|8.700|0.00
+V|2|13.100|4.60|8.500|0.00
+3|Giada Di Pietro|ITALIE|12.983
+V|1|12.833|4.20|8.633|0.00
+V|2|13.133|5.00|8.433|0.30
+4T|Nikita Théodat|CANADA|12.733
+V|1|12.900|4.20|8.700|0.00
+V|2|12.567|3.60|8.967|0.00
+4T|Taya Macey|CANADA|12.733
+V|1|13.067|4.20|8.867|0.00
+V|2|12.400|3.60|8.800|0.00
+6|Clarissa Rinaldi|ITALIE|12.467
+V|1|12.800|4.20|8.600|0.00
+V|2|12.133|3.60|8.533|0.00
+7|Zélia Caufriez|BELGIQUE|12.400
+V|1|12.533|3.80|8.733|0.00
+V|2|12.267|3.60|8.667|0.00

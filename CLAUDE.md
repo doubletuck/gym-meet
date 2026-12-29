@@ -50,6 +50,25 @@ Judges are tied to FIG's judges through the judge reference files in `data/judge
 
 Results PDFs are parsed into import CSVs under `data/<year>/<event>/`, which the importer (`doubletuck.meet.importer`, see `backend/docs/import-process.md`) loads into the database. Use the `parse-results` skill (`.claude/skills/parse-results/`) for any new results document. Parsers live in `backend/tools/results-parsing/` (one per meet, sharing `common.py`).
 
+## Style for writing documentation
+
+When writing or updating documentation, follow these principles:
+
+1. **Write complete sentences.** Use full, grammatical sentences, including in list items that explain something. Keep articles and connecting words such as "because" and "so". Fragments are fine only in headings, table cells, and short lists of names or values.
+2. **Be concise.** Cut filler, conversational intros, and repetition. Shorten by removing ideas the reader doesn't need, not by dropping words from sentences.
+3. **Use active voice and imperatives.** Write "Run the script", not "You can run the script".
+4. **Lead with the action or answer.** Put background and edge cases afterward. Put prerequisites and warnings about data loss before the step they affect.
+5. **Choose the format that fits the content.** Use numbered lists for sequential steps, bullets or tables for parameters and options, and prose for explanations of how or why something works. Keep paragraphs short, usually 2–4 sentences.
+6. **Format consistently.** Use `code formatting` for file names, commands, and identifiers. Use bold for UI elements only.
+7. **Use one term per concept.** Do not vary terms for style.
+8. **Show examples.** Follow an instruction with a minimal, copy-pasteable example when it involves a command or code. Check commands, paths, and options against the codebase, and do not invent them.
+
+Example of the intended style:
+
+- Too terse: "Config: `.env`. Restart required."
+- Too wordy: "In order to configure the application, you will first want to go ahead and edit the `.env` file, after which a restart will be necessary."
+- Right: "Set the configuration values in `.env`, and then restart the server so the changes take effect."
+
 ## Documentation
 
 If changes to the code changes, then any documentation that refers to the changed code should be updated so that the documentation is accurate.
@@ -58,6 +77,7 @@ If changes to the code changes, then any documentation that refers to the change
 | --- | --- |
 | backend/docs/data-model.md | The data model: events and their divisions, entrants, competitions, scores, rankings, teams and judges, as the schema, importer, services and front end implement it; what changed from v1, and what the import files don't fill yet. |
 | backend/docs/competition-models.md | How each way a meet is run (what its first competition decided) maps onto competitions and rankings: the design behind the model, and the rollout of its changes. |
+| backend/docs/mixed-teams.md | The requirements for mixed team competitions: the format sheet to complete before parsing, how to store and display the stages, the gaps in the application, and the expected results of each meet. |
 | backend/docs/import-file-model.md | The columns and descriptions of the CSV files (EVENT, PARTICIPANTS, JUDGES, SCORES, RANKING, CORRECTIONS) and manifests used to import competition data. |
 | backend/docs/import-process.md | How the importer loads those CSV files into the database: running it, event, division and athlete matching rules, and the checks it reports. |
 | backend/docs/results-sourcing.md | How meets are tracked (meets list, FIG events list, meet folders) and the script that syncs the FIG calendar and downloads results books; the athlete and judge reference files and the scripts that keep FIG's athlete licenses and judges. |

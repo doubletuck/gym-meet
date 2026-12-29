@@ -1,0 +1,13 @@
+# p24 Coupe Senior - Senior Cup - Tous âges Finale saut: rank|name|team|NF B|Total, then V|#|NF|D|E|DN
+1|Lia-Monica Fontaine|CANADA 1|0.20|14.283
+V|1|14.100|5.00|9.100|0.00
+V|2|14.067|4.80|9.267|0.00
+2|Karina Schönmaier|ALLEMAGNE|0.20|13.950
+V|1|14.033|5.00|9.033|0.00
+V|2|13.467|4.80|8.767|0.10
+3|Gabrielle Black|CANADA 1|0.00|13.433
+V|1|13.567|4.60|8.967|0.00
+V|2|13.300|4.40|8.900|0.00
+4|Valentina Melendez Valdez|MEXIQUE|0.20|13.000
+V|1|13.067|4.40|8.667|0.00
+V|2|12.533|4.00|8.533|0.00

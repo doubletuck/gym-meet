@@ -32,14 +32,17 @@ public record EventDetailResponse(
      *
      * @param title         the division's title as published
      * @param figEventNumber FIG's event number for the division, when FIG-sanctioned
+     * @param rules         a plain-language summary of how the division was run, ending with its source; null
+     *                      where none is recorded
      * @param rankings      its rankings listed as pages of their own: a mixed team's qualification, held before
      *                      its competitions, and a split competition's combined standings
-     * @param participation who competed across the division's competitions
+     * @param participation who competed across the division's competitions; for a mixed team's, also those whose
+     *                      men's or women's Competition I scores counted in its qualification
      * @param outcomes      what each of its competitions decided, one per competition
      * @param rankingOutcomes what each of its ranking pages decided, one per ranking page
      */
     public record DivisionCompetitions(Discipline discipline, AgeCategory ageCategory, String title,
-            @Nullable String figEventNumber, List<RankingSummaryResponse> rankings,
+            @Nullable String figEventNumber, @Nullable String rules, List<RankingSummaryResponse> rankings,
             List<CompetitionSummaryResponse> competitions, Participation participation,
             List<CompetitionOutcome> outcomes, List<RankingOutcome> rankingOutcomes) {
     }

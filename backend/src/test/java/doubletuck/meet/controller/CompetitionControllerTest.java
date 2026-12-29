@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
@@ -71,6 +73,22 @@ class CompetitionControllerTest {
     }
 
     @Test
+    void testFindResults_TwoTeamsOfOneNoc_EachNamedWithItsOwnMembers() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.GYMNIX_WAG);
+        Long qualification = id(Discipline.WAG, CompetitionType.C1, null, null);
+
+        mockMvc.perform(get("/api/competitions/{id}/results", qualification))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.teams", hasSize(5)))
+                .andExpect(jsonPath("$.teams[*].noc", contains("CAN", "JPN", "CAN", "GER", "MEX")))
+                .andExpect(jsonPath("$.teams[*].team", contains("CAN 1", "JPN", "CAN 2", "GER", "MEX")))
+                .andExpect(jsonPath("$.teams[0].members[*].athlete.surname",
+                        containsInAnyOrder("Redick", "Black", "Fontaine", "Guerrier-Calixte")))
+                .andExpect(jsonPath("$.teams[2].members", hasSize(4)))
+                .andExpect(jsonPath("$.teams[2].members[*].athlete.surname", hasItem("Tsaprailis")));
+    }
+
+    @Test
     void testFindResults_QualificationHasEveryApparatusAllAroundAndTeams() throws Exception {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_WAG);
         Long qualification = id(Discipline.WAG, CompetitionType.C1, null, null);
@@ -83,6 +101,7 @@ class CompetitionControllerTest {
                 .andExpect(jsonPath("$.competition.purposes.apparatus").value("QUALIFYING"))
                 .andExpect(jsonPath("$.apparatus[*].apparatus", contains("VT", "UB", "BB", "FX")))
                 .andExpect(jsonPath("$.teams[0].noc").value("CHN"))
+                .andExpect(jsonPath("$.teams[0].team").value("CHN"))
                 .andExpect(jsonPath("$.teams[0].rankStatus").value("RANKED"))
                 // FIG entry lists name no clubs
                 .andExpect(jsonPath("$.allAround[0].club").value(nullValue()))

@@ -1,0 +1,9 @@
+# p26 Finale sol: rank|name|team|NF|D|E|DN
+1|Lia-Monica Fontaine|CANADA 1|13.867|6.00|7.867|0.00
+2|Lia Redick|CANADA 1|13.167|5.30|7.867|0.00
+3|Alyssa Guerrier-Calixte|CANADA 1|12.967|5.10|7.867|0.00
+4|Lara Baumgartl|ALLEMAGNE|12.767|4.70|8.067|0.00
+5|Gabrielle Elise Fausto|CANADA 2|12.600|4.90|7.700|0.00
+6|Gabrielle Black|CANADA 1|12.467|5.30|7.467|0.30
+7|Misa Nishiyama|JAPON|12.467|5.80|7.267|0.60
+|Valentina Melendez Valdez|MEXIQUE|---|---|---|---

@@ -1,0 +1,32 @@
+# p26-27 Finales Internationales Junior, start list per apparatus: apparatus|name|team in start order
+UB|Emma Sneesens|BELGIQUE
+UB|Aulya Daniels|ÉTATS-UNIS
+UB|Alyxe Yang|BELGIQUE
+UB|Michelle Tapia|ITALIE
+UB|Yume Minamino|JAPON
+UB|Amariah Moore|ÉTATS-UNIS
+UB|Giada Di Pietro|ITALIE
+UB|Risora Ogawa|JAPON
+BB|Amia Pugh-Banks|ÉTATS-UNIS
+BB|Amariah Moore|ÉTATS-UNIS
+BB|Alyxe Yang|BELGIQUE
+BB|Taya Macey|CANADA
+BB|Sofia Frenna|ITALIE
+BB|Nanami Akie|JAPON
+BB|Hazuki Shibata|JAPON
+BB|Maryam Saber|CANADA INDIV.
+FX|Sofia Frenna|ITALIE
+FX|Marion Desjardins|CANADA
+FX|Amia Pugh-Banks|ÉTATS-UNIS
+FX|Aulya Daniels|ÉTATS-UNIS
+FX|Risora Ogawa|JAPON
+FX|Clarissa Rinaldi|ITALIE
+FX|Yume Minamino|JAPON
+FX|Taya Macey|CANADA
+VT|Zélia Caufriez|BELGIQUE
+VT|Giada Di Pietro|ITALIE
+VT|Yume Minamino|JAPON
+VT|Nikita Théodat|CANADA
+VT|Taya Macey|CANADA
+VT|Amia Pugh-Banks|ÉTATS-UNIS
+VT|Clarissa Rinaldi|ITALIE

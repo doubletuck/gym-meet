@@ -4,7 +4,15 @@ import type { EventSummary } from "~/api/types";
 import { Division } from "~/components/Abbreviation";
 import { CHIP, UNPRESSED } from "~/components/Choice";
 import { countryName } from "~/lib/countries";
-import { byMonth, type EventFilters, type FilterKey, hiddenBy, isFiltered, matches } from "~/lib/eventFilters";
+import {
+  byMonth,
+  DISCIPLINES,
+  type EventFilters,
+  type FilterKey,
+  hiddenBy,
+  isFiltered,
+  matches,
+} from "~/lib/eventFilters";
 import { formatDateRange } from "~/lib/format";
 import { divisionPath, LEVEL_LABELS } from "~/lib/labels";
 
@@ -44,7 +52,7 @@ function filterName(filter: FilterKey, filters: EventFilters): string {
     case "tiers":
       return "the level filter";
     case "discipline":
-      return `the ${filters.discipline} filter`;
+      return `the ${DISCIPLINES.find(({ value }) => value === filters.discipline)?.label} filter`;
     case "age":
       return `the ${filters.age === "SR" ? "Senior" : "Junior"} filter`;
     case "q":

@@ -1,0 +1,9 @@
+# p30 Finale barres asymétriques: rank|name|team|NF|D|E|DN
+1T|Risora Ogawa|JAPON|12.467|4.80|7.667|0.00
+1T|Yume Minamino|JAPON|12.467|5.60|6.867|0.00
+3|Giada Di Pietro|ITALIE|12.400|5.40|7.000|0.00
+4T|Aulya Daniels|ÉTATS-UNIS|11.967|4.70|7.267|0.00
+4T|Michelle Tapia|ITALIE|11.967|4.70|7.267|0.00
+6|Emma Sneesens|BELGIQUE|11.833|4.80|7.033|0.00
+7|Alyxe Yang|BELGIQUE|11.400|3.80|7.600|0.00
+8|Amariah Moore|ÉTATS-UNIS|11.133|4.70|6.433|0.00

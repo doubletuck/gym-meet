@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { CompetitionSummary } from "~/api/types";
 import { competition, division, ranking } from "~/test/fixtures";
 import { competitionTabs, memberFor, tabOf } from "./competitionTabs";
 
@@ -107,6 +108,56 @@ describe("competitionTabs", () => {
     expect(tabs.map((tab) => tab.label)).toEqual(["Qualification", "Team Final"]);
     expect(tabs[1].members.map((member) => member.label)).toEqual(["Round 1", "Round 2", "Round 3"]);
     expect(tabs[1].endDate).toBeNull();
+  });
+
+  const round = (fields: Partial<CompetitionSummary> & Pick<CompetitionSummary, "slug" | "name">) =>
+    competition({ type: "C4", discipline: "MIX", ...fields });
+
+  it("gives each stage the meet named a tab, a round's matches in one", () => {
+    const tabs = competitionTabs(
+      division([
+        competition({ slug: "qualification", name: "Preliminary Rounds", stage: "Preliminary Rounds" }),
+        ...["2 vs 5", "3 vs 4"].map((matchName, index) =>
+          round({
+            slug: `team-final-round-1-match-${index + 1}`,
+            name: `Knockout Round ${matchName}`,
+            shortName: `Team Final, Round 1, Match ${index + 1}`,
+            round: 1,
+            match: index + 1,
+            stage: "Knockout Round",
+            matchName,
+          }),
+        ),
+        round({ slug: "team-final-round-2", name: "Semi-finals", round: 2, stage: "Semi-finals" }),
+        round({ slug: "team-final-round-3", name: "Final", round: 3, stage: "Final" }),
+      ]),
+    );
+
+    expect(tabs.map((tab) => [tab.label, tab.members.map((member) => member.label)])).toEqual([
+      ["Preliminary Rounds", [""]],
+      ["Knockout Round", ["2 vs 5", "3 vs 4"]],
+      ["Semi-finals", [""]],
+      ["Final", [""]],
+    ]);
+  });
+
+  it("names a tab for the title where its matches' names share no words", () => {
+    const tabs = competitionTabs(
+      division([
+        round({
+          slug: "team-final-match-1",
+          name: "Gold",
+          shortName: "Team Final, Match 1",
+          match: 1,
+          matchName: "Gold",
+        }),
+        round({ slug: "team-final-match-2", name: "Team Final, Match 2", shortName: "Team Final, Match 2", match: 2 }),
+      ]),
+    );
+
+    expect(tabs.map((tab) => [tab.label, tab.members.map((member) => member.label)])).toEqual([
+      ["Team Final", ["Gold", "Match 2"]],
+    ]);
   });
 
   it("puts a split competition's combined standings before its parts, in their tab", () => {

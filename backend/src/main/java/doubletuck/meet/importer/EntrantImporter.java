@@ -68,6 +68,12 @@ class EntrantImporter {
         // An optional column; most entry lists show only competitors
         EntryStatus entryStatus = row.code("Entry Status", EntryStatus::find);
         entrant.setEntryStatus(entryStatus != null ? entryStatus : EntryStatus.COMPETITOR);
+        // Optional: the team the gymnast is designated for, whether or not they go on to compete
+        String team = row.text("Team");
+        if (team != null) {
+            entrant.setTeam(context.team(team, noc));
+            context.getReport().count("team members");
+        }
         entrant = entrantRepository.save(entrant);
         context.getEntrantsByBib().put(bib, entrant);
         context.getReport().count("entrants");

@@ -17,7 +17,7 @@ import { formatCompetitionDate, formatDateRange, formatScore, formatValue } from
 import { APPARATUS_ORDER, competitionPath, ranksFirstVault, resultsPath, VAULT_FINAL_QUALIFYING } from "~/lib/labels";
 import { Abbreviation, ApparatusCode } from "../Abbreviation";
 import { ApparatusIcon } from "../ApparatusIcon";
-import { Country, difficultyText, Placing, QualificationBadge, RoutineScore } from "../results/parts";
+import { DoubledMark, Country, difficultyText, Placing, QualificationBadge, RoutineScore } from "../results/parts";
 
 type Best = {
   key: string;
@@ -284,7 +284,7 @@ function EntryResults({
 }
 
 /**
- * The mixed team the athlete was a member of (a score of theirs counted toward it): its place in
+ * The mixed team the athlete was a member of, whether or not they competed: its place in
  * qualification and in each final round. Every member shares its medal.
  */
 function MixedTeamResults({
@@ -437,6 +437,12 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
   const blocks: Block[] = scores.map((score) => {
     const { apparatus, routine, secondRoutine } = score;
     const key = `${competition.id}-${apparatus}`;
+    const doubled = score.doubledScore != null && score.total != null && (
+      // Wider than its narrow column: it starts further left
+      <span className="-ml-6 block">
+        <DoubledMark score={score.total} shows="counted" />
+      </span>
+    );
     if (!secondRoutine) {
       return {
         apparatus,
@@ -448,7 +454,12 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
             to: to(apparatus),
             routine,
             bonus: routine.bonus,
-            score: <RoutineScore routine={routine} />,
+            score: (
+              <>
+                <RoutineScore routine={routine} />
+                {doubled}
+              </>
+            ),
             rank: score.rank,
             rankStatus: score.rankStatus,
             medal: apparatusFinal,
@@ -478,7 +489,12 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           label: <Abbreviation short={apparatus} label="Vault result" spoken />,
           to: to(championshipQualification ? VAULT_FINAL_QUALIFYING : apparatus),
           bonus: score.combinedBonus,
-          score: formatScore(score.total),
+          score: (
+            <>
+              {formatScore(score.total)}
+              {doubled}
+            </>
+          ),
           rank: championshipQualification ? score.qualificationRank : score.rank,
           // The qualifying rank has no status: its qualification mark says who went through
           rankStatus: championshipQualification ? null : score.rankStatus,

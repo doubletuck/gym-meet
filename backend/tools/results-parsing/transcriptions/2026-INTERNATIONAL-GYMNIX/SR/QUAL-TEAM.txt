@@ -1,0 +1,27 @@
+# p9 Coupe Senior - Senior Cup - Tous âges Qualification - Subdivision 1 - Équipe
+# T|rank|team as printed|VT|UB|BB|FX|total, then M|name as printed|VT|UB|BB|FX; * = printed in bold (counting)
+T|1|CANADA 1|41.400|38.267|40.033|40.400|160.100
+M|Lia-Monica Fontaine|*13.867|*13.000|*13.433|*13.933
+M|Lia Redick|*13.800|*12.867|*13.933|*13.300
+M|Gabrielle Black|*13.733|*12.400|*12.667|12.933
+M|Alyssa Guerrier-Calixte|13.133|11.667|12.633|*13.167
+T|2|JAPON|39.167|38.333|39.800|38.500|155.800
+M|Misa Nishiyama|*13.200|*12.933|*14.067|*13.000
+M|Asumi Morishita|*12.967|*12.967|*13.533|*12.867
+M|Shiori Nakahama|*13.000|*12.433|*12.200|*12.633
+M|Saki Kawakami||||
+T|3|CANADA 2|38.867|37.300|38.133|38.267|152.567
+M|Zoe Tsaprailis|*12.933|*12.600|*12.433|*12.433
+M|Gabrielle Elise Fausto|*13.067|8.800|*12.867|*12.933
+M|Victoriane Charron|12.767|*12.600|*12.833|*12.900
+M|Samantha Couture|*12.867|*12.100|12.033|11.833
+T|4|ALLEMAGNE|38.833|36.933|34.967|35.700|146.433
+M|Karina Schönmaier|*13.467|*13.200|*13.000|*11.567
+M|Lea Quaas|*13.000|*12.833|*12.900|*11.633
+M|Lara Baumgartl|*12.367|*10.900|*9.067|*12.500
+M|Charleen Pach||||
+T|5|MEXIQUE|24.767|35.167|33.400|23.967|117.300
+M|Valentina Melendez Valdez|*13.033|*9.867|*11.700|*12.800
+M|Alejandra Gama Puente|*11.733|*13.067|*11.233|*11.167
+M|Amalinally Navarro Obregon||*12.233||
+M|Mariana Alvarez Padilla||9.667|*10.467|

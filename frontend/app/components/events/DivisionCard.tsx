@@ -12,7 +12,7 @@ import type {
   StandingPlacing,
 } from "~/api/types";
 import { ApparatusCode, Division } from "~/components/Abbreviation";
-import { Country, Placing } from "~/components/results/parts";
+import { Placing, TeamName } from "~/components/results/parts";
 import { finishOf, type Finish } from "~/lib/finish";
 import { athleteName, formatCompetitionDate, formatScore } from "~/lib/format";
 import { competitionPath } from "~/lib/labels";
@@ -80,6 +80,7 @@ export function DivisionCard({
       {eventTitle != null && division.title !== eventTitle && (
         <p className="-mt-1 text-body-sm text-ink-muted">{division.title}</p>
       )}
+      {division.rules != null && <Rules rules={division.rules} />}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface-raised shadow-card">
         {rows.map((row) => (
           <CompetitionRow
@@ -92,6 +93,29 @@ export function DivisionCard({
         ))}
       </ul>
     </section>
+  );
+}
+
+const RULES_SOURCE = /\s*Source: (https?:\/\/\S+)(?: \((.+)\))?\s*$/;
+
+/** How the division was run, closed until asked for: a summary ending with its source, shown as a link. */
+function Rules({ rules }: { rules: string }) {
+  const source = rules.match(RULES_SOURCE);
+  return (
+    <details className="text-body-sm text-ink-muted">
+      <summary className="w-fit cursor-pointer text-berry hover:text-berry-strong hover:underline">
+        How this competition works
+      </summary>
+      <p className="mt-1">{rules.replace(RULES_SOURCE, "")}</p>
+      {source && (
+        <p className="mt-1">
+          <a href={source[1]} className="text-berry hover:text-berry-strong hover:underline">
+            Read the published rules
+          </a>
+          {source[2] && ` (${source[2]})`}
+        </p>
+      )}
+    </details>
   );
 }
 
@@ -227,7 +251,9 @@ function Name({ placing, className = "" }: { placing: StandingPlacing; className
       </span>
     );
   }
-  return <span className={className}>{placing.noc ? <Country noc={placing.noc} /> : placing.team}</span>;
+  return (
+    <span className={className}>{placing.noc ? <TeamName noc={placing.noc} team={placing.team} /> : placing.team}</span>
+  );
 }
 
 function FinishTag({ finish }: { finish: Finish }) {

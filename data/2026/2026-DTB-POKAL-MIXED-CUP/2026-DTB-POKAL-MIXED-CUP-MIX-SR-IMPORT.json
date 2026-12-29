@@ -1,0 +1,44 @@
+{
+    "event" : {
+        "slug" : "2026-dtb-pokal-mixed-cup",
+        "title" : "DTB Pokal Stuttgart Mixed Cup 2026",
+        "shortName" : "DTB Mixed Cup 2026",
+        "disciplines" : "MIX",
+        "ageCategory" : "SR",
+        "level" : "INTERNATIONAL_TOURNAMENTS",
+        "startDate" : "2026-03-21",
+        "endDate" : "2026-03-21",
+        "city" : "Stuttgart",
+        "country" : "GER",
+        "figEventNumber" : "18390",
+        "venue" : "Porsche Arena Stuttgart",
+        "apparatusSuppliers" : "Spieth",
+        "teamFormat" : "FINAL",
+        "aaFormat" : "NONE",
+        "apparatusFormat" : "NONE",
+        "rules" : "Each of the four teams is one NOC, with three men and three women. In qualification, a team chooses three men's and three women's apparatus and two gymnasts compete on each. All 12 scores count, added across three rotations. The top two teams meet in the Gold Final and the other two in the Bronze Final. In each final, a team has two gymnasts on one men's and one women's apparatus and all four scores count. Scores reset for the finals. Source: https://www.gymnastics.sport/asset.php?id=fidb_20937"
+    },
+    "participants" : [
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-PARTICIPANTS.csv"
+    ],
+    "judges" : [],
+    "scores" : [
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-FX.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-HB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-PH.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-MAG-VT.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-BB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-FX.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-UB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C1-WAG-VT.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-MAG-PB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-MAG-VT.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-WAG-BB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-WAG-UB.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-SCORES-C4-WAG-VT.csv"
+    ],
+    "rankings" : [
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-RANKING-FINAL-TEAM.csv",
+        "2026-DTB-POKAL-MIXED-CUP-MIX-SR-RANKING-QUAL-TEAM.csv"
+    ]
+}

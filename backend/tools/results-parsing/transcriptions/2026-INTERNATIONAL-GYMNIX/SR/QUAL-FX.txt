@@ -1,0 +1,21 @@
+# p14 Floor: rank|Q|name|team|FS|D|E|ND
+1|Q1|Lia-Monica Fontaine|CANADA 1|13.933|5.70|8.233|0.00
+2|Q5|Lia Redick|CANADA 1|13.300|5.30|8.000|0.00
+3|Q6|Alyssa Guerrier-Calixte|CANADA 1|13.167|5.10|8.067|0.00
+4|Q2|Misa Nishiyama|JAPON|13.000|5.60|7.400|0.00
+5|Q7|Gabrielle Elise Fausto|CANADA 2|12.933|4.90|8.033|0.00
+6|Q8|Gabrielle Black|CANADA 1|12.933|5.30|7.733|0.10
+7|R1|Victoriane Charron|CANADA 2|12.900|5.00|7.900|0.00
+8|R2|Asumi Morishita|JAPON|12.867|5.10|7.767|0.00
+9|Q3|Valentina Melendez Valdez|MEXIQUE|12.800|5.00|7.800|0.00
+10||Shiori Nakahama|JAPON|12.633|4.80|7.833|0.00
+11|Q4|Lara Baumgartl|ALLEMAGNE|12.500|4.70|7.800|0.00
+12||Zoe Tsaprailis|CANADA 2|12.433|4.60|7.833|0.00
+13||Samantha Couture|CANADA 2|11.833|4.40|7.433|0.00
+14||Lea Quaas|ALLEMAGNE|11.633|4.50|7.433|0.30
+15||Karina Schönmaier|ALLEMAGNE|11.567|4.90|7.267|0.60
+16||Alejandra Gama Puente|MEXIQUE|11.167|4.10|7.167|0.10
+||Mariana Alvarez Padilla|MEXIQUE|---|---|---|---
+||Amalinally Navarro Obregon|MEXIQUE|---|---|---|---
+||Saki Kawakami|JAPON|---|---|---|---
+||Charleen Pach|ALLEMAGNE|---|---|---|---

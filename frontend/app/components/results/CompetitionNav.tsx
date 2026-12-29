@@ -39,7 +39,7 @@ function path(
 
 /**
  * The way around an event's results without going back: its divisions, the division's competitions
- * as tabs, and a tab's apparatus finals, rounds or parts.
+ * as tabs, and a tab's apparatus finals, rounds, matches or parts.
  */
 export function CompetitionNav({ event, discipline, ageCategory, slug, view, athleteId }: Where) {
   const tabs = competitionTabs(
@@ -95,7 +95,7 @@ export function CompetitionNav({ event, discipline, ageCategory, slug, view, ath
 
 /**
  * A tab's apparatus, as pills like the results views (an apparatus final has no views of its own),
- * or its rounds or parts, as a segmented switch above the views.
+ * or its rounds, matches or parts, as a segmented switch above the views.
  */
 function MemberNav({ tab, slug, to }: { tab: CompetitionTab; slug: string; to: (member: TabMember) => string }) {
   const byApparatus = tab.members.every((member) => member.apparatus != null);

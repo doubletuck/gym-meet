@@ -1,0 +1,9 @@
+# p25 Finale barres asymétriques: rank|name|team|NF|D|E|DN
+1|Misa Nishiyama|JAPON|13.800|6.30|7.500|0.00
+2|Lia-Monica Fontaine|CANADA 1|13.467|5.70|7.767|0.00
+3|Karina Schönmaier|ALLEMAGNE|13.200|5.00|8.200|0.00
+4|Lea Quaas|ALLEMAGNE|13.133|5.10|8.033|0.00
+5|Asumi Morishita|JAPON|12.800|5.70|7.100|0.00
+6|Alejandra Gama Puente|MEXIQUE|12.633|5.10|7.533|0.00
+7|Lia Redick|CANADA 1|12.567|5.40|7.167|0.00
+8|Victoriane Charron|CANADA 2|12.233|4.50|7.733|0.00

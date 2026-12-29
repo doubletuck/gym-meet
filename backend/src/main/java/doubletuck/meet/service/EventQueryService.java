@@ -14,6 +14,9 @@ import doubletuck.meet.dto.EventSummaryResponse;
 import doubletuck.meet.dto.RankingSummaryResponse;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
+import doubletuck.meet.domain.Score;
+import doubletuck.meet.domain.TeamContributionRole;
+import doubletuck.meet.domain.TeamResultScore;
 import doubletuck.meet.repository.AllAroundResultRepository;
 import doubletuck.meet.repository.ApparatusResultRepository;
 import doubletuck.meet.repository.CompetitionRepository;
@@ -22,6 +25,7 @@ import doubletuck.meet.repository.EventRepository;
 import doubletuck.meet.repository.RankingRepository;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.TeamResultRepository;
+import doubletuck.meet.repository.TeamResultScoreRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,12 +51,14 @@ public class EventQueryService {
     private final TeamResultRepository teamResultRepository;
     private final AllAroundResultRepository allAroundResultRepository;
     private final ApparatusResultRepository apparatusResultRepository;
+    private final TeamResultScoreRepository teamResultScoreRepository;
 
     public EventQueryService(EventRepository eventRepository, CompetitionRepository competitionRepository,
             EventDivisionRepository divisionRepository,
             RankingRepository rankingRepository, ScoreRepository scoreRepository,
             TeamResultRepository teamResultRepository, AllAroundResultRepository allAroundResultRepository,
-            ApparatusResultRepository apparatusResultRepository) {
+            ApparatusResultRepository apparatusResultRepository,
+            TeamResultScoreRepository teamResultScoreRepository) {
         this.eventRepository = eventRepository;
         this.competitionRepository = competitionRepository;
         this.divisionRepository = divisionRepository;
@@ -61,6 +67,7 @@ public class EventQueryService {
         this.teamResultRepository = teamResultRepository;
         this.allAroundResultRepository = allAroundResultRepository;
         this.apparatusResultRepository = apparatusResultRepository;
+        this.teamResultScoreRepository = teamResultScoreRepository;
     }
 
     /**
@@ -159,16 +166,29 @@ public class EventQueryService {
                 .map(key -> {
                     List<Competition> division = all.stream().filter(key::holds).sorted(CompetitionNaming.order())
                             .toList();
+                    List<Ranking> divisionRankings = rankings.stream().filter(key::holds).toList();
                     EventDivision eventDivision = eventDivisions.get(key);
                     return new EventDetailResponse.DivisionCompetitions(key.discipline(), key.ageCategory(),
                             eventDivision.getTitle(), eventDivision.getFigEventNumber(),
+                            eventDivision.getRules(),
                             ownPages.getOrDefault(key, List.of()), competitions.getOrDefault(key, List.of()),
-                            outcomes.division(division, rankings.stream().filter(key::holds).toList()),
+                            outcomes.division(division, divisionRankings, countedElsewhere(divisionRankings)),
                             division.stream().map(outcomes::of).toList(),
                             pageRankings.getOrDefault(key, List.of()).stream().map(outcomes::of).toList());
                 })
                 .toList();
         return EventDetailResponse.from(event, divisions);
+    }
+
+    /** The counting scores of the teams these rankings rank on other divisions' competitions. */
+    private List<Score> countedElsewhere(List<Ranking> divisionRankings) {
+        List<Ranking> elsewhere = ofType(divisionRankings, RankingType.TEAM).stream()
+                .filter(RankingSummaries::ranksOtherDivisions).toList();
+        return elsewhere.isEmpty() ? List.of()
+                : teamResultScoreRepository.findByTeamResultIn(teamResultRepository.findByRankingIn(elsewhere)).stream()
+                        .filter(link -> link.getRole() == TeamContributionRole.COUNTING)
+                        .map(TeamResultScore::getScore)
+                        .toList();
     }
 
     /** Only final and qualifying rankings' results are summarised: who won, and who led qualification. */

@@ -7,6 +7,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -18,7 +19,10 @@ import doubletuck.meet.repository.TeamResultRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Imports {@code RANKING-*.csv} files: team standings (rows keyed by NOC),
@@ -45,38 +49,58 @@ class RankingImporter {
 
     void importFile(ImportContext context, String fileName) {
         RankingPurpose filePurpose = filePurpose(fileName);
+        Map<Ranking, RankBasis> bases = new IdentityHashMap<>();
         for (CsvRow row : CsvRow.read(context.file(fileName))) {
             CompetitionType type = row.requiredCode("Competition", CompetitionType::find);
             Integer round = row.integer("Round");
             Integer part = row.integer("Part");
-            List<Competition> competitions = context.competitionsForResults(type, round, part, row);
+            List<Competition> competitions = context.competitionsForResults(type, round, part, row.integer("Match"),
+                    row);
             RankingPurpose purpose = row.requiredCode("Purpose", RankingPurpose::find);
             RankingPurpose expected = part != null ? RankingPurpose.INFORMATIONAL : filePurpose;
             if (purpose != expected) {
                 throw row.error("Purpose " + purpose + " should be " + expected + (part != null
                         ? " on a part's row" : " in a " + fileName.substring(fileName.indexOf("RANKING-"))));
             }
+            Ranking ranking;
             if (row.hasColumn("Apparatus")) {
                 Apparatus apparatus = row.requiredCode("Apparatus", Apparatus::find);
-                importApparatusResult(context, row,
-                        context.ranking(competitions, RankingType.APPARATUS, apparatus, purpose));
+                ranking = context.ranking(competitions, RankingType.APPARATUS, apparatus, purpose);
+                importApparatusResult(context, row, ranking);
             } else if (row.hasColumn("Bib")) {
-                importAllAroundResult(context, row, context.ranking(competitions, RankingType.AA, null, purpose));
+                ranking = context.ranking(competitions, RankingType.AA, null, purpose);
+                importAllAroundResult(context, row, ranking);
             } else {
-                importTeamResult(context, row, context.ranking(competitions, RankingType.TEAM, null, purpose));
+                ranking = context.ranking(competitions, RankingType.TEAM, null, purpose);
+                importTeamResult(context, row, ranking);
             }
+            setRankBasis(row, ranking, bases);
         }
+    }
+
+    /** The optional {@code Rank Basis}: blank means printed, and a ranking's rows must all agree. */
+    private static void setRankBasis(CsvRow row, Ranking ranking, Map<Ranking, RankBasis> bases) {
+        RankBasis basis = Objects.requireNonNullElse(row.code("Rank Basis", RankBasis::find), RankBasis.PRINTED);
+        RankBasis earlier = bases.putIfAbsent(ranking, basis);
+        if (earlier != null && earlier != basis) {
+            throw row.error("Rank Basis " + basis + " differs from " + earlier
+                    + " on an earlier row of the same ranking");
+        }
+        ranking.setRankBasis(basis);
     }
 
     private void importTeamResult(ImportContext context, CsvRow row, Ranking ranking) {
         TeamResult result = new TeamResult();
         result.setRanking(ranking);
-        result.setTeam(context.team(row.requiredText("NOC Code")));
+        // Optional: a team named apart from its NOC, where a NOC entered two (CAN 1, CAN 2)
+        String noc = row.requiredText("NOC Code");
+        result.setTeam(context.team(Objects.requireNonNullElse(row.text("Team"), noc), noc));
         result.setTotalScore(row.decimal("Total"));
         result.setSjPenalty(row.decimal("SJ Penalty"));
         result.setRank(row.integer("Rank"));
         result.setRankStatus(rankStatus(row, result.getRank()));
         result.setQualificationResult(qualification(row, ranking));
+        result.setNextCompetition(nextCompetition(context, row, result));
         context.getTeamResults().add(teamResultRepository.save(result));
         context.getReport().count("team results");
 
@@ -93,6 +117,37 @@ class RankingImporter {
                 }
             }
         }
+    }
+
+    /**
+     * The competition the optional {@code Next Round} and {@code Next Match} say the team went on to: a round or
+     * match of the team final ({@code C4}). Null where both are blank.
+     */
+    private static Competition nextCompetition(ImportContext context, CsvRow row, TeamResult result) {
+        Integer round = row.integer("Next Round");
+        Integer match = row.integer("Next Match");
+        if (round == null && match == null) {
+            return null;
+        }
+        if (result.getQualificationResult() != QualificationResult.Q) {
+            throw row.error("'Next Round' or 'Next Match' is given for a team that isn't marked Q");
+        }
+        List<Competition> next = context.competitionsForResults(CompetitionType.C4, round, null, match, row);
+        if (next.size() != 1) {
+            throw row.error("'Next Round' and 'Next Match' name " + next.size()
+                    + " competitions; give the match the team went on to");
+        }
+        Competition competition = next.getFirst();
+        if (result.getRanking().getCompetitions().contains(competition)) {
+            throw row.error("'Next Round' and 'Next Match' name the competition this row ranks");
+        }
+        String noc = result.getTeam().getNoc();
+        if (context.getScores().stream().noneMatch(score -> score.getCompetition().equals(competition)
+                && score.getEntrant().getNoc().equals(noc))) {
+            context.getReport().warn(row.location() + ": " + result.getTeam().getName()
+                    + " has no scores in the competition it is said to go on to");
+        }
+        return competition;
     }
 
     private void importAllAroundResult(ImportContext context, CsvRow row, Ranking ranking) {

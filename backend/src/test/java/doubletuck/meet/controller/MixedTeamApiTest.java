@@ -5,10 +5,12 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Ranking;
+import doubletuck.meet.domain.TeamContributionRole;
 import doubletuck.meet.importer.EventImporter;
 import doubletuck.meet.repository.AthleteRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.RankingRepository;
+import doubletuck.meet.repository.TeamResultScoreRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,8 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,6 +54,9 @@ class MixedTeamApiTest {
 
     @Autowired
     private AthleteRepository athleteRepository;
+
+    @Autowired
+    private TeamResultScoreRepository teamResultScoreRepository;
 
     @BeforeEach
     void load() {
@@ -154,6 +161,52 @@ class MixedTeamApiTest {
         // LI Lezheng, entered for CHN, counted for no mixed team result
         mockMvc.perform(get("/api/athletes/{id}", athleteId("Li")))
                 .andExpect(jsonPath("$.entries[0].mixedTeam").doesNotExist());
+    }
+
+    @Test
+    void testFindEvent_MixedDivision_CountsItsQualificationsGymnastsAndGivesItsRules() throws Exception {
+        // Every gymnast whose score counted in qualification: more than the 4 who competed in a final round
+        long contributors = teamResultScoreRepository.findAll().stream()
+                .filter(link -> link.getTeamResult().getRanking().getDiscipline() == Discipline.MIX
+                        && link.getRole() == TeamContributionRole.COUNTING)
+                .map(link -> link.getScore().getEntrant().getAthlete().getId())
+                .distinct().count();
+
+        mockMvc.perform(get("/api/events/2026-youth-olympic-games"))
+                .andExpect(jsonPath("$.divisions[2].participation.athletes").value(contributors))
+                .andExpect(jsonPath("$.divisions[2].participation.nations").value(3))
+                .andExpect(jsonPath("$.divisions[2].participation.teams").value(3))
+                .andExpect(jsonPath("$.divisions[2].rules", startsWith("Each team is one NOC")))
+                .andExpect(jsonPath("$.divisions[0].rules").doesNotExist());
+    }
+
+    @Test
+    void testFindRankingResults_MixedQualification_NextCompetitionAndRankBasis() throws Exception {
+        mockMvc.perform(get("/api/rankings/{id}/results", mixedQualification().getId()))
+                .andExpect(jsonPath("$.teamRankBasis").value("PRINTED"))
+                .andExpect(jsonPath("$.teams[0].nextCompetition.slug").value("team-final-round-1"))
+                .andExpect(jsonPath("$.teams[?(@.noc == 'GER')].nextCompetition", contains(nullValue())));
+    }
+
+    @Test
+    void testFindAthlete_MemberWhoNeverCompeted_SharesTheTeamsResults() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.AMERICAN_MIX);
+
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Paes")))
+                .andExpect(jsonPath("$.entries[0].competitions", empty()))
+                .andExpect(jsonPath("$.entries[0].mixedTeam.noc").value("BRA"))
+                .andExpect(jsonPath("$.entries[0].mixedTeam.results[*].rank", contains(7)));
+    }
+
+    @Test
+    void testFindAthlete_ScoreTheTeamCountedTwice_GivesBothValues() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.SWISS_MIX);
+
+        mockMvc.perform(get("/api/athletes/{id}", athleteId("Langenegger")))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[*].apparatus", contains("PH", "VT")))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[0].doubledScore").doesNotExist())
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[1].total").value(13.8))
+                .andExpect(jsonPath("$.entries[0].competitions[0].scores[1].doubledScore").value(27.6));
     }
 
     private Ranking mixedQualification() {

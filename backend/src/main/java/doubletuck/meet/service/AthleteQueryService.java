@@ -15,6 +15,7 @@ import doubletuck.meet.domain.Score;
 import doubletuck.meet.domain.ScoreStatus;
 import doubletuck.meet.domain.Team;
 import doubletuck.meet.domain.TeamResult;
+import doubletuck.meet.domain.TeamResultScore;
 import doubletuck.meet.dto.AthleteResponse;
 import doubletuck.meet.dto.AthleteResponse.AllAroundBest;
 import doubletuck.meet.dto.AthleteResponse.ApparatusScore;
@@ -243,6 +244,12 @@ public class AthleteQueryService {
                     .forEach(result -> competitions.addAll(result.getRanking().getCompetitions()));
             List<Competition> eventCompetitions = competitionRepository.findByEvent(event);
             List<Ranking> eventRankings = rankingRepository.findWithCompetitionsByEvent(event);
+            // What a team's total counted for each score that counted twice (the Swiss Cup)
+            Map<Long, Double> doubledScores = scores.isEmpty() ? Map.of()
+                    : teamResultScoreRepository.findByScoreIn(scores).stream()
+                            .filter(CompetitionResultsService::countedTwice)
+                            .collect(Collectors.toMap(link -> link.getScore().getId(), TeamResultScore::getCountedScore,
+                                    (first, second) -> first));
             CompetitionSummaries summaries = new CompetitionSummaries(eventCompetitions, eventRankings);
 
             List<EntryCompetition> entryCompetitions = new ArrayList<>();
@@ -269,7 +276,8 @@ public class AthleteQueryService {
                                         result.getRanking())))
                                 .map(AthleteQueryService::entryTeam)
                                 .orElse(null),
-                        competitionScores.stream().map(score -> apparatusScore(score, ranks)).toList()));
+                        competitionScores.stream().map(score -> apparatusScore(score, ranks,
+                                doubledScores.get(score.getId()))).toList()));
 
                 for (Score score : competitionScores) {
                     boolean twoVaults = score.getSecondRoutine() != null;
@@ -286,7 +294,7 @@ public class AthleteQueryService {
                     entrant.getClub() == null ? null : entrant.getClub().getName(),
                     entrant.getEntryStatus(), entryCompetitions,
                     combinedStandings(allAround, apparatusResults, eventRankings, order),
-                    mixedTeam(scores, summaries, eventRankings)));
+                    mixedTeam(eventEntrants.getValue(), summaries, eventRankings)));
         }
 
         return new AthleteResponse(athlete.getId(), athlete.getSurname(), athlete.getGivenName(),
@@ -364,27 +372,24 @@ public class AthleteQueryService {
                         && score.getRoutine().getStatus() == ScoreStatus.COMPLETED));
     }
 
-    private static ApparatusScore apparatusScore(Score score, ApparatusRanks ranks) {
+    private static ApparatusScore apparatusScore(Score score, ApparatusRanks ranks, @Nullable Double doubledScore) {
         return new ApparatusScore(score.getApparatus(), ranks.rank(score), ranks.rankStatus(score),
                 CompetitionResultsService.routine(score.getRoutine()),
                 CompetitionResultsService.routine(score.getSecondRoutine()), score.getCombinedBonus(),
-                score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score));
+                score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score),
+                doubledScore);
     }
 
     /**
-     * The mixed team the athlete was a member of: a score of theirs counted toward one of its results
-     * (competition-models.md §8.4). Its every result is listed, so a member who counted in qualification
-     * shares the final round's medal.
+     * The mixed team the athlete was a member of, as entered in the meet's mixed division, whether or not they
+     * competed (mixed-teams.md §4.3). Its every result is listed, so each member shares the final's medal.
      */
-    private @Nullable EntryMixedTeam mixedTeam(List<Score> scores, CompetitionSummaries summaries,
+    private @Nullable EntryMixedTeam mixedTeam(List<DivisionEntrant> entrants, CompetitionSummaries summaries,
             List<Ranking> eventRankings) {
-        if (scores.isEmpty()) {
-            return null;
-        }
-        Optional<Team> team = teamResultScoreRepository.findByScoreIn(scores).stream()
-                .map(link -> link.getTeamResult())
-                .filter(result -> result.getRanking().getDiscipline() == Discipline.MIX)
-                .map(TeamResult::getTeam)
+        Optional<Team> team = entrants.stream()
+                .filter(entrant -> entrant.getDivision().getDiscipline() == Discipline.MIX)
+                .map(DivisionEntrant::getTeam)
+                .filter(Objects::nonNull)
                 .findFirst();
         return team.map(mixed -> new EntryMixedTeam(mixed.getNoc(), teamResultRepository.findByTeam(mixed).stream()
                 .sorted(Comparator.comparing((TeamResult result) -> !RankingSummaries.ranksOtherDivisions(result.getRanking()))
@@ -394,7 +399,7 @@ public class AthleteQueryService {
                 .toList())).orElse(null);
     }
 
-    private static MixedTeamResult mixedTeamResult(TeamResult result, CompetitionSummaries summaries,
+    private MixedTeamResult mixedTeamResult(TeamResult result, CompetitionSummaries summaries,
             List<Ranking> eventRankings) {
         Ranking ranking = result.getRanking();
         String slug;
@@ -404,7 +409,13 @@ public class AthleteQueryService {
             slug = page.slug();
             name = page.name();
         } else {
-            CompetitionSummaryResponse page = summaries.of(ranking.getCompetitions().iterator().next());
+            // A ranking of a round's matches: the match the team was in
+            Competition competition = SplitRound.ranksMatches(ranking)
+                    ? teamResultScoreRepository.findByTeamResultIn(List.of(result)).stream()
+                            .map(link -> link.getScore().getCompetition())
+                            .findFirst().orElse(ranking.getCompetitions().iterator().next())
+                    : ranking.getCompetitions().iterator().next();
+            CompetitionSummaryResponse page = summaries.of(competition);
             slug = page.slug();
             name = page.name();
         }
