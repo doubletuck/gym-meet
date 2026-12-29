@@ -1,4 +1,4 @@
-import type { EventLevel, EventSummary } from "~/api/types";
+import type { Discipline, EventLevel, EventSummary } from "~/api/types";
 import { countryName } from "~/lib/countries";
 
 /** The event levels grouped as people look for them: the five chips of the events list's level filter. */
@@ -28,13 +28,20 @@ export const TIER_OF: Record<EventLevel, Tier> = {
   DOMESTIC_COMPETITION: "national",
 };
 
+/** The discipline filter's choices. "MIXED" is an event with a mixed team division. */
+export const DISCIPLINES: { value: Discipline; label: string }[] = [
+  { value: "MAG", label: "MAG" },
+  { value: "WAG", label: "WAG" },
+  { value: "MIX", label: "MIXED" },
+];
+
 /** Senior, or any junior category (JR, JR16, JR17). */
 export type Age = "SR" | "JR";
 
 export type EventFilters = {
   /** None picked shows every tier */
   tiers: Tier[];
-  discipline: "MAG" | "WAG" | null;
+  discipline: Discipline | null;
   age: Age | null;
   q: string;
 };
@@ -50,7 +57,7 @@ export function parseFilters(params: URLSearchParams): EventFilters {
   const age = params.get("age")?.toUpperCase();
   return {
     tiers: TIERS.map(({ tier }) => tier).filter((tier) => tiers.includes(tier)),
-    discipline: discipline === "MAG" || discipline === "WAG" ? discipline : null,
+    discipline: DISCIPLINES.find(({ value }) => value === discipline)?.value ?? null,
     age: age === "SR" || age === "JR" ? age : null,
     q: (params.get("q") ?? "").trim(),
   };

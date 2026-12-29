@@ -32,7 +32,7 @@ results for.
 |-----------|------|----------|-------------|
 | year | int | No | Only events starting or ending in this year |
 | level | String | No | Only events of this `EventLevel` code (e.g. `WORLD_CHAMPIONSHIPS`) |
-| discipline | String | No | Only events with results in this discipline (`MAG` or `WAG`) |
+| discipline | String | No | Only events with results in this discipline (`MAG`, `WAG` or `MIX`) |
 
 **Responses**
 

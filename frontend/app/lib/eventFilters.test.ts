@@ -65,7 +65,7 @@ describe("parseFilters and writeFilters", () => {
   });
 
   it("ignore values they don't know, and leave out filters not set", () => {
-    expect(parseFilters(new URLSearchParams("tier=cups,global&d=mix&age=old"))).toEqual(filter({ tiers: ["global"] }));
+    expect(parseFilters(new URLSearchParams("tier=cups,global&d=xyz&age=old"))).toEqual(filter({ tiers: ["global"] }));
     expect(writeFilters(new URLSearchParams("year=2025&d=wag&q=x"), NO_FILTERS).toString()).toBe("year=2025");
   });
 });
@@ -84,6 +84,19 @@ describe("matches", () => {
     expect(shown(filter({ age: "JR" }))).toEqual(["euros-jr", "brazil"]);
     expect(shown(filter({ discipline: "WAG", age: "JR" }))).toEqual(["euros-jr"]);
     expect(shown(filter({ discipline: "MAG", age: "JR" }))).toEqual(["brazil"]);
+  });
+
+  it("finds the events with a mixed team division", () => {
+    const swissCup = eventSummary({
+      slug: "swiss-cup",
+      title: "Swiss Cup",
+      divisions: [{ discipline: "MIX", ageCategory: "SR" }],
+    });
+    const mixed = parseFilters(new URLSearchParams("d=mix"));
+
+    expect(mixed).toEqual(filter({ discipline: "MIX" }));
+    expect(writeFilters(new URLSearchParams(), mixed).toString()).toBe("d=mix");
+    expect([...events, swissCup].filter((event) => matches(event, mixed))).toEqual([swissCup]);
   });
 
   it("searches title, short name, city and host country, every word, ignoring case and accents", () => {
