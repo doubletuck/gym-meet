@@ -9,6 +9,7 @@ import doubletuck.meet.domain.RankingType;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -47,6 +48,13 @@ public final class SplitRound {
     public static boolean ranksMatches(Ranking ranking) {
         return ranking.getCompetitions().size() > 1
                 && ranking.getCompetitions().stream().allMatch(competition -> competition.getMatch() != null);
+    }
+
+    /** Whether two competitions are the same round of one title, whichever their match. */
+    static boolean sameRound(Competition a, Competition b) {
+        return sameDivision(a.getDivision(), b.getDivision()) && a.getType() == b.getType()
+                && a.getApparatus() == b.getApparatus() && Objects.equals(a.getRound(), b.getRound())
+                && Objects.equals(a.getPart(), b.getPart());
     }
 
     private static boolean sameDivision(EventDivision a, EventDivision b) {

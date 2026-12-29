@@ -68,7 +68,8 @@ The competition's `purposes` say which it is.
 | competition | [CompetitionSummaryResponse](#competitionsummaryresponse-object) | The competition itself |
 | apparatus | List | `{discipline, apparatus, scores}` for each apparatus with scores, in Olympic order (MAG: FX, PH, SR, VT, PB, HB; WAG: VT, UB, BB, FX; a mixed competition: the men's, then the women's, since both have floor); `discipline` is the gymnasts'; `scores` is a list of [ScoreRow](#scorerow-object) ranked as published, unranked rows (e.g. did not start) last |
 | allAround | List | [AllAroundRow](#allaroundrow-object) objects ranked as published |
-| teams | List | [TeamRow](#teamrow-object) objects ranked as published. A match placed by the ranking of its round's matches lists its own teams at their places there: the DTB Mixed Cup's Bronze Final lists AUS 3 and CAN 4, the Swiss Cup's "Knockout Round 2 vs 5" FRA 1 and CHN 4 |
+| teams | List | [TeamRow](#teamrow-object) objects ranked as stored. A match lists only its own teams. Where one ranking places all of a round's matches, their ranks are the places there: the DTB Mixed Cup's Bronze Final lists AUS 3 and CAN 4. Where each match has a ranking of its own, they are the match's: the Swiss Cup's "Knockout Round 2 vs 5" lists FRA 1 and CHN 2 |
+| teamRankBasis | String, nullable | How the ranks of `teams` were set: `PRINTED`, `ADJUSTED` (final places replace the printed ranks, as at the DTB Mixed Cup's finals) or `CALCULATED` (the source prints no ranking); `null` where there are no teams |
 
 ### CompetitionSummaryResponse Object
 
@@ -84,6 +85,9 @@ The competition's `purposes` say which it is.
 | apparatus | String, nullable | The apparatus, for an apparatus final or apparatus-format Competition I |
 | round | Integer, nullable | An elimination round within the competition, scores reset each round (Youth Olympic Games' mixed team final); `null` otherwise |
 | part | Integer, nullable | The part of a split competition; `null` otherwise |
+| match | Integer, nullable | One of a round's contests held side by side, each with its own teams; `null` otherwise |
+| stage | String, nullable | The stored name of the stage the competition is ("Semi-finals"). For a match, the words that its round's matches' names have in common, at the start or else the end: "Knockout Round" for "Knockout Round 2 vs 5" and "Knockout Round 3 vs 4". `null` where no name is stored or the names share no words |
+| matchName | String, nullable | The rest of a match's stored name ("2 vs 5", "Gold"), or all of it where the names share no words; `null` otherwise |
 | purposes | Object | `{team, allAround, apparatus}`: what the competition's rankings of each type are for, `QUALIFYING` (picks who goes to a later competition; Q/R/NR marks), `FINAL` (the title's final placings and medals) or `INFORMATIONAL` (decides nothing, e.g. qualification's single-vault list, a part's daily standings); each nullable, `null` where the competition has no ranking of that type. Where its routines are ranked more than once for a title, the purpose deciding the most |
 | startDate | LocalDate | The day the competition started |
 | endDate | LocalDate, nullable | The day it ended, when that is after `startDate` (a competition held over two days); otherwise `null` |
@@ -123,6 +127,7 @@ One athlete's result on one apparatus.
 | qualificationRank | Integer, nullable | Placement in the ranking that decides the apparatus final |
 | qualification | String, nullable | `Q`, `R1`–`R4` or `NR` |
 | teamRole | String | What the score does for its team in the competition's team rankings: `COUNTING`, `DROPPED` (a team member's score left out of the team total) or `INDIVIDUAL` (no part of a ranked team: an athlete competing as an individual, a country with no team result, or a did-not-start with no role known). `COUNTING` where no team is ranked |
+| doubledScore | Double, nullable | What the team's total counted for a score that counted twice, which is twice `total` (the 2026 Swiss Cup: 27.600 for 13.800); `null` otherwise |
 
 ### Routine Object
 
@@ -165,9 +170,11 @@ One athlete's result on one apparatus.
 | total | Double, nullable | Team total as published |
 | sjPenalty | Double, nullable | Penalty on the team as a whole (negative), already deducted from `total`; the apparatus totals don't include it |
 | qualification | String, nullable | Qualification to the team final, where the ranking qualifies to one |
-| apparatusTotals | List | `{discipline, apparatus, total}` for each apparatus with counting scores, in the order of `apparatus` above: the sum of what the scores counting toward the team added (each score's `countedScore`, else its `score`); for a mixed team's qualification over the men's and women's Competition I (the Youth Olympic Games), which counts one score an apparatus, the best of them (two gymnasts tied for it both count) |
+| nextCompetition | Object, nullable | `{id, slug, name}` of the competition the team went on to. Teams of one ranking can go to different ones: the Swiss Cup's SUI goes to "Semi-finals" and FRA to "Knockout Round 2 vs 5". `null` where the team went no further or the import files don't say, which they do only for mixed teams |
+| apparatusTotals | List | `{discipline, apparatus, total, doubled}` for each apparatus with counting scores, in the order of `apparatus` above: the sum of what the scores counting toward the team added (each score's `countedScore`, else its `score`); for a mixed team's qualification over the men's and women's Competition I (the Youth Olympic Games), which counts one score an apparatus, the best of them (two gymnasts tied for it both count). `doubled` is the result of the score among them that counted twice (13.800 of a 27.600 total), `null` where there is none |
 | round | Integer, nullable | On a final elimination round's page, the earlier round that printed this place, for a team it eliminated: the 2026 Youth Olympic Games' mixed team round 3 lists its 4 teams, then round 2's places 5–8 (`round` 2), then round 1's 9–12 (`round` 1). A round whose matches are each ranked apart gives its losers no place, so they have a null `rank` and the `rankStatus` `UNPLACED`, highest total first: the 2026 Swiss Cup's final lists FRA 1 and GER 2, then SUI 3 (`round` 2, the semi-finals), then USA and CHN with no rank (`round` 1, the knockout). Every place is one a round printed; `null` otherwise |
-| members | List | [TeamMember](#teammember-object) objects: the gymnasts with a score in the team's result, in bib order |
+| stage | String, nullable | The stored name of the stage that `round` is ("Semi-finals", "Knockout Round"); `null` where `round` is, or where the stage has no stored name |
+| members | List | [TeamMember](#teammember-object) objects: the gymnasts with a score in the team's result, in bib order, then a mixed team's other members, who did not compete in it |
 
 ### TeamMember Object
 
@@ -177,4 +184,4 @@ The scores that made up a team's apparatus totals, and those left out of them, b
 |-------|------|-------------|
 | athlete | Object | `{id, surname, givenName}` |
 | noc | String | The country the gymnast competed for (IOC code) |
-| scores | List | `{discipline, apparatus, score, role, countedScore}` for each apparatus the gymnast has a score on in the team's result, in the order of `apparatus` above: `score` is the routine's score (for vault, the first vault; nullable, e.g. did not start), `role` is `COUNTING` or `DROPPED`, and `countedScore` what a counting score added to the apparatus total where that isn't `score` (the 2026 Swiss Cup: a score counted twice, 27.600 for 13.800; a two-vault result), `null` otherwise |
+| scores | List | `{discipline, apparatus, score, role, countedScore, doubled, rotation}` for each apparatus the gymnast has a score on in the team's result, in the order of `apparatus` above: `score` is the routine's score (for vault, the first vault; nullable, e.g. did not start), `role` is `COUNTING` or `DROPPED`, and `countedScore` what a counting score added to the apparatus total where that isn't `score` (the 2026 Swiss Cup: a score counted twice, 27.600 for 13.800; a two-vault result), `null` otherwise. `doubled` is the score's result where `countedScore` is twice it (13.800; for two vaults, their average), `null` otherwise. `rotation` is the rotation the routine was done in, where the competition had several and the source says. Empty for a member of a mixed team who did not compete |

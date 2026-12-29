@@ -196,7 +196,7 @@ Returned by `GET /api/events/{slug}`. The fields of
 |-------|------|-------------|
 | venue | String | Venue or arena name, or `null` |
 | apparatusSuppliers | String | Equipment manufacturer(s), or `null` |
-| divisions | List | `{discipline, ageCategory, title, figEventNumber, rankings, competitions, participation, outcomes, rankingOutcomes}`, where `title` is the division's title as published (the men's and women's divisions of one meet can differ: "37th Senior European Championships" and "36th Senior European Championships"), `figEventNumber` is FIG's event number for the division, or `null` for one FIG didn't sanction, `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, `rankingOutcomes` one [RankingOutcome](#rankingoutcome-object) per ranking page, in the same order as `rankings`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's ranking pages, by date: a mixed team's qualification, which ranks the men's and women's Competition I, and a split competition's combined standings (the US Championships' two-day all-around), which rank all its parts. `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds and parts |
+| divisions | List | `{discipline, ageCategory, title, figEventNumber, rules, rankings, competitions, participation, outcomes, rankingOutcomes}`, where `title` is the division's title as published (the men's and women's divisions of one meet can differ: "37th Senior European Championships" and "36th Senior European Championships"), `figEventNumber` is FIG's event number for the division, or `null` for one FIG didn't sanction, `rules` is a plain-language summary of how the division was run, ending with "Source: " and a link, or `null` where none is recorded (only mixed divisions have one), `participation` is the division's [Participation](#participation-object) across its competitions, `outcomes` holds one [CompetitionOutcome](#competitionoutcome-object) per competition, in the same order as `competitions`, `rankingOutcomes` one [RankingOutcome](#rankingoutcome-object) per ranking page, in the same order as `rankings`, and `rankings` lists [RankingSummaryResponse](api-ranking.md#rankingsummaryresponse-object) objects for the division's ranking pages, by date: a mixed team's qualification, which ranks the men's and women's Competition I, and a split competition's combined standings (the US Championships' two-day all-around), which rank all its parts. `competitions` lists [CompetitionSummaryResponse](api-competition.md#competitionsummaryresponse-object) objects in the order they're held: Competition I, team final, all-around final, apparatus finals, apparatus in Olympic order, then elimination rounds and parts |
 
 **Example** (abridged)
 
@@ -217,17 +217,20 @@ Returned by `GET /api/events/{slug}`. The fields of
       "ageCategory": "SR",
       "title": "54th Artistic Gymnastics World Championships",
       "figEventNumber": "17247",
+      "rules": null,
       "rankings": [],
       "competitions": [
         {
           "id": 15, "slug": "qualification", "name": "Qualification", "shortName": "Qualification",
           "discipline": "WAG", "ageCategory": "SR", "type": "C1", "apparatus": null, "round": null, "part": null,
+          "match": null, "stage": null, "matchName": null,
           "purposes": { "team": "QUALIFYING", "allAround": "QUALIFYING", "apparatus": "QUALIFYING" },
           "startDate": "2026-10-18", "endDate": null
         },
         {
           "id": 11, "slug": "beam-final", "name": "Balance Beam Final", "shortName": "Final",
           "discipline": "WAG", "ageCategory": "SR", "type": "C3", "apparatus": "BB", "round": null, "part": null,
+          "match": null, "stage": null, "matchName": null,
           "purposes": { "team": null, "allAround": null, "apparatus": "FINAL" },
           "startDate": "2026-10-25", "endDate": null
         }
@@ -239,7 +242,10 @@ Returned by `GET /api/events/{slug}`. The fields of
 
 ### Participation Object
 
-Who competed. Athletes and nations count those with a completed routine.
+Who competed. Athletes and nations count those with a completed routine. A mixed division whose qualification
+ranks the men's and women's Competition I also counts the gymnasts whose scores counted there: the 2026 Youth
+Olympic Games' has 78 athletes from 29 nations, although 24 athletes competed in its final. Its `routines` are
+only its own competitions'.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -254,7 +260,7 @@ Who competed. Athletes and nations count those with a completed routine.
 |-------|------|-------------|
 | competitionId | Long | The competition, as listed in `competitions` |
 | participation | [Participation](#participation-object) | Who competed in it |
-| standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. A match placed by the ranking of its round's matches lists only its own teams: the DTB Mixed Cup's Bronze Final its bronze medallist (AUS 3), a Swiss Cup knockout match its best team as leader (GER, 2nd in the knockout). Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
+| standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. A match placed by the ranking of its round's matches lists only its own teams: the DTB Mixed Cup's Bronze Final its bronze medallist (AUS 3), a Swiss Cup knockout match its best team as leader (GER). Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
 
 ### RankingOutcome Object
 

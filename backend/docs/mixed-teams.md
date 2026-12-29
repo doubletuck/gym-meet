@@ -3,8 +3,8 @@
 This document states how to record, store and display a mixed team competition. Every mixed meet sets its
 own rules, so complete a [format sheet](#2-format-sheet) before you write a parser.
 
-These are requirements, and the application does not meet all of them yet.
-[Section 7](#7-gaps-in-the-application) lists the gaps. The [data model](data-model.md) defines the entities,
+These are requirements. [Section 7](#7-gaps-in-the-application) lists those that the application does not
+meet yet. The [data model](data-model.md) defines the entities,
 and the [import file model](import-file-model.md#mixed-team-mix) defines the columns.
 
 ## 1. Terms
@@ -190,7 +190,8 @@ MIX-SR-RANKING-QUAL-TEAM,JPN,Rank,,1,RANK,Calculated,As above
 - A stage with a stored name uses that name for its tab. The tab never takes the name of another stage.
 - Rounds without stored names share one **Team Final** tab, with a **Round 1**, **Round 2** and so on inside it.
 - Matches of the same stage share one tab. The tab uses the words that their names have in common, and each
-  match inside it uses the remaining words. If the names share no words, the tab uses the generated
+  match inside it uses the remaining words. The words in common are those at the start of every name, or else
+  those at the end. If the names share no words, the tab uses the generated
   competition name, such as **Team Final**.
 
 For example, "Knockout Round 2 vs 5" and "Knockout Round 3 vs 4" become a **Knockout Round** tab that
@@ -225,14 +226,18 @@ therefore shows:
 
 ### 5.4 Team tables
 
-- The total and the qualification mark are visible without sideways scrolling on a desktop screen, however
+- The total and the qualification mark come straight after the team, before the apparatus, so that they are visible without sideways scrolling on a desktop screen, however
   many apparatus the stage uses.
+- The last round's table has a column for every apparatus that its listed teams used, including the teams
+  eliminated in earlier rounds.
 - An apparatus total is the sum of what each counting score added. When gymnasts tie for a team's single best
   score, the total is that score once.
 - A score that counted twice is marked as doubled wherever it appears, including the apparatus view. The mark
   shows both values, such as 13.800 and 27.600. The average of two vaults is a normal result and has no mark.
 - Where the book prints the rotation of each routine, the expanded team row shows it.
-- A team's members who did not compete are listed after its contributors and marked "Did not compete".
+- A team's members who did not compete in the stage are listed after its contributors and marked "Did not
+  compete in this stage". For a team eliminated in an earlier round, the mark names that stage, because the
+  member may have competed in another one.
 - The qualification mark names the stage that the team went on to when teams from the same ranking went to
   different stages.
 - The note about ranks says that they are as printed only when they are. Calculated rankings, and matches whose
@@ -268,17 +273,6 @@ Remove a row from this table when the application meets the requirement.
 | Requirement | Current behavior | Where to change it |
 |---|---|---|
 | [4.2](#42-counting-scores) Two best scores per apparatus | The importer links one score, and the results page shows the highest score instead of the sum. | `ResultReconciler`, `CompetitionResultsService` |
-| [3](#3-store-the-stages) Rotation of each routine | The rotation is stored, but the API does not return it. | The API and the team tables |
-| [4.3](#43-members-and-medallists) Members who did not compete | Every rostered gymnast is stored on their team, but the API returns only the members with a score. | `CompetitionResultsService` and the team tables |
-| [4.4](#44-where-a-team-goes-next) Where a team goes next | The next competition is stored, but the API returns only `Q`. | The API and the team tables |
-| [4.5](#45-rankings-that-the-book-does-not-print) Calculated and adjusted rankings | How the ranks were set is stored, but the API does not return it. | The API and the rank note |
-| [5.1](#51-tabs) A tab for each stage | The Swiss Cup's final is under **Semi-finals** as **Round 3**. Each match has its own top-level tab. | `competitionTabs.ts`, and `CompetitionSummaryResponse`, which does not return `match` |
-| [5.3](#53-final-standings) Final standings | Eliminated teams are marked "Round 1" or "Round 2" instead of with the name of the stage. | `CompetitionResultsService`, `tables.tsx` |
-| [5.4](#54-team-tables) Visible totals | The Swiss Cup's preliminary table hides the total and the qualification mark. The DTB Mixed Cup's qualification table hides the mark. | `tables.tsx`, `ExpandableTable.tsx` |
-| [5.4](#54-team-tables) Doubled scores | The counted score appears only in an expanded team row. | `tables.tsx` |
-| [5.4](#54-team-tables) Rank note | The note always says that ranks are as printed. | `competition.tsx` |
-| [5.5](#55-participation-counts) Participation counts | Teams include qualification, but athletes and nations do not when it has no routines of its own. | `EventOutcomes` |
-| [2](#2-format-sheet) Rules summary | The summary is stored, but the application does not show it. | The API and the event page |
 
 ## 8. Meets
 

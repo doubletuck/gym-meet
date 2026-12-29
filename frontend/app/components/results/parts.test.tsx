@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import { Country, Gymnast, TeamName } from "./parts";
+import { Country, Gymnast, SourceNote, TeamName } from "./parts";
 
 describe("Gymnast", () => {
   it("links the name to the athlete's page", () => {
@@ -56,5 +56,19 @@ describe("TeamName", () => {
     const { container } = render(<TeamName noc="CAN" team="Gymnix Club" />);
 
     expect(container).toHaveTextContent(/^Gymnix Club$/);
+  });
+});
+
+describe("SourceNote", () => {
+  it("says the ranks are as printed only when they are", () => {
+    const { rerender, container } = render(<SourceNote eventTitle="DTB Cup" />);
+    expect(container).toHaveTextContent("shown as printed, not recalculated");
+
+    rerender(<SourceNote eventTitle="DTB Cup" rankBasis="ADJUSTED" />);
+    expect(container).toHaveTextContent("the ranks here are the final places those matches decided");
+
+    rerender(<SourceNote eventTitle="DTB Cup" rankBasis="CALCULATED" />);
+    expect(container).toHaveTextContent("were calculated from the printed scores");
+    expect(container).not.toHaveTextContent("as printed");
   });
 });

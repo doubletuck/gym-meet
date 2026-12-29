@@ -13,6 +13,7 @@ import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.dto.CompetitionSummaryResponse.RankingPurposes;
 import doubletuck.meet.service.CompetitionNaming.Names;
+import doubletuck.meet.service.CompetitionNaming.Stage;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -185,6 +186,42 @@ class CompetitionNamingTest {
         competition.setType(type);
         competition.setApparatus(apparatus);
         competition.setPart(part);
+        return competition;
+    }
+
+    @Test
+    void testStages_OneMatchlessCompetition_ItsStoredName() {
+        assertEquals(new Stage("Semi-finals", null), stages(named(null, "Semi-finals")).getFirst());
+        assertEquals(new Stage(null, null), stages(named(null, null)).getFirst());
+    }
+
+    @Test
+    void testStages_Matches_TheWordsTheirNamesShareThenTheRest() {
+        assertEquals(List.of(new Stage("Knockout Round", "2 vs 5"), new Stage("Knockout Round", "3 vs 4")),
+                stages(named(1, "Knockout Round 2 vs 5"), named(2, "Knockout Round 3 vs 4")));
+        assertEquals(List.of(new Stage("Final", "Gold"), new Stage("Final", "Bronze")),
+                stages(named(1, "Gold Final"), named(2, "Bronze Final")));
+        assertEquals(List.of(new Stage("Final", null), new Stage("Final", "B")),
+                stages(named(1, "Final"), named(2, "Final B")));
+    }
+
+    @Test
+    void testStages_MatchesSharingNoWords_NoStage() {
+        assertEquals(List.of(new Stage(null, "Gold"), new Stage(null, "Bronze")),
+                stages(named(1, "Gold"), named(2, "Bronze")));
+        assertEquals(List.of(new Stage(null, null), new Stage(null, "Bronze Final")),
+                stages(named(1, null), named(2, "Bronze Final")));
+    }
+
+    private static List<Stage> stages(Competition... competitions) {
+        Map<Competition, Stage> stages = CompetitionNaming.stages(List.of(competitions));
+        return Stream.of(competitions).map(stages::get).toList();
+    }
+
+    private static Competition named(Integer match, String name) {
+        Competition competition = competition(CompetitionType.C4, null, null);
+        competition.setMatch(match);
+        competition.setName(name);
         return competition;
     }
 }

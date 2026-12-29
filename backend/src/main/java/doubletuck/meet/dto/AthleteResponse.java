@@ -59,7 +59,7 @@ public record AthleteResponse(
      * @param competitions the competitions they have results in, in the order they're held: across their
      *                     divisions of the meet (a YOG gymnast's men's or women's, and the mixed team's)
      * @param rankings     the split competitions' combined standings they placed in
-     * @param mixedTeam    the mixed team they were a member of (a score of theirs counted toward it), with
+     * @param mixedTeam    the mixed team they were a member of, whether or not they competed, with
      *                     its results; null when none
      */
     public record Entry(EntryEvent event, String noc, @Nullable String club, EntryStatus entryStatus,
@@ -114,7 +114,7 @@ public record AthleteResponse(
             @Nullable QualificationResult qualification, RankingPurpose purpose) {
     }
 
-    /** As in {@link CompetitionResultsResponse.ScoreRow}, without the athlete. */
+    /** As in {@link CompetitionResultsResponse.ScoreRow}, without the athlete and the team role. */
     public record ApparatusScore(
             Apparatus apparatus,
             @Nullable Integer rank,
@@ -124,7 +124,8 @@ public record AthleteResponse(
             @Nullable Double combinedBonus,
             @Nullable Double total,
             @Nullable Integer qualificationRank,
-            @Nullable QualificationResult qualification) {
+            @Nullable QualificationResult qualification,
+            @Nullable Double doubledScore) {
     }
 
     public record ApparatusStanding(Apparatus apparatus, @Nullable Integer rank, @Nullable RankStatus rankStatus,

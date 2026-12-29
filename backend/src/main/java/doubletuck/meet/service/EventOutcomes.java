@@ -126,8 +126,15 @@ public final class EventOutcomes {
                 standings(page.getDiscipline(), null, together, placing -> true));
     }
 
-    /** Who competed across the competitions of one division (and the teams in its rankings). */
-    public Participation division(Collection<Competition> division, Collection<Ranking> divisionRankings) {
+    /**
+     * Who competed across the competitions of one division (and the teams in its rankings).
+     *
+     * @param counted the scores of other divisions' competitions that counted toward its teams (a mixed team's
+     *                qualification): their gymnasts and nations took part in this division, but their routines
+     *                are the other divisions'
+     */
+    public Participation division(Collection<Competition> division, Collection<Ranking> divisionRankings,
+            Collection<Score> counted) {
         List<Score> scores = division.stream()
                 .flatMap(competition -> scoresByCompetition.getOrDefault(competition.getId(), List.of()).stream())
                 .toList();
@@ -136,7 +143,13 @@ public final class EventOutcomes {
                 .flatMap(ranking -> teamResultsByRanking.getOrDefault(ranking.getId(), List.of()).stream())
                 .map(result -> result.getTeam().getId())
                 .collect(Collectors.toSet());
-        return participation(scores, teams.size());
+        Participation own = participation(scores, teams.size());
+        if (counted.isEmpty()) {
+            return own;
+        }
+        Participation together = participation(Stream.concat(scores.stream(), counted.stream()).toList(),
+                teams.size());
+        return new Participation(together.athletes(), together.nations(), own.teams(), own.routines());
     }
 
     private int teamsOf(List<Ranking> own) {
@@ -152,7 +165,8 @@ public final class EventOutcomes {
         for (Score score : scores) {
             int completed = (completed(score.getRoutine()) ? 1 : 0) + (completed(score.getSecondRoutine()) ? 1 : 0);
             if (completed > 0) {
-                athletes.add(score.getEntrant().getId());
+                // Not the entrant: a gymnast in two divisions of a meet is two
+                athletes.add(score.getEntrant().getAthlete().getId());
                 nations.add(score.getEntrant().getNoc());
                 routines += completed;
             }

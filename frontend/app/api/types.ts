@@ -30,6 +30,7 @@ export type TeamMember = Schemas["TeamMember"];
 export type MemberScore = Schemas["MemberScore"];
 export type ApparatusStandingRow = Schemas["ApparatusStandingRow"];
 export type Athlete = Schemas["AthleteRef"];
+export type RankBasis = NonNullable<CompetitionResults["teamRankBasis"]>;
 export type AthleteSummary = Schemas["AthleteSummaryResponse"];
 export type AthleteDetail = Schemas["AthleteResponse"];
 export type AthleteCountry = Schemas["AthleteCountryResponse"];

@@ -1,10 +1,12 @@
 package doubletuck.meet.dto;
 
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.dto.CompetitionResultsResponse.AllAroundRow;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusScores;
 import doubletuck.meet.dto.CompetitionResultsResponse.ApparatusStandings;
 import doubletuck.meet.dto.CompetitionResultsResponse.EventRef;
 import doubletuck.meet.dto.CompetitionResultsResponse.TeamRow;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -13,6 +15,7 @@ import java.util.List;
  * combined standings.
  *
  * @param teams              team standings, as on a competition's results
+ * @param teamRankBasis      how the ranks of {@code teams} were set; null where it has none
  * @param apparatus          a mixed team's qualification: the scores counting toward the teams, each
  *                           discipline's apparatus in Olympic order (the men's, then the women's), from the
  *                           competitions the ranking ranks; otherwise empty
@@ -24,6 +27,7 @@ public record RankingResultsResponse(
         EventRef event,
         RankingSummaryResponse ranking,
         List<TeamRow> teams,
+        @Nullable RankBasis teamRankBasis,
         List<ApparatusScores> apparatus,
         List<AllAroundRow> allAround,
         List<ApparatusStandings> apparatusStandings) {

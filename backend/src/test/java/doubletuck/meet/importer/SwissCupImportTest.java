@@ -39,6 +39,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -285,6 +286,77 @@ class SwissCupImportTest {
         assertEquals(List.of("FRA 1 null", "GER 2 null", "SUI 3 2", "USA null 1", "CHN null 1"),
                 results(CompetitionType.C4, 3).teams().stream()
                         .map(row -> row.team() + " " + row.rank() + " " + row.round())
+                        .toList());
+    }
+
+    @Test
+    void testResults_Stages_MatchesShareTheWordsTheirNamesShare() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("Preliminary Rounds null null", "Knockout Round 1 2 vs 5", "Knockout Round 2 3 vs 4",
+                "Semi-finals null null", "Final null null"), Stream.of(results(CompetitionType.C1, null), matchResults(1),
+                        matchResults(2), results(CompetitionType.C4, 2), results(CompetitionType.C4, 3))
+                .map(CompetitionResultsResponse::competition)
+                .map(summary -> summary.stage() + " " + summary.match() + " " + summary.matchName())
+                .toList());
+    }
+
+    @Test
+    void testResults_Final_EliminatedTeamsNameTheirStage() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("FRA null", "GER null", "SUI Semi-finals", "USA Knockout Round", "CHN Knockout Round"),
+                results(CompetitionType.C4, 3).teams().stream().map(row -> row.team() + " " + row.stage()).toList());
+    }
+
+    @Test
+    void testResults_Preliminary_EachTeamsNextCompetition() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("SUI team-final-round-2 Semi-finals", "FRA team-final-round-1-match-1 Knockout Round 2 vs 5",
+                "GER team-final-round-1-match-2 Knockout Round 3 vs 4",
+                "USA team-final-round-1-match-2 Knockout Round 3 vs 4",
+                "CHN team-final-round-1-match-1 Knockout Round 2 vs 5"),
+                results(CompetitionType.C1, null).teams().stream()
+                        .map(row -> row.team() + " " + row.nextCompetition().slug() + " " + row.nextCompetition().name())
+                        .toList());
+        // The losers of a match go no further
+        assertNull(matchResults(1).teams().getLast().nextCompetition());
+    }
+
+    @Test
+    void testResults_ScoreCountedTwice_MarkedInTheTeamAndTheApparatus() {
+        eventImporter.importManifest(fixture(), false);
+        CompetitionResultsResponse results = results(CompetitionType.C1, null);
+
+        // One a team; a two-vault average counted once (USA's 6.750) isn't
+        assertEquals(List.of("SUI VT 13.8 27.6", "FRA PB 13.7 27.4", "GER PH 12.95 25.9", "USA PB 14.5 29.0",
+                "CHN HB 11.6 23.2"), results.teams().stream()
+                .flatMap(row -> row.members().stream().flatMap(member -> member.scores().stream())
+                        .filter(score -> score.doubled() != null)
+                        .map(score -> row.team() + " " + score.apparatus() + " " + score.doubled() + " "
+                                + score.countedScore()))
+                .toList());
+        assertEquals(List.of("SUI VT 13.8", "FRA PB 13.7", "GER PH 12.95", "USA PB 14.5", "CHN HB 11.6"),
+                results.teams().stream()
+                        .flatMap(row -> row.apparatusTotals().stream().filter(total -> total.doubled() != null)
+                                .map(total -> row.team() + " " + total.apparatus() + " " + total.doubled()))
+                        .toList());
+        assertEquals(List.of("12.95 25.9", "13.8 27.6", "13.7 27.4", "14.5 29.0", "11.6 23.2").stream().sorted().toList(),
+                results.apparatus().stream().flatMap(list -> list.scores().stream())
+                        .filter(row -> row.doubledScore() != null)
+                        .map(row -> row.total() + " " + row.doubledScore())
+                        .sorted().toList());
+    }
+
+    @Test
+    void testResults_MemberScores_SayTheirRotation() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("PH 3", "VT 2", "HB 1", "BB 2", "BB 3", "FX 1"),
+                results(CompetitionType.C1, null).teams().getFirst().members().stream()
+                        .flatMap(member -> member.scores().stream())
+                        .map(score -> score.apparatus() + " " + score.rotation())
                         .toList());
     }
 

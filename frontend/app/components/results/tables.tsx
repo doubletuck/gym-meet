@@ -5,6 +5,7 @@ import type {
   AllAroundRow,
   Apparatus,
   ApparatusStandingRow,
+  ApparatusTotal,
   Routine,
   ScoreRow,
   CompetitionResults,
@@ -15,12 +16,20 @@ import type {
   TeamRow,
 } from "~/api/types";
 import { athleteName, formatScore, formatValue } from "~/lib/format";
-import { APPARATUS_LABELS, APPARATUS_ORDER, DISCIPLINE_OWNER, isMixed, type ApparatusColumn } from "~/lib/labels";
+import {
+  APPARATUS_LABELS,
+  APPARATUS_ORDER,
+  columnKey,
+  DISCIPLINE_OWNER,
+  isMixed,
+  type ApparatusColumn,
+} from "~/lib/labels";
 import { Abbreviation } from "../Abbreviation";
 import { ExpandableTable, type Column } from "./ExpandableTable";
 import {
   DetailList,
   difficultyText,
+  DoubledMark,
   Gymnast,
   QualificationBadge,
   Rank,
@@ -241,9 +250,12 @@ export function ScoreTable({
             <RoutineScore routine={row.routine} score={row.total} />
           </span>
         ) : (
-          <span className="font-semibold">
-            <RoutineScore routine={row.routine} score={row.total} />
-          </span>
+          <>
+            <span className="font-semibold">
+              <RoutineScore routine={row.routine} score={row.total} />
+            </span>
+            {row.doubledScore != null && row.total != null && <DoubledMark score={row.total} shows="counted" />}
+          </>
         ),
     },
   ];
@@ -408,6 +420,7 @@ export function VaultTable({
                 {combinedBonus(row)}
               </span>
             ) : null}
+            {row.doubledScore != null && row.total != null && <DoubledMark score={row.total} shows="counted" />}
           </>
         ),
     },
@@ -601,10 +614,43 @@ function columnHeader(column: ApparatusColumn, mixed: boolean): [header: string,
     : [column.apparatus, APPARATUS_LABELS[column.apparatus]];
 }
 
-function teamTotal(row: TeamRow, column: ApparatusColumn): number | undefined {
+function teamTotal(row: TeamRow, column: ApparatusColumn): ApparatusTotal | undefined {
   return row.apparatusTotals.find(
     (total) => total.discipline === column.discipline && total.apparatus === column.apparatus,
-  )?.total;
+  );
+}
+
+function TeamTotalText({ total, inline }: { total: ApparatusTotal | undefined; inline?: boolean }) {
+  return (
+    total && (
+      <>
+        {formatScore(total.total)}
+        {total.doubled != null && <DoubledMark score={total.doubled} inline={inline} />}
+      </>
+    )
+  );
+}
+
+/** Where an earlier round eliminated a team, on a final round's page: at the place it printed, or with none. */
+function eliminated(row: TeamRow): string | null {
+  if (row.round == null) {
+    return null;
+  }
+  return row.rank != null ? stageOf(row) : `Eliminated in ${stageOf(row)}`;
+}
+
+function stageOf(row: TeamRow): string {
+  return row.stage ?? `Round ${row.round}`;
+}
+
+/** A team's member, with why they have no scores: they can have competed in the meet's other stages. */
+type Member = TeamMember & { absence: string | null };
+
+function membersOf(row: TeamRow): Member[] {
+  return row.members.map((member) => ({
+    ...member,
+    absence: member.scores.length ? null : `Did not compete in ${row.round != null ? stageOf(row) : "this stage"}`,
+  }));
 }
 
 function memberScore(member: TeamMember, column: ApparatusColumn): MemberScore | undefined {
@@ -613,10 +659,12 @@ function memberScore(member: TeamMember, column: ApparatusColumn): MemberScore |
 
 /**
  * A team member's score: struck through and greyed when it was dropped from the team total. Where the
- * team counted it as something other than the routine's score (a score counted twice, a two-vault
- * result), what it added to the total, dotted-underlined, with the routine's score in its title.
+ * team counted something other than the routine's score, what it added to the total: a two-vault
+ * average as a plain result, a score counted twice marked. Under it, the rotation where the book prints it.
+ *
+ * @param inline on one line, for a phone's line of scores
  */
-function MemberScoreText({ score }: { score: MemberScore | undefined }) {
+function MemberScoreText({ score, inline = false }: { score: MemberScore | undefined; inline?: boolean }) {
   if (!score) {
     return null;
   }
@@ -628,25 +676,27 @@ function MemberScoreText({ score }: { score: MemberScore | undefined }) {
       </span>
     );
   }
-  if (score.countedScore != null) {
-    return (
-      <span
-        className="underline decoration-dotted underline-offset-2"
-        title={`Counted as ${formatScore(score.countedScore)} toward the team total (routine score ${formatScore(score.score)})`}
-      >
-        {formatScore(score.countedScore)}
-        <span className="sr-only"> (counted toward the team total; routine score {formatScore(score.score)})</span>
-      </span>
-    );
-  }
-  return <>{formatScore(score.score)}</>;
+  return (
+    <>
+      {formatScore(score.countedScore ?? score.score)}
+      {score.doubled != null && <DoubledMark score={score.doubled} inline={inline} />}
+      {score.rotation != null && (
+        <span className={`text-score-part text-ink-subtle ${inline ? "ml-1" : "block"}`}>
+          <Abbreviation short={`Rot. ${score.rotation}`} label={`Rotation ${score.rotation}`} spoken />
+        </span>
+      )}
+    </>
+  );
 }
 
 /**
  * Team results; on a phone, each team's apparatus totals are on a line under its name. A team
  * expands to its members, each with the scores that made up the apparatus totals and those dropped
- * from them. On a final round's page, the teams earlier rounds eliminated follow at the places those
- * rounds printed, each marked with its round.
+ * from them, then to a mixed team's members who didn't compete. On a final round's page, the teams earlier
+ * rounds eliminated follow, each marked with its round.
+ *
+ * A mixed team's stage can use ten apparatus, too many to fit, so its total and qualification come before
+ * them, where they show without scrolling.
  */
 export function TeamTable({
   rows,
@@ -658,7 +708,34 @@ export function TeamTable({
   qualification: boolean;
 }) {
   const mixed = isMixed(apparatus);
-  const columns: Column<TeamRow, TeamMember>[] = [
+  // Named beside the mark only where a ranking's teams went to different stages
+  const destinations = new Set(rows.flatMap((row) => (row.nextCompetition ? [row.nextCompetition.id] : [])));
+  const destination = (row: TeamRow) => (destinations.size > 1 ? row.nextCompetition?.name : undefined);
+  const results: Column<TeamRow, Member>[] = [
+    {
+      header: "Total",
+      align: "right",
+      sortValue: (row) => row.total,
+      cell: (row) => <span className="font-semibold">{formatScore(row.total)}</span>,
+    },
+    ...(qualification
+      ? [
+          {
+            header: "Q",
+            label: "Qualification",
+            cell: (row) => (
+              <>
+                <QualificationBadge result={row.qualification} next={row.nextCompetition?.name} />
+                {destination(row) && (
+                  <span className="ml-1.5 hidden text-body-sm text-ink-muted sm:inline">{destination(row)}</span>
+                )}
+              </>
+            ),
+          } satisfies Column<TeamRow, Member>,
+        ]
+      : []),
+  ];
+  const columns: Column<TeamRow, Member>[] = [
     {
       header: "#",
       label: "Rank",
@@ -670,14 +747,26 @@ export function TeamTable({
       header: "Team",
       cell: (row) => (
         <>
-          <span className="font-medium">
+          <span className={`font-medium ${mixed ? "whitespace-nowrap" : ""}`}>
             <TeamName noc={row.noc} team={row.team} />
           </span>
-          {row.round != null && <span className="ml-2 text-body-sm text-ink-subtle">Round {row.round}</span>}
+          {eliminated(row) && (
+            <span className={`text-body-sm text-ink-subtle ${row.rank != null ? "ml-2 whitespace-nowrap" : "block"}`}>
+              {eliminated(row)}
+            </span>
+          )}
+          {/* Beside the mark on a wider screen */}
+          {destination(row) && (
+            <span className="block text-body-sm text-ink-muted sm:hidden">Goes to {destination(row)}</span>
+          )}
           <PhoneLine
             spoken
             items={apparatus.map(
-              (column) => [...columnHeader(column, mixed), formatScore(teamTotal(row, column))] as const,
+              (column) =>
+                [
+                  ...columnHeader(column, mixed),
+                  teamTotal(row, column) ? <TeamTotalText total={teamTotal(row, column)} inline /> : "",
+                ] as const,
             )}
           />
         </>
@@ -692,17 +781,19 @@ export function TeamTable({
           >
             {athleteName(member.athlete)}
           </Link>
+          {member.absence && <span className="block text-body-sm text-ink-subtle">{member.absence}</span>}
           <PhoneLine
             spoken
             items={apparatus.map((column) => {
               const score = memberScore(member, column);
-              return [...columnHeader(column, mixed), score ? <MemberScoreText score={score} /> : ""] as const;
+              return [...columnHeader(column, mixed), score ? <MemberScoreText score={score} inline /> : ""] as const;
             })}
           />
         </>
       ),
     },
-    ...apparatus.map((column): Column<TeamRow, TeamMember> => {
+    ...(mixed ? results : []),
+    ...apparatus.map((column): Column<TeamRow, Member> => {
       const [header, label] = columnHeader(column, mixed);
       return {
         header,
@@ -711,26 +802,14 @@ export function TeamTable({
         apparatus: column.apparatus,
         align: "right",
         wide: true,
-        sortValue: (row) => teamTotal(row, column),
-        cell: (row) => formatScore(teamTotal(row, column)),
+        sortValue: (row) => teamTotal(row, column)?.total,
+        cell: (row) => <TeamTotalText total={teamTotal(row, column)} />,
         subCell: (member) => <MemberScoreText score={memberScore(member, column)} />,
       };
     }),
     ...penaltyColumn(rows),
-    {
-      header: "Total",
-      align: "right",
-      sortValue: (row) => row.total,
-      cell: (row) => <span className="font-semibold">{formatScore(row.total)}</span>,
-    },
+    ...(mixed ? [] : results),
   ];
-  if (qualification) {
-    columns.push({
-      header: "Q",
-      label: "Qualification",
-      cell: (row) => <QualificationBadge result={row.qualification} />,
-    });
-  }
 
   return (
     <ExpandableTable
@@ -739,10 +818,25 @@ export function TeamTable({
       defaultSort="#"
       rows={rows}
       rowKey={(row) => row.team}
-      subRows={(row) => row.members}
+      subRows={membersOf}
       subRowKey={(member) => String(member.athlete.id)}
     />
   );
+}
+
+/**
+ * A page's team table's apparatus: the page's own, and on a final round's page also those only the teams
+ * eliminated in earlier rounds used, the men's then the women's in Olympic order.
+ */
+export function teamApparatus(columns: ApparatusColumn[], teams: TeamRow[]): ApparatusColumn[] {
+  const eliminated = teams.filter((row) => row.round != null).flatMap((row) => row.apparatusTotals);
+  if (eliminated.length === 0) {
+    return columns;
+  }
+  const used = new Set([...columns, ...eliminated].map((column) => columnKey(column, true)));
+  return (["MAG", "WAG"] as const)
+    .flatMap((discipline) => APPARATUS_ORDER[discipline].map((apparatus) => ({ discipline, apparatus })))
+    .filter((column) => used.has(columnKey(column, true)));
 }
 
 /** A split round's combined standings on one apparatus, each part's score under the total. */

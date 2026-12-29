@@ -5,12 +5,14 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import type { AllAroundRow, ApparatusStandingRow, Routine, ScoreRow, CompetitionResults, TeamRow } from "~/api/types";
+import type { ApparatusColumn } from "~/lib/labels";
 import {
   AllAroundTable,
   firstVaults,
   ScoreTable,
   StandingsTable,
   standingsApparatus,
+  teamApparatus,
   TeamTable,
   VaultTable,
   vaultFinalQualifying,
@@ -49,9 +51,26 @@ const yeo: ScoreRow = {
   qualificationRank: 2,
   qualification: "Q",
   teamRole: "COUNTING",
+  doubledScore: null,
 };
 
 describe("ScoreTable", () => {
+  it("marks a score its team counted twice, with what the total counted", () => {
+    const eder: ScoreRow = {
+      ...yeo,
+      rank: null,
+      noc: "GER",
+      athlete: { id: 7, surname: "Eder", givenName: "Timo" },
+      routine: routine({ difficulty: 5.1, execution: 7.85, score: 12.95 }),
+      secondRoutine: null,
+      total: 12.95,
+      doubledScore: 25.9,
+    };
+    render(<ScoreTable apparatus="PH" scores={[eder]} qualification={false} />);
+
+    expect(screen.getByTitle("Counted twice: 12.950 added 25.900 to the team total")).toHaveTextContent("×2 = 25.900");
+  });
+
   it("shows a championship qualification's first vault only, with no qualification column", () => {
     render(<ScoreTable apparatus="VT" scores={firstVaults([yeo])} qualification={false} />);
 
@@ -459,6 +478,29 @@ describe("StandingsTable", () => {
   });
 });
 
+const MIXED_FLOOR: ApparatusColumn[] = [
+  { discipline: "MAG", apparatus: "FX" },
+  { discipline: "WAG", apparatus: "FX" },
+];
+
+function mixedTeam(noc: string, fields: Partial<TeamRow>): TeamRow {
+  return {
+    rank: 1,
+    rankStatus: "RANKED",
+    noc,
+    team: noc,
+    total: 53.05,
+    sjPenalty: null,
+    qualification: null,
+    nextCompetition: null,
+    apparatusTotals: [],
+    round: null,
+    stage: null,
+    members: [],
+    ...fields,
+  };
+}
+
 describe("TeamTable", () => {
   it("expands to each member's scores, marking a score dropped from the team total", async () => {
     const team: TeamRow = {
@@ -469,18 +511,40 @@ describe("TeamTable", () => {
       total: 164.996,
       sjPenalty: null,
       qualification: "Q",
-      apparatusTotals: [{ discipline: "WAG", apparatus: "BB", total: 43.966 }],
+      apparatusTotals: [{ discipline: "WAG", apparatus: "BB", total: 43.966, doubled: null }],
       round: null,
+      stage: null,
+      nextCompetition: null,
       members: [
         {
           athlete: { id: 1, surname: "Zhang", givenName: "Yihan" },
           noc: "CHN",
-          scores: [{ discipline: "WAG", apparatus: "BB", score: 13.266, role: "DROPPED", countedScore: null }],
+          scores: [
+            {
+              discipline: "WAG",
+              apparatus: "BB",
+              score: 13.266,
+              role: "DROPPED",
+              countedScore: null,
+              doubled: null,
+              rotation: null,
+            },
+          ],
         },
         {
           athlete: { id: 2, surname: "Zhang", givenName: "Qingying" },
           noc: "CHN",
-          scores: [{ discipline: "WAG", apparatus: "BB", score: 15.1, role: "COUNTING", countedScore: null }],
+          scores: [
+            {
+              discipline: "WAG",
+              apparatus: "BB",
+              score: 15.1,
+              role: "COUNTING",
+              countedScore: null,
+              doubled: null,
+              rotation: null,
+            },
+          ],
         },
       ],
     };
@@ -521,14 +585,26 @@ describe("TeamTable", () => {
       total: 91.15,
       sjPenalty: null,
       qualification: "Q",
-      apparatusTotals: [{ discipline: "MAG", apparatus: "VT", total: 27.6 }],
+      apparatusTotals: [{ discipline: "MAG", apparatus: "VT", total: 27.6, doubled: null }],
       round: null,
+      stage: null,
+      nextCompetition: null,
       members: [
         {
           athlete: { id: 1, surname: "Langenegger", givenName: "Florian" },
           noc: "SUI",
           // The two-vault result, 13.800, counted twice
-          scores: [{ discipline: "MAG", apparatus: "VT", score: 14.05, role: "COUNTING", countedScore: 27.6 }],
+          scores: [
+            {
+              discipline: "MAG",
+              apparatus: "VT",
+              score: 14.05,
+              role: "COUNTING",
+              countedScore: 27.6,
+              doubled: 13.8,
+              rotation: 2,
+            },
+          ],
         },
       ],
     };
@@ -538,8 +614,133 @@ describe("TeamTable", () => {
 
     const row = screen.getByRole("link", { name: "Florian Langenegger" }).closest("tr")!;
     const cell = within(row).getAllByRole("cell")[2];
-    expect(cell).toHaveTextContent("27.600 (counted toward the team total; routine score 14.050)");
-    expect(within(cell).getByTitle("Counted as 27.600 toward the team total (routine score 14.050)")).toBeInTheDocument();
+    // The score counted, the result it doubled, and the rotation it was done in
+    expect(cell).toHaveTextContent(/^27\.600/);
+    expect(within(cell).getByTitle("Counted twice: 13.800 added 27.600 to the team total")).toHaveTextContent(
+      "13.800 ×2",
+    );
+    expect(within(cell).getByTitle("Rotation 2")).toHaveTextContent("Rot. 2");
+  });
+
+  it("shows a two-vault average the team counted once as a plain score", async () => {
+    const usa = mixedTeam("USA", {
+      members: [
+        {
+          athlete: { id: 1, surname: "Drusch", givenName: "Ada" },
+          noc: "USA",
+          scores: [
+            {
+              discipline: "WAG",
+              apparatus: "VT",
+              score: 13.5,
+              role: "COUNTING",
+              countedScore: 6.75,
+              doubled: null,
+              rotation: null,
+            },
+          ],
+        },
+      ],
+    });
+    render(<TeamTable rows={[usa]} apparatus={[{ discipline: "WAG", apparatus: "VT" }]} qualification={false} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Show details" }));
+
+    const row = screen.getByRole("link", { name: "Ada Drusch" }).closest("tr")!;
+    expect(within(row).getAllByRole("cell")[2]).toHaveTextContent(/^6\.750$/);
+  });
+
+  it("puts a mixed team's total and qualification before its apparatus, naming where each team went", () => {
+    render(
+      <TeamTable
+        rows={[
+          mixedTeam("SUI", {
+            qualification: "Q",
+            nextCompetition: { id: 2, slug: "team-final-round-2", name: "Semi-finals" },
+          }),
+          mixedTeam("FRA", {
+            rank: 2,
+            qualification: "Q",
+            nextCompetition: { id: 1, slug: "team-final-round-1-match-1", name: "Knockout Round 2 vs 5" },
+          }),
+        ]}
+        apparatus={MIXED_FLOOR}
+        qualification
+      />,
+    );
+
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "#",
+      "Team",
+      "Total",
+      "Q",
+      "M FXMen's Floor Exercise",
+      "W FXWomen's Floor Exercise",
+    ]);
+    const cells = within(screen.getByText("Switzerland").closest("tr")!).getAllByRole("cell");
+    expect(cells[3]).toHaveTextContent("QSemi-finals");
+    expect(within(cells[3]).getByTitle("Qualified for Semi-finals")).toBeInTheDocument();
+    expect(screen.getByText("Knockout Round 2 vs 5")).toBeInTheDocument();
+  });
+
+  it("names no stage beside the mark where every team went to the same one", () => {
+    const next = { id: 2, slug: "team-final-round-2", name: "Team Final, Round 2" };
+    render(
+      <TeamTable
+        rows={["CHN", "JPN"].map((noc) => mixedTeam(noc, { qualification: "Q", nextCompetition: next }))}
+        apparatus={MIXED_FLOOR}
+        qualification
+      />,
+    );
+
+    expect(screen.queryByText("Team Final, Round 2")).not.toBeInTheDocument();
+    expect(screen.getAllByTitle("Qualified for Team Final, Round 2")).toHaveLength(2);
+  });
+
+  it("names the stage that eliminated a team: its place there, or where it had none, that it went out", () => {
+    render(
+      <TeamTable
+        rows={[
+          mixedTeam("FRA", {}),
+          mixedTeam("SUI", { rank: 3, round: 2, stage: "Semi-finals" }),
+          mixedTeam("USA", { rank: null, rankStatus: "UNPLACED", round: 1, stage: "Knockout Round" }),
+        ]}
+        apparatus={MIXED_FLOOR}
+        qualification={false}
+      />,
+    );
+
+    expect(screen.getByText("Semi-finals")).toBeInTheDocument();
+    expect(screen.getByText("Eliminated in Knockout Round")).toBeInTheDocument();
+    expect(screen.queryByText(/Round \d/)).not.toBeInTheDocument();
+  });
+
+  it("marks a member who didn't compete", async () => {
+    const bra = mixedTeam("BRA", {
+      members: [{ athlete: { id: 9, surname: "Paes", givenName: "Diogo" }, noc: "BRA", scores: [] }],
+    });
+    render(<TeamTable rows={[bra]} apparatus={MIXED_FLOOR} qualification={false} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Show details" }));
+
+    expect(screen.getByRole("link", { name: "Diogo Paes" }).closest("td")).toHaveTextContent(
+      "Did not compete in this stage",
+    );
+  });
+
+  it("names the stage a member of an eliminated team missed", async () => {
+    const usa = mixedTeam("USA", {
+      rank: null,
+      rankStatus: "UNPLACED",
+      round: 1,
+      stage: "Knockout Round",
+      members: [{ athlete: { id: 8, surname: "Moldauer", givenName: "Yul" }, noc: "USA", scores: [] }],
+    });
+    render(<TeamTable rows={[usa]} apparatus={MIXED_FLOOR} qualification={false} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Show details" }));
+
+    expect(screen.getByText("Did not compete in Knockout Round")).toBeInTheDocument();
   });
 
   it("names each of a country's teams where it entered more than one", () => {
@@ -553,6 +754,8 @@ describe("TeamTable", () => {
       qualification: null,
       apparatusTotals: [],
       round: null,
+      stage: null,
+      nextCompetition: null,
       members: [],
     });
     render(
@@ -576,8 +779,10 @@ describe("TeamTable", () => {
       total: 252.0,
       sjPenalty: null,
       qualification: null,
-      apparatusTotals: [{ discipline: "MAG", apparatus: "FX", total: 42.1 }],
+      apparatusTotals: [{ discipline: "MAG", apparatus: "FX", total: 42.1, doubled: null }],
       round: null,
+      stage: null,
+      nextCompetition: null,
       members: [],
     };
     render(
@@ -608,6 +813,8 @@ describe("TeamTable", () => {
       qualification: null,
       apparatusTotals: [],
       round: null,
+      stage: null,
+      nextCompetition: null,
       members: [],
     });
     const { unmount } = render(
@@ -643,10 +850,12 @@ describe("TeamTable", () => {
       sjPenalty: null,
       qualification: null,
       apparatusTotals: [
-        { discipline: "MAG", apparatus: "FX", total: 13.966 },
-        { discipline: "WAG", apparatus: "FX", total: 13.866 },
+        { discipline: "MAG", apparatus: "FX", total: 13.966, doubled: null },
+        { discipline: "WAG", apparatus: "FX", total: 13.866, doubled: null },
       ],
       round,
+      stage: null,
+      nextCompetition: null,
       members: [],
     });
     render(
@@ -667,6 +876,34 @@ describe("TeamTable", () => {
   });
 });
 
+describe("teamApparatus", () => {
+  const own: ApparatusColumn[] = [
+    { discipline: "MAG", apparatus: "PB" },
+    { discipline: "WAG", apparatus: "UB" },
+  ];
+
+  it("adds the apparatus only eliminated teams used, in Olympic order", () => {
+    const usa = mixedTeam("USA", {
+      round: 1,
+      apparatusTotals: [
+        { discipline: "MAG", apparatus: "SR", total: 13.4, doubled: null },
+        { discipline: "WAG", apparatus: "FX", total: 13.2, doubled: null },
+      ],
+    });
+
+    expect(teamApparatus(own, [mixedTeam("FRA", {}), usa]).map((c) => `${c.discipline} ${c.apparatus}`)).toEqual([
+      "MAG SR",
+      "MAG PB",
+      "WAG UB",
+      "WAG FX",
+    ]);
+  });
+
+  it("is the page's own where no team was eliminated earlier", () => {
+    expect(teamApparatus(own, [mixedTeam("FRA", {})])).toBe(own);
+  });
+});
+
 describe("standingsApparatus", () => {
   const results = (overrides: Partial<CompetitionResults>): CompetitionResults => ({
     event: { slug: "2026-asian-championships-wag-sr", title: "13th Senior Asian Championships" },
@@ -681,6 +918,9 @@ describe("standingsApparatus", () => {
       apparatus: null,
       round: null,
       part: null,
+      match: null,
+      stage: null,
+      matchName: null,
       purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
       startDate: "2026-06-25",
       endDate: null,
@@ -688,6 +928,7 @@ describe("standingsApparatus", () => {
     apparatus: [],
     allAround: [],
     teams: [],
+    teamRankBasis: null,
     ...overrides,
   });
 

@@ -114,6 +114,17 @@ class MatchImportTest {
     }
 
     @Test
+    void testFindResults_GoldAndBronzeFinals_OneStage_RanksAdjusted() {
+        eventImporter.importManifest(fixture(), false);
+
+        assertEquals(List.of("Final Gold ADJUSTED", "Final Bronze ADJUSTED"), List.of(1, 2).stream()
+                .map(match -> competitionResultsService.findResults(match(match).getId()).orElseThrow())
+                .map(results -> results.competition().stage() + " " + results.competition().matchName() + " "
+                        + results.teamRankBasis())
+                .toList());
+    }
+
+    @Test
     void testOutcome_BronzeFinal_ItsBronzeMedallistOnly() {
         eventImporter.importManifest(fixture(), false);
         EventOutcomes outcomes = new EventOutcomes(competitionRepository.findAll(), rankingRepository.findAll(),

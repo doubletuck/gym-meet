@@ -171,6 +171,9 @@ The results table: the most-used surface in the app. Scores line up, the final s
 - **Best in column**: the top score of the table is `berry`. Use this once per column and only where it adds information (for example, when the table is sorted by something other than score).
 - **Highlighted athlete** (`athleteId`): the row gets a `berry-soft` fill with a 3px inset `berry` bar on its left edge.
 - **Chrome**: the header row is `surface-sunken` with `eyebrow` text (11px caps) in `ink-subtle`. Rows are divided by `line` and highlight with `surface-hover` on hover. The table sits in a `radius-md` card.
+- **Mixed team totals**: Total and Q come straight after Team, before the apparatus, because the men's and women's apparatus together can be too wide to fit.
+- **Scores counted twice**: both values show. A `score-part` note in `ink-subtle` under the score, or on its line on a phone, gives the value that the cell doesn't.
+- **Expand arrow**: its column stays in view at the right edge when the table scrolls sideways.
 - **Dropped scores** (team totals): 55% opacity on the score cell only, plus the existing text note.
 - On phones the D, E and penalty columns collapse into the `gm-sub` line (`score-part`, 12px) under the name, as `PhoneLine` does today.
 

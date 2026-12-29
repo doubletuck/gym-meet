@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-import type { Athlete, QualificationResult, RankStatus, Routine } from "~/api/types";
+import type { Athlete, QualificationResult, RankBasis, RankStatus, Routine } from "~/api/types";
 import { Abbreviation } from "~/components/Abbreviation";
 import { countryName, flagUrl } from "~/lib/countries";
 import { athleteName, formatScore, formatValue } from "~/lib/format";
@@ -16,7 +16,8 @@ const QUALIFICATION_LABELS: Record<QualificationResult, string> = {
   NR: "Not qualified: country already has two finalists",
 };
 
-export function QualificationBadge({ result }: { result: QualificationResult | null }) {
+/** @param next the competition qualified for, where the results say */
+export function QualificationBadge({ result, next }: { result: QualificationResult | null; next?: string | null }) {
   if (!result) {
     return null;
   }
@@ -28,7 +29,7 @@ export function QualificationBadge({ result }: { result: QualificationResult | n
         : "bg-reserve-fill text-reserve-text";
   return (
     <abbr
-      title={QUALIFICATION_LABELS[result]}
+      title={result === "Q" && next ? `Qualified for ${next}` : QUALIFICATION_LABELS[result]}
       className={`rounded-sm px-1.5 py-0.5 text-tag tracking-[0.02em] no-underline ${colors}`}
     >
       {result}
@@ -130,6 +131,35 @@ export function RoutineScore({ routine, score = routine.score }: { routine: Rout
   );
 }
 
+/**
+ * Marks a score its team counted twice (one a team at the Swiss Cup), under the score. Beside the team's
+ * total it gives the score itself, "13.800 ×2"; beside the score, what the total counted, "×2 = 27.600".
+ */
+export function DoubledMark({
+  score,
+  shows = "score",
+  inline = false,
+}: {
+  /** The score, before doubling */
+  score: number;
+  shows?: "score" | "counted";
+  /** On the same line, for a phone's line of scores */
+  inline?: boolean;
+}) {
+  const counted = formatScore(score * 2);
+  return (
+    <span
+      className={`text-score-part font-normal whitespace-nowrap text-ink-subtle no-underline ${inline ? "ml-1" : "block"}`}
+      title={`Counted twice: ${formatScore(score)} added ${counted} to the team total`}
+    >
+      <span aria-hidden="true">{shows === "score" ? `${formatScore(score)} ×2` : `×2 = ${counted}`}</span>
+      <span className="sr-only">
+        (counted twice: {formatScore(score)} added {counted} to the team total)
+      </span>
+    </span>
+  );
+}
+
 /** Why a result has no rank, as a short code with its meaning as a tooltip. */
 export function RankStatusCode({ status }: { status: RankStatus }) {
   if (status === "RANKED") {
@@ -203,5 +233,26 @@ export function DetailList({ items }: { items: [string, string][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+const RANK_NOTES: Record<RankBasis, string> = {
+  PRINTED: "Ranks, ties and totals are shown as printed, not recalculated.",
+  ADJUSTED:
+    "Totals are shown as printed. The official results rank each match on its own; the ranks here are the final places those matches decided.",
+  CALCULATED:
+    "The official results print no team ranking for this stage; its ranks and totals were calculated from the printed scores and the meet's rules.",
+};
+
+/**
+ * Where a page's results come from, and whether its ranks are the printed ones.
+ *
+ * @param rankBasis how the ranks shown were set, where the page shows a team ranking
+ */
+export function SourceNote({ eventTitle, rankBasis }: { eventTitle: string; rankBasis?: RankBasis | null }) {
+  return (
+    <p className="mt-6 text-body-sm text-ink-subtle">
+      Results as published in the official results of the {eventTitle}. {RANK_NOTES[rankBasis ?? "PRINTED"]}
+    </p>
   );
 }

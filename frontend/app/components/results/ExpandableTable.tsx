@@ -53,7 +53,8 @@ function sortRows<T, S>(rows: T[], column: Column<T, S>, direction: SortDirectio
 /**
  * A results table whose rows expand on tap to show a detail panel. At phone
  * width the "wide" columns are hidden, so their values have to be shown
- * elsewhere: in the detail panel or in another column's cell. A row whose
+ * elsewhere: in the detail panel or in another column's cell. The arrow that expands a row stays in view
+ * when the table is too wide and scrolls. A row whose
  * `detail` is false or null, and which has no sub-rows, doesn't expand.
  *
  * @param subRows rows an expanded row opens onto, above its detail panel, each
@@ -161,7 +162,7 @@ export function ExpandableTable<T, S = never>({
               );
             })}
             {expandable && (
-              <th scope="col" className="w-8">
+              <th scope="col" className="sticky right-0 w-8 bg-surface-sunken">
                 <span className="sr-only">Details</span>
               </th>
             )}
@@ -181,7 +182,7 @@ export function ExpandableTable<T, S = never>({
                   ref={key === highlightedKey ? highlightedRow : undefined}
                   data-highlighted={marked || undefined}
                   onClick={canOpen ? () => toggle(key) : undefined}
-                  className={`border-b border-line ${marked ? HIGHLIGHT : canOpen ? "hover:bg-surface-hover" : ""} ${canOpen ? "cursor-pointer" : ""}`}
+                  className={`group border-b border-line ${marked ? HIGHLIGHT : canOpen ? "hover:bg-surface-hover" : ""} ${canOpen ? "cursor-pointer" : ""}`}
                 >
                   {columns.map((column) => (
                     <td key={column.header} className={cellClass(column, "py-2")}>
@@ -189,7 +190,9 @@ export function ExpandableTable<T, S = never>({
                     </td>
                   ))}
                   {expandable && (
-                    <td className="py-2 pr-1 text-right align-top">
+                    <td
+                      className={`sticky right-0 py-2 pr-1 text-right align-top ${marked ? "bg-berry-soft" : canOpen ? "bg-surface-raised group-hover:bg-surface-hover" : "bg-surface-raised"}`}
+                    >
                       {canOpen && (
                         <button
                           type="button"

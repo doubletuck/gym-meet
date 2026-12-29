@@ -15,6 +15,10 @@ import java.time.LocalDate;
  * @param slug      unique within the event, discipline and age category, e.g. {@code beam-final}
  * @param shortName as briefly as a tile under an apparatus can put it, e.g. "Qualification", "AA Final"
  * @param round     an elimination round within the competition, with scores reset each round
+ * @param match     one of a round's contests held side by side, each with its own teams
+ * @param stage     the stage's stored name; for a match, the words its round's matches' names share ("Knockout
+ *                  Round" for "Knockout Round 2 vs 5"); null where none is stored
+ * @param matchName the rest of a match's stored name ("2 vs 5"); null where it has none
  * @param purposes  what the competition's team, all-around and apparatus rankings are for
  * @param name      its stored name where it has one, otherwise named from its rankings, e.g. "Team and
  *                  All-Around Final · Apparatus Qualification"
@@ -32,6 +36,9 @@ public record CompetitionSummaryResponse(
         @Nullable Apparatus apparatus,
         @Nullable Integer round,
         @Nullable Integer part,
+        @Nullable Integer match,
+        @Nullable String stage,
+        @Nullable String matchName,
         RankingPurposes purposes,
         LocalDate startDate,
         @Nullable LocalDate endDate) {
