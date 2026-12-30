@@ -99,7 +99,8 @@ one competition with several rankings (teams, all-arounders, each apparatus, and
 single-vault list). A two-day all-around (US Championships) and a mixed team's qualification
 across the men's and women's competitions are one ranking over two competitions. A team or
 all-around title decided in qualification is a ranking of the qualification's routines, with no
-competition of its own. Why the model is shaped this way: [competition-models.md](competition-models.md).
+competition of its own. The rules for storing each format are in [mag-wag-meets.md](mag-wag-meets.md#5-store-each-format)
+and [mixed-teams.md](mixed-teams.md#3-store-the-stages).
 
 ## 2. Enumerations
 
@@ -196,7 +197,7 @@ judged apparatus result.
 |---|---|---|
 | COMPLETED | Completed | The attempt was performed and scored normally. |
 | DNS | Did Not Start | The athlete did not start / did not perform this apparatus. |
-| INVALID_VAULT | Invalid Vault | The vault attempt was performed but ruled invalid (e.g. a board or landing-zone violation) and received no scored result. Applies to vault attempts only. |
+| INVALID_VAULT | Invalid Vault | The vault attempt was performed but ruled invalid and scored 0.000, which counts ([mag-wag-meets.md](mag-wag-meets.md#38-vault) §3.8). Applies to vault attempts only. |
 | UNKNOWN | Unknown | |
 
 #### `QualificationResult`
@@ -587,7 +588,7 @@ A single-vault entry and an ordinary beam score look identical in shape:
 | VT (one vault) | 5.0 | 9.033 | 14.033 | null | 14.033 |
 
 A two-vault entry populates both routines. `totalScore` is the combined number
-as published — the average of the two attempts (truncated to three decimals)
+as published — the average of the two attempts ([mag-wag-meets.md](mag-wag-meets.md#38-vault) §3.8)
 plus any `combinedBonus` (and minus any `combinedSjPenalty`). It's stored rather than recomputed because what earns
 a combined bonus, and how the combination works, is set by the Code of Points
 and changes between quads. The published number is authoritative. Taken from
@@ -642,21 +643,22 @@ How a ranking's ranks were set. It applies to the whole ranking.
 | Value | Long Name | Meaning |
 |---|---|---|
 | PRINTED | Printed | The source prints the ranks. |
-| ADJUSTED | Adjusted | Final places replace the printed ranks. The DTB Mixed Cup's bronze final prints 1 and 2, stored as 3 and 4. |
-| CALCULATED | Calculated | The source prints no ranking, so the ranks were worked out from the meet's rules. |
+| ADJUSTED | Adjusted | At least one rank comes from another official source, or replaces a printed one. For example, the DTB Mixed Cup's bronze final prints 1 and 2, stored as 3 and 4. |
+| CALCULATED | Calculated | No source prints the ranking, so the ranks were worked out from the meet's rules. |
 
-Only mixed divisions state it so far. Other meets whose `CORRECTIONS.csv` changes a rank are stored as
-`PRINTED`.
+[mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3 says when to use each value. Only mixed divisions and the
+2026 European Championships' all-around state it so far. Other meets whose `CORRECTIONS.csv` changes a rank are stored as `PRINTED`.
 
 #### `RankStatus`
 
-Why a result has a rank, or why it has none. The rank itself is always as published,
-never computed.
+Why a result has a rank, or why it has none. The rank is the published one, except where the
+[rules](mag-wag-meets.md#31-which-rules-apply) allow a correction. The same document says
+[which status applies](mag-wag-meets.md#33-ranks).
 
 | Value | Long Name | Meaning |
 |---|---|---|
 | RANKED | Ranked | Has a rank. |
-| INCOMPLETE | Incomplete | A partial all-around, or a team short of counting scores. |
+| INCOMPLETE | Incomplete | A partial all-around, or a team with no score at all on an apparatus. |
 | NOC_LIMIT | NOC Limit | Missed out under two-per-country, or a final's per-country limit. |
 | HORS_CONCOURS | Hors Concours | A guest or out-of-competition entry. |
 | DID_NOT_FINISH | Did Not Finish | Withdrew partway. |
@@ -674,7 +676,7 @@ summing an entrant's `Score.routine.score` values. They're stored anyway, for th
 vault's `totalScore` isn't recomputed from its two attempts (§4): the officially published number
 is the source of truth, and a live recomputation isn't guaranteed to agree with it (a late
 correction, a rounding difference, or which scores counted toward a team total). Ranks are stored
-as published for the same reason, tie-breaks included.
+for the same reason, tie-breaks included.
 
 A team's **apparatus totals** are not stored. They are derived: the sum of its counting scores'
 `countedScore`, or their routine score where that is null (§5.5).
@@ -713,7 +715,7 @@ One row per team or gymnast in a ranking. All three carry:
 | totalScore | Double | Yes | The published total. |
 | rank | Integer | Yes | The published placement, tie-breaks included. |
 | rankStatus | RankStatus | Yes | Why it has a rank or none. `RANKED` with a rank, the stated reason without one (`NOC_LIMIT`: a third compatriot left out of a final ranking, 2026 West Asia Championships), otherwise null. |
-| qualificationResult | QualificationResult | Yes | Q/R/NR, on a `QUALIFYING` ranking only. The two-per-country rule shows up as `NR`, never as a changed rank. |
+| qualificationResult | QualificationResult | Yes | Q/R/NR, on a `QUALIFYING` ranking only. The limit per country shows up here as `NR`, and never changes a qualifying rank. |
 
 **`TeamResult`** adds `teamId` (FK → `Team`) and `sjPenalty` (a penalty on the team as a whole,
 as printed, negative, already deducted from `totalScore`, e.g. 2026 Senior Pan Americans MAG CUB,

@@ -8,7 +8,7 @@
 Proposed 2026-12-01. Mixed team meets are run differently at every event, so before parsing
 more we record how each meet was run and extend the model with additive pieces that leave MAG,
 WAG and the two mixed meets already parsed (YOG, American Cup) unchanged. Background:
-[competition-models.md §8](../competition-models.md#8-mixed-teams-youth-olympic-games-dakar-2026).
+[competition-models.md §8](competition-models.md#8-mixed-teams-youth-olympic-games-dakar-2026).
 
 ## What World Gymnastics' rules say
 

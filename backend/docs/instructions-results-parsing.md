@@ -23,8 +23,9 @@ entities are in [`data-model.md`](data-model.md).
 1. **Survey the PDF** — page count, which pages have text, which report types
    it contains, and that it is the competition, discipline and level you
    expect (§2.1–§2.3).
-2. **Identify the source format** (§5) and the **competition structure**
-   (§4.9); stop and discuss anything the data model can't represent yet.
+2. **Identify the source format** (§5) and complete the meet's **format sheet**
+   (§4.9). Confirm it with the user, and stop and discuss anything the data model can't
+   represent yet.
 3. **Write the meet's parser** on top of `common.py`; transcribe any scanned
    pages (§2.3).
 4. **Run every check in §3**, on a scratch copy first; plant a wrong value to
@@ -158,9 +159,9 @@ A parser that silently drops or misplaces values is worse than one that stops.
 1. **Arithmetic** — D + E + bonus + penalty (+ any itemized bonuses) = the
    printed score, for every routine.
 2. **Aggregates** — all-around totals = sum of apparatus scores; team
-   apparatus totals = best counting scores; a two-vault result = the average
-   truncated to 3 decimals (rounded in some books, §5.22, §5.29) + any combined bonus; multi-part totals = the sum of
-   the parts.
+   apparatus totals = best counting scores; a two-vault result follows
+   [mag-wag-meets.md](mag-wag-meets.md#38-vault) §3.8 (the average is rounded in some books, §5.22,
+   §5.29); multi-part totals = the sum of the parts.
 3. **Ranks** — never decrease down a table, totals never increase, tied ranks
    have equal totals.
 4. **Counts** — rows parsed = rows counted by an independent regex (ranked
@@ -171,24 +172,34 @@ A parser that silently drops or misplaces values is worse than one that stops.
    per-apparatus tables, a two-day report's Day 1 block vs Day 1's results,
    transcriptions vs a text copy, each final's athletes vs the qualifiers.
 6. **Identity** — every bib's name, NOC (and birth year where printed) matches
-   the entry list; results tables truncate long names (§4.2).
+   the entry list; results tables truncate long names (§4.1).
 7. **Prove the checks** — plant one wrong digit in a source and one in a
    transcription, and confirm both are caught.
 8. **Corrections are logged** — every value written differently from the
    book is a row in the event's `CORRECTIONS.csv` (import-file-model.md), and
    the parser fails on an unlogged difference from a text copy it compares
-   with, or a logged correction that no longer applies.
+   with, or a logged correction that no longer applies. Never edit an import
+   file by hand, because the next parse loses the change. Run
+   `check_rescrape.py` to parse a meet again in a temporary folder and compare
+   the files. It fails if a file differs or a logged correction is not used:
+
+   ```bash
+   python3 -I backend/tools/results-parsing/check_rescrape.py data/2026/2026-LUXEMBOURG-OPEN
+   ```
+
+   Leave out the folder to check every meet. When a check fails because the
+   book itself does not add up, investigate it as
+   [mag-wag-meets.md](mag-wag-meets.md#31-which-rules-apply) §3.1 describes.
 9. **FIG's athlete licenses** — run `fig_athletes.py check <event folder>`
    (results-sourcing.md, Athletes) on the `PARTICIPANTS` files written, and
    account for every difference it reports. A misprinted licence is a `LICENCE`
    correction with source `FIG athlete database`: a printed licence FIG doesn't
    list that is a digit or two off the same athlete's FIG licence is corrected
-   to FIG's with no second source (agreed with the user, December 2026, Jesolo);
+   to FIG's with no second source;
    any other needs another source to agree. A
    birth date or year that differs from FIG's is a `BIRTH_DATE` correction to
    FIG's record (`Birth Year` and `Birth Date`), with source `FIG athlete
-   database`: FIG's record is taken as right, with or without a second source
-   (agreed with the user, December 2026); a license it
+   database`: FIG's record is taken as right, with or without a second source; a license it
    suggests for an unlicensed entry goes in `FIG License` only when the
    athlete is certainly the same (see Linking a different spelling, §4); a
    preferred, married or transliterated name, or a lapsed licence, needs no
@@ -269,96 +280,52 @@ decisions that come up while parsing.
 
 ### 4.2 Ranks and markers
 
-- Copy ranks as published, including duplicate ranks for ties and tie-breaks
-  that order equal totals — never recompute (tie-break rules change by quad).
-  The one exception, agreed with the user: a title the book prints only as medallists, with no
-  ranking (Europeans MAG SR all-around, §5.1), is ranked from its scores, the medallists checked
-  against the top three, and each tie broken as a `TIE_BREAK` correction.
-  Elevien's World Cup books break a tie on E, then D (Osijek WAG floor
-  qualification: SHAMAY over ZLOBEC, E 7.500 both); equal on both, the rank
-  is shared. Varna's book does the same (MAG floor qualification: BOURDET and
-  ZAVORY share 5th on equal E and D), and so does Koper's, which prints no
-  shared rank at all. Szombathely's too (WAG beam qualification: MAYER and
-  ANDRADE share 1st on equal E and D; vault on the higher vault). Tashkent breaks every tie (E, then
-  D; vault the highest vault, then E, then D). Paris breaks every tie, vault
-  on the higher vault, then the higher E of either vault, then D. The African Championships break
-  every tie in qualification, even at `0.000`, on E (vault: the higher vault), and the finals on
-  E then D (WAG floor: DARIES 4th over MOALLIC, 12.100 and E 7.400 both). Their junior book shares
-  the rank in qualification only on equal E and D (MAG pommel horse 4th), and in the finals on any
-  equal total (MAG rings 2nd, WAG bars 3rd, E differing) except vault (higher vault) (§5.15).
-  The Asian Championships print a Tie Break Report per table (E, then D; vault: the higher vault,
-  then E, then D; all-around: the best five, four, … apparatus scores, then E, then D) whose ranks
-  match the tables, except where it shares a rank the table splits on equal E and D (MAG floor
-  DE LEON and TRINH `=45`, the table 45 and 46; parallel bars TIAN and ERGASHEV `=14`): the shared
-  rank is written, as the report's rule ("will share the same classification") says, and logged
-  as a `TIE_BREAK` correction.
-  The Central American and Caribbean Games break every tie the same way, and their Tie Break
-  Reports' ranks match the tables (all-around: the best three, two, one apparatus scores, then E,
-  then D); equal on E and D, the rank is shared (MAG floor final: NUÑEZ FARFAN and VELEZ BELENDEZ 4th).
-  The Asian Games book (§5.21) breaks ties the same way and shares a rank on equal E and D (MAG floor
-  qualification: OKA and KARIMI `=6`). Its all-around Tie Break Report ranks the whole field, counting
-  the athletes the final leaves unranked (MAG TRAN 14th, the final's 13th, behind an unranked third
-  Japanese); the final's ranks are written. Its all-around report's vault `Rk` shares a rank on an
-  equal first vault (MAG HASHIMOTO and IDRISSOV `13`) that the Results Vault 1 list breaks on E (13
-  and 14); the list's is written.
-  The South American Games book (§5.22) breaks ties on E, then D, and shares the rank on equal E and
-  D (MAG floor qualification: SAMPAIO and BRAJAO 13th; WAG floor RODRIGUES Gabriela and ESTOCO 9th;
-  WAG First Vault list RODRIGUES Gabriela and FERNANDEZ 17th); vault on the higher vault (MAG
-  qualification VILLAFAÑE 2nd over ARMIJO at 13.275). Its Tie-Break Output pages match the tables.
-  The South American Youth Games book (§5.24) does so in qualification (MAG First Vault list GODOY
-  and FERNANDEZ share 2nd on equal E and D, WAG GARCIA BERBEL and GARCES 1st; two-vault ties go to the
-  higher vault), but its finals share the rank on any equal total: MAG vault 3rd (MARSON and CERNA,
-  12.934, vaults differing; its Tie Output page prints them so), high bar 6th (MIRANDA 3.100 + 8.100,
-  RODRIGUES 3.000 + 8.100 + 0.1).
-  The West Asia Championships book (§5.25) prints tied totals with different ranks and a note under
-  the table giving the E scores that broke the tie (WAG juniors beam: ISMAIL 3rd, E 6.43, over GEHA,
-  E 5.13, both 8.63); those E scores are written, D blank.
-  The Senior Team International book (§5.30) breaks every tie on E, then D, and shares the rank on
-  equal E and D (MAG vault BURBAIL and VAZZOLA 18th, parallel bars BANKS and RAUBAL 1st, WAG vault
-  CERTAIN, MULLER and GOTTHARDT 5th); the parser checks every rank against that rule.
-  Where a better source publishes the tie-break the book leaves out
-  (sporttech.io's export ranks equal totals by E score, while the Junior Pan
-  Americans book prints them tied), take that rank and log it as a
-  `TIE_BREAK` correction.
+The rules for ranks, rank status, ties and limits per country are in
+[mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3–§3.5. This section covers how books print them.
+
 - Strip tie markers: `1T`, `45=`, `2*` → the number (`common.rank_number`).
 - Leave `Rank` blank where the source publishes none (a DNS row, US Day 2,
   a Team Final with no per-apparatus ranks).
-- The two-per-country rule never changes a rank; it shows as `NR`.
-- **A book that ranks everyone where the rules place two per country** (2026 West Asia Championships,
-  §5.25, and the 2026 International Gymnix senior finals, §5.27: one competition deciding every title, the book ranking all its athletes): the titles are
-  ranked with the limit, agreed with the user, on the event directives' "Maximum of 2 gymnasts per
-  federation may qualify to each apparatus final", FIG Technical Regulations 2026 Section 2 Art. 5.3.3
-  (all-around and apparatus finals, max. two per NF; the directives adopt the TR) and FIG's own
-  results, whose podiums skip the third compatriot. Applied all the way down
-  (`common.noc_limited_ranks`): a third compatriot unranked with Rank Status `NOC_LIMIT` (the `SCORES`
-  files' optional `Rank Status` on apparatus), the others ranked on; every change a `RANK` correction
-  citing those sources. The parser checks the ranks against the rule and the podiums against FIG's.
+- `out.ranking` sets every `Rank Status` by rule. A row that no rule covers stops the parser: bring it
+  to the user.
+- Check the printed ranks against the book's own tie rule, below, and against its tie-break report where it
+  has one.
 
-- **Rank Status: why a ranking row has no rank** (`RANKING-*` only; import-file-model.md).
-  `out.ranking` sets it by rule, in order: an hors concours entry (`HORS_CONCOURS`; a team all of
-  whose entries are); marked `NR` (`NOC_LIMIT`); a partial all-around, an entry who started no
-  apparatus included, or a team short of an apparatus total (`INCOMPLETE`); a split competition's
-  part row (`UNPLACED`: US day-2 rows); and in a final ranking that prints a top (two per country),
-  `NOC_LIMIT` when two compatriots are ranked and the total beats the lowest ranked total, otherwise
-  `UNPLACED`. A row no rule covers stops the parser: bring it to the user.
+**How each book prints ties.** "Usual" means E, then D, with the rank shared if both are equal; and on two
+vaults the higher vault first.
+
+| Book | Ties |
+|---|---|
+| Osijek, Varna, Koper, Szombathely | Usual. Koper prints no shared rank at all. |
+| Tashkent, Paris | Every tie is broken. Tashkent's vault goes by the highest vault, then E, then D; Paris's by the higher vault, then the higher E of either vault, then D. |
+| African Championships, seniors | Every tie is broken in qualification, even at `0.000`, on E. The finals go by E, then D. |
+| African Championships, juniors | Usual in qualification. The finals share any equal total, except on vault (§5.15). |
+| Asian Championships | Usual, with a Tie Break Report per table. The all-around compares the best five, four, … apparatus scores, then E, then D. The report shares two ranks that the senior men's tables split (floor `=45`, parallel bars `=14`). |
+| Central American and Caribbean Games | Usual, and the Tie Break Reports match the tables. |
+| Asian Games (§5.21) | Usual. The all-around Tie Break Report ranks the whole field, counting athletes the final leaves unranked, so the final's ranks are written. The all-around report's vault `Rk` shares a rank on an equal first vault that the Results Vault 1 list breaks on E; the list's is written. |
+| South American Games (§5.22) | Usual, and the Tie-Break Output pages match the tables. |
+| South American Youth Games (§5.24) | Usual in qualification. The finals share any equal total. |
+| West Asia Championships (§5.25) | Ties are broken, and a note under the table gives the E scores that broke them. Those E scores are written, with D blank. |
+| Senior Team International (§5.30) | Usual, checked by the parser on every rank. |
+| Junior Pan American Championships (§5.4) | The book shares equal totals. sporttech.io's export breaks them on E. |
 
 ### 4.3 Status
+
+The rules for invalid vaults, unfinished results, penalties and scores below zero are in
+[mag-wag-meets.md](mag-wag-meets.md#36-totals-and-penalties) §3.3, §3.6 and §3.8. This section covers how books
+print them.
 
 - `COMPLETED`, `DNS` or `INVALID_VAULT`, always written.
 - **Not entered on an apparatus** (a specialist's other apparatus, printed as
   underscores or simply absent): no row at all.
 - **Entered but didn't perform**: `DNS`, blank scores and rank — including a
   US routine printed `0.00 / 0.000` (scratched).
-- **Invalid vault**: an attempt the judges scored `0.000` (an aborted run, the
-  table not touched): `INVALID_VAULT` with its printed D, E and `0.000` total,
-  and its rank. The zero counts (all-around, team, the two-vault average), and
-  the site shows it with the status. Europeans WAG SR bib 111 and WAG JR bib
-  301 on vault 1; Worlds MAG ZAPATA's vault 2, whose average was halved. Not
-  `DNS` or `UNKNOWN`, even where the source prints no status. sporttech.io
-  prints a bare `0` with no D or E (§5.4): D and E stay blank, `Total` is `0`.
+- **Invalid vault**: an attempt printed as `0.000`, usually with no status. Write `INVALID_VAULT`, not
+  `DNS` or `UNKNOWN`, with the printed D, E and total. sporttech.io prints a bare `0` with no D or E
+  (§5.4): D and E stay blank, `Total` is `0`.
 - **A blank cell for an athlete on the apparatus's start list** (Oceania WAG SR BAYLES's beam, between
   bars and floor printed `Final DNS`; WAG JR ATKINSON's bars): a `DNS` row, logged as a `ROW`
-  correction (agreed with the user).
+  correction.
 - **`DNS` after placeholder zeros** (Asian Games: `0.0 0.000 DNS` in a table, `D 0.000 DNS` over
   `E 0.000` in a team report) is `DNS`; the zeros aren't scores, and the parsers check they are zero.
   A vaulter who did neither vault prints `DNS DNS` (`Status1` and `Status2` `DNS`, no result).
@@ -368,55 +335,40 @@ decisions that come up while parsing.
 - **sporttech.io distinguishes `—` from `DNS`**: `—` is no routine (a team's
   non-competing member, an apparatus a team didn't use them on) and gets no row;
   `… … DNS` is an entered routine not performed and gets a `DNS` row.
-- **Vault DNF** (vault 1 done, vault 2 not): `Status2=DNS`, blank `Total`.
-- **A blank vault 2 line with a result of half vault 1** (2026 South American Games MAG vault final
-  ROSTAGNO: vault 1 12.075, vault 2 printed empty, result `6.037`, ranked 8th): the book counted
-  vault 2 as zero, so it is `INVALID_VAULT` with `Total2` `0.000`, as `STATUS` and `ROW`
-  corrections, and the printed result and rank stand (agreed with the user).
+- **Vault DNF** (vault 1 done, vault 2 not): `Status2=DNS`, blank `Total`. Where the second vault's line is
+  blank but the result is half of vault 1 (the 2026 South American Games MAG vault final), the book counted a
+  zero: write `INVALID_VAULT`, as `STATUS` and `ROW` corrections.
 - **A `DNS` only the team report prints** (2026 South American Games MAG: AGÜERO and CHIAPPONI on
   rings, absent from the rings table; LEON's vault, which the two-vault table wouldn't list): a
   `DNS` row, rank blank.
 - **All-around/team DNF** rows are kept with blank `Rank`/`Total`; a team
   missing a whole apparatus prints a blank column and `DNF` total.
-- **A team penalty** printed beside the apparatus totals (Senior Pan Americans
-  MAG CUB: `-1.000`, team score 190.728 against apparatus totals of 191.728)
-  goes in the team ranking's `SJ Penalty`; `Total` stays the printed score.
-  The Central American and Caribbean Games print `* Penalty -1.0` under the team (MAG VEN, WAG GUA:
-  a wrong start order on one apparatus), deducted from the team score but not from the apparatus
-  total; written as `SJ Penalty` `-1.0`.
-  The Mediterranean Games print it unsigned in the team report's `SJ Pen`
-  column (POR WAG: `0.3`); it is written negative (`-0.3`), as deducted.
-  The Asian Championships star the totals a penalty was taken from and note
-  `* Penalty -0.6` under the team (WAG juniors LBN: −0.3 off the beam total for
-  overrunning the warm-up, −0.3 off the team total for its flag). The whole
-  `-0.6` is written as `SJ Penalty` and the starred apparatus total as its best
-  three scores (a `SCORE` correction), so the counting scores can be worked out
-  and the apparatus totals plus the penalty make the team total. The Luxembourg Open does the same with
-  `-1 Team deduction VT Wrong starting order` (WAG juniors LUX on vault, GEO on bars), written the same way.
+- **A team penalty** is stored in the team ranking's `SJ Penalty`, always negative. Books print it in
+  different ways:
+
+  | Book | How it prints |
+  |---|---|
+  | Senior Pan American Championships | `-1.000` beside the apparatus totals, which don't include it |
+  | Central American and Caribbean Games | `* Penalty -1.0` under the team; the apparatus totals don't include it |
+  | Mediterranean Games | Unsigned, in the team report's `SJ Pen` column |
+  | Asian Championships | `* Penalty -0.6` under the team, with a star on each total a share of it was taken from. The starred apparatus total is written as its best three scores (a `SCORE` correction). |
+  | Luxembourg Open | `-1 Team deduction VT Wrong starting order`, already off the apparatus total, which is corrected in the same way |
 - **An SJ penalty on a two-vault result** (Baku WAG vault qualification,
   MAKOVICKOVA: `0.3` printed unsigned under `SJ Pen.` between vault 1's score
   and the vault score, which is the average + 0.2 − 0.3; neither vault's own
   score includes it) goes in `Combined SJ Penalty`, written negative (§6).
-- **A wrong-attire deduction taken on every result** (2026 West Asia Championships, §5.25: a `*` on
-  the name and a note, "Wrong attire deduction 0.3 taken"): it is in each printed apparatus score,
-  off the two-vault average (each vault prints without it), and taken once off the all-around
-  total, which is the sum of the scores before it, less 0.3 (WAG juniors GEHA: 37.53, her printed
-  scores 36.93). Written as `SJ Penalty` `-0.3` on each non-vault score, `Combined SJ Penalty`
-  `-0.3` on vault and `SJ Penalty` `-0.3` on the all-around ranking (agreed with the user). The
-  importer checks an all-around total against the routine scores plus that one penalty, so it
-  warns for these athletes (GEHA: 36.63 against 37.53); the warning is expected.
+- **A wrong-attire deduction** at the 2026 West Asia Championships (§5.25) prints as a `*` on the name and a note,
+  "Wrong attire deduction 0.3 taken". It is in each printed apparatus score, off the two-vault average (each vault
+  prints without it), and taken once off the all-around total, which is the sum of the scores before it, less 0.3.
 - **A bonus the tables print no column for** (2026 Senior Team International, §5.30): eleven MAG
   routines on floor, rings, parallel bars and high bar print a total 0.1 above D + E − penalty, and
   British Gymnastics' own prints agree; the totals make the team scores, and no pommel horse, vault or
   WAG routine does it. Taken to be a stick bonus: `B` `0.1`, each a `SCORE` correction (printed blank,
-  source the arithmetic), so the routines add up (agreed with the user).
-- **A score never goes below zero.** Where D + E + bonus − penalty is negative,
-  the printed total is `0.000` and the components are kept as printed (African
-  Championships MAG pommel horse MGBAKOBO: 1.000 + 4.300 − 6.000; WAG bars
-  TENEKU, CISSE): `COMPLETED`, not `DNS`, and the arithmetic check allows it.
-- US all-around totals for partial all-arounders are printed and kept, and so are the Oceania
-  Championships' (no `DNF` printed), with the printed rank or none: that book ranks WAG GODWIN, with
-  no floor, 6th, and leaves the athletes with fewer apparatus unranked.
+  source the arithmetic), so the routines add up.
+- **A total printed as `0.000` beside larger penalties** (African Championships MAG pommel horse MGBAKOBO:
+  1.000 + 4.300 − 6.000) is a floor, not a `DNS`: the arithmetic check allows it.
+- **Partial all-arounders** keep the total and the rank that the book prints. The US Championships, Oceania
+  Championships, Jesolo and others print them with no `DNF`.
 
 ### 4.4 Competition dates
 
@@ -438,6 +390,9 @@ decisions that come up while parsing.
   the user.
 
 ### 4.5 Vault
+
+The rules for vault are in [mag-wag-meets.md](mag-wag-meets.md#38-vault) §3.8. This section covers how to
+assemble the vault files from what a book prints.
 
 - **A single-vault list published apart from the book** (Asian Games MAG "Results Vault 1", §5.21)
   is read like one: it gives every first vault and its `Rank`, and the book's reports are checked
@@ -484,8 +439,11 @@ decisions that come up while parsing.
 
 ### 4.6 Qualification markers
 
-- `Q`, `R1`–`R4`, `NR` as printed (Worlds' AA qualification has four
-  reserves).
+The meaning of each marker and the rules for replacements are in
+[mag-wag-meets.md](mag-wag-meets.md#37-qualification-markers-and-replacements) §3.7. This section covers how books
+print them.
+
+- `Q`, `R1`–`R4`, `NR` as printed.
 - `Qualification Rank` on every `C1` row (where Competition I qualifies for apparatus finals): the double-vault rank for vault,
   equal to `Rank` elsewhere. sporttech.io ranks every vaulter (a single vault
   counts half) but lists only the two-vault athletes, so its ranks skip the
@@ -497,8 +455,7 @@ decisions that come up while parsing.
   athletes print no marker, so their `Qualification` stays blank rather than
   `NR`.
 - **A marker on an all-around ranking with no all-around final** (Junior Pan
-  Americans: `Q` beside the top eight, two per country) isn't recorded — it
-  qualifies to nothing in the meet.
+  Americans: `Q` beside the top eight, two per country) isn't written.
 - **A tie among the reserves** shares a number, and the reserves run past three
   to take in the whole tie: Osijek MAG pommel horse prints R1 and three R2s at
   =10 (equal E and D), Baku MAG floor two R3s.
@@ -508,31 +465,20 @@ decisions that come up while parsing.
 - **Markers not printed on the results table** but named on the final's start
   list (8 finalists + ordered reserves): take them from the start list, record
   it as a source file, and check the Q set equals the final's athletes.
-- **A tie at the last qualifying place** puts both athletes through, so the
-  final has nine (Mediterranean Games WAG beam: two at =11, after three `NR`s).
-  The List Of Qualifiers numbers them 11 and 12; the table's tied ranks stand.
-- **A reserve added to a full final** (Varna WAG beam: STOIMENOVA, R1, starts
-  first ahead of the eight qualifiers; nine are ranked): her `Qualification`
-  stays `R1`, and the start list's reserves are the R2 and R3. The book gives
-  no reason.
-- **A qualifier missing from the final** (Koper WAG floor: PEDRO, `Q` and on
-  the finals start list, didn't compete; SZILAGYI, `R1`, took the place and is
-  ranked 8th): both keep their printed markers. The book gives no reason.
-  Szombathely has three (§5.13), one qualifier missing two finals.
-- **Two per country, reopened**: when a qualifier withdraws, a compatriot
-  marked `NR` can take the place ahead of the reserves (Mediterranean Games WAG
-  floor: GAVA for TONELLI, both ITA). Their `Qualification` stays `NR`.
-  So in an all-around final (Commonwealth Games WAG: DARIES Zelme for
-  ROOSKRANTZ, both RSA). The
-  African Championships print no `NR`, so the compatriot's stays blank: nine
-  finals there changed after qualification, by a reserve or a compatriot
-  (§5.15). Asian Championships WAG bars: KE Qinqin (`Q`, on the start list) out for
-  QIU Qiyuan (`NR`), both CHN. The South American Games print no `NR` either: MAG parallel bars
-  ZABALA (`Q`, 1st) out for BARAJAS (3rd, COL's third), who won; WAG floor LIDE (`Q`) out for
-  GUTIERREZ (12th, PAN's third). Both finals' start lists already name the replacement.
-  The South American Youth Games (§5.24) bring in the `R1` instead: MAG floor GODOY (`Q`) out for
-  SALCEDO, rings MARTÍNEZ (`Q`) out for ATENCIO, each qualifier competing in other finals that day;
-  the start lists already name the reserve, and the book gives no reason.
+- **A tie at the last qualifying place** can be numbered apart: the Mediterranean Games' List Of Qualifiers
+  numbers two WAG beam athletes at =11 (after three `NR`s) 11 and 12. The table's tied ranks stand.
+- **Finals whose athletes differ from the qualifiers.** Check each against the start list, which usually names the
+  replacement already:
+
+  | Book | What it prints |
+  |---|---|
+  | Varna WAG beam | Nine finalists. STOIMENOVA (BUL, `R1`) starts first, ahead of the eight qualifiers, which fits the host's wild card. The start list's reserves are the R2 and R3. |
+  | Koper WAG floor | PEDRO (`Q`, on the start list) didn't compete; SZILAGYI (`R1`) took the place. No reason is given. |
+  | Szombathely | Three changes (§5.13), one qualifier missing two finals |
+  | Mediterranean Games WAG floor, Commonwealth Games WAG all-around, Asian Championships WAG bars | A compatriot marked `NR` came in |
+  | African Championships | No `NR` printed. Nine finals changed, by a reserve or a compatriot (§5.15). |
+  | South American Games | No `NR` printed. Compatriots came in on MAG parallel bars and WAG floor. |
+  | South American Youth Games (§5.24) | The `R1` came in on MAG floor and rings |
 - **A start list printed after a reserve came in renumbers the reserves left** (Central American
   and Caribbean Games WAG floor: SWABY RANGER `Q` out, HERRERA POLANCO `R1` in; the start list's
   reserves are the qualification's `R2` and `R3`, printed `R1` and `R2`). The table's markers are
@@ -650,48 +596,16 @@ finals line judges lent by the women's panel print `WAG` as their federation
 
 ### 4.9 Competition structures
 
-Map the meet onto competitions and rankings (`data-model.md`; the design and every meet so far:
-`competition-models.md`) before parsing, and settle its **format** with the user: for the team,
-all-around and apparatus titles, `C1` (Competition I decided it), `FINAL` (its own final did) or
-`NONE` (not held), written in `EVENT.csv` (`Team Format`, `AA Format`, `Apparatus Format`). For a mixed
-team, complete a format sheet first ([mixed-teams.md](mixed-teams.md#2-format-sheet)).
+Before parsing, complete the format sheet: for MAG and WAG in
+[mag-wag-meets.md](mag-wag-meets.md#2-format-sheet), and for a mixed team in
+[mixed-teams.md](mixed-teams.md#2-format-sheet). Those documents say how to store each format
+([MAG and WAG](mag-wag-meets.md#5-store-each-format), [mixed teams](mixed-teams.md#3-store-the-stages)) and list
+the formats supported so far. If a meet fits none of them, stop and discuss the model change first.
 
-**Which competition holds the routines.** `C1` is Competition I, every entrant's, whatever the book
-calls it ("Qualification", "Final", "Team Final and Individual Qualification"); `C2`, `C3` and `C4` are
-the all-around, apparatus and team finals, each only where it has routines of its own. A meet's only
-competition is `C1` (Oceania, US Championships). Write `common.COMPETITION[<the book's report name>]`,
-or `C1` for such a meet.
-
-**Which ranking decides a title.** A title Competition I decided has a `FINAL` ranking of `C1`, however
-the book labels it: a qualification report (African Championships), finals that re-rank the same
-routines (Asian Championships, South American Games), or the one competition's finals (Oceania).
-A title its own final decided has a `QUALIFYING` ranking of `C1` (where printed, with Q/R/NR) and a
-`FINAL` ranking of that final. `out.ranking` names the file (`RANKING-QUAL-` or `RANKING-FINAL-`) and
-sets the purpose from the format; a parser only says which competition a row ranks. One ranking per
-title and purpose: where a book prints a qualifying and a final ranking of the same routines for a
-title Competition I decided (Asian Championships), pass the qualifying rows as `left_out_from`, so the
-final ranking keeps the whole field. Qualification to another event (the 2026 Oceania Championships'
-fifth athletes competing for World Championships places) is no part of the format; nothing in the
-meet records it.
-
-| Structure | Format (team, AA, apparatus) | Competitions, and the title rankings | Example |
-|---|---|---|---|
-| Championship | `FINAL`, `FINAL`, `FINAL` | `C1`, `C4`, `C2`, `C3` per apparatus | Worlds |
-| Team and apparatus finals, no all-around title | `FINAL`, `NONE`, `FINAL` | `C1`, `C4`, `C3` | none in 2026 |
-| All-around decided in Competition I | `FINAL`, `C1`, `FINAL` | `C1`, `C4`, `C3`; `RANKING-FINAL-AA` of `C1` (Asian Games: 24 ranked, two per country, the others unranked) | Europeans WAG seniors, Europeans MAG seniors (ranked from the C1 scores: the book prints only the medallists), Asian Games |
-| Team decided in Competition I, all-around final | `C1`, `FINAL`, `FINAL` | `C1`, `C2`, `C3`; `RANKING-FINAL-TEAM` of `C1` | Europeans MAG juniors, Senior Pan Americans, Mediterranean Games, Commonwealth Games, Central American and Caribbean Games |
-| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix, Trofeo Città di Jesolo, Luxembourg Open |
-| One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships, Senior Team International WAG |
-| One competition deciding only the team title | `C1`, `NONE`, `NONE` | `C1` (single-attempt vault); `RANKING-FINAL-TEAM` of `C1` | Senior Team International MAG |
-| Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
-| One competition deciding the all-around and apparatus titles, no team title | `NONE`, `C1`, `C1` | `C1` (vault in the two-attempt shape, its `Rank` the two-vault result's: it decides the vault title); `RANKING-FINAL-AA` of `C1`, and the scores' own ranks for the apparatus titles, each two per federation (§4.2) | West Asia Championships juniors |
-| Apparatus competition | `NONE`, `NONE`, `FINAL` | `C1` and `C3` per apparatus | Apparatus World Cups, World Challenge Cups |
-| Team and all-around finals, no apparatus finals | `FINAL`, `FINAL`, `NONE` | `C1` (one vault), `C4`, `C2` | Youth Olympic Games MAG and WAG |
-| Mixed team (`MIX`) | `FINAL`, `NONE`, `NONE` | No `C1` of its own: its `RANKING-QUAL-TEAM` rows of `C1` rank the men's and women's Competition I. `C4` in elimination rounds (`Round` 1, 2, 3, scores reset each round): rounds 1 and 2 `QUALIFYING`, the last `FINAL` (`out.ranking(..., last_round=3)`) | Youth Olympic Games (§5.23) |
-| A meet that is only a mixed team | MIX `FINAL`, `NONE`, `NONE` | MIX: `C4` rounds 1–3 as above, with no qualification ranking, and its own `PARTICIPANTS`, each row with the gymnast's discipline. No MAG or WAG slices | American Cup (§5.26; competition-models.md §8.6) |
-| A mixed team with its own qualification, the final in matches | MIX `FINAL`, `NONE`, `NONE` | MIX only, its own `PARTICIPANTS`: `C1` with its routines (`SCORES-C1-<MAG\|WAG>-<APP>`) and `RANKING-QUAL-TEAM`; `C4` matches side by side (`common.with_match`: `Match` 1, 2 and `Competition Name`), placed together by one `RANKING-FINAL-TEAM` with `Match` blank. Every score's `Team Role` stated | DTB Mixed Cup (§5.28; competition-models.md §8.7) |
-
-If a meet doesn't fit any of these, stop and discuss the model change first.
+Write `common.COMPETITION[<the book's report name>]` as the competition, or `C1` for a meet's only competition.
+`out.ranking` names the file (`RANKING-QUAL-` or `RANKING-FINAL-`) and sets the purpose from the format; a parser only
+says which competition a row ranks. Where a book prints a qualifying and a final ranking of the same routines, pass the
+qualifying rows as `left_out_from`, so that the final ranking keeps the whole field.
 
 **A mixed team's extra columns.** Write these where the book or the rules give them (import-file-model.md):
 
@@ -701,24 +615,18 @@ If a meet doesn't fit any of these, stop and discuss the model change first.
   exactly the teams marked `Q` have one.
 - `out.ranking(..., rank_basis='ADJUSTED')`, or `'CALCULATED'`, writes `Rank Basis`.
 
-**Team roles.** Where a source says who was up for each team on each apparatus, write every
-score's `Team Role` (`COUNTING`, `DROPPED`, `INDIVIDUAL`; import-file-model.md) and the team
-ranking's apparatus totals as the sums of the `COUNTING` scores, checked against the printed team
-total. A team's line-up can change by apparatus (2026 Oceania Championships: five a team, four up on
-each apparatus, the fifth an individual competing for World Championships qualification), which the
-importer can't work out from totals alone.
+**Team roles.** The rules for who is on a team are in [mag-wag-meets.md](mag-wag-meets.md#4-team-membership) §4. A
+parser writes the roles in one of two ways:
 
-Where the book lists each team's gymnasts (a team results page naming them under the team's line,
-as FIG books do), call `out.team_roles(prefix, {NOC: [bibs]})` after writing the C1 scores and team
-ranking, before the manifest. For each `C1` team ranking's apparatus totals it marks the fewest of the
-members' best scores adding up to the total `COUNTING`, the members' other scores `DROPPED` (a `DNS`
-too, so a member who started nothing is still on the team), and the NOC's other athletes
-`INDIVIDUAL`; it fails when a ranked team has no members or no set of its members' scores makes its
-total. Without it, the importer works the roles out from the totals, and can't tell a member whose
-scores were all dropped from an individual, so it records neither on the team. The 2026 meets whose
-books list the teams all call it; the Asian Games, South American Games and West Asia
-Championships don't need to (the totals already find every member). Without either source, leave
-the column out and give the apparatus totals the source prints.
+- **From a line-up** (the 2026 Oceania Championships): write each score's `Team Role` directly, and the team ranking's
+  apparatus totals as the sums of the `COUNTING` scores, checked against the printed team total.
+- **From a list of members** (a team results page naming them under the team's line, as FIG books do): call
+  `out.team_roles(prefix, {NOC: [bibs]})` after writing the C1 scores and team ranking, before the manifest. For each
+  `C1` team ranking's apparatus totals it marks the fewest of the members' best scores adding up to the total
+  `COUNTING`, the members' other scores `DROPPED` (a `DNS` too), and the NOC's other athletes `INDIVIDUAL`. It
+  fails when a ranked team has no members or no set of its members' scores makes its total.
+
+Without either source, leave the column out and give the apparatus totals the source prints.
 
 **A NOC's second team.** Where a NOC entered more than one team, ranked apart (2026 International
 Gymnix seniors: `CANADA 1` and `CANADA 2`), give the team ranking a `Team` column naming each (`CAN 1`,
@@ -740,12 +648,19 @@ rankings, every division's `Team Role` column (from the books' "Team Results" pa
 team's gymnasts by name) and the manifests, which
 [`parse_2026_european_championships.py`](../tools/results-parsing/parse_2026_european_championships.py)
 writes in the current standard). The juniors' final ranking is read from its "All-Around Results"
-report. The senior men's book prints no all-around ranking, only the medallists, dated on
-qualification day: the title was decided in Competition I, so the parser ranks it from the
-`SCORES-C1-*` files (competition-models.md §7.6 item 11). Every gymnast with all six apparatus is
-ranked by the sum of their C1 scores (first vault on vault). It checks that the medallists come out
-first to third, and leaves a tie unranked for `CORRECTIONS.csv` to break (`TIE_BREAK`, on the
-higher E total).
+report.
+
+Competition I decided the all-around title of the senior men, senior women and junior women. The directives
+rank it on a separate list of 24 gymnasts with two per federation
+([mag-wag-meets.md](mag-wag-meets.md#94-european-championships-2026) §9.4). The books leave that list out, so the
+event folder also holds these reports from European Gymnastics' results pages:
+
+- `<prefix>-AA-TOP-24.pdf`, the final list of each of the three divisions.
+- `2026-EUROPEAN-CHAMPIONSHIPS-MAG-SR-AA-QUALIFICATION.pdf`, the men's full ranking. The men's book prints only the
+  medallists.
+
+The parser writes every gymnast of the qualification with the ranks that the book prints. `CORRECTIONS.csv` then changes
+them to the final list's (182 `RANK` corrections), and the parser checks the result against the list.
 
 **Finding reports**
 
@@ -1762,8 +1677,8 @@ reading [`transcriptions/2026-OCEANIA-CHAMPIONSHIPS/`](../tools/results-parsing/
 for the scans (typed by eye: two short tables a discipline).
 
 **Structure.** One competition on 9 May (8 May is podium training) decides the team and all-around
-titles, which the medallists pages call the "All around Final" and "Team Final"; no apparatus finals,
-nothing qualifies, so by §4.9 it is Competition I (`C1`), holding every routine, with final team and all-around rankings of it (agreed with the user). The
+titles, which the medallists pages call the "All around Final" and "Team Final". There are no apparatus
+finals, so it is Competition I (`C1`), with final team and all-around rankings of it. The
 juniors compete the same day in the same format (the MAG juniors' judges' sheet calls it the "Junior
 Invitational"). Seniors: two teams of five per discipline. Juniors: MAG an Australian team of four
 and two New Zealand individuals (New Zealand entered no team, so their scores are `INDIVIDUAL`);
@@ -2172,8 +2087,8 @@ with its footer codes (`GARMTEAM--------------QUAL--------_73C`). Parser:
 The schedule (page 10) dates MAG Competition I 7 November, WAG 8 November, the team finals 9, the
 all-around finals 10 and the mixed team's three rounds 11 November.
 
-**Structure** (§4.9). MAG and WAG: Competition I, then a team final (top 8, three a team, two counting
-per apparatus, as in qualification) and an all-around final (top 18); no apparatus finals, so one
+**Structure** (§4.9). MAG and WAG: Competition I, then a team final (top 8) and an all-around final (top 18), with the
+numbers up and counting in [mag-wag-meets.md](mag-wag-meets.md#91-youth-olympic-games-2026) §9.1; no apparatus finals, so one
 vault each (single-attempt shape in every competition). The mixed team (prefix `…-MIX-JR`, no
 entry list of its own, imported after MAG and WAG): its qualification has no routines of its own,
 ranking each NOC's best men's floor, parallel bars and high bar and women's bars, beam and floor
@@ -2198,8 +2113,7 @@ apparatus each, scores reset (top 8, top 4 Q; places 9-12 and 5-8 printed in rou
   shift by page, but a cell's right edge is fixed on every page (men's FX 274, PB 323, HB 372; women's
   UB 421, BB 470, FX 519; total 559). A gymnast's line tag (`D`, `E`, `EP`, `BP`) sits in its own
   column, and a bib and name print 2pt below the `D` beside them. The parenthesised apparatus ranks
-  on the qualification are dropped (men's PB and HB print `(0)` for every NOC; competition-models.md
-  §8.4). Rounds 2 and 3 print `CR-1`/`CR-2` (done in round 1/2) in the other cells: checked, not written.
+  on the qualification are dropped (men's PB and HB print `(0)` for every NOC). Rounds 2 and 3 print `CR-1`/`CR-2` (done in round 1/2) in the other cells: checked, not written.
 - **A tie for a mixed team's best score**: GER's men's floor (CSUKA and MIHAI, 12.366 each). Both
   count (agreed with the user); the importer links every score equal to the total.
 - **Team penalty on a member's line**: WAG qualification MEX, `-0.300` at the end of GARCIA Sophia's
@@ -2288,7 +2202,7 @@ Partial all-arounders are ranked as printed (WAG ISMAIL, beam and floor, 4th; MA
 only, 7th).
 
 **Two per federation.** The book ranks every athlete; the titles are ranked two per federation
-(§4.2). FIG's results (`/api/sportevents/18693/results/?ageCategory=&category=`, behind the event's
+([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). FIG's results (`/api/sportevents/18693/results/?ageCategory=&category=`, behind the event's
 results page: the top three per title, totals only) give the podiums so: five of seven MAG junior
 titles differ from the book's top three (all-around bronze AL-SQOUR, not AL-HARIRI; floor AL-HARIRI;
 vault EL-OMAR; rings and high bar, three Lebanese each, no bronze). MAG juniors were two countries,
@@ -2317,7 +2231,7 @@ and FIG-layout judges sheets. Parser:
 [`parse_2026_american_cup.py`](../tools/results-parsing/parse_2026_american_cup.py).
 
 **Structure** (§4.9). A mixed team final in three elimination rounds, all on 7 March (one session on
-the schedule, p. 2), and nothing else (competition-models.md §8.6): MIX `C4` rounds 1–3, and the MIX
+the schedule, p. 2), and nothing else ([mixed-teams.md](mixed-teams.md#82-american-cup-2026)): MIX `C4` rounds 1–3, and the MIX
 slice's own entry list. There are no MAG or WAG slices.
 
 | Report | Gives |
@@ -2419,8 +2333,8 @@ entry-list order, seniors 101–120, juniors 201–222 (§4.1).
   country" for the finals and "Maximum 2 per country for awards", but the seniors' qualification took
   no limit, and the finals tables rank everyone: three Canadians first to third on floor. The
   medallists page gives that bronze to GER Baumgartl, 4th in the table. FIG publishes no results for
-  either event. The senior finals are ranked the West Asia way (§4.2; agreed with the user): a third or
-  later compatriot unranked with `NOC_LIMIT`, the others ranked on. These are 15 `RANK` corrections, on
+  either event. The senior finals are therefore ranked with the
+  [limit per country](mag-wag-meets.md#35-limits-per-country). These are 15 `RANK` corrections, on
   floor (three Canadians unranked, Baumgartl 3rd, Nishiyama 4th), beam (one Canadian, 5th) and bars
   (one, 8th). The written finals carry a `Rank Status` column. The parser checks the ranks against the
   rule and the medals against the medallists page. The finals tie-break report gives the places as
@@ -2450,7 +2364,7 @@ CABI-Berlin print as Cottbus (§5.3), but every results page here has text. Page
 art. Parser:
 [`parse_2026_dtb_pokal_mixed_cup.py`](../tools/results-parsing/parse_2026_dtb_pokal_mixed_cup.py).
 
-**Structure** (§4.9; competition-models.md §8.7). Four NOCs' mixed teams, three men and three women
+**Structure** ([mixed-teams.md](mixed-teams.md#83-dtb-mixed-cup-2026)). Four NOCs' mixed teams, three men and three women
 each, all on 21 March (no schedule; every page header and FIG's record give that one day). A
 qualification ("Round 1 - 3", three rotations; `C1`): each team on three men's and three women's
 apparatus of its choice, two gymnasts on each, both counting. Then the Gold Final (top two) and the
@@ -2541,7 +2455,7 @@ junior final. Format `C1`, `C1`, `FINAL`; the medallists page dates team and all
   where their scores give 38.133 and 37.667. The ranks follow the true sums; the parser checks each
   tie's sums as a set.
 - **Partial all-arounders are ranked** below the full ones (juniors 42–43, seniors 52–57). The printed
-  ranks are written (agreed with the user, as at the Oceania Championships, §4.3).
+  ranks are written (§4.3).
 - **Qualification markers** follow the usual rule, checked by the parser: eight `Q` and three reserves
   by rank, two per NOC, reserves counting toward it.
 - **Senior vault final.** PASS Ruby (AUS, `Q`, on the finals start list) is not in the results, and
@@ -2634,7 +2548,7 @@ pages (D, E, bonus, penalty) per round and discipline. Parser:
 [`parse_2026_swiss_cup.py`](../tools/results-parsing/parse_2026_swiss_cup.py). The meet's competition
 rules are on FIG's event page (18601).
 
-**Structure** (§4.9; competition-models.md §8.8). Five NOCs' teams of two men and two women, all on
+**Structure** ([mixed-teams.md](mixed-teams.md#84-swiss-cup-2026)). Five NOCs' teams of two men and two women, all on
 7 November (schedule, p. 2): preliminary rounds 1–3 summed, with one score a team counted twice (the
 buzzer), as one `C1`; then `C4` round 1 (the knockout, matches 1 "2 vs 5" and 2 "3 vs 4"), round 2
 (semi-finals) and round 3 (final), scores reset each round.
@@ -2722,11 +2636,9 @@ reports, but they rank the same routines again with two gymnasts per country, an
   vault), as their Tie Break Reports say. **The junior qualification tables follow no single rule**:
   some ties are broken on E, and others share the rank though E differs. There is no junior Tie Break
   Report, and no other source publishes these ranks, so they are written as printed. The parser
-  lists every junior tie. The qualifiers list shares some places that the tables break. FIG's Technical
-  Regulations 2026 (Section 2, Art. 7) say that ties "may not be broken" in junior competitions other
-  than the Junior World Championships, whose own rule leaves ties in the finals unbroken. The shared
-  ranks therefore follow the rule, and so do the nine finalists on the junior men's floor and the junior
-  women's beam.
+  lists every junior tie. The qualifiers list shares some places that the tables break. The shared ranks,
+  and the nine finalists on the junior men's floor and the junior women's beam, follow the
+  [rule for junior ties](mag-wag-meets.md#34-ties).
 - **Finalists changed after the qualifiers list.** Replacements came in on the men's floor, rings and high
   bar and on the women's floor, where the start list still names Hilton for Higgins. The `Q` and `R`
   markers stay as printed, and the parser allows exactly these changes (`CHANGES`).
@@ -2743,8 +2655,10 @@ reports, but they rank the same routines again with two gymnasts per country, an
    print a D (`0.0`) and `0.000` with E blank; Antalya's EVAL print `0,000` in
    every column; the Swiss Cup's GymScore prints `0.0`, `0.000` and `0.000` (D, E, score). Watch for a
    source that marks it differently.
-2. **Europeans files were built by hand** before the parsers existed and lack
-   the newer `Birth Date` column; there is no parser to regenerate them.
+2. **Most Europeans files were built by hand** before the parsers existed and lack
+   the newer `Birth Date` column. Only the all-around rankings, the `Team Role`
+   column and the manifests have a parser (§5.1), so a change made by hand to
+   the other files is neither logged nor detected.
 3. **`SV` vs `DS1`** may be the same role (an apparatus supervisor) seen in
    different contexts; kept separate for now. Both are World Cups: Cottbus
    heads each panel with `DS1`, Baku with `SV`.
@@ -2770,7 +2684,9 @@ reports, but they rank the same routines again with two gymnasts per country, an
    on the beam start list only) off the entry list too, so she isn't written at all. Paris's six
    late French entries (§5.14) aren't marked hors concours, but their rows print no result either.
    Tashkent's seven (§5.18) are on the start lists only, like Szombathely's, so aren't written.
-   Their scores would need another source (the FIG results system) and a way to keep them out of the ranks.
+   The [World Challenge Cup rules](mag-wag-meets.md#37-qualification-markers-and-replacements) keep these scores
+   out of the official results. Storing them would need another source (the FIG results system) and a way to
+   keep them out of the ranks.
 9. **Judges printed without a surname.** The 2026 African Championships WAG Superior Jury (senior
    and junior books) prints `Debbie` (RSA, judge number 2058) and `Rawan` (EGY, 4646) only. Rawan is written as ABOUSHOUSHA
    Rawan (EGY), the Cairo World Cup judge (a correction; the book gives no full name). Debbie isn't

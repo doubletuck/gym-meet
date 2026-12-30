@@ -1,5 +1,10 @@
 # Competition models
 
+> **Archived.** This is the design behind the competitions and rankings of the data model, with the rollout of its
+> changes, completed in December 2026. [data-model.md](../data-model.md) describes the model as it stands. The current
+> rules are in [mag-wag-meets.md](../mag-wag-meets.md) and [mixed-teams.md](../mixed-teams.md). Kept for the
+> reasoning.
+
 A design palette for deciding how each way a competition is run should be stored and shown.
 It lists every meet parsed so far, what its first session decided, and how the files stored
 it before the model change. The rules settled here move into
@@ -9,20 +14,20 @@ it before the model change. The rules settled here move into
 
 | Step | What | Status |
 |---|---|---|
-| 1 | Schema and domain: `Competition`, `Ranking`, `Team`, `TeamResultScore`, rank status; data rebuilt by re-importing | Done ([data-model.md](data-model.md)) |
-| 2 | Import file standard: `RANKING-*`, `C1`–`C4`, `Purpose`, `Rank Status`, format columns, `EventFormat`; the importer reads only the new files, and `convert_file_standard.py` makes the mechanical renames. The `Team` column moved to step 6 | Done ([import-file-model.md](import-file-model.md)) |
+| 1 | Schema and domain: `Competition`, `Ranking`, `Team`, `TeamResultScore`, rank status; data rebuilt by re-importing | Done ([data-model.md](../data-model.md)) |
+| 2 | Import file standard: `RANKING-*`, `C1`–`C4`, `Purpose`, `Rank Status`, format columns, `EventFormat`; the importer reads only the new files, and `convert_file_standard.py` makes the mechanical renames. The `Team` column moved to step 6 | Done ([import-file-model.md](../import-file-model.md)) |
 | 3 | Reshape the existing files: formats in `EVENT.csv`, `data/` converted, then `reshape_2026_files.py`: title-deciding `RANKING-QUAL` → `RANKING-FINAL` of `C1`, a rank status for every blank rank, Asian Championships' qualifying rankings dropped (the whole field in the final ranking); Europeans MAG JR all-around final ranking parsed. `CORRECTIONS.csv` keys move with the parsers in step 4 | Done |
-| 4 | Parsers and the parsing doc: every parser writes the standard itself (`common.Output.ranking` names ranking files and sets purposes and rank statuses from the format), reproducing `data/` byte for byte; `CORRECTIONS.csv` keys converted; the step 2–3 scripts retired | Done ([instructions-results-parsing.md](instructions-results-parsing.md)) |
-| 5 | API and front end aligned with the model: "session" becomes "competition" (`/api/competitions/{id}/results`); `round` becomes `type` (`C1`–`C4`); names, short names and slugs come from the rankings, with each ranking type's purpose in `purposes`; `rankStatus` on team and all-around results, shown as a code (HC, NR, INC, DNF, –) where the rank is blank; Q marks and medals follow the ranking's purpose | Done ([api-competition.md](api/api-competition.md)) |
+| 4 | Parsers and the parsing doc: every parser writes the standard itself (`common.Output.ranking` names ranking files and sets purposes and rank statuses from the format), reproducing `data/` byte for byte; `CORRECTIONS.csv` keys converted; the step 2–3 scripts retired | Done ([instructions-results-parsing.md](../instructions-results-parsing.md)) |
+| 5 | API and front end aligned with the model: "session" becomes "competition" (`/api/competitions/{id}/results`); `round` becomes `type` (`C1`–`C4`); names, short names and slugs come from the rankings, with each ranking type's purpose in `purposes`; `rankStatus` on team and all-around results, shown as a code (HC, NR, INC, DNF, –) where the rank is blank; Q marks and medals follow the ranking's purpose | Done ([api-competition.md](../api/api-competition.md)) |
 | 6 | Youth Olympic Games, mixed team included: `parse_2026_youth_olympic_games.py`; one event with MAG, WAG and MIX divisions; a mixed slice with no entry list, its qualification a ranking over the MAG and WAG Competition I, its final in `C4` rounds 1–3; `Round` and (judges) `Panel` columns; `Judge.discipline` (V11); the qualification as a ranking page (`/api/rankings/{id}/results`), round 3 reading back through the rounds, members' careers sharing the medal | Done (§8.5) |
 
-| 7 | Data model v2 ([data-model.md](data-model.md)): an event made of divisions, entrants per division with their team, judges and their seats, a ranking with competitions of its own (a split competition's combined standings rank its parts, with no whole-row competition), a meet that is only a mixed team entered in its MIX division | Done (December 2026) |
+| 7 | Data model v2 ([data-model.md](../data-model.md)): an event made of divisions, entrants per division with their team, judges and their seats, a ranking with competitions of its own (a split competition's combined standings rank its parts, with no whole-row competition), a meet that is only a mixed team entered in its MIX division | Done (December 2026) |
 | 8 | DTB Mixed Cup (§8.7): `Match` and `Competition Name` columns filling `Competition.match` and `name`; a mixed slice with a Competition I of its own; a mixed team's stated team roles (two scores counting) | Done (December 2026) |
 | 9 | Swiss Cup (§8.8): the `Counted Score` column filling `TeamResultScore.countedScore` (a doubled score, a two-vault average); a round held in matches, read back on the final's page; a mixed team's apparatus totals shown as sums (only the qualification over the men's and women's Competition I shows its best score) | Done (December 2026) |
 
 Sections 1–6 describe the model before step 1 and keep its terms. Sections 7 and 8 record the
 design as it was decided, step by step; the entities as they stand are in
-[data-model.md](data-model.md), which supersedes them where they differ: `EventDivision` holds the
+[data-model.md](../data-model.md), which supersedes them where they differ: `EventDivision` holds the
 format (§7's `EventFormat`), a `DivisionEntrant` is an athlete's entry in one division (§7's
 `Participant`, per event) and records their team, and a `CompetitionJudge` is a judge's seat on a
 panel.
@@ -266,7 +271,7 @@ It also accepts Q/R/NR on standings that qualified nobody.
    | Oceania's C1 | "Team and All-Around Final" |
 
    No session is called a final it wasn't. Done in step 5: the rule, and the slugs, are in
-   [api-competition.md](api/api-competition.md#names-and-slugs).
+   [api-competition.md](../api/api-competition.md#names-and-slugs).
 
 Apparatus standings inside a session stay on `Score` (`rank`, `qualificationRank`,
 `qualificationResult`). An `APPARATUS` ranking is needed only where standings combine
@@ -291,7 +296,7 @@ Only the finals pair up one to one, and that is the case today's model was built
 
 ### 7.3 Entity diagram (proposed)
 
-As proposed for step 1, before v2; [data-model.md](data-model.md) has the entities as they stand.
+As proposed for step 1, before v2; [data-model.md](../data-model.md) has the entities as they stand.
 Bold relationships are new. `Event`, `Athlete`, `Club`, `Judge` and `ImportRun` are unchanged
 and partly omitted.
 
@@ -516,7 +521,7 @@ Decided after step 6:
 
 ## 8. Mixed teams (Youth Olympic Games, Dakar 2026)
 
-[mixed-teams.md](mixed-teams.md) states the current requirements for mixed teams, and it takes precedence where
+[mixed-teams.md](../mixed-teams.md) states the current requirements for mixed teams, and it takes precedence where
 the two documents differ. This section records how each meet was first analyzed and is stored today.
 
 Source: `data/2026/2026-YOUTH-OLYMPIC-GAMES/18178-ResultsbookMedia.pdf` (123 pages, FIG
@@ -718,7 +723,7 @@ Stored as (agreed with the user):
   knockout), and every team went on.
 - **`C4` round 1, matches 1 "Knockout Round 2 vs 5" and 2 "Knockout Round 3 vs 4"**, each with a
   `QUALIFYING` ranking of its own, 1–2 as the book prints (FRA 1, CHN 2; GER 1, USA 2). They decide only
-  who goes on, so they are not ranked together as the DTB's finals are ([mixed-teams.md](mixed-teams.md#41-ranks)).
+  who goes on, so they are not ranked together as the DTB's finals are ([mixed-teams.md](../mixed-teams.md#41-ranks)).
   The rules use the knockout's best score to set the semi-finals' order.
 - **`C4` round 2 "Semi-finals"** (`QUALIFYING`, FRA and GER `Q`, SUI 3rd) and **round 3 "Final"**
   (`FINAL`, FRA 1, GER 2). Places 3–5 stay where those rounds give them (§8.4, decision 3): the final's
