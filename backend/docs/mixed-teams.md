@@ -3,8 +3,9 @@
 This document states how to record, store and display a mixed team competition. Every mixed meet sets its
 own rules, so complete a [format sheet](#2-format-sheet) before you write a parser.
 
-These are requirements. [Section 7](#7-gaps-in-the-application) lists those that the application does not
-meet yet. The [data model](data-model.md) defines the entities,
+These are the current rules. The reasons and evidence behind them are in
+[mixed-teams-decisions.md](mixed-teams-decisions.md). [Section 7](#7-gaps-in-the-application) lists the rules that the
+application does not meet yet. The [data model](data-model.md) defines the entities,
 and the [import file model](import-file-model.md#mixed-team-mix) defines the columns.
 
 ## 1. Terms
@@ -134,11 +135,10 @@ Write each listed gymnast's team in the `Team` column of `PARTICIPANTS`. The imp
 even if they never compete.
 
 The MAG and WAG entry lists of a larger meet are not a mixed roster, because they do not say who was designated
-for the mixed team. The 2026 Youth Olympic Games therefore use the second source.
+for the mixed team. Use the second source for these meets.
 
 A contributor is a member with a counting score. A member can have none because the team was eliminated before
-their turn. For example, Diogo Paes was on BRA's roster for the 2026 American Cup and was planned for later
-rounds, but BRA went out in round 1.
+their turn.
 
 The medallists are the members of the teams that win a medal. Compare them with the book's list of medallists
 or the meet's rules, and ask the user if they differ. Medals go to the top three places of the `FINAL` ranking.
@@ -246,8 +246,7 @@ therefore shows:
 ### 5.5 Participation counts
 
 Count athletes, nations and teams from the same group: every mixed team in the division and its contributors.
-Do not count members who did not compete. The 2026 Youth Olympic Games therefore show 78 athletes, 29 nations and 29 teams, not the 24 athletes and
-12 nations of the final.
+Do not count members who did not compete.
 
 ## 6. Supported formats
 
@@ -305,6 +304,7 @@ Expected results:
 - The final standings continue with places 5–8 from round 2 (BEL, EGY, ESP, AUS) and places 9–12 from
   round 1 (GBR, CAN, FRA, RUS).
 - The medallists are four gymnasts for CHN, five for JPN and two for ISR.
+- The division shows 78 athletes, 29 nations and 29 teams.
 - GER's men's floor total in qualification is 12.366. Two gymnasts tied for it, and both count as members.
 
 ### 8.2 American Cup 2026

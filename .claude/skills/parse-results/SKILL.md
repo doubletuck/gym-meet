@@ -16,7 +16,8 @@ the accumulated knowledge live in the repo — read them, don't work from memory
   membership (§4), how to store each format (§5), the supported formats (§7), and each meet so far (§9). The reasons
   behind the rules are in `mag-wag-meets-decisions.md`.
 - `backend/docs/mixed-teams.md` — required for a meet with a mixed team: the format sheet, how to store its
-  stages and rankings, which formats are supported, and the expected results of each meet so far.
+  stages and rankings, which formats are supported, and the expected results of each meet so far. The reasons
+  behind the rules are in `mixed-teams-decisions.md`.
 - `backend/tools/results-parsing/` — `common.py` (shared helpers), `contact_sheet.py`
   (map a scanned book), `ocr_pages.swift` + `ocr_draft.py` (OCR drafts of scanned tables,
   macOS), and one existing parser per source format to start from.

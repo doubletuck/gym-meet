@@ -276,12 +276,31 @@ These imported results or files do not follow the current rules yet. Remove a ro
 
 | # | Meet | What to do | Rule |
 |---|---|---|---|
-| 1 | European Championships, MAG SR all-around | Swap CASSAM CHENAI (now 28th) and SPONEVIK (now 29th). Set the ranking's `Rank Basis` to `CALCULATED`. | [3.3](mag-wag-meets.md#33-ranks), [3.4](mag-wag-meets.md#34-ties) |
-| 2 | Junior Pan American Championships | Restore the shared ranks that the book prints: 48 apparatus ranks and 2 all-around ranks. Remove their `TIE_BREAK` corrections, and update the parser's comparison with the sporttech.io export. | [3.4](mag-wag-meets.md#34-ties) |
+| 1 | European Championships, all-around | Replace the calculated MAG SR ranking with the official one, which European Gymnastics publishes apart from the book. Decide whether to apply the limit per country to MAG SR, WAG SR and WAG JR. See [the evidence](#71-evidence-checked). | [3.3](mag-wag-meets.md#33-ranks), [3.5](mag-wag-meets.md#35-limits-per-country) |
+| 2 | Junior Pan American Championships | On hold. The 50 broken ties have an official source, so do not restore the shared ranks before the user decides. See [the evidence](#71-evidence-checked). | [3.4](mag-wag-meets.md#34-ties) |
 | 3 | West Asia Championships (MAG JR) and South American Games (WAG SR), all-around | Set `Rank Basis` to `ADJUSTED`. | [3.3](mag-wag-meets.md#33-ranks) |
 | 4 | Meets with changed apparatus ranks: International Gymnix, West Asia Championships, Mediterranean Games, Asian Championships, Trofeo Città di Jesolo | State the rank basis once `SCORES` can hold it. | [Section 8](mag-wag-meets.md#8-gaps-in-the-application) |
 | 5 | Asian Games, South American Games | Add `Team Role` to the Competition I scores. | [Section 4](mag-wag-meets.md#4-team-membership) |
-| 6 | African, European, Oceania and Junior Pan American Championships, South American Youth Games, International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
-| 7 | African and Junior Pan American Championships | Compare the all-around podiums with FIG's. | [3.5](mag-wag-meets.md#35-limits-per-country) |
+| 6 | African and Oceania Championships, Junior Pan American Championships (WAG), South American Youth Games (WAG), International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
+| 7 | African Championships | Find an official all-around podium. FIG's results page has none for either age category. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |
 | 9 | `parse_2026_youth_olympic_games.py` | Correct the comment that says three compete and two count in the team final. Two compete, and both count. | [9.1](mag-wag-meets.md#91-youth-olympic-games-2026) |
+
+### 7.1 Evidence checked
+
+These sources were compared with the files on 29 December 2026.
+
+- **European Championships, MAG SR.** European Gymnastics' [results page](https://www.europeangymnastics.com/event/2026-european-championships-mens-artistic-gymnastics-zagreb-cro/results)
+  has the "All-Around Results" that the book leaves out. It matches the calculated ranking except for one tie: SPONEVIK is
+  28th and CASSAM CHENAI is 29th.
+- **European Championships, limit per country.** The men's and women's directives say that "a separate All-Around Final
+  result list" has 24 gymnasts, with "a maximum of 2 gymnasts per Federation". European Gymnastics publishes that list for
+  MAG SR, WAG SR and WAG JR. The files rank every gymnast. The medallists are the same either way.
+- **Junior Pan American Championships, ties.** The book shares 50 ranks that sporttech.io's export breaks. The copies that
+  USA Gymnastics publishes for the
+  [men](https://static.usagym.org/PDFs/Results/2026/m_26jrpanamchamps_eventqual.pdf) and
+  [women](https://static.usagym.org/PDFs/Results/2026/w_26jrpanamchamps_eventqual.pdf) break all 50 in the same way. FIG's
+  men's results give only the leading places. They break the tie for 6th on floor, but share 4th on the high bar.
+- **Third compatriots.** FIG's results rank a third compatriot in the all-around of the Junior Pan American Championships
+  (MAG) and the South American Youth Games (MAG), so no limit applied there.
+- **West Asia Championships, MAG JR.** FIG's podiums match the adjusted ranks in every title.
