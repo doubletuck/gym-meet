@@ -63,6 +63,7 @@ titles that aren't held.
 | South American Youth Games | MAG JR, WAG JR | Final | Final | Qual | E |
 | International Gymnix (Senior Cup, Junior Cup: two FIG events) | WAG SR, WAG JR | Final | Final | Qual | E |
 | Trofeo Città di Jesolo | WAG SR, WAG JR | Final | Final | Qual | E |
+| Luxembourg Open | MAG/WAG JR, SR | Final | Final | Qual | E |
 | Oceania Championships | MAG/WAG JR, SR | Final | Final | — | F |
 | Senior Team International | WAG SR | Final | Final | — | F |
 | Senior Team International | MAG SR | Final | — | — | F (no all-around title) |

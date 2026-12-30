@@ -1,0 +1,56 @@
+File,Key,Field,Printed,Corrected,Category,Source,Note
+WAG-SR-PARTICIPANTS,105,Birth Date,2008-04-17,2006-03-10,BIRTH_DATE,FIG athlete database,"AIZPITARTE SARAVIA Yasmin (licence 69144): the entry lists print 17.04.2008; FIG has 2006-03-10, and FIG is taken as right"
+WAG-SR-PARTICIPANTS,105,Birth Year,2008,2006,BIRTH_DATE,FIG athlete database,As above
+WAG-SR-PARTICIPANTS,150,Birth Date,2004-04-07,2004-07-04,BIRTH_DATE,FIG athlete database,"HIGGINS Blathnaid (licence 41160): the entry lists print 07.04.2004; FIG has 2004-07-04, and FIG is taken as right"
+WAG-SR-PARTICIPANTS,151,Birth Date,2004-10-06,2004-06-10,BIRTH_DATE,FIG athlete database,"HILTON Halle (licence 42864): the entry lists print 06.10.2004; FIG has 2004-06-10, and FIG is taken as right"
+WAG-JR-PARTICIPANTS,41,Birth Date,2011-11-26,2011-11-24,BIRTH_DATE,FIG athlete database,"RAY Tsz Ching (licence 64423): the entry lists print 26.11.2011; FIG has 2011-11-24, and FIG is taken as right"
+MAG-SR-PARTICIPANTS,513,Birth Date,2006-10-01,2006-10-11,BIRTH_DATE,FIG athlete database,"FAVERUS Elijah (licence 51662): the entry lists print 01.10.2006; FIG has 2006-10-11, and FIG is taken as right"
+WAG-JR-RANKING-FINAL-TEAM,LUX,VT Total,34.750,35.750,SCORE,counting scores,"""-1 Team deduction VT / Wrong starting order"" beside the team (p. 50): the printed vault total is after the deduction. The members' three counting scores sum to 35.750; the deduction goes in SJ Penalty and the total stays as printed"
+WAG-JR-RANKING-FINAL-TEAM,GEO,UB Total,27.434,28.434,SCORE,counting scores,"""-1 Team deduction UB / Wrong starting order"" beside the team (p. 50): the printed bars total is after the deduction. The members' three counting scores sum to 28.434; the deduction goes in SJ Penalty and the total stays as printed"
+MAG-SR-RANKING-FINAL-TEAM,AUS,PH Total,34.500,32.800,SCORE,"entry list, start lists and Gymternet","The team page (p. 92) counts BACUETI James (404), who wasn't on the team: the entry list by bib and the start lists have him as AUS 2, and he started in another group than AUS 1. Without his 11.900, HOOLE's 10.200 counts: 12.367 + 10.233 + 10.200"
+MAG-SR-RANKING-FINAL-TEAM,AUS,VT Total,38.250,37.450,SCORE,"entry list, start lists and Gymternet","As above. Without his 13.150, DAVIES's 12.350 counts: 12.700 + 12.400 + 12.350"
+MAG-SR-RANKING-FINAL-TEAM,AUS,Total,209.816,207.316,SCORE,"entry list, start lists and Gymternet","As above. Gymternet also has 207.316; the rank stays 8"
+MAG-JR-SCORES-C1-FX,210,Status,,DNS,ROW,start list,"DESMET Ilian: on every start list with BEL 1, but in no results report; the medallists page (p. 5) names him with the winning team"
+MAG-JR-SCORES-C1-PH,210,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-SR,210,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-VT,210,Status1,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-PB,210,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-HB,210,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-FX,290,Status,,DNS,ROW,start list,"GASPAR Hugo: on every start list, but in no results report"
+MAG-JR-SCORES-C1-PH,290,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-SR,290,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-VT,290,Status1,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-PB,290,Status,,DNS,ROW,start list,As above
+MAG-JR-SCORES-C1-HB,290,Status,,DNS,ROW,start list,As above
+WAG-JR-SCORES-C1-VT,41,Status1,,DNS,ROW,start list,"RAY Tsz Ching: on every start list, but in no results report"
+WAG-JR-SCORES-C1-UB,41,Status,,DNS,ROW,start list,As above
+WAG-JR-SCORES-C1-BB,41,Status,,DNS,ROW,start list,As above
+WAG-JR-SCORES-C1-FX,41,Status,,DNS,ROW,start list,As above
+WAG-SR-PARTICIPANTS,120,Name,ARTAMANOVA Sona,ARTAMONOVA Sona,NAME,FIG athlete database; other meets,"The book prints Artamanova throughout; FIG (52990) and the 2026 Osijek, European and World Championships books have ARTAMONOVA"
+WAG-SR-PARTICIPANTS,120,Surname,ARTAMANOVA,ARTAMONOVA,NAME,FIG athlete database; other meets,As above
+WAG-JR-PARTICIPANTS,23,Name,MERRICK Emelia,MERRICK Emilia,NAME,FIG athlete database; Gymternet,The book prints Emelia throughout; FIG (65761) and the Gymternet results of the meet have Emilia
+WAG-JR-PARTICIPANTS,23,Given Name,Emelia,Emilia,NAME,FIG athlete database; Gymternet,As above
+MAG-SR-PARTICIPANTS,461,Name,KISS Marcell,KISS Marcel,NAME,FIG athlete database; Gymternet,The book prints Marcell throughout; FIG (59184) and the Gymternet results of the meet have Marcel
+MAG-SR-PARTICIPANTS,461,Given Name,Marcell,Marcel,NAME,FIG athlete database; Gymternet,As above
+MAG-JR-PARTICIPANTS,216,Name,TOURNICORT Oscar,TOURNICOURT Oscar,NAME,results; FIG athlete database,"The entry lists print TOURNICORT; the results, FIG (62378) and the 2026 Junior European Championships have TOURNICOURT"
+MAG-JR-PARTICIPANTS,216,Surname,TOURNICORT,TOURNICOURT,NAME,results; FIG athlete database,As above
+MAG-JR-PARTICIPANTS,240,Name,KELEKSASHVILI Andria,KELEKHSASHVILI Andria,NAME,FIG athlete database; other meets,FIG (65460) and the 2026 Junior European Championships have KELEKHSASHVILI
+MAG-JR-PARTICIPANTS,240,Surname,KELEKSASHVILI,KELEKHSASHVILI,NAME,FIG athlete database; other meets,As above
+MAG-JR-PARTICIPANTS,252,Name,GOMBAS Balasz,GOMBAS Balazs,NAME,FIG athlete database; other meets,The book prints Balasz throughout; FIG (62304) and the 2026 Junior European Championships have Balazs
+MAG-JR-PARTICIPANTS,252,Given Name,Balasz,Balazs,NAME,FIG athlete database; other meets,As above
+MAG-SR-PARTICIPANTS,440,FIG License,28030,58030,LICENCE,FIG athlete database,"BARRIS Gabriel: FIG lists no license 28030; 58030 is his (same name, country and birth date), a digit misprinted"
+MAG-SR-JUDGES,DELABASTIA Lucas,Name,DELABASTIA Lucas,DELABASTITA Lucas,JUDGE_NAME,FIG judges database,"FIG judge 103037 is DELABASTITA Lucas (BEL), as the 2026 Tashkent World Challenge Cup prints him"
+MAG-SR-JUDGES,DELABASTIA Lucas,Surname,DELABASTIA,DELABASTITA,JUDGE_NAME,FIG judges database,As above
+MAG-SR-JUDGES,PUYOL Xavier,Name,PUYOL Xavier,PUJOL Xavier,JUDGE_NAME,FIG judges database,"The only FIG judge like him is 106062 PUJOL Xavier (ESP, MAG)"
+MAG-SR-JUDGES,PUYOL Xavier,Surname,PUYOL,PUJOL,JUDGE_NAME,FIG judges database,As above
+MAG-JR-JUDGES,DELABASTIA Lucas,Name,DELABASTIA Lucas,DELABASTITA Lucas,JUDGE_NAME,FIG judges database,"FIG judge 103037 is DELABASTITA Lucas (BEL), as the 2026 Tashkent World Challenge Cup prints him"
+MAG-JR-JUDGES,DELABASTIA Lucas,Surname,DELABASTIA,DELABASTITA,JUDGE_NAME,FIG judges database,As above
+MAG-JR-JUDGES,PUYOL Xavier,Name,PUYOL Xavier,PUJOL Xavier,JUDGE_NAME,FIG judges database,"The only FIG judge like him is 106062 PUJOL Xavier (ESP, MAG)"
+MAG-JR-JUDGES,PUYOL Xavier,Surname,PUYOL,PUJOL,JUDGE_NAME,FIG judges database,As above
+WAG-SR-JUDGES,WOUDSTRA Marie,Name,WOUDSTRA Marie,WOUDSTRA Maria,JUDGE_NAME,qualification sheet; FIG judges database,The finals sheets print Marie; the qualification sheet (p. 47) and FIG (87598) have Maria
+WAG-SR-JUDGES,WOUDSTRA Marie,Given Name,Marie,Maria,JUDGE_NAME,qualification sheet; FIG judges database,As above
+WAG-JR-JUDGES,WOUDSTRA Marie,Name,WOUDSTRA Marie,WOUDSTRA Maria,JUDGE_NAME,qualification sheet; FIG judges database,The finals sheets print Marie; the qualification sheet (p. 47) and FIG (87598) have Maria
+WAG-JR-JUDGES,WOUDSTRA Marie,Given Name,Marie,Maria,JUDGE_NAME,qualification sheet; FIG judges database,As above
+MAG-JR-PARTICIPANTS,311,Name,WANGEN LOUIS,WANGEN Louis,NAME,FIG athlete database; results,The entry lists print the given name in capitals too; FIG (64371) and the results have Wangen Louis
+MAG-JR-PARTICIPANTS,311,Surname,WANGEN LOUIS,WANGEN,NAME,FIG athlete database; results,As above
+MAG-JR-PARTICIPANTS,311,Given Name,,Louis,NAME,FIG athlete database; results,As above
