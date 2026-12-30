@@ -35,8 +35,9 @@ apparatus finals; the team final), and `<APP>` is the two-letter `Apparatus` cod
 Naming notes:
 
 - `SCORES` files are per-athlete routine detail; `RANKING` files are the
-  published standings (team or all-around, or multi-part combined standings),
-  captured as published rather than computed.
+  standings (team or all-around, or multi-part combined standings), as published
+  except where [mag-wag-meets.md](mag-wag-meets.md#31-which-rules-apply) §3.1 or
+  [mixed-teams.md](mixed-teams.md#4-store-the-rankings) §4 calls for another value.
 - A ranking file's segment after `RANKING` is its purpose: `QUAL` for a
   ranking that qualifies for a later competition, `FINAL` for the one that
   decides the title. Its `Competition` column names the competition whose
@@ -46,7 +47,7 @@ Naming notes:
 - `SR` is both the Senior age code and the Still Rings apparatus code;
   position disambiguates (`…-MAG-SR-SCORES-C1-SR.csv` is Senior Rings).
 - Older files used other names (in git history; converted to these in 2026, rollout steps 2–3 in
-  competition-models.md):
+  [archive/competition-models.md](archive/competition-models.md)):
   - before the competition codes, `SCORES-QUAL-`, `SCORES-AA-`,
     `SCORES-EVENT-` and `SCORES-TEAM-` for `C1`, `C2`, `C3` and `C4` (a meet
     whose only competition was Competition I called it `AA`); `SUMMARY-` for
@@ -216,7 +217,7 @@ qualifies for apparatus finals.
 | Qualification | ✓ | | | | `Q`/`R1`–`R4`/`NR`/blank, matching `QualificationResult` exactly. Only where the apparatus format is `FINAL` (there's a further competition to qualify into); anywhere else the import fails. Sources that number the qualifiers (`Q1`…`Q8`, sporttech.io) are written as `Q`. Where the qualification table prints no markers but the final's start list names the finalists and ordered reserves (2026 Cottbus World Cup), they're taken from the start list | `ApparatusResult.qualificationResult` in the double-vault (`QUALIFYING`) ranking |
 | Qualification Rank | ✓ | | | | Placement in the ranking that decides the apparatus final. On every non-vault apparatus that's the same ranking as `Rank`, so the value is always equal to `Rank` — written out anyway so every `C1` file pairs `Qualification` with its own rank, vault included. Like `Qualification`, only where the apparatus format is `FINAL` | `ApparatusResult.rank` in the qualification's `QUALIFYING` apparatus ranking |
 | Team | ✓ | | | | **Optional**, just before `Team Role`, where a NOC entered more than one team (2026 International Gymnix seniors: `CAN 1`, `CAN 2`): the team the gymnast competed for, named as on the team ranking's `Team` (the NOC for a NOC's only team), blank for an individual. Needs `Team Role`. Without it, a team's scores are its NOC's | *(not stored — picks the `TeamResult` a score is linked to, and the `Team` its entrant is on)* |
-| Team Role | ✓ | | ✓ | ✓ | **Optional**, last column (but for `Counted Score`), on any `SCORES` file (vault's too). What the score did for its country's team: `COUNTING` (one of the scores making up the team's apparatus total), `DROPPED` (a team member's score left out of it) or `INDIVIDUAL` (an athlete competing as an individual on this apparatus, e.g. a team's fifth athlete up for World Championships qualification only). Written where a source says who was up for the team on each apparatus (2026 Oceania Championships, from the Elevien results site), or where the book lists each team's gymnasts: then a member's best scores adding up to the team's apparatus total are `COUNTING`, the member's others `DROPPED` (a `DNS` too), and the NOC's other athletes `INDIVIDUAL` (`common.Output.team_roles`; the 2026 Worlds, Europeans, Asian, African and Pan American Championships, Commonwealth, Mediterranean, Central American and Caribbean, and South American Youth Games, the YOG and the Senior Team International). A missing column, or a NOC whose cells are all blank, means the importer works the roles out from the team summary's apparatus totals. Blank on a `DNS` row with no team role known | `TeamResultScore.role` (`INDIVIDUAL`: no link) |
+| Team Role | ✓ | | ✓ | ✓ | **Optional**, last column (but for `Counted Score`), on any `SCORES` file (vault's too). What the score did for its country's team: `COUNTING` (one of the scores making up the team's apparatus total), `DROPPED` (a team member's score left out of it) or `INDIVIDUAL` (an athlete competing as an individual on this apparatus, e.g. a team's fifth athlete up for World Championships qualification only). Written where a source says who was up for the team on each apparatus (2026 Oceania Championships, from the Elevien results site), or where the book lists each team's gymnasts: then a member's best scores adding up to the team's apparatus total are `COUNTING`, the member's others `DROPPED` (a `DNS` too), and the NOC's other athletes `INDIVIDUAL` (`common.Output.team_roles`, by the rules in [mag-wag-meets.md](mag-wag-meets.md#4-team-membership) §4; the 2026 Worlds, Europeans, Asian, African and Pan American Championships, Commonwealth, Mediterranean, Central American and Caribbean, and South American Youth Games, the YOG and the Senior Team International). A missing column, or a NOC whose cells are all blank, means the importer works the roles out from the team summary's apparatus totals. Blank on a `DNS` row with no team role known | `TeamResultScore.role` (`INDIVIDUAL`: no link) |
 | Counted Score | ✓ | | ✓ | ✓ | **Optional**, after `Team Role`, on a `COUNTING` score only (else the import fails): what the score added to its team's apparatus total where that isn't its routine score (for vault, the first vault). The 2026 Swiss Cup: a buzzer score counted twice (27.400 for 13.700), and every two-vault result, which its teams count (`Total`, or twice it). Blank: the routine score counted | `TeamResultScore.countedScore` |
 
 ### Vault, double-attempt shape (`C1` and `C3` only)
@@ -252,7 +253,7 @@ result, which decides the Vault final.
 | Penalty2 | ✓ | ✓ | | `Score.secondRoutine.penalty` |
 | SJ Penalty2 | ✓ | ✓ | Superior Jury Penalty, attempt 2 | `Score.secondRoutine.sjPenalty` |
 | Total2 | ✓ | ✓ | Blank whenever `Status2` is blank or `DNS` | `Score.secondRoutine.score` |
-| Combined Bonus | ✓ | ✓ | A bonus applied to the *combined* two-vault result, not either attempt — distinct from `B1`/`B2`. Some sources print it as a `*` on the combined `Total` (WAG's +0.2), others as its own `Vault Bonus` column; either way it lands here as a number or blank, with `Total` holding the clean number. Present for MAG too (always blank so far) for column alignment | `Score.combinedBonus` |
+| Combined Bonus | ✓ | ✓ | A bonus applied to the *combined* two-vault result, not either attempt — distinct from `B1`/`B2`. Some sources print it as a `*` on the combined `Total` (WAG's +0.2, [seniors only](mag-wag-meets.md#39-what-differs-between-mag-and-wag)), others as its own `Vault Bonus` column; either way it lands here as a number or blank, with `Total` holding the clean number. Present for MAG too (always blank so far) for column alignment | `Score.combinedBonus` |
 | Combined SJ Penalty | ✓ | ✓ | **Optional.** A Superior Jury penalty on the *combined* two-vault result, not either attempt — distinct from `SJ Penalty1`/`SJ Penalty2`. Written negative, as deducted, though the source prints it unsigned in its `SJ Pen.` column beside the vault score (2026 Baku World Cup WAG qualification: `-0.3`); already deducted from `Total`. A missing column or blank cell means none. Written on every vault file of the 2026 Baku World Cup and the 2026 West Asia Championships (a wrong-attire deduction, `-0.3`, taken off the average) | `Score.combinedSjPenalty` |
 | Total | ✓ | ✓ | The result the Vault final is decided on — `Total1` alone for a single-vault athlete, the published average plus `Combined Bonus` (and `Combined SJ Penalty`) for a completed two-vault athlete, blank when there's no valid combined result | `Score.totalScore` |
 | Qualification | ✓ | | Only ever set from the double-vault list; blank for single-vault-only athletes | `ApparatusResult.qualificationResult` in the double-vault (`QUALIFYING`) ranking |
@@ -321,8 +322,8 @@ columns blank (the source prints only the combined grand total).
 | Match | **Optional**: see the metadata prefix. Blank on a ranking of every match (the 2026 DTB Mixed Cup's final placings) | `Competition.match` (blank → every match, ranked together) |
 | Purpose | `QUALIFYING` in a `RANKING-QUAL-*` file, `FINAL` in a `RANKING-FINAL-*` file, `INFORMATIONAL` on a split competition's part rows (daily standings that decide nothing): [RankingPurpose](../src/main/java/doubletuck/meet/domain/RankingPurpose.java). Required, and must agree with the file name and part | `Ranking.purpose` |
 | Rank | Placement in the standings | `TeamResult.rank` / `AllAroundResult.rank` |
-| Rank Status | Blank when `Rank` is printed. Otherwise required, saying why there's no rank: `INCOMPLETE` (a partial all-around, including an entry who started no apparatus at all, or a team short of counting scores), `NOC_LIMIT` (left out under two-per-country, or a final ranking's per-country limit; what a qualifying ranking marks `NR`), `HORS_CONCOURS`, `DID_NOT_FINISH`, `UNPLACED` (the source prints no place, as on US Part 2 rows or below the places a final ranking prints): [RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java) | `TeamResult.rankStatus` / `AllAroundResult.rankStatus` (`RANKED` where ranked) |
-| Rank Basis | **Optional**, right after `Rank Status`: how the ranking's ranks were set, the same on all its rows. `PRINTED`, `ADJUSTED` (final places written over a match's printed ranks, 2026 DTB Mixed Cup) or `CALCULATED` (the book prints no ranking): [RankBasis](../src/main/java/doubletuck/meet/domain/RankBasis.java). Blank means `PRINTED` | `Ranking.rankBasis` |
+| Rank Status | Blank when `Rank` is printed. Otherwise required, saying why there's no rank: `INCOMPLETE` (a partial all-around, including an entry who started no apparatus at all, or a team with no score at all on an apparatus), `NOC_LIMIT` (left out under two-per-country, or a final ranking's per-country limit; what a qualifying ranking marks `NR`), `HORS_CONCOURS`, `DID_NOT_FINISH`, `UNPLACED` (the source prints no place, as on US Part 2 rows or below the places a final ranking prints): [RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java) | `TeamResult.rankStatus` / `AllAroundResult.rankStatus` (`RANKED` where ranked) |
+| Rank Basis | **Optional**, right after `Rank Status`: how the ranking's ranks were set, the same on all its rows. `PRINTED`, `ADJUSTED` (at least one rank replaces a printed one, such as the final places written over a match's printed ranks at the 2026 DTB Mixed Cup) or `CALCULATED` (the book prints no ranking), by the rules in [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3: [RankBasis](../src/main/java/doubletuck/meet/domain/RankBasis.java). Blank means `PRINTED` | `Ranking.rankBasis` |
 | Bib | Identifies the athlete. **All-Around ranking only** | |
 | Name | Athlete name as printed. **All-Around ranking only** | |
 | NOC Code | Country/federation the row represents | `Team.noc` (and `Team.name`, unless `Team` is given) of the `TeamResult` |
@@ -359,7 +360,7 @@ blank, and `Purpose` is `FINAL` (the apparatus format is `C1`).
 
 Complete the meet's format sheet in [mixed-teams.md](mixed-teams.md#2-format-sheet) before you write these files.
 
-A mixed team (the Youth Olympic Games: one NOC's men and women together; competition-models.md §8)
+A mixed team (the Youth Olympic Games: one NOC's men and women together)
 is a slice of its own, prefix `<EVENT>-MIX-<AGE>`, whose `EVENT.csv` row has `Disciplines` `MIX`.
 
 - **Its gymnasts.** At a meet with MAG and WAG competitions too (the YOG), the mixed slice has no
@@ -417,7 +418,22 @@ files.
 | Corrected | The value written |
 | Category | `TIE_BREAK`, `RANK`, `SCORE`, `STATUS`, `NAME`, `JUDGE_NAME`, `LICENCE`, `BIRTH_DATE`, `NOC` (an entry printed under the wrong country), `ROW` (a row or value the book leaves out), `BIB` (a result printed with another athlete's bib) |
 | Source | Where the corrected value comes from: `sporttech export`, `FIG athlete database`, `other panels`, … |
-| Note | Free text |
+| Note | Why the value was corrected, in free text |
+
+Follow these conventions for the last two columns:
+
+- **Make every `Note` complete on its own.** Never write "as above", because the reference is lost when the rows
+  are sorted again. Repeat the reason on each row.
+- **Cite FIG alone when FIG supports the value.** FIG is the source of truth. Use The Gymternet, a respected fan
+  site, to double-check a value. Cite it only when FIG has no record of the value.
+
+For example, two rows for the same athlete each give the whole reason:
+
+```csv
+File,Key,Field,Printed,Corrected,Category,Source,Note
+MAG-SR-PARTICIPANTS,101,Birth Year,2001,2002,BIRTH_DATE,FIG athlete database,FIG lists 2002-03-14
+MAG-SR-PARTICIPANTS,101,Birth Date,2001-03-14,2002-03-14,BIRTH_DATE,FIG athlete database,FIG lists 2002-03-14
+```
 
 ## Athlete reference files
 

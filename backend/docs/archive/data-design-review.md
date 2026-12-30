@@ -91,7 +91,7 @@ flowchart LR
     end
 ```
 
-The glossary in [competition-models.md §9.2](../competition-models.md#92-glossary) defines Event as
+The glossary in [competition-models.md §9.2](competition-models.md#92-glossary) defines Event as
 "a meet: one entry on the calendar". Euros 2026 is one entry on the calendar but four rows in
 `Event`. Only the shared short name (`Euros 2026`) ties them together.
 

@@ -179,7 +179,7 @@ and GER met in the Gold Final. The rows for JPN would be:
 ```csv
 File,Key,Field,Printed,Corrected,Category,Source,Note
 MIX-SR-RANKING-QUAL-TEAM,JPN,Total,,161.081,SCORE,Calculated,The book prints no team ranking; the sum of the team's 12 scores
-MIX-SR-RANKING-QUAL-TEAM,JPN,Rank,,1,RANK,Calculated,As above
+MIX-SR-RANKING-QUAL-TEAM,JPN,Rank,,1,RANK,Calculated,The book prints no team ranking; ranked by the sum of the team's 12 scores
 ```
 
 ## 5. Display the results

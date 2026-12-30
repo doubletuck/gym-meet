@@ -50,7 +50,7 @@ apparatus, and vault's single-vault list); a two-day all-around (US Championship
 mixed team's qualification across the men's and women's competitions are one ranking
 over two competitions; a team or all-around title decided in qualification is a ranking
 of the qualification's routines, with no competition of its own. Why the model is shaped
-this way: [competition-models.md](../competition-models.md).
+this way: [competition-models.md](competition-models.md).
 
 ## 2. Enumerations
 

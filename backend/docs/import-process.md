@@ -153,8 +153,6 @@ Competition I (or the mixed slice's own, where it has one):
 
 | File content | Ranking |
 |---|---|
-| File content | Ranking |
-|---|---|
 | `RANKING-QUAL-<X>` rows | `QUALIFYING` team or all-around ranking (Q/R/NR kept) |
 | `RANKING-FINAL-<X>` rows | `FINAL` ranking; Q/R/NR on one fails the import |
 | A split competition's part rows (`Part` set) | `INFORMATIONAL`: the day's standings decide nothing |

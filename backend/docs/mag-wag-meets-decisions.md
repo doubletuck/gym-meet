@@ -1,0 +1,287 @@
+# MAG and WAG meets: decisions
+
+This document records why the rules in [mag-wag-meets.md](mag-wag-meets.md) are what they are. Each decision gives its
+date, its reason, its evidence and the meets it came from. When a rule changes, update the rules document and add the
+decision here.
+
+"Decided" is the day the user agreed, when it is known. "Recorded" is the day the decision first appears in the
+repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, Section 2 unless Section 1 is named, and
+"CoP" is the Code of Points 2025–2028.
+
+## 1. Which rules apply
+
+### 1.1 The book wins over the rule
+
+- **Decided:** 29 December 2026, for the full list of exceptions.
+- **Decision:** Store what the book prints. A rule alone is not a reason to change a value. The exceptions are listed in
+  [rules 3.1](mag-wag-meets.md#31-which-rules-apply).
+- **Reason:** The documents said that ranks and totals are always as published, but several meets already had agreed
+  exceptions. Listing them keeps the general rule honest.
+- **Evidence:** The European Championships' senior men's all-around is calculated. The West Asia Championships and the
+  International Gymnix senior finals are re-ranked. The Luxembourg Open's Australian men's total is corrected.
+
+### 1.2 FIG is the source of truth
+
+- **Decided:** 29 December 2026.
+- **Decision:** When FIG and The Gymternet both support a value, cite FIG alone. The Gymternet can be cited, and is
+  recommended for double-checking.
+- **Reason:** FIG is the sport's world governing body. The Gymternet is highly regarded, but a fan runs it.
+- **Meets:** Luxembourg Open, where two athletes' names cited both.
+
+## 2. Formats and rankings
+
+### 2.1 Competition I can decide a title
+
+- **Recorded:** 26 November 2026.
+- **Decision:** A title that Competition I decided has a `FINAL` ranking of `C1`. No final is stored for it. A meet's
+  only competition is `C1`, even if its book calls it a final.
+- **Reason:** The first model stored the same kind of meet in several ways, and could not say where a title was decided.
+- **Evidence:** The Asian Championships and the South American Games print "finals" that rank Competition I's routines.
+  The African Championships label the deciding report a qualification. The Oceania Championships call their only
+  competition a final.
+
+### 2.2 One ranking for each title and purpose
+
+- **Recorded:** 26 November 2026.
+- **Decision:** When a book prints a qualifying and a final ranking of the same routines, only the final one is stored.
+  It keeps the whole field. Athletes marked `NR` get `NOC_LIMIT`, and other markers are dropped because they qualified
+  nobody.
+- **Meets:** Asian Championships.
+
+### 2.3 Places below a printed top
+
+- **Recorded:** 26 November 2026.
+- **Decision:** An unranked athlete is `NOC_LIMIT` if two compatriots are ranked and the athlete's total beats the last
+  ranked total. Everyone else is `UNPLACED`. An entry that started no apparatus is `INCOMPLETE`.
+- **Meets:** Asian Games and South American Games, whose finals rank 24 with two per country. Entries that started
+  nothing are at the World Championships, Commonwealth Games, Junior Pan American Championships and Asian Championships.
+
+### 2.4 A title with medallists but no ranking
+
+- **Recorded:** 26 November 2026. The tie order was corrected on 29 December 2026.
+- **Decision:** Calculate the ranking from the scores, check it against the medallists, and break ties in the TR's order.
+- **Evidence:** The European Championships' senior men's book prints only the medallists, dated on qualification day. The
+  81 all-arounders' totals put them first to third (82.833, 82.832 and 81.899).
+- **Correction:** The one tie, at 77.798, was first broken on the total E score, which put CASSAM CHENAI 28th and SPONEVIK
+  29th. TR Art. 7 compares the best five apparatus scores first. SPONEVIK has 65.732 and CASSAM CHENAI 65.298, so
+  the order should be reversed. See [follow-up 1](#7-follow-ups).
+
+### 2.5 Athletes who missed an apparatus
+
+- **Decided:** 29 December 2026 as a general rule. It was agreed earlier for the Trofeo Città di Jesolo.
+- **Decision:** Keep a printed rank. Use `INCOMPLETE` where the book gives none.
+- **Reason:** The CoP Appendix gives these athletes `DNF` and no rank, but the book is the published result.
+- **Evidence:** The International Gymnix, Luxembourg Open, Oceania Championships (WAG seniors), Junior Pan American
+  Championships, Senior Team International (WAG), Trofeo Città di Jesolo and West Asia Championships rank some of them.
+  Other meets do not.
+
+### 2.6 When a team is incomplete
+
+- **Decided:** 29 December 2026.
+- **Decision:** A team is `INCOMPLETE` only when it has no score at all on an apparatus.
+- **Reason:** The documents said "short of counting scores". The CoP Appendix ranks a team that has one score on every
+  apparatus, and `common.rank_status` already works that way. Many meets rank teams with one or two scores on an
+  apparatus.
+
+### 2.7 Rank basis
+
+- **Decided:** 29 December 2026.
+- **Decision:** MAG and WAG rankings state `ADJUSTED` or `CALCULATED` when their ranks are not all the book's.
+- **Reason:** Only mixed teams stated it, so re-ranked MAG and WAG meets were stored as `PRINTED`.
+
+## 3. Ties
+
+### 3.1 Junior ties stay as printed
+
+- **Decided:** 29 December 2026.
+- **Decision:** Keep junior ranks as printed, shared or split, and never add a tie-break.
+- **Reason:** TR Art. 7 says that junior ties "may not be broken". The earlier rule took a tie-break from a better source,
+  even for juniors.
+- **Evidence:** Most junior finals share ranks, and the International Gymnix book says so "in accordance with the new
+  recommendations". Many books still split ties in qualification, including those of the European, Asian and Junior Pan
+  American Championships. The Luxembourg Open's junior tables follow no single rule. The Youth Olympic Games' own rules
+  break ties.
+- **Effect:** The Junior Pan American Championships' files break ties that the book shares. See
+  [follow-up 2](#7-follow-ups).
+
+### 3.2 A tie-break report wins over its table
+
+- **Recorded:** 23 November 2026 for the Asian Championships, and 8 December 2026 for the Trofeo Città di Jesolo.
+- **Decision:** Write the rank from the book's own tie-break report when the results table differs.
+- **Evidence:** The Asian Championships' senior men's tables split two ties that are equal on E and D, and the report
+  shares them. Jesolo's tables repeat the previous page's rank at the top of a page, and the report breaks the tie. One
+  of those is a junior rank. The rule still holds there, because the tie-break is the book's own.
+
+### 3.3 Shared senior ranks on secondary lists
+
+- **Decided:** 29 December 2026.
+- **Decision:** Keep them as printed.
+- **Reason:** They are first-vault lists and apparatus placings inside an all-around final, so no title depends on them.
+- **Meets:** Central American and Caribbean Games, Asian Games.
+
+## 4. Limits per country
+
+### 4.1 When Competition I decides the title
+
+- **Decided:** 29 December 2026 as a general rule.
+- **Decision:** Follow the directives, then the published podium, then the printed ranking. Never apply the limit by
+  default.
+- **Reason:** The TR limits the all-around and apparatus *finals* (Art. 5.1.4, 5.1.5 and 5.3.3). It does not cover a title
+  that Competition I decides, and meets differ.
+- **Evidence:** The Asian Championships, Asian Games, South American Games, Luxembourg Open and West Asia Championships
+  apply the limit. The African, European, Oceania and Junior Pan American Championships, the South American Youth Games,
+  the International Gymnix all-around, the Trofeo Città di Jesolo and the Senior Team International do not. In six
+  rankings a third compatriot is 3rd: the African junior men and women, the Oceania senior men, junior men and junior
+  women, and the Junior Pan American women. The Oceania medallists pages give all three of theirs the bronze.
+
+### 4.2 Re-ranking a book that ranks everyone
+
+- **Recorded:** 1 December 2026 for the West Asia Championships, and 6 December 2026 for the International Gymnix.
+- **Decision:** Leave the third and later compatriots without a rank and move the others up, through the whole ranking.
+- **Evidence for West Asia:** The directives allow "Maximum of 2 gymnasts per federation" in each apparatus final and
+  adopt the TR. FIG's podiums skip the third compatriot in five of seven junior men's titles.
+- **Evidence for Gymnix:** The directives say "Top 8 athletes, max 2 per country" and "Maximum 2 per country for awards".
+  The book ranks three Canadians first to third on floor, but its medallists page gives the bronze to the German
+  gymnast who was fourth.
+
+### 4.3 The limit never changes a qualifying rank
+
+- **Decided:** 29 December 2026.
+- **Decision:** In qualification the limit shows only as `NR`. In a final ranking it can change ranks.
+- **Reason:** The parsing instructions said that the limit never changes a rank, and then described two meets where it did.
+
+### 4.4 Ranks printed by mistake for a third compatriot
+
+- **Recorded:** 25 November 2026.
+- **Decision:** Leave the rank blank and log it.
+- **Evidence:** The South American Games' women's all-around final ranks two per country. Three athletes who were third for
+  their country still print their rank in the whole field, and two of those ranks are also held by other finalists.
+
+### 4.5 Gymnix senior qualification
+
+- **Decided:** 29 December 2026.
+- **Decision:** Keep the printed `Q` markers, although more than two Canadians have one on bars, beam and floor.
+- **Reason:** The markers show who competed in the finals. The limit was applied only to the finals' ranks.
+
+## 5. Totals, penalties and vault
+
+### 5.1 Team penalties
+
+- **Recorded:** 23 November 2026. Confirmed on 29 December 2026.
+- **Decision:** Store the whole penalty in the team's `SJ Penalty`, and each apparatus total as the sum of its counting
+  scores.
+- **Reason:** The CoP takes some penalties off an apparatus total, and books print them in different places. One rule keeps
+  the counting scores checkable.
+- **Evidence:** The Asian Championships take 0.3 off Lebanon's junior beam total and 0.3 off its team total. The
+  Luxembourg Open, the Central American and Caribbean Games, the Mediterranean Games and the Senior Pan American
+  Championships print the penalty beside the team's total.
+
+### 5.2 Individual attire penalties
+
+- **Recorded:** 1 December 2026. Confirmed on 29 December 2026.
+- **Decision:** Store the penalty wherever the book took it, and accept the importer's warning.
+- **Evidence:** The CoP takes it once per session or phase. The West Asia Championships took 0.3 off every apparatus
+  result, but only once off the all-around total.
+
+### 5.3 A bonus with no column
+
+- **Recorded:** 8 December 2026.
+- **Decision:** Write the bonus as `B` 0.1 when the arithmetic proves it.
+- **Evidence:** Eleven men's routines at the Senior Team International print a total 0.1 above their parts. British
+  Gymnastics' own results agree, and none is on pommel horse, which has no stick bonus.
+
+### 5.4 The two-vault average
+
+- **Decided:** 29 December 2026.
+- **Decision:** Expect truncation, and accept a book's rounding.
+- **Reason:** The CoP states truncation only for the average of the E scores. Most books also truncate the vault average.
+- **Evidence:** The Trofeo Città di Jesolo rounds. The South American Games, the South American Youth Games and the
+  International Gymnix print some averages rounded up.
+
+### 5.5 A blank second vault that counted as zero
+
+- **Recorded:** 25 November 2026. Confirmed on 29 December 2026.
+- **Decision:** Write `INVALID_VAULT` when the printed result is half of the first vault.
+- **Evidence:** The South American Games' men's vault final ranks ROSTAGNO 8th with 6.037, half of 12.075. The CoP Appendix
+  would give `DNF` and no rank if the vault was not started.
+
+### 5.6 A judged vault that did not count
+
+- **Recorded:** 8 December 2026.
+- **Decision:** Store the printed zero as `INVALID_VAULT`.
+- **Evidence:** In the Trofeo Città di Jesolo's senior final, ESPONDA crashed the first vault and then withdrew. The vault
+  was judged at 11.750, but the book prints zeros and `DNF`.
+
+### 5.7 No vault bonus for juniors
+
+- **Decided:** 29 December 2026.
+- **Decision:** The 0.2 bonus for two vaults applies to senior women only.
+- **Evidence:** The CoP's junior modifications (10.4) remove it. No junior file of 2026 has a `Combined Bonus`.
+
+## 6. Teams, qualifiers and hors concours
+
+### 6.1 A gymnast from the country's other team
+
+- **Recorded:** 29 December 2026.
+- **Decision:** Correct the team's total after showing the evidence to the user.
+- **Evidence:** The Luxembourg Open's senior men's team page counts BACUETI for Australia. The entry list and start lists
+  have the gymnast in `AUS 2`, in another group than `AUS 1`. The total goes from 209.816 to 207.316, and the rank
+  stays 8. The Gymternet has the same total.
+
+### 6.2 Members who did not compete
+
+- **Recorded:** 6 December 2026 for the International Gymnix, and 29 December 2026 for the Luxembourg Open.
+- **Decision:** Keep them on the team through `DNS` rows.
+- **Evidence:** KAWAKAMI and PACH were entered with their teams and then withdrew from the Gymnix. DESMET is on every
+  start list and on the Luxembourg medallists page, but in no results report.
+
+### 6.3 Team roles wherever members are listed
+
+- **Decided:** 29 December 2026.
+- **Decision:** State the roles at every meet whose book lists team members.
+- **Reason:** The Asian Games and South American Games were exempt because their totals identify every member whose score
+  counted. A member whose scores were all dropped would still be missed.
+
+### 6.4 The number of counting scores
+
+- **Decided:** 29 December 2026.
+- **Decision:** Record it in the format sheet, and treat the missing check as a gap.
+- **Evidence:** Four count at the Senior Team International (MAG), the South American Games and the South American Youth
+  Games, and two at the Youth Olympic Games. Three count elsewhere.
+
+### 6.5 The host's wild card
+
+- **Decided:** 29 December 2026.
+- **Decision:** Cite the World Challenge Cup rules, Art. 5, as the likely reason for a ninth finalist.
+- **Evidence:** STOIMENOVA (BUL) was first reserve on beam in Varna, started first and was ranked with the eight
+  qualifiers. The book gives no reason, but the host's wild card fits every fact.
+
+### 6.6 Hors concours scores
+
+- **Decided:** 29 December 2026.
+- **Decision:** Missing hors concours scores are expected at a World Challenge Cup.
+- **Evidence:** WCC rules, Art. 5, keep these gymnasts off the official results lists. Koper, Szombathely, Tashkent and
+  Varna print no results for them.
+
+### 6.7 Replacements
+
+- **Decided:** 29 December 2026.
+- **Decision:** Leave the marker of a replacement as printed or blank.
+- **Evidence:** TR Art. 6 lets a compatriot who ranked above the first reserve take the place. The African Championships
+  and South American Games print no `NR` for such athletes.
+
+## 7. Follow-ups
+
+These imported results or files do not follow the current rules yet. Remove a row when it is done.
+
+| # | Meet | What to do | Rule |
+|---|---|---|---|
+| 1 | European Championships, MAG SR all-around | Swap CASSAM CHENAI (now 28th) and SPONEVIK (now 29th). Set the ranking's `Rank Basis` to `CALCULATED`. | [3.3](mag-wag-meets.md#33-ranks), [3.4](mag-wag-meets.md#34-ties) |
+| 2 | Junior Pan American Championships | Restore the shared ranks that the book prints: 48 apparatus ranks and 2 all-around ranks. Remove their `TIE_BREAK` corrections, and update the parser's comparison with the sporttech.io export. | [3.4](mag-wag-meets.md#34-ties) |
+| 3 | West Asia Championships (MAG JR) and South American Games (WAG SR), all-around | Set `Rank Basis` to `ADJUSTED`. | [3.3](mag-wag-meets.md#33-ranks) |
+| 4 | Meets with changed apparatus ranks: International Gymnix, West Asia Championships, Mediterranean Games, Asian Championships, Trofeo Città di Jesolo | State the rank basis once `SCORES` can hold it. | [Section 8](mag-wag-meets.md#8-gaps-in-the-application) |
+| 5 | Asian Games, South American Games | Add `Team Role` to the Competition I scores. | [Section 4](mag-wag-meets.md#4-team-membership) |
+| 6 | African, European, Oceania and Junior Pan American Championships, South American Youth Games, International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
+| 7 | African and Junior Pan American Championships | Compare the all-around podiums with FIG's. | [3.5](mag-wag-meets.md#35-limits-per-country) |
+| 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |
+| 9 | `parse_2026_youth_olympic_games.py` | Correct the comment that says three compete and two count in the team final. Two compete, and both count. | [9.1](mag-wag-meets.md#91-youth-olympic-games-2026) |

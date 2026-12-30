@@ -62,6 +62,7 @@ When writing or updating documentation, follow these principles:
 6. **Format consistently.** Use `code formatting` for file names, commands, and identifiers. Use bold for UI elements only.
 7. **Use one term per concept.** Do not vary terms for style.
 8. **Show examples.** Follow an instruction with a minimal, copy-pasteable example when it involves a command or code. Check commands, paths, and options against the codebase, and do not invent them.
+9. **Keep rules apart from decisions.** A requirements or rules document holds only the current rules. Put the decisions behind them, with their dates, reasons and evidence, in `<document-name>-decisions.md`, such as `mag-wag-meets-decisions.md`.
 
 Example of the intended style:
 
@@ -76,7 +77,8 @@ If changes to the code changes, then any documentation that refers to the change
 | document | description |
 | --- | --- |
 | backend/docs/data-model.md | The data model: events and their divisions, entrants, competitions, scores, rankings, teams and judges, as the schema, importer, services and front end implement it; what changed from v1, and what the import files don't fill yet. |
-| backend/docs/competition-models.md | How each way a meet is run (what its first competition decided) maps onto competitions and rankings: the design behind the model, and the rollout of its changes. |
+| backend/docs/mag-wag-meets.md | The requirements and rules for MAG and WAG meets: the format sheet to complete before parsing, the rules for ranks, ties, limits per country, penalties, vault and team membership, how to store and display each format, the gaps in the application, and each meet's format. |
+| backend/docs/mag-wag-meets-decisions.md | The decisions behind those rules, with their reasons and evidence, and the follow-ups for meets that do not follow them yet. |
 | backend/docs/mixed-teams.md | The requirements for mixed team competitions: the format sheet to complete before parsing, how to store and display the stages, the gaps in the application, and the expected results of each meet. |
 | backend/docs/import-file-model.md | The columns and descriptions of the CSV files (EVENT, PARTICIPANTS, JUDGES, SCORES, RANKING, CORRECTIONS) and manifests used to import competition data. |
 | backend/docs/import-process.md | How the importer loads those CSV files into the database: running it, event, division and athlete matching rules, and the checks it reports. |
@@ -89,4 +91,4 @@ If changes to the code changes, then any documentation that refers to the change
 | backend/docs/api/api-ranking.md | The Ranking API: a ranking with no competition of its own, such as a mixed team's qualification. |
 | backend/docs/api/api-athlete.md | The Athlete API: athlete search and an athlete's career. |
 | frontend/README.md | Running, testing and the layout of the front end. |
-| backend/docs/archive/ | Historical: the v1 data model, the mixed team rules and first proposals, the data design review that replaced them, and the plan of the migration to v2 (completed December 2026). |
+| backend/docs/archive/ | Historical: the v1 data model, the mixed team rules and first proposals, the data design review that replaced them, the design of the competition models (`competition-models.md`), and the plan of the migration to v2 (completed December 2026). |
