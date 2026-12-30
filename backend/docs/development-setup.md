@@ -10,7 +10,6 @@ This document provides information for a developer to get their local developmen
 * [Install Docker](#install-docker)
 * [Install PostgreSQL](#install-postgresql)
 * [Install psql](#install-psql)
-* [Create database](#create-database)
 
 ## Required Software
 * Homebrew - A package manager for installing software libraries and packages.
