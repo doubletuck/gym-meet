@@ -92,19 +92,33 @@ Use the first of these sources that answers the question:
 Continental unions and organizers can set their own program (TR Section 1, Art. 3.1–3.4), so do not assume that
 a meet follows the World Championships format.
 
-**When a book disagrees with a rule, store what the book prints.** A rule shows what should have happened, not
-what did. Change a printed value only in these cases:
+**The book is the primary source of truth.** Store what it prints unless evidence shows that it is wrong. When a book
+only disagrees with a rule, keep the book's value, because a rule shows what should have happened, not what did.
+
+**When a book does not add up, investigate it.** Books often have small flaws: a total that is not the sum of its parts,
+ranks that do not follow the scores, a bib that belongs to someone else, or a name spelled two ways.
+
+1. Compare the value with the book's other reports.
+2. Look for outside evidence, best first: the organizer's or scoring provider's results, FIG or the federation, and then
+   The Gymternet as a double-check. FIG is the source of truth where it has the value.
+3. Decide which value the evidence supports, and show the user the sources with a recommendation. Ask before you change
+   a score, total, rank or team.
+4. Log the change in [`CORRECTIONS.csv`](import-file-model.md#correctionscsv), with its source and its reason. The parser
+   applies the log, so the change survives when the meet is parsed again. Never edit an import file by hand.
+5. If you find no evidence, keep the printed value, and describe the flaw in the meet's section of the
+   [parsing instructions](instructions-results-parsing.md#5-source-formats).
+
+Change a printed value only in these cases:
 
 | Case | What to write | Category |
 |---|---|---|
 | A final ranking ignores the limit per country, and the directives or the published podium show that the limit applied | The ranks with the limit applied ([3.5](#35-limits-per-country)) | `RANK` |
 | The book gives a title's medallists but no ranking | Ranks calculated from the scores ([3.3](#33-ranks)) | `TIE_BREAK` for each tie broken |
+| The organizer publishes a title's final ranking apart from the book | The ranks of that ranking | `RANK` |
 | The book's own tie-break report disagrees with its results table | The rank in the tie-break report | `TIE_BREAK` |
+| The book shares a rank, and the meet's official results published elsewhere break the tie ([3.4](#34-ties)) | The rank in those results | `TIE_BREAK` |
 | A team total counts a gymnast who was not on the team | The total without them ([section 4](#4-team-membership)) | `SCORE` |
-| Another source, or the book's own arithmetic, proves a misprint | The proven value | `SCORE`, `STATUS`, `ROW` or `RANK` |
-
-Ask the user before you change a score, total, rank or team. Log every change in
-[`CORRECTIONS.csv`](import-file-model.md#correctionscsv).
+| Another source, or the book's own arithmetic, proves a misprint | The proven value | `SCORE`, `STATUS`, `ROW`, `RANK`, `BIB`, `NAME` or `NOC` |
 
 ### 3.2 Formats
 
@@ -119,7 +133,8 @@ Ask the user before you change a score, total, rank or team. Log every change in
 
 Store the rank that the book prints, including shared ranks. Do not recalculate it.
 
-**A title with medallists but no printed ranking.** Rank everyone who competed on every apparatus by their
+**A title with medallists but no printed ranking.** Look first for a ranking that the organizer publishes apart from the
+book. If there is none, rank everyone who competed on every apparatus by their
 total. Check that the medallists come out in the first three places, and break ties by the rule in
 [3.4](#34-ties).
 
@@ -128,8 +143,8 @@ total. Check that the medallists come out in the first three places, and break t
 | Value | When to use it |
 |---|---|
 | `PRINTED` | Every rank is the book's. This is the default. |
-| `ADJUSTED` | At least one rank replaces a printed one. |
-| `CALCULATED` | The book prints no ranking. |
+| `ADJUSTED` | At least one rank comes from another official source, or replaces a printed one. |
+| `CALCULATED` | No source prints the ranking, so the ranks were worked out from the scores. |
 
 **Results without a rank.** Give the first reason that applies as the `Rank Status`:
 
@@ -162,15 +177,16 @@ still equal:
 
 - Use this order when you must break a senior tie yourself.
 - Keep a shared rank that the book prints, even if E or D would separate the athletes.
-- If the book shares a rank but the meet's scoring provider publishes the tie-break, write the provider's rank as a
-  `TIE_BREAK` correction.
+- If the book shares a rank but the meet's official results published elsewhere break the tie, write their rank as a
+  `TIE_BREAK` correction. Official results are the scoring provider's, the organizer's or a federation's.
 
 **Juniors.** Junior ties "may not be broken" at any level of meet (TR Art. 7). At the Junior World Championships,
 ties in the team ranking, all-around final and apparatus finals are not broken. A meet's own rules can differ:
 the Youth Olympic Games break ties. Many junior books also break them, mostly in qualification.
 
-- Keep a junior rank as printed, whether it is shared or split.
-- Never add a tie-break to a junior ranking, even if another source publishes one.
+- Keep a junior rank as printed, whether it is shared or split, unless the meet's official results published elsewhere
+  break the tie. Then write their rank, as for seniors.
+- Never break a junior tie yourself from the scores.
 
 A tie at the last qualifying place puts every tied athlete through when it is not broken, so a final can have
 nine athletes.
@@ -411,9 +427,9 @@ athletes per country are ranked in a title that Competition I decided. A dash me
 | 2026 meet | Divisions | Format | Scores counting | Limit |
 |---|---|---|---|---|
 | World Championships | MAG and WAG SR | `FINAL`, `FINAL`, `FINAL` | 3 | – |
-| European Championships | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 3 | No |
+| [European Championships](#94-european-championships-2026) | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 3 | Yes |
 | European Championships | MAG JR | `C1`, `FINAL`, `FINAL` | 3 | – |
-| European Championships | WAG JR | `C1`, `C1`, `FINAL` | 3 | No |
+| [European Championships](#94-european-championships-2026) | WAG JR | `C1`, `C1`, `FINAL` | 3 | Yes |
 | Asian Games | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 3 | Yes |
 | Pan American Championships | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 3 | – |
 | Pan American Championships | MAG and WAG JR | `C1`, `C1`, `FINAL` | 3 | No |
@@ -474,3 +490,14 @@ The [mixed team](mixed-teams.md#81-youth-olympic-games-2026) has its own sheet.
 | Limit per country | Two in every title. The book ranks everyone, so the ranks are adjusted. |
 | Vault | The first vault counts for the all-around, and the average decides the vault title |
 | Divisions left out | Youth and pre-junior age groups ([section 8](#8-gaps-in-the-application)) |
+
+### 9.4 European Championships 2026
+
+This sheet covers the all-around title that Competition I decided for MAG SR, WAG SR and WAG JR.
+
+| Question | Answer |
+|---|---|
+| Sources | The directives; European Gymnastics' "All-Around Results - Top 24" lists, which the books leave out |
+| All-around title | A separate final list of the best 24 gymnasts in Competition I. Everyone else keeps a total without a rank. |
+| Limit per country | Two on that list |
+| Rank basis | `ADJUSTED`, because the ranks are the list's and not the book's |

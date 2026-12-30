@@ -323,7 +323,7 @@ columns blank (the source prints only the combined grand total).
 | Purpose | `QUALIFYING` in a `RANKING-QUAL-*` file, `FINAL` in a `RANKING-FINAL-*` file, `INFORMATIONAL` on a split competition's part rows (daily standings that decide nothing): [RankingPurpose](../src/main/java/doubletuck/meet/domain/RankingPurpose.java). Required, and must agree with the file name and part | `Ranking.purpose` |
 | Rank | Placement in the standings | `TeamResult.rank` / `AllAroundResult.rank` |
 | Rank Status | Blank when `Rank` is printed. Otherwise required, saying why there's no rank: `INCOMPLETE` (a partial all-around, including an entry who started no apparatus at all, or a team with no score at all on an apparatus), `NOC_LIMIT` (left out under two-per-country, or a final ranking's per-country limit; what a qualifying ranking marks `NR`), `HORS_CONCOURS`, `DID_NOT_FINISH`, `UNPLACED` (the source prints no place, as on US Part 2 rows or below the places a final ranking prints): [RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java) | `TeamResult.rankStatus` / `AllAroundResult.rankStatus` (`RANKED` where ranked) |
-| Rank Basis | **Optional**, right after `Rank Status`: how the ranking's ranks were set, the same on all its rows. `PRINTED`, `ADJUSTED` (at least one rank replaces a printed one, such as the final places written over a match's printed ranks at the 2026 DTB Mixed Cup) or `CALCULATED` (the book prints no ranking), by the rules in [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3: [RankBasis](../src/main/java/doubletuck/meet/domain/RankBasis.java). Blank means `PRINTED` | `Ranking.rankBasis` |
+| Rank Basis | **Optional**, right after `Rank Status`: how the ranking's ranks were set, the same on all its rows. `PRINTED`, `ADJUSTED` (at least one rank comes from another official source or replaces a printed one, such as the final places written over a match's printed ranks at the 2026 DTB Mixed Cup) or `CALCULATED` (no source prints the ranking), by the rules in [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3: [RankBasis](../src/main/java/doubletuck/meet/domain/RankBasis.java). Blank means `PRINTED` | `Ranking.rankBasis` |
 | Bib | Identifies the athlete. **All-Around ranking only** | |
 | Name | Athlete name as printed. **All-Around ranking only** | |
 | NOC Code | Country/federation the row represents | `Team.noc` (and `Team.name`, unless `Team` is given) of the `TeamResult` |
@@ -407,7 +407,9 @@ corrected value; this log keeps the printed one. It is written by hand,
 applied by the parsers as they write each file (`common.Corrections`), and
 not imported. A correction whose `Printed` value isn't the row's, or that
 matches no file written, fails the parser, so the log can't drift from the
-files.
+files. Because the parsers apply the log every time, a corrected value survives
+when the meet is parsed again. `check_rescrape.py` confirms this
+([instructions-results-parsing.md](instructions-results-parsing.md#3-checks) §3).
 
 | Column | Description |
 |---|---|

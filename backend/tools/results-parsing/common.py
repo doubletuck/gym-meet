@@ -267,8 +267,8 @@ class Output:
           with the teams or athletes it leaves out added unranked, as the qualifying ranking has them.
         - `last_round`: for a competition held in elimination rounds, the deciding one; a row of an
           earlier round (its `Round` column) is `QUALIFYING`.
-        - `rank_basis`: `ADJUSTED` (final places written over a match's printed ranks) or `CALCULATED` (the
-          book prints no ranking), written on every row as `Rank Basis`; without it the ranks are as printed.
+        - `rank_basis`: `ADJUSTED` (ranks of another official source, or written over the printed ones) or `CALCULATED` (no
+          source prints the ranking), written on every row as `Rank Basis`; without it the ranks are as printed.
         - A header with `NEXT` says where each team goes on to: in a qualifying ranking every `Q` row, and no
           other, must; a final ranking's columns are dropped.
         - Corrections apply next, then every blank rank gets its Rank Status (`rank_status`)."""

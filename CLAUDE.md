@@ -25,7 +25,14 @@ The frontend user interface is a React, TypeScript and Vite application, built w
 Tests are found in `backend/src/test/java/`. Run them with `mvn -q test` from `backend/`.
 
 ### Tools Testing
-The results-sourcing script's tests sit beside it. Run them with `python3 -I -m unittest discover -s backend/tools/results-sourcing` from the repository root.
+The tests of the results-sourcing and results-parsing scripts sit beside them. Run them from the repository root:
+
+```bash
+python3 -I -m unittest discover -s backend/tools/results-sourcing
+python3 -I -m unittest discover -s backend/tools/results-parsing
+```
+
+After changing a parser, `common.py` or a `CORRECTIONS.csv`, run `python3 -I backend/tools/results-parsing/check_rescrape.py`. It parses every 2026 meet again in a temporary folder and fails if a file would change.
 
 ### Frontend Testing
 Tests sit beside the code they test (`*.test.ts(x)` under `frontend/app/`). Run them with `npm test` from `frontend/`, and `npm run typecheck` to check types.

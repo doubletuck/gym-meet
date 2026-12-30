@@ -643,11 +643,11 @@ How a ranking's ranks were set. It applies to the whole ranking.
 | Value | Long Name | Meaning |
 |---|---|---|
 | PRINTED | Printed | The source prints the ranks. |
-| ADJUSTED | Adjusted | At least one rank replaces a printed one. For example, the DTB Mixed Cup's bronze final prints 1 and 2, stored as 3 and 4. |
-| CALCULATED | Calculated | The source prints no ranking, so the ranks were worked out from the meet's rules. |
+| ADJUSTED | Adjusted | At least one rank comes from another official source, or replaces a printed one. For example, the DTB Mixed Cup's bronze final prints 1 and 2, stored as 3 and 4. |
+| CALCULATED | Calculated | No source prints the ranking, so the ranks were worked out from the meet's rules. |
 
-[mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3 says when to use each value. Only mixed divisions state it
-so far. Other meets whose `CORRECTIONS.csv` changes a rank are stored as `PRINTED`.
+[mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3 says when to use each value. Only mixed divisions and the
+2026 European Championships' all-around state it so far. Other meets whose `CORRECTIONS.csv` changes a rank are stored as `PRINTED`.
 
 #### `RankStatus`
 

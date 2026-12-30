@@ -28,8 +28,10 @@ first, so that you ask it with evidence and a recommendation.
 
 ## Research rules and outside sources
 
-Look beyond the book, without being asked to, whenever it is ambiguous, contradicts itself or seems to break a
-rule: the format, ties, limits per country, who was on a team, a score, a name or a date.
+The book is the primary source of truth, but books often have small flaws. Look beyond the book, without being asked
+to, whenever its numbers, ranks, bibs or names do not add up, or it is ambiguous, contradicts itself or seems to break
+a rule: the format, ties, limits per country, who was on a team, a score, a name or a date. Follow the steps in
+`mag-wag-meets.md` §3.1, and never make a failed check pass by loosening it or by editing an import file.
 
 | Question | Where to look, best first |
 |---|---|
@@ -154,7 +156,8 @@ parser must exit non-zero on any failure. Then:
    restore it.
 3. If files already exist for the event, compare old and new value by value and explain
    every difference.
-4. Run it in place and confirm a second run produces identical files.
+4. Run it in place, and then run `python3 -I backend/tools/results-parsing/check_rescrape.py data/<year>/<event>`. It
+   parses the meet again in a temporary folder, and fails if a file differs or a logged correction is not applied.
 5. Run `python3 -I backend/tools/results-sourcing/fig_athletes.py check data/<year>/<event>` and
    account for every difference it reports (parsing doc §3, FIG's athlete licenses): a
    birth date or year that differs from FIG's becomes a `BIRTH_DATE` correction to FIG's record

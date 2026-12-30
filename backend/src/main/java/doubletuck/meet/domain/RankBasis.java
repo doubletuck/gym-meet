@@ -7,9 +7,12 @@ import lombok.Getter;
 public enum RankBasis {
 
     PRINTED("Printed"),
-    /** Changed from the printed ones to final places: a bronze final's 1 and 2 stored as 3 and 4. */
+    /**
+     * At least one comes from another official source, or replaces a printed one: a bronze final's 1 and 2
+     * stored as 3 and 4.
+     */
     ADJUSTED("Adjusted"),
-    /** Worked out from the meet's rules, where the source prints no ranking. */
+    /** Worked out from the meet's rules, where no source prints the ranking. */
     CALCULATED("Calculated");
 
     private final String longName;

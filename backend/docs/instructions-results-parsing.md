@@ -178,7 +178,18 @@ A parser that silently drops or misplaces values is worse than one that stops.
 8. **Corrections are logged** — every value written differently from the
    book is a row in the event's `CORRECTIONS.csv` (import-file-model.md), and
    the parser fails on an unlogged difference from a text copy it compares
-   with, or a logged correction that no longer applies.
+   with, or a logged correction that no longer applies. Never edit an import
+   file by hand, because the next parse loses the change. Run
+   `check_rescrape.py` to parse a meet again in a temporary folder and compare
+   the files. It fails if a file differs or a logged correction is not used:
+
+   ```bash
+   python3 -I backend/tools/results-parsing/check_rescrape.py data/2026/2026-LUXEMBOURG-OPEN
+   ```
+
+   Leave out the folder to check every meet. When a check fails because the
+   book itself does not add up, investigate it as
+   [mag-wag-meets.md](mag-wag-meets.md#31-which-rules-apply) §3.1 describes.
 9. **FIG's athlete licenses** — run `fig_athletes.py check <event folder>`
    (results-sourcing.md, Athletes) on the `PARTICIPANTS` files written, and
    account for every difference it reports. A misprinted licence is a `LICENCE`
@@ -637,12 +648,19 @@ rankings, every division's `Team Role` column (from the books' "Team Results" pa
 team's gymnasts by name) and the manifests, which
 [`parse_2026_european_championships.py`](../tools/results-parsing/parse_2026_european_championships.py)
 writes in the current standard). The juniors' final ranking is read from its "All-Around Results"
-report. The senior men's book prints no all-around ranking, only the medallists, dated on
-qualification day: the title was decided in Competition I, so the parser ranks it from the
-`SCORES-C1-*` files ([mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3). Every gymnast with all six apparatus is
-ranked by the sum of their C1 scores (first vault on vault). It checks that the medallists come out
-first to third, and leaves a tie unranked for `CORRECTIONS.csv` to break, by the
-[rule for senior ties](mag-wag-meets.md#34-ties).
+report.
+
+Competition I decided the all-around title of the senior men, senior women and junior women. The directives
+rank it on a separate list of 24 gymnasts with two per federation
+([mag-wag-meets.md](mag-wag-meets.md#94-european-championships-2026) §9.4). The books leave that list out, so the
+event folder also holds these reports from European Gymnastics' results pages:
+
+- `<prefix>-AA-TOP-24.pdf`, the final list of each of the three divisions.
+- `2026-EUROPEAN-CHAMPIONSHIPS-MAG-SR-AA-QUALIFICATION.pdf`, the men's full ranking. The men's book prints only the
+  medallists.
+
+The parser writes every gymnast of the qualification with the ranks that the book prints. `CORRECTIONS.csv` then changes
+them to the final list's (182 `RANK` corrections), and the parser checks the result against the list.
 
 **Finding reports**
 
@@ -2637,8 +2655,10 @@ reports, but they rank the same routines again with two gymnasts per country, an
    print a D (`0.0`) and `0.000` with E blank; Antalya's EVAL print `0,000` in
    every column; the Swiss Cup's GymScore prints `0.0`, `0.000` and `0.000` (D, E, score). Watch for a
    source that marks it differently.
-2. **Europeans files were built by hand** before the parsers existed and lack
-   the newer `Birth Date` column; there is no parser to regenerate them.
+2. **Most Europeans files were built by hand** before the parsers existed and lack
+   the newer `Birth Date` column. Only the all-around rankings, the `Team Role`
+   column and the manifests have a parser (§5.1), so a change made by hand to
+   the other files is neither logged nor detected.
 3. **`SV` vs `DS1`** may be the same role (an apparatus supervisor) seen in
    different contexts; kept separate for now. Both are World Cups: Cottbus
    heads each panel with `DS1`, Baku with `SV`.

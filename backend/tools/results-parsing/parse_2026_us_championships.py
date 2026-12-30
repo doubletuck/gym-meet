@@ -5,7 +5,7 @@ Usage (needs poppler's pdftotext on PATH):
     python3 -I parse_2026_us_championships.py \\
         data/2026/2026-US-CHAMPIONSHIPS/2026-US-CHAMPIONSHIPS-ALL-RESULTS.pdf
 
-Writes PARTICIPANTS / SCORES-C1-<APP> / RANKING-FINAL-AA / RANKING-FINAL-<APP> CSVs and an
+Needs each level's PARTICIPANTS file to be there already, and writes PARTICIPANTS / SCORES-C1-<APP> / RANKING-FINAL-AA / RANKING-FINAL-<APP> CSVs and an
 IMPORT.json per level next to the PDF, reading event metadata from the EVENT.csv already
 there. Exits non-zero if any self-check fails (docs/instructions-results-parsing.md §3; this source format is §5.2).
 

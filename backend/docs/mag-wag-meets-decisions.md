@@ -17,10 +17,21 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
   [rules 3.1](mag-wag-meets.md#31-which-rules-apply).
 - **Reason:** The documents said that ranks and totals are always as published, but several meets already had agreed
   exceptions. Listing them keeps the general rule honest.
-- **Evidence:** The European Championships' senior men's all-around is calculated. The West Asia Championships and the
-  International Gymnix senior finals are re-ranked. The Luxembourg Open's Australian men's total is corrected.
+- **Evidence:** The European Championships' all-around ranks come from a list published apart from the books. The West
+  Asia Championships and the International Gymnix senior finals are re-ranked. The Luxembourg Open's Australian men's total is corrected.
 
-### 1.2 FIG is the source of truth
+### 1.2 Investigate a book that does not add up
+
+- **Decided:** 30 December 2026.
+- **Decision:** The book is the primary source of truth. When its scores, ranks, bibs or names do not match, look for
+  outside evidence, decide which value to use, and log it. The log must survive a new parse.
+- **Reason:** Every book so far has had flaws, most of them minor. Changes that live only in the import files would be
+  lost when a meet is parsed again.
+- **Evidence:** On 30 December 2026 all 32 parsed meets were parsed again. Every file that a parser writes came out the
+  same, with every logged correction applied. Most European Championships files have no parser
+  ([follow-up 10](#7-follow-ups)). `check_rescrape.py` repeats this check.
+
+### 1.3 FIG is the source of truth
 
 - **Decided:** 29 December 2026.
 - **Decision:** When FIG and The Gymternet both support a value, cite FIG alone. The Gymternet can be cited, and is
@@ -58,13 +69,15 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 
 ### 2.4 A title with medallists but no ranking
 
-- **Recorded:** 26 November 2026. The tie order was corrected on 29 December 2026.
-- **Decision:** Calculate the ranking from the scores, check it against the medallists, and break ties in the TR's order.
+- **Recorded:** 26 November 2026. Changed on 30 December 2026.
+- **Decision:** Use the ranking that the organizer publishes apart from the book. Only if there is none, calculate it from
+  the scores, check it against the medallists, and break ties in the TR's order.
 - **Evidence:** The European Championships' senior men's book prints only the medallists, dated on qualification day. The
   81 all-arounders' totals put them first to third (82.833, 82.832 and 81.899).
-- **Correction:** The one tie, at 77.798, was first broken on the total E score, which put CASSAM CHENAI 28th and SPONEVIK
-  29th. TR Art. 7 compares the best five apparatus scores first. SPONEVIK has 65.732 and CASSAM CHENAI 65.298, so
-  the order should be reversed. See [follow-up 1](#7-follow-ups).
+- **Why it changed:** The ranking was first calculated, and its one tie, at 77.798, was broken on the total E score, which
+  put CASSAM CHENAI 28th and SPONEVIK 29th. European Gymnastics' own ranking has them the other way round, as TR Art. 7
+  does: SPONEVIK's best five apparatus scores add up to 65.732, and CASSAM CHENAI's to 65.298. Neither is on the final
+  list of 24, so neither has a rank now ([4.6](#46-the-european-championships-final-list)).
 
 ### 2.5 Athletes who missed an apparatus
 
@@ -91,18 +104,21 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 
 ## 3. Ties
 
-### 3.1 Junior ties stay as printed
+### 3.1 Junior ties stay as printed, unless the official results break them
 
-- **Decided:** 29 December 2026.
-- **Decision:** Keep junior ranks as printed, shared or split, and never add a tie-break.
-- **Reason:** TR Art. 7 says that junior ties "may not be broken". The earlier rule took a tie-break from a better source,
-  even for juniors.
+- **Decided:** 29 December 2026. The exception was added on 30 December 2026.
+- **Decision:** Keep junior ranks as printed, shared or split. If the meet's official results published elsewhere break
+  a tie, use their ranks. Never break a junior tie from the scores.
+- **Reason:** TR Art. 7 says that junior ties "may not be broken", but a rule does not show what the meet did. Published
+  results do.
 - **Evidence:** Most junior finals share ranks, and the International Gymnix book says so "in accordance with the new
   recommendations". Many books still split ties in qualification, including those of the European, Asian and Junior Pan
   American Championships. The Luxembourg Open's junior tables follow no single rule. The Youth Olympic Games' own rules
   break ties.
-- **Effect:** The Junior Pan American Championships' files break ties that the book shares. See
-  [follow-up 2](#7-follow-ups).
+- **Evidence for the exception:** The Junior Pan American Championships' book shares 50 ranks that the scoring provider's
+  export and USA Gymnastics' copies of the results break in the same way. FIG's men's results break one of these ties
+  and share another. The files keep the broken ranks, and `CORRECTIONS.csv` logs all 50. See
+  [the evidence](#71-evidence-checked).
 
 ### 3.2 A tie-break report wins over its table
 
@@ -128,8 +144,8 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
   default.
 - **Reason:** The TR limits the all-around and apparatus *finals* (Art. 5.1.4, 5.1.5 and 5.3.3). It does not cover a title
   that Competition I decides, and meets differ.
-- **Evidence:** The Asian Championships, Asian Games, South American Games, Luxembourg Open and West Asia Championships
-  apply the limit. The African, European, Oceania and Junior Pan American Championships, the South American Youth Games,
+- **Evidence:** The Asian and European Championships, Asian Games, South American Games, Luxembourg Open and West Asia
+  Championships apply the limit. The African, Oceania and Junior Pan American Championships, the South American Youth Games,
   the International Gymnix all-around, the Trofeo Città di Jesolo and the Senior Team International do not. In six
   rankings a third compatriot is 3rd: the African junior men and women, the Oceania senior men, junior men and junior
   women, and the Junior Pan American women. The Oceania medallists pages give all three of theirs the bronze.
@@ -162,6 +178,18 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Decided:** 29 December 2026.
 - **Decision:** Keep the printed `Q` markers, although more than two Canadians have one on bars, beam and floor.
 - **Reason:** The markers show who competed in the finals. The limit was applied only to the finals' ranks.
+
+### 4.6 The European Championships' final list
+
+- **Decided:** 30 December 2026.
+- **Decision:** The all-around title of MAG SR, WAG SR and WAG JR has the ranks of European Gymnastics' "All-Around Results -
+  Top 24". Every other gymnast keeps a total without a rank.
+- **Reason:** The directives say that "a separate All-Around Final result list" has 24 gymnasts, with "a maximum of 2
+  gymnasts per Federation". The books leave the list out.
+- **Evidence:** The three lists agree with the qualification's ranking once two gymnasts per federation are applied. Nine
+  gymnasts lose a place in the first 24 to the limit. The medallists do not change.
+- **Also corrected:** The files left out two gymnasts whom the reports list without a rank, because they missed an
+  apparatus: COTIRLAN (MAG SR) and LEIZEROVICH (WAG SR). They are now `INCOMPLETE`.
 
 ## 5. Totals, penalties and vault
 
@@ -276,15 +304,14 @@ These imported results or files do not follow the current rules yet. Remove a ro
 
 | # | Meet | What to do | Rule |
 |---|---|---|---|
-| 1 | European Championships, all-around | Replace the calculated MAG SR ranking with the official one, which European Gymnastics publishes apart from the book. Decide whether to apply the limit per country to MAG SR, WAG SR and WAG JR. See [the evidence](#71-evidence-checked). | [3.3](mag-wag-meets.md#33-ranks), [3.5](mag-wag-meets.md#35-limits-per-country) |
-| 2 | Junior Pan American Championships | On hold. The 50 broken ties have an official source, so do not restore the shared ranks before the user decides. See [the evidence](#71-evidence-checked). | [3.4](mag-wag-meets.md#34-ties) |
-| 3 | West Asia Championships (MAG JR) and South American Games (WAG SR), all-around | Set `Rank Basis` to `ADJUSTED`. | [3.3](mag-wag-meets.md#33-ranks) |
-| 4 | Meets with changed apparatus ranks: International Gymnix, West Asia Championships, Mediterranean Games, Asian Championships, Trofeo Città di Jesolo | State the rank basis once `SCORES` can hold it. | [Section 8](mag-wag-meets.md#8-gaps-in-the-application) |
+| 3 | West Asia Championships (MAG JR), South American Games (WAG SR) and Junior Pan American Championships, all-around | Set `Rank Basis` to `ADJUSTED`. | [3.3](mag-wag-meets.md#33-ranks) |
+| 4 | Meets with changed apparatus ranks: International Gymnix, West Asia Championships, Mediterranean Games, Asian Championships, Trofeo Città di Jesolo, Junior Pan American Championships | State the rank basis once `SCORES` can hold it. | [Section 8](mag-wag-meets.md#8-gaps-in-the-application) |
 | 5 | Asian Games, South American Games | Add `Team Role` to the Competition I scores. | [Section 4](mag-wag-meets.md#4-team-membership) |
 | 6 | African and Oceania Championships, Junior Pan American Championships (WAG), South American Youth Games (WAG), International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 7 | African Championships | Find an official all-around podium. FIG's results page has none for either age category. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |
 | 9 | `parse_2026_youth_olympic_games.py` | Correct the comment that says three compete and two count in the team final. Two compete, and both count. | [9.1](mag-wag-meets.md#91-youth-olympic-games-2026) |
+| 10 | European Championships | Write a parser for the files that were built by hand: `PARTICIPANTS`, `JUDGES`, `SCORES` and the team rankings. Until then a new parse cannot rebuild them, and nothing shows whether they hold unlogged changes. | [3.1](mag-wag-meets.md#31-which-rules-apply) |
 
 ### 7.1 Evidence checked
 
@@ -295,7 +322,7 @@ These sources were compared with the files on 29 December 2026.
   28th and CASSAM CHENAI is 29th.
 - **European Championships, limit per country.** The men's and women's directives say that "a separate All-Around Final
   result list" has 24 gymnasts, with "a maximum of 2 gymnasts per Federation". European Gymnastics publishes that list for
-  MAG SR, WAG SR and WAG JR. The files rank every gymnast. The medallists are the same either way.
+  MAG SR, WAG SR and WAG JR. The files now follow it ([4.6](#46-the-european-championships-final-list)).
 - **Junior Pan American Championships, ties.** The book shares 50 ranks that sporttech.io's export breaks. The copies that
   USA Gymnastics publishes for the
   [men](https://static.usagym.org/PDFs/Results/2026/m_26jrpanamchamps_eventqual.pdf) and
