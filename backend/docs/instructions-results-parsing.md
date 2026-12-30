@@ -391,7 +391,8 @@ decisions that come up while parsing.
   overrunning the warm-up, −0.3 off the team total for its flag). The whole
   `-0.6` is written as `SJ Penalty` and the starred apparatus total as its best
   three scores (a `SCORE` correction), so the counting scores can be worked out
-  and the apparatus totals plus the penalty make the team total.
+  and the apparatus totals plus the penalty make the team total. The Luxembourg Open does the same with
+  `-1 Team deduction VT Wrong starting order` (WAG juniors LUX on vault, GEO on bars), written the same way.
 - **An SJ penalty on a two-vault result** (Baku WAG vault qualification,
   MAKOVICKOVA: `0.3` printed unsigned under `SJ Pen.` between vault 1's score
   and the vault score, which is the average + 0.2 − 0.3; neither vault's own
@@ -583,6 +584,7 @@ decisions that come up while parsing.
 | `Line 1`, `Line 2`, `Time 1`, `Time 2` rows; `NATIONAL JUDGE` in a cell, no name (Trofeo Città di Jesolo) | `L1`, `L2`, `T1`, `T2`; no row for an unnamed judge |
 | `SJ` heading each discipline's sheet, one name (Senior Team International) | `TD`, apparatus blank, NOC as printed |
 | `Superior Jury MAG` / `WAG`, one name each (Swiss Cup) | `TD`, apparatus blank, that `Panel`, NOC as printed |
+| `Superior jury: <name>` heading each sheet, one name, no function (Luxembourg Open) | `TD`, apparatus blank, NOC as printed or blank (agreed with the user; §6 item 16) |
 | `D1` … `E2` under `All Apparatus` (Swiss Cup) | as printed, one row per apparatus of the discipline the competition held |
 | German line and time rows (Swiss Cup): `Linie 1 Boden F+M`, `Linie 2 Boden F+M`, `Linie Sprung F+M`, `Zeit BB, UB, FX, Sekr. F`, `Zeit Boden M, Sekr. M` | `L1`, `L2` on both floors; `L` on both vaults; `T` on the women's beam, bars and floor; `T` on the men's floor (the secretariat isn't a function) |
 
@@ -678,7 +680,7 @@ meet records it.
 | Team and apparatus finals, no all-around title | `FINAL`, `NONE`, `FINAL` | `C1`, `C4`, `C3` | none in 2026 |
 | All-around decided in Competition I | `FINAL`, `C1`, `FINAL` | `C1`, `C4`, `C3`; `RANKING-FINAL-AA` of `C1` (Asian Games: 24 ranked, two per country, the others unranked) | Europeans WAG seniors, Europeans MAG seniors (ranked from the C1 scores: the book prints only the medallists), Asian Games |
 | Team decided in Competition I, all-around final | `C1`, `FINAL`, `FINAL` | `C1`, `C2`, `C3`; `RANKING-FINAL-TEAM` of `C1` | Europeans MAG juniors, Senior Pan Americans, Mediterranean Games, Commonwealth Games, Central American and Caribbean Games |
-| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix, Trofeo Città di Jesolo |
+| Team and all-around decided in Competition I | `C1`, `C1`, `FINAL` | `C1`, `C3`; both final rankings of `C1` | African Championships, Junior Pan Americans, Europeans WAG juniors, Asian Championships (also printed as finals of the same routines), South American Games and South American Youth Games (printed only as those finals), International Gymnix, Trofeo Città di Jesolo, Luxembourg Open |
 | One competition deciding the team and all-around titles, nothing to qualify for | `C1`, `C1`, `NONE` | `C1` (single-attempt vault, as at any all-around final); both final rankings of `C1` | Oceania Championships, Senior Team International WAG |
 | One competition deciding only the team title | `C1`, `NONE`, `NONE` | `C1` (single-attempt vault); `RANKING-FINAL-TEAM` of `C1` | Senior Team International MAG |
 | Competition split into parts, decided on the combined total | `NONE`, `C1`, `C1` | `C1` per part, and the whole `C1` (part blank) holding the combined standings: `RANKING-FINAL-AA` (part rows `INFORMATIONAL`) and `RANKING-FINAL-<APP>` | US Championships |
@@ -2675,6 +2677,65 @@ buzzer), as one `C1`; then `C4` round 1 (the knockout, matches 1 "2 vs 5" and 2 
 - **Draft EVENT.csv** (`fig_events.py`): a row per discipline; replaced by the one MIX row, slug
   `2026-swiss-cup`, Title `Swiss Cup Zürich 2026`, Short Name `Swiss Cup 2026`, Venue `Hallenstadion`.
 
+### 5.32 Organizer media book, own layout (Luxembourg Open)
+
+The Luxembourg Open media book (`18434-ResultsbookMedia.pdf`, 145 pages, text on all but the cover)
+holds all four divisions of one FIG event. Parser:
+[`parse_2026_luxembourg_open.py`](../tools/results-parsing/parse_2026_luxembourg_open.py), one run for
+the four prefixes.
+
+**Structure** (§4.9). Competition I on 2 April decided the team and all-around titles, and the
+apparatus finals followed on 3 April: formats `C1`, `C1`, `FINAL`. The book prints `All Around Finals`
+reports, but they rank the same routines again with two gymnasts per country, and the medals are dated
+2 April. FIG's directives for the meet agree.
+
+| Report | Gives |
+|---|---|
+| Entry List by NOC (pp. 11–18) and by bib (pp. 19–26) | `PARTICIPANTS`; the list by bib is a cross-check of names and licences, and shows team labels (`ARG 1`, `ARG 2`) |
+| Qualification start lists (pp. 27–46) | team labels, and `DNS` rows for entries with no result |
+| Apparatus tables, qualification and finals | `SCORES-C1-*`, `SCORES-C3-*`; vault is a one-vault table joined to `Vault 2` |
+| All Around `Qualifications` and `Finals` | `RANKING-FINAL-AA`: the finals' ranks, everyone else added unranked |
+| Team Results | `RANKING-FINAL-TEAM`, and the counting scores |
+| Qualifiers, finals start lists, Tie Break Reports, medallists, medal standings | cross-checks |
+| Judges sheets (pp. 47, 73, 111, 118, 127, 137) | `JUDGES`; each qualification sheet covers both age categories |
+
+**Gotchas**
+
+- **Decimal commas and dots both appear**, by page. The penalty column prints unsigned (`0.3`).
+- **The bonus column differs by table.** The men's tables have one except on pommel horse. The women's have
+  one only on two-vault tables, where it is the 0.2 on the combined result (`Combined Bonus`).
+- **An all-around entry can run over a page**, with its name line repeated, and the footer's `printed on`
+  text can fall inside an entry. The parser reads the numbers between name lines as one stream.
+- **The team page prints only counting scores.** A member with none isn't named: Tiemmermans (NED) and
+  Desmet (BEL) come from the medallists page, and Hartmann (SUI) and Stewart (AUS) from the team labels
+  (agreed with the user). It also leaves out Ramos's vault (POR), which its total includes.
+- **The team page counts a gymnast who wasn't on the team.** It includes Bacueti's pommel horse and vault in
+  Australia's senior men's total, but the entry list and start lists have him as `AUS 2`, and he started
+  in another group than `AUS 1`. He is written as `INDIVIDUAL`, and `CORRECTIONS.csv` changes the total from
+  209.816 to 207.316, which Gymternet also has (agreed with the user). The rank stays 8. The parser checks
+  every team against the start lists' labels.
+- **NED entered two junior men's teams**, both printed `NED`: `NED 1` (2nd) and `NED 2` (7th), named from
+  the start lists (§4.9).
+- **Two members can tie for the last counting score.** `out.team_roles` takes either; the parser moves
+  `COUNTING` to the one the team page prints (WAG JR beam, Bonaparte over Tiemmermans, 10.067).
+- **The senior tables break ties** on E and share the rank on equal E and D (two vaults: the higher
+  vault), as their Tie Break Reports say. **The junior qualification tables follow no single rule**:
+  some ties are broken on E, and others share the rank though E differs. There is no junior Tie Break
+  Report, and no other source publishes these ranks, so they are written as printed. The parser
+  lists every junior tie. The qualifiers list shares some places that the tables break. FIG's Technical
+  Regulations 2026 (Section 2, Art. 7) say that ties "may not be broken" in junior competitions other
+  than the Junior World Championships, whose own rule leaves ties in the finals unbroken. The shared
+  ranks therefore follow the rule, and so do the nine finalists on the junior men's floor and the junior
+  women's beam.
+- **Finalists changed after the qualifiers list.** Replacements came in on the men's floor, rings and high
+  bar and on the women's floor, where the start list still names Hilton for Higgins. The `Q` and `R`
+  markers stay as printed, and the parser allows exactly these changes (`CHANGES`).
+- **The entries by NOC page counts 173 gymnasts and the entry lists hold 167.** The six missing (3 BEL,
+  2 CAN, 1 NED) match gaps in the bib numbers. The list by bib also shifts three Canadian men's birth
+  dates by a row; the list by NOC agrees with FIG.
+- **Judges** (§4.7) print as given name then surname, two panels side by side in the order of the
+  start lists' icons. The numbers beside them are partly stray and aren't read.
+
 ## 6. Open items
 
 1. **Invalid vault appearance.** FIG books print a plain `0.000` with D and E
@@ -2743,5 +2804,11 @@ buzzer), as one `C1`; then `C4` round 1 (the knockout, matches 1 "2 vs 5" and 2 
 15. **Apparatus placings in a mixed competition.** The 2026 DTB Mixed Cup and Swiss Cup rank each
    apparatus in every competition; not written, as a ranking has no discipline to keep the men's and
    women's floor apart (data-model.md §8). Add one if mixed apparatus placings are wanted.
-16. **Superior Jury with no role.** The 2026 Trofeo Città di Jesolo sheets print `Superior Jury:` names
-   with no function, written `Member`. Revisit if the model gets a plain Superior Jury function.
+16. **To do: Superior Jury with no function.** Several books name the Superior Jury without a function.
+   The function can't be left blank, because `competition_judge.function_code` is required. Until that
+   changes, write a single name as `TD` (agreed with the user, December 2026, Luxembourg Open). Existing
+   meets differ: Jesolo and the Pan Americans' MAG sheets are written `Member`, while the World Cups, the
+   Senior Team International, the Swiss Cup and the Luxembourg Open are `TD`. To settle it:
+   1. Decide whether to allow a blank function or add a plain Superior Jury function.
+   2. Define the rule for one name and for several names.
+   3. Change the schema, `JudgeFunction`, the importer and §4.7 to match, and then reimport the meets above.
