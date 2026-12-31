@@ -622,7 +622,7 @@ qualifying rows as `left_out_from`, so that the final ranking keeps the whole fi
 
 **Rank basis.** Pass `rank_basis='ADJUSTED'` for every ranking whose `Rank` has a logged correction, by the rule in
 [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3. If one call writes several divisions, pass it only for those that need
-it. `test_common.py` fails if the `ADJUSTED` rankings and the logged corrections do not match.
+it. In `SCORES` files, `out.csv` states the basis itself, from the logged corrections. `test_common.py` fails if the `ADJUSTED` rankings and the logged corrections do not match.
 
 **Team roles.** The rules for who is on a team are in [mag-wag-meets.md](mag-wag-meets.md#4-team-membership) §4. A
 parser writes the roles in one of two ways:

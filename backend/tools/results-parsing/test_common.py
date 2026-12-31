@@ -58,18 +58,68 @@ class RankBasisTest(unittest.TestCase):
 
     def test_adjusted_rankings_are_those_with_a_logged_rank(self):
         data = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'data')
-        corrected, adjusted = set(), set()
+        corrected, adjusted, vaults = set(), set(), set()  # (file, basis column); two-attempt vault files
+        for path in glob.glob(os.path.join(data, '*', '*', '*.csv')):
+            name = os.path.basename(path).removesuffix('.csv')
+            if '-RANKING-' not in name and '-SCORES-' not in name:
+                continue
+            with open(path, encoding='utf-8') as f:
+                rows = list(csv.DictReader(f))
+            if 'Status1' in rows[0]:
+                vaults.add(name)
+            for basis in common.RANK_BASIS.values():
+                stated = {r.get(basis) for r in rows}
+                if 'ADJUSTED' in stated:
+                    self.assertEqual({'ADJUSTED'}, stated, name)
+                    adjusted.add((name, basis))
         for path in glob.glob(os.path.join(data, '*', '*', '*-CORRECTIONS.csv')):
             event = os.path.basename(path).removesuffix('-CORRECTIONS.csv')
             with open(path, encoding='utf-8') as f:
-                corrected |= {f'{event}-{r["File"]}' for r in csv.DictReader(f)
-                              if '-RANKING-' in r['File'] and r['Field'] == 'Rank'}
-        for path in glob.glob(os.path.join(data, '*', '*', '*-RANKING-*.csv')):
-            with open(path, encoding='utf-8') as f:
-                if any(r.get('Rank Basis') == 'ADJUSTED' for r in csv.DictReader(f)):
-                    adjusted.add(os.path.basename(path).removesuffix('.csv'))
+                for r in csv.DictReader(f):
+                    if r['Field'] in common.RANK_BASIS:
+                        name = f'{event}-{r["File"]}'
+                        # Only a two-attempt vault has a second ranking
+                        corrected.add((name, common.RANK_BASIS[r['Field'] if name in vaults else 'Rank']))
         self.assertTrue(corrected)
         self.assertEqual(corrected, adjusted)
+
+    def written(self, name, header, field):
+        """The header and rows written for a file with one correction, of bib 5's `field` from 2 to 3."""
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, 'E-CORRECTIONS.csv'), 'w', encoding='utf-8') as f:
+                f.write(','.join(common.CORRECTIONS) + f'\nWAG-JR-{name},5,{field},2,3,TIE_BREAK,report,why\n')
+            errors = []
+            out = common.Output(folder, common.Corrections(folder, 'E', ['WAG-JR'], errors.append))
+            for file in (name, 'SCORES-C1-BB'):
+                rows = [{**dict.fromkeys(header, ''), 'Rank': '2', 'Qualification Rank': '2', 'Bib': bib} for bib in '45']
+                out.csv(f'E-WAG-JR-{file}.csv', header, rows)
+                if file == name:
+                    # Read back and written again, as `team_roles` does: the column is added once
+                    path = os.path.join(folder, f'E-WAG-JR-{file}.csv')
+                    with open(path, encoding='utf-8') as f:
+                        reader = csv.DictReader(f)
+                        again = reader.fieldnames, list(reader)
+                    out.csv(f'E-WAG-JR-{file}.csv', *again, correct=False)
+                else:
+                    with open(os.path.join(folder, f'E-WAG-JR-{file}.csv'), encoding='utf-8') as f:
+                        self.assertEqual(header, next(csv.reader(f)))  # no correction, no column
+            self.assertEqual([], errors)
+            with open(os.path.join(folder, f'E-WAG-JR-{name}.csv'), encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                return reader.fieldnames, list(reader)
+
+    def test_scores_state_the_basis_beside_the_corrected_rank(self):
+        plain, vault = common.score_header(False, True, rank_status=True), common.score_header(True, True)
+        for name, header, field, basis, after in (
+                ('SCORES-C1-UB', plain, 'Rank', 'Rank Basis', 'Rank Status'),
+                ('SCORES-C1-UB', plain, 'Qualification Rank', 'Rank Basis', 'Rank Status'),
+                ('SCORES-C1-VT', vault, 'Rank', 'Rank Basis', 'Rank'),
+                ('SCORES-C1-VT', vault, 'Qualification Rank', 'Qualification Rank Basis', 'Qualification Rank')):
+            with self.subTest(name=name, field=field):
+                i = header.index(after) + 1
+                written, rows = self.written(name, header, field)
+                self.assertEqual(header[:i] + [basis] + header[i:], written)
+                self.assertEqual(['ADJUSTED', 'ADJUSTED'], [r[basis] for r in rows])
 
 
 if __name__ == '__main__':

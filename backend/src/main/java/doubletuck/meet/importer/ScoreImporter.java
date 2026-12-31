@@ -8,6 +8,7 @@ import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -109,7 +111,8 @@ class ScoreImporter {
             context.getScores().add(score);
             Integer rank = row.integer("Rank");
             context.getScorePlacings().add(new ImportContext.ScorePlacing(score, rank, rankStatus(row, rank),
-                    row.integer("Qualification Rank"), row.code("Qualification", QualificationResult::find),
+                    row.code("Rank Basis", RankBasis::find), row.integer("Qualification Rank"),
+                    row.code("Qualification Rank Basis", RankBasis::find), row.code("Qualification", QualificationResult::find),
                     row.location()));
             // Optional: where the file states each score's team role, it isn't worked out from the totals
             TeamScoreRole teamRole = row.code("Team Role", TeamScoreRole::find);
@@ -153,7 +156,9 @@ class ScoreImporter {
      * decides the final ({@code Qualification Rank}, equal to {@code Rank}); vault has
      * two, the single-vault list ({@code Rank}, every vaulter, on the first vault) and
      * the two-vault list deciding the final ({@code Qualification Rank}, only those who
-     * vaulted twice). A ranking is created only where some row places a score in it.
+     * vaulted twice). A ranking is created only where some row places a score in it. The
+     * optional {@code Rank Basis} says how the ranks were set, and on that vault
+     * {@code Qualification Rank Basis} does for the two-vault list.
      */
     void rankScores(ImportContext context) {
         Map<String, List<ImportContext.ScorePlacing>> groups = new LinkedHashMap<>();
@@ -179,18 +184,27 @@ class ScoreImporter {
                                     + ")");
                         });
             }
+            RankBasis basis = rankBasis(group, "Rank Basis", ImportContext.ScorePlacing::rankBasis);
             if (qualifiesForFinals && apparatus == Apparatus.VT) {
-                rank(context, group, competition, apparatus, purpose, placing -> true,
+                rank(context, group, competition, apparatus, purpose, basis, placing -> true,
                         ImportContext.ScorePlacing::rank, ImportContext.ScorePlacing::rankStatus, placing -> null,
                         placing -> placing.score().getRoutine().getScore());
                 rank(context, group, competition, apparatus, RankingPurpose.QUALIFYING,
+                        rankBasis(group, "Qualification Rank Basis",
+                                ImportContext.ScorePlacing::qualificationRankBasis),
                         placing -> placing.qualificationRank() != null || placing.qualification() != null
                                 || placing.score().getSecondRoutine() != null,
                         ImportContext.ScorePlacing::qualificationRank, placing -> null,
                         ImportContext.ScorePlacing::qualification,
                         placing -> placing.score().getTotalScore());
             } else {
-                rank(context, group, competition, apparatus, purpose, placing -> true,
+                group.stream().filter(placing -> placing.qualificationRankBasis() != null).findFirst()
+                        .ifPresent(placing -> {
+                            throw new ImportException(placing.location() + ": 'Qualification Rank Basis' is filled, "
+                                    + "but only a vault that qualifies for an apparatus final has a second ranking; "
+                                    + "use 'Rank Basis'");
+                        });
+                rank(context, group, competition, apparatus, purpose, basis, placing -> true,
                         placing -> purpose == RankingPurpose.QUALIFYING && placing.qualificationRank() != null
                                 ? placing.qualificationRank() : placing.rank(),
                         ImportContext.ScorePlacing::rankStatus, ImportContext.ScorePlacing::qualification,
@@ -221,7 +235,7 @@ class ScoreImporter {
     }
 
     private void rank(ImportContext context, List<ImportContext.ScorePlacing> group, Competition competition,
-            Apparatus apparatus, RankingPurpose purpose, Predicate<ImportContext.ScorePlacing> member,
+            Apparatus apparatus, RankingPurpose purpose, RankBasis basis, Predicate<ImportContext.ScorePlacing> member,
             Function<ImportContext.ScorePlacing, Integer> rank,
             Function<ImportContext.ScorePlacing, RankStatus> rankStatus,
             Function<ImportContext.ScorePlacing, QualificationResult> qualification,
@@ -231,6 +245,7 @@ class ScoreImporter {
             return;
         }
         Ranking ranking = context.ranking(competition, RankingType.APPARATUS, apparatus, purpose);
+        ranking.setRankBasis(basis);
         for (ImportContext.ScorePlacing placing : members) {
             ApparatusResult result = new ApparatusResult();
             result.setRanking(ranking);
@@ -242,6 +257,21 @@ class ScoreImporter {
             result.setQualificationResult(purpose == RankingPurpose.QUALIFYING ? qualification.apply(placing) : null);
             apparatusResultRepository.save(result);
         }
+    }
+
+    /** The basis a ranking's rows state in an optional column: blank means printed, and the rows must all agree. */
+    private static RankBasis rankBasis(List<ImportContext.ScorePlacing> group, String column,
+            Function<ImportContext.ScorePlacing, RankBasis> stated) {
+        RankBasis first = null;
+        for (ImportContext.ScorePlacing placing : group) {
+            RankBasis basis = Objects.requireNonNullElse(stated.apply(placing), RankBasis.PRINTED);
+            if (first != null && basis != first) {
+                throw new ImportException(placing.location() + ": " + column + " " + basis + " differs from " + first
+                        + " on an earlier row of the same ranking");
+            }
+            first = basis;
+        }
+        return first;
     }
 
     /**

@@ -175,7 +175,8 @@ find or create the slice's `Team` by name: the row's `Team` where given (a NOC's
 2026 International Gymnix `CAN 2`), otherwise the NOC. A ranking row with a printed rank
 gets the rank status `RANKED`, and must leave `Rank Status` blank; one without a
 rank must state its `Rank Status`. The optional `Rank Basis` says how the ranks were set, and blank
-means `PRINTED`; rows of one ranking that disagree fail the import. A team row's optional `Next Round`
+means `PRINTED`; rows of one ranking that disagree fail the import. On scores, `Rank Basis` is for the apparatus ranking that `Rank`
+gives, and `Qualification Rank Basis` for the double-vault list, the only ranking it can be filled for. A team row's optional `Next Round`
 and `Next Match` link it to the `C4` competition the team went on to. The import fails if they don't
 name exactly one other competition, or if the team isn't marked `Q`, and reports a team with no scores
 there. Results worked out from scores are `RANKED`
