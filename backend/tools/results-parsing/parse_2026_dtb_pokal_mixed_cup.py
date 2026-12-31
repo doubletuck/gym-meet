@@ -376,7 +376,7 @@ if [r['Rank'] for r in final_rows] != ['1', '2', '3', '4']:
     err(f'final placings {[r["Rank"] for r in final_rows]}')
 
 # Every gymnast on the entry list is on their NOC's team
-out.team_roles(PREFIX, {noc: [b for b, e in ENTRIES.items() if e['NOC'] == noc] for noc in NOC_OF.values()})
+out.team_roles(PREFIX, {noc: [b for b, e in ENTRIES.items() if e['NOC'] == noc] for noc in NOC_OF.values()}, up=2, count=2)
 out.manifest(PREFIX, EVENT)
 
 corrections.finish()

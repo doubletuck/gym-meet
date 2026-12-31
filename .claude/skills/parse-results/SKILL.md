@@ -137,7 +137,8 @@ tests, docs) only once the user agrees.
   `out.ranking(prefix, kind, header, rows, event_row)`: it names the RANKING file, sets each row's
   Purpose from the format and its Rank Status by rule, so never name a ranking file by hand.
 - Where the book lists each team's gymnasts, write the C1 scores' `Team Role` with
-  `out.team_roles(prefix, {NOC: [bibs]})` after the scores and team ranking (`mag-wag-meets.md` §4;
+  `out.team_roles(prefix, {NOC: [bibs]}, up=4, count=3)` after the scores and team ranking, with the
+  format sheet's numbers of gymnasts up and scores counting (`mag-wag-meets.md` §4;
   parsing doc §4.9, Team roles).
 - Write each prefix's `<PREFIX>-IMPORT.json` with `out.manifest(prefix, event_row)` after its
   CSVs: it copies the EVENT.csv row, formats included, and lists every file written for that prefix.

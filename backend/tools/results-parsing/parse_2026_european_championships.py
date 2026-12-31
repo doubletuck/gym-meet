@@ -803,7 +803,7 @@ for prefix, (title_rows, qualification_ranks) in {SENIORS: (senior_rows, senior_
 
 # ---------------------------------------------------------------- team members, from the Team Results pages
 for prefix, teams in members.items():
-    out.team_roles(prefix, teams)
+    out.team_roles(prefix, teams, up=4, count=3)
     out.manifest(prefix, events[prefix])
 
 corrections.finish()

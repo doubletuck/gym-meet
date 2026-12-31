@@ -587,7 +587,7 @@ for disc in DISCIPLINES:
                       'SJ Penalty': '', 'Total': a['total']} for a in aa], ev)
 
     out.team_roles(prefix, {noc: [r['Bib Number'] for r in people_rows if r['NOC Code'] == noc]
-                            for _, noc, _, _ in team_rows})
+                            for _, noc, _, _ in team_rows}, up=6, count=COUNTING[disc])
     if disc in BG_TEAM_SCORES:
         bg_team_scores(disc, prefix, people, team_rows)
     out.csv(f'{prefix}-JUDGES.csv', common.JUDGES, judges(disc))

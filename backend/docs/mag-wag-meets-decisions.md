@@ -291,7 +291,8 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 ### 6.4 The number of counting scores
 
 - **Decided:** 29 December 2026.
-- **Decision:** Record it in the format sheet, and treat the missing check as a gap.
+- **Decision:** Record it in the format sheet. The missing check was a gap until 30 December 2026
+  ([6.8](#68-a-zero-that-counts)).
 - **Evidence:** Four count at the Senior Team International (MAG), the South American Games and the South American Youth
   Games, and two at the Youth Olympic Games. Three count elsewhere.
 
@@ -316,13 +317,27 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Evidence:** TR Art. 6 lets a compatriot who ranked above the first reserve take the place. The African Championships
   and South American Games print no `NR` for such athletes.
 
+### 6.8 A zero that counts
+
+- **Decided:** 30 December 2026.
+- **Decision:** Work out a team's counting scores from the numbers up and counting in the meet's format. A `0.000` counts
+  when the team has no more scores than count.
+- **Reason:** `common.Output.team_roles` marked the fewest scores that made the printed total. A zero adds nothing, so it
+  was marked `DROPPED` even when the team had no other score to count.
+- **Evidence:** The South American Games' book shades discarded scores, and does not shade ORTIZ's zero on bars (BOL). The
+  African Championships' books print counting scores in bold, including the zeros of SOW Abdoulaye and SAMB (SEN) on
+  high bar and MGBAKOBO (CMR) on pommel horse. SODEA's zero beside MGBAKOBO's is not bold, so it was dropped.
+- **Meets:** Those two, the Commonwealth Games (NG Chun Chen, MAS, vault) and the Pan American Championships (CERNA, ECU,
+  junior rings; ARANCIBIA, BOL, senior vault). Seven scores changed, and no total or rank.
+- **Numbers up:** The largest line-ups in the results give five for the Luxembourg Open, and six for the Trofeo Città di
+  Jesolo and the Senior Team International. Their directives were not read for this.
+
 ## 7. Follow-ups
 
 These imported results or files do not follow the current rules yet. Remove a row when it is done.
 
 | # | Meet | What to do | Rule |
 |---|---|---|---|
-| 5 | Asian Games, South American Games | Add `Team Role` to the Competition I scores. | [Section 4](mag-wag-meets.md#4-team-membership) |
 | 6 | African and Oceania Championships, Junior Pan American Championships (WAG), South American Youth Games (WAG), International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 7 | African Championships | Find an official all-around podium. FIG's results page has none for either age category. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |

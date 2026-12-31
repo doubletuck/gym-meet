@@ -687,7 +687,8 @@ for disc in ('MAG', 'WAG'):
     scores(disc, 'AA', aaf)
     summary_aa(disc, 'AA', aaf)
 
-    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq})
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq},
+                   up=3, count=TEAM_COUNT)
     out.manifest(PREFIX[disc], event(disc))
 
 print('===== MIX')

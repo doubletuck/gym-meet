@@ -689,7 +689,7 @@ for app in APPS:
         check_noc_limit(app, expected, FINALS[app])
 aa_ranking(AA)
 members, bold = team(QUAL)
-out.team_roles(PREFIX, members, tolerance=TOLERANCE)
+out.team_roles(PREFIX, members, tolerance=TOLERANCE, up=4, count=3)
 check_team_roles(bold)
 check_tie_breaks(QUAL, FINALS)
 AA_ROWS = [{'Rank': tie_free(a['Rank']), 'Name': a['p']['Name']} for a in AA]

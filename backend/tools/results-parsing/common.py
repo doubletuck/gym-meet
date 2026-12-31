@@ -404,20 +404,27 @@ class Output:
                 self.participants[prefix] = list(csv.DictReader(f))
         return self.participants[prefix]
 
-    def team_roles(self, prefix, members, tolerance=Decimal(0)):
+    def team_roles(self, prefix, members, *, up, count, marked=None, tolerance=Decimal(0)):
         """Adds `Team Role` to the prefix's Competition I SCORES files, from who the book's team report
         lists on each team (`members`: {team: bibs}, the team as `team_key` names it: its NOC, or its
         `Team` where the ranking names teams), so a member none of whose scores counted is on the team
         too. Call it once the prefix's SCORES files and its team ranking of C1 are written. A mixed slice's
         files name the discipline (`SCORES-C1-MAG-FX`), matched to the ranking's `MAG FX Total`.
 
-        For each team with a row in that ranking: a member's score is `COUNTING` where it is one of the
-        fewest top members' scores adding up to the team's printed `<APP> Total` (on vault, the first
-        vault), within `tolerance` (a book that adds unrounded scores, the 2026 International Gymnix:
-        0.001), else `DROPPED`; another athlete of the team's NOC is `INDIVIDUAL`. Other NOCs' rows stay
-        blank. Where the ranking has a `Team` column, the scores get one too, naming each member's team
-        (blank for an individual). Raises if a ranked team has no members, or a total can't be made from
-        its members' scores."""
+        `up` and `count` are the meet's format (mag-wag-meets.md §9): how many of a team's gymnasts may
+        compete on an apparatus, and how many of their scores count. For each team with a row in that
+        ranking, its members' best `count` scores (on vault, the first vault) are `COUNTING`, and all of
+        them where it has no more than that, a 0.000 too; the rest are `DROPPED`, a DNS too. Another
+        athlete of the team's NOC is `INDIVIDUAL`. Other NOCs' rows stay blank. Where the ranking has a
+        `Team` column, the scores get one too, naming each member's team (blank for an individual).
+
+        `marked` is the counting scores as the book marks them, {(apparatus, bib)}, where the parser reads
+        them: they settle which of two tied scores counted, and must be the scores worked out. Without it,
+        a tie for the last counting place goes to the first row, and is printed for checking.
+
+        Raises if a ranked team has no members, has more than `up` scores on an apparatus, or its counting
+        scores don't add up to its printed `<APP> Total` within `tolerance` (a book that adds unrounded
+        scores, the 2026 International Gymnix: 0.001)."""
         files = sorted(os.listdir(self.dir))
         team_files = [f for f in files if re.fullmatch(rf'{re.escape(prefix)}-RANKING-(QUAL|FINAL)-TEAM\.csv', f)]
         totals, nocs, named = {}, {}, False  # team -> {apparatus: total}, team -> NOC
@@ -452,16 +459,22 @@ class Output:
             for team, team_totals in totals.items():
                 noc = nocs[team]
                 on_team = [r for r in rows if r['NOC Code'] == noc and r['Bib'] in members[team]]
-                ranked = sorted((r for r in on_team if r[score]), key=lambda r: -D(r[score]))
-                counted, needed = Decimal(0), 0
+                ranked = sorted((r for r in on_team if r[score]),
+                                key=lambda r: (-D(r[score]), (apparatus, r['Bib']) not in (marked or ())))
+                if len(ranked) > up:
+                    raise SystemExit(f'{name}: {team} has {len(ranked)} team scores, but {up} may be up')
                 target = team_totals.get(apparatus)
-                if target is not None:
-                    while needed < len(ranked) and abs(counted - D(target)) > tolerance:
-                        counted += D(ranked[needed][score])
-                        needed += 1
-                    if abs(counted - D(target)) > tolerance:
-                        raise SystemExit(f'{name}: {team} team members\' scores make no total of {target}')
-                counting = {id(r) for r in ranked[:needed]}
+                best = ranked[:count] if target is not None else []
+                total = sum((D(r[score]) for r in best), Decimal(0))
+                if target is not None and abs(total - D(target)) > tolerance:
+                    raise SystemExit(f'{name}: {team} best {count} team scores make {total}, not {target}')
+                if marked is not None and {r['Bib'] for r in best} != {b for a, b in marked if a == apparatus} \
+                        & {r['Bib'] for r in on_team}:
+                    raise SystemExit(f'{name}: {team} counting scores are not the ones the book marks')
+                if marked is None and best and len(ranked) > count and ranked[count][score] == best[-1][score]:
+                    tied = [f"{r['Bib']} {r['Name']}" for r in ranked if r[score] == best[-1][score]]
+                    print(f"  {name}: {team} tie for the last counting score, {best[-1][score]}: {', '.join(tied)}")
+                counting = {id(r) for r in best}
                 on_nocs_teams = set().union(*(members[t] for t in totals if nocs[t] == noc))
                 for r in rows:
                     if r['NOC Code'] == noc and r['Bib'] in members[team]:
