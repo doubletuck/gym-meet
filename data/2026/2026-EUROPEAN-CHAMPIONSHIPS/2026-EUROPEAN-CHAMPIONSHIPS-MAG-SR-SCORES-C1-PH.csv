@@ -1,7 +1,7 @@
 Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Apparatus,Rank,Bib,Name,NOC Code,Status,D,E,B,Penalty,SJ Penalty,Total,Qualification,Qualification Rank,Team Role
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,1,615,TARGHETTA Gabriele,ITA,COMPLETED,5.9,9.300,,,,15.200,Q,1,INDIVIDUAL
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,2,502,KHACHATRYAN Mamikon,ARM,COMPLETED,5.8,8.966,,,,14.766,Q,2,
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,3,503,MANUKYAN Hamlet,ARM,COMPLETED,5.5,9.233,,,,14.733,Q,3,
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,2,502,KHACHATRYAN Mamikon,ARM,COMPLETED,5.8,8.966,,,,14.766,Q,2,COUNTING
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,3,503,MANUKYAN Hamlet,ARM,COMPLETED,5.5,9.233,,,,14.733,Q,3,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,4,618,MICKEVICS Dmitrijs,LAT,COMPLETED,5.3,9.166,,,,14.466,Q,4,
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,5,600,MC CLENAGHAN Rhys,IRL,COMPLETED,5.6,8.800,,,,14.400,Q,5,INDIVIDUAL
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,6,551,YOCKERS Ignacio,ESP,COMPLETED,5.7,8.700,,,,14.400,Q,6,COUNTING
@@ -15,7 +15,7 @@ Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Appar
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,14,627,FAVERUS Elijah,NED,COMPLETED,5.7,8.233,,,,13.933,,14,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,15,554,KIRMES Robert,FIN,COMPLETED,5.3,8.600,,,,13.900,,15,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,16,665,TAMSEL Dominic,SUI,COMPLETED,5.4,8.500,,,,13.900,,16,COUNTING
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,17,504,KHACHIKYAN Gagik,ARM,COMPLETED,5.7,8.166,,,,13.866,,17,
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,17,504,KHACHIKYAN Gagik,ARM,COMPLETED,5.7,8.166,,,,13.866,,17,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,18,578,EDER Timo,GER,COMPLETED,5.3,8.466,,,,13.766,,18,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,19,616,VILLA Riccardo,ITA,COMPLETED,5.0,8.733,,,,13.733,,19,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,20,537,GEORGIOU Marios,CYP,COMPLETED,5.2,8.533,,,,13.733,,20,COUNTING
@@ -100,7 +100,7 @@ Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Appar
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,99,536,ANGONAS Georgios,CYP,COMPLETED,3.6,8.000,,,,11.600,,99,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,100,524,PENEV Kevin,BUL,COMPLETED,5.2,6.400,,,,11.600,,100,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,101,671,HYLL William,SWE,COMPLETED,4.0,7.533,,,,11.533,,101,COUNTING
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,102,602,GUDMUNDSSON Martin,ISL,COMPLETED,3.2,8.233,,,,11.433,,102,COUNTING
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,102,602,GUDMUNDSSON Martin Bjarni,ISL,COMPLETED,3.2,8.233,,,,11.433,,102,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,103,522,ILYINKOU Bahdan,WG1,COMPLETED,4.5,6.933,,,,11.433,,103,DROPPED
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,104,604,REINHARDSSON Valgard,ISL,COMPLETED,3.1,8.266,,,,11.366,,104,DROPPED
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,PH,105,541,GAGAMOV Jack,CZE,COMPLETED,4.1,7.100,,,,11.200,,105,COUNTING

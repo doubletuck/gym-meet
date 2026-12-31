@@ -16,6 +16,16 @@ class CommandsTest(unittest.TestCase):
         self.assertEqual(parsers, {p for runs in check_rescrape.meets().values() for p, _ in runs})
 
 
+class InputsTest(unittest.TestCase):
+    """A file listed in INPUTS is not parsed again, so a change to it goes unnoticed."""
+
+    def test_only_the_us_entry_lists_are_exempt(self):
+        exempt = [(event, name) for event, pattern in check_rescrape.INPUTS.items()
+                  for name in ('E-MAG-SR-PARTICIPANTS.csv', 'E-MAG-SR-JUDGES.csv', 'E-MAG-SR-SCORES-C1-VT.csv',
+                               'E-MAG-SR-RANKING-QUAL-TEAM.csv', 'E-MAG-SR-IMPORT.json') if pattern.search(name)]
+        self.assertEqual([('2026-US-CHAMPIONSHIPS', 'E-MAG-SR-PARTICIPANTS.csv')], exempt)
+
+
 class DifferencesTest(unittest.TestCase):
     def folder(self, files):
         tmp = tempfile.TemporaryDirectory()

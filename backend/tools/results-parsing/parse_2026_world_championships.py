@@ -24,9 +24,9 @@ from common import D, split_surname_first as split_name
 PDF = sys.argv[1]
 OUT = os.path.dirname(os.path.abspath(PDF))
 PAGES = common.pdf_pages(PDF)
-out = common.Output(OUT)
 checks = common.Checks()
 err = checks.err
+out = common.Output(OUT, common.Corrections(OUT, '2026-WORLD-CHAMPIONSHIPS', ['MAG-SR', 'WAG-SR'], err))
 
 PREFIX = {'MAG': '2026-WORLD-CHAMPIONSHIPS-MAG-SR', 'WAG': '2026-WORLD-CHAMPIONSHIPS-WAG-SR'}
 EVENTS = common.read_events(OUT, '2026-WORLD-CHAMPIONSHIPS')
@@ -75,6 +75,9 @@ def lines(idx):
 MONTHS = {m: i + 1 for i, m in enumerate('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split())}
 NAMES = {}
 
+# Team medallists in no results (mag-wag-meets.md §4.1): the book has no start lists, so on every apparatus
+IDLE = {'MAG': ['145', '241', '328'], 'WAG': ['443', '518', '607']}
+
 def participants(disc):
     rows = []
     for l in lines(find(code(G[disc], '', '', '32D'), None)):
@@ -94,6 +97,8 @@ def participants(disc):
                      'Given Name': giv, 'Birth Year': y,
                      'Birth Date': f'{y}-{MONTHS[mon]:02d}-{int(d):02d}'})
     out.csv(f'{PREFIX[disc]}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    out.idle_members(PREFIX[disc], dict.fromkeys(APPS[disc], IDLE[disc]),
+                     '\n'.join(p for p in PAGES if 'Medallists' in p))
 
 def check_name(ctx, bib, name, noc):
     if bib not in NAMES:
@@ -609,4 +614,5 @@ for disc in ('MAG', 'WAG'):
     out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
+out.corrections.finish()
 checks.finish()

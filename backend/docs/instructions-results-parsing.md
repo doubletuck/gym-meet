@@ -171,6 +171,9 @@ A parser that silently drops or misplaces values is worse than one that stops.
    compare them: single vs double vault lists, team/all-around reports vs
    per-apparatus tables, a two-day report's Day 1 block vs Day 1's results,
    transcriptions vs a text copy, each final's athletes vs the qualifiers.
+   Compare the entry list with the results too, and account for every entrant
+   who is in none: a team member who did not compete needs `DNS` rows
+   ([mag-wag-meets.md](mag-wag-meets.md#41-members-who-did-not-compete) §4.1).
 6. **Identity** — every bib's name, NOC (and birth year where printed) matches
    the entry list; results tables truncate long names (§4.1).
 7. **Prove the checks** — plant one wrong digit in a source and one in a
@@ -320,6 +323,8 @@ print them.
   underscores or simply absent): no row at all.
 - **Entered but didn't perform**: `DNS`, blank scores and rank — including a
   US routine printed `0.00 / 0.000` (scratched).
+- **A team member in no results at all**: `DNS` rows, under the conditions of
+  [mag-wag-meets.md](mag-wag-meets.md#41-members-who-did-not-compete) §4.1.
 - **Invalid vault**: an attempt printed as `0.000`, usually with no status. Write `INVALID_VAULT`, not
   `DNS` or `UNKNOWN`, with the printed D, E and total. sporttech.io prints a bare `0` with no D or E
   (§5.4): D and E stay blank, `Total` is `0`.
@@ -643,12 +648,11 @@ name.
 A concatenation of reports, each stamped with a footer like
 `GARM1APFX-------------QUAL--------_73I 1.0  <timestamp>  Page 1/5`.
 Parsers: [`parse_2026_world_championships.py`](../tools/results-parsing/parse_2026_world_championships.py)
-(the 2026 Europeans files predate the parsers and were built by hand, except the men's all-around
-rankings, every division's `Team Role` column (from the books' "Team Results" pages, which list each
-team's gymnasts by name) and the manifests, which
-[`parse_2026_european_championships.py`](../tools/results-parsing/parse_2026_european_championships.py)
-writes in the current standard). The juniors' final ranking is read from its "All-Around Results"
-report.
+and [`parse_2026_european_championships.py`](../tools/results-parsing/parse_2026_european_championships.py).
+
+The Europeans parser reads both books and writes every file of the four divisions, except `EVENT.csv` and
+`CORRECTIONS.csv`. It takes the `Team Role` column from the "Team Results" pages, which list each team's gymnasts by
+name.
 
 Competition I decided the all-around title of the senior men, senior women and junior women. The directives
 rank it on a separate list of 24 gymnasts with two per federation
@@ -687,7 +691,14 @@ them to the final list's (182 `RANK` corrections), and the parser checks the res
   `SJ Pen.` column; finals add trailing `Qualification Rank` and `Start Order`
   columns (not captured — join to the `C1` file).
 - Vault: `_73I` "Qualifications - Vault 1" is the single list, `_73J` the
-  double list; a DNF shows as `DNF` in the total with `DNS` for vault 2.
+  double list; a DNF shows as `DNF` in the total with `DNS` for vault 2. At the
+  Europeans both lists have the code `_C73J`, so tell them apart by the
+  `Vault` column that only the double list has.
+- Europeans: a `DNS` can have a placeholder `0.000` beside it (three MAG JR
+  first vaults). Leave the scores blank. A `0.0` and `0.000` without `DNS` is an
+  invalid vault (MAKOVICKOVA and DEVREKER, WAG SR; SZANWALD, WAG JR).
+- Europeans: the tables cut long names short, so take the name from the entry
+  list by bib.
 
 **Team and all-around reports**
 
@@ -725,9 +736,22 @@ them to the final list's (182 `RANK` corrections), and the parser checks the res
   below her =22 is one short. The organizers' later tie-break ranking
   (`_C77B`, printed 16 Aug, pages 210–213) lists her at =22 and has the
   corrected ranks, which are used. Her vault (D 4.2, E 8.600, 12.800) is
-  taken from the team and all-around pages. The tie-break pages list only
-  tied gymnasts; the all-around and team pages print every all-arounder's
-  vault rank, and the rest follow from their tied neighbours.
+  taken from the tie-break pages. Those pages list only tied gymnasts, but the
+  all-around and team pages print the vault ranks of the others. Each of the 85
+  ranks is a `TIE_BREAK` correction that names the pages confirming it.
+- The Europeans tie-break report cuts a shared rank of three digits short
+  (`=10` for 103).
+- A team that misses an apparatus is printed last, with `DNF` and no rank
+  (Armenia, MAG SR; Croatia, MAG JR; Kosovo, WAG JR). Write it as `INCOMPLETE`.
+- The Europeans "Number of Entries by NOC" counts the gymnasts in the results,
+  not the entry list. Six entrants are in no results: 574 (MAG SR), 794, 795
+  and 808 (MAG JR), and 314 and 385 (WAG JR). Only 385, D'ANIELLO, is named on a
+  team, so she has `DNS` rows (4 `ROW` corrections). The parser finds such a
+  member by comparing the "Team Medallists" page with the team reports.
+- Europeans start lists give a team's member who isn't up on the apparatus no
+  order number. A `#` after the number marks an individual beside the team: all
+  34 agree with the `INDIVIDUAL` roles. A page printed again has `REVISED` on
+  the title's line.
 - Checks run at Worlds: all of §3; team/AA blocks against the per-apparatus
   qualification tables proved the icon column order.
 
@@ -2655,10 +2679,7 @@ reports, but they rank the same routines again with two gymnasts per country, an
    print a D (`0.0`) and `0.000` with E blank; Antalya's EVAL print `0,000` in
    every column; the Swiss Cup's GymScore prints `0.0`, `0.000` and `0.000` (D, E, score). Watch for a
    source that marks it differently.
-2. **Most Europeans files were built by hand** before the parsers existed and lack
-   the newer `Birth Date` column. Only the all-around rankings, the `Team Role`
-   column and the manifests have a parser (§5.1), so a change made by hand to
-   the other files is neither logged nor detected.
+2. *(Closed: the 2026 Europeans have a parser for every file, §5.1.)*
 3. **`SV` vs `DS1`** may be the same role (an apparatus supervisor) seen in
    different contexts; kept separate for now. Both are World Cups: Cottbus
    heads each panel with `DS1`, Baku with `SV`.

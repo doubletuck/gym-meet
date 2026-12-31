@@ -235,10 +235,41 @@ class Output:
         self.corrections = corrections
         self.participants = {}  # rows of each PARTICIPANTS file written, by prefix
         self.rankings = set()
+        self.idle = {}  # prefix -> {apparatus: bibs}, from idle_members
+
+    def idle_members(self, prefix, bibs, medallists):
+        """Team members who are in no results (mag-wag-meets.md §4.1), `{apparatus: bibs}`. Call it after the
+        prefix's PARTICIPANTS and before its scores: each Competition I SCORES file then gets a row for them, whose
+        status, `DNS`, comes from CORRECTIONS.csv, and `team_roles` counts them as members. `medallists` is
+        the text of the book's team medallists pages, which has to name them."""
+        entries = {r['Bib Number']: r['Name'] for r in self.participants[prefix]}
+        for bib in set().union(*bibs.values()):
+            if bib not in entries or entries[bib] not in medallists:
+                raise SystemExit(f'{prefix}: bib {bib} {entries.get(bib)} is not a team medallist')
+        self.idle[prefix] = bibs
+
+    def idle_rows(self, name, header, rows):
+        """The rows that a Competition I SCORES file needs for its idle members."""
+        m = re.fullmatch(r'(.+)-SCORES-C1-([A-Z]{2})\.csv', name)
+        bibs = self.idle.get(m.group(1), {}).get(m.group(2), []) if m else []
+        if not bibs:
+            return []
+        if clash := {r['Bib'] for r in rows} & set(bibs):
+            raise SystemExit(f'{name}: {sorted(clash)} have a result, so they are not idle members')
+        entries = {r['Bib Number']: r for r in self.participants[m.group(1)]}
+        shared = header[:header.index('Apparatus') + 1]
+        return [{**dict.fromkeys(header, ''), **{h: rows[0][h] for h in shared}, 'Bib': b,
+                 'Name': entries[b]['Name'], 'NOC Code': entries[b]['NOC Code']} for b in bibs]
 
     def csv(self, name, header, rows, correct=True):
-        if correct and self.corrections:
-            self.corrections.apply(name, header, rows)
+        if correct:
+            idle = self.idle_rows(name, header, rows)
+            rows = rows + idle if idle else rows
+            if self.corrections:
+                self.corrections.apply(name, header, rows)
+            for r in idle:
+                if r['Status1' if 'Status1' in header else 'Status'] != 'DNS':
+                    raise SystemExit(f'{name}: bib {r["Bib"]} is in no results, and no correction says DNS')
         if name.endswith('-PARTICIPANTS.csv'):
             self.participants[name.removesuffix('-PARTICIPANTS.csv')] = rows
         with open(os.path.join(self.dir, name), 'w', newline='', encoding='utf-8') as f:
@@ -374,6 +405,9 @@ class Output:
         if not totals:
             raise SystemExit(f'{prefix}: no team ranking of C1 to take the team roles from')
         members = {team: set(bibs) for team, bibs in members.items()}
+        noc_of = {r['Bib Number']: r['NOC Code'] for r in self.participants.get(prefix, [])}
+        for bib in set().union(*self.idle.get(prefix, {}).values()):
+            members[noc_of[bib]].add(bib)
         for team in totals:
             if not members.get(team):
                 raise SystemExit(f'{prefix}: team {team} is ranked, but no members were given')

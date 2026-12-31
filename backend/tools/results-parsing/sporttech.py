@@ -70,10 +70,11 @@ def routine(r):
 # The report names the export's rounds use, by the competition code the files write
 ROUND_OF_COMPETITION = {'C1': 'QUAL', 'C2': 'AA', 'C3': 'EVENT', 'C4': 'TEAM'}
 
-def crosscheck(out_dir, prefix, export_csv, title, round_of_date, noc_of, err):
+def crosscheck(out_dir, prefix, export_csv, title, round_of_date, noc_of, err, idle=()):
     """Every routine, rank and standing in `<prefix>-SCORES-*` and `-RANKING-*` against the export.
     `noc_of(bib)` gives a participant's NOC, to find a team's frames. The export's rounds are named as
-    the books name their reports (`round_of_date`: QUAL, AA, EVENT); a file names the competition."""
+    the books name their reports (`round_of_date`: QUAL, AA, EVENT); a file names the competition. `idle`: bibs
+    of team members in no results, whose DNS rows the export must not have either."""
     fr = frames(export_csv, title, round_of_date, err)
     seen = set()
     for name in sorted(os.listdir(out_dir)):
@@ -95,6 +96,8 @@ def crosscheck(out_dir, prefix, export_csv, title, round_of_date, noc_of, err):
                             *(row[f'{c}{suffix}'] for c in ('D', 'E', 'B', 'Penalty', 'Total')),
                             row.get('Combined Bonus', '') if suffix == '2' else '')
                     theirs = routine(fr[key]) if key in fr else None
+                    if row['Bib'] in idle and status == 'DNS' and theirs is None:
+                        continue
                     if mine != theirs:
                         err(f'sporttech {prefix} {rnd} {app} bib {row["Bib"]} attempt {n}: {mine} != export {theirs}')
                 # The first attempt's frame carries the ranking: the two-vault list's, for vault

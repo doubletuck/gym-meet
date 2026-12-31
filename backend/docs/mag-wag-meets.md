@@ -317,8 +317,8 @@ Follow these rules:
 - **State the roles whenever the book lists a team's members.** Write a `Team Role` for every Competition I score:
   `COUNTING`, `DROPPED` or `INDIVIDUAL`. `common.Output.team_roles` works them out from the members and the
   printed apparatus totals.
-- **Give a member who did not compete a `DNS` row** with the role `DROPPED` when the book shows that they were
-  entered on the apparatus. This keeps them on the team.
+- **Keep a member who did not compete on the team** through `DNS` rows, as [section 4.1](#41-members-who-did-not-compete)
+  describes.
 - **Without a list of members, leave the roles out.** The importer then works them out from the totals. It cannot tell
   a member whose scores were all dropped from an individual, so it leaves both off the team.
 - **Name the teams when a country enters more than one**, such as `CAN 1` and `CAN 2`, in the `Team` column.
@@ -334,6 +334,48 @@ Follow these rules:
 5. Check whether the new total changes the team's rank.
 
 Fix missing membership in the import files. Do not make the importer guess it.
+
+### 4.1 Members who did not compete
+
+A team can name a gymnast who then competes on no apparatus, for example because of a slight injury, or because the
+others were expected to score higher. The gymnast is still a member, and receives a medal with the team. The results
+reports leave them out, so compare the entry list with the results at every meet that has a team title.
+
+Add `DNS` rows when all of these conditions are true:
+
+1. The gymnast is on the entry list, and has no row in any results report.
+2. The book names them as a member of the team: on the team medallists page, in a team report, or by a team label on the
+   entry list or a start list. The country alone is not enough, because a country can also enter individuals and reserves.
+3. A Competition I start list has them on the apparatus, with or without an order number. If the book has no
+   Competition I start lists, the team medallists page is enough, and every apparatus gets a row.
+
+Then do the following:
+
+1. Write one Competition I row for each of those apparatus. Give it the status `DNS` (`Status1` on
+   vault) and the role `DROPPED`, and leave the rank and the scores blank.
+2. Log each row in `CORRECTIONS.csv` as a `ROW` correction of the status, from blank to `DNS`. Name the pages that prove
+   the membership and the start list in its `Source`. If there is no start list, say so in the `Note`.
+3. Leave the team's totals and rank as printed, and add no row to a final.
+
+In a parser, call `out.idle_members(prefix, {apparatus: bibs}, medallists)` after writing `PARTICIPANTS`. It adds the rows to
+the Competition I files and the gymnasts to `out.team_roles`. It fails if the medallists pages do not name a gymnast, if a
+gymnast has a result, or if a row is not logged.
+
+In the other cases:
+
+- **The gymnast has a result on another apparatus.** They are already on the team. A start list that has them without an
+  order number only shows that they were not up there, so add no row.
+- **The book has start lists, but none has them.** Ask the user, because the book then suggests that they were not entered on
+  any apparatus.
+- **Nothing names them on a team.** Add no row. Keep them in `PARTICIPANTS`, and list them in the report to the user.
+
+For example, D'ANIELLO is one of the five members of Italy's silver-medal team at the 2026 European Championships (WAG JR),
+is on all four start lists without an order number, and is in no results:
+
+```csv
+File,Key,Field,Printed,Corrected,Category,Source,Note
+WAG-JR-SCORES-C1-UB,385,Status,,DNS,ROW,"The WAG book's Team Medallists page (p. 253) and qualification start lists (pp. 180-183)","…"
+```
 
 ## 5. Store each format
 
@@ -416,7 +458,7 @@ Remove a row from this table when the application meets the requirement.
 | [6](#6-display) Say when ranks are not as printed | The all-around and apparatus views always say that ranks are as printed. The `ADJUSTED` note describes only a mixed team's matches. | `CompetitionResultsService`, `SourceNote` in `parts.tsx` |
 | [3.6](#36-totals-and-penalties) Count the meet's number of scores | Nothing compares the number of counting scores, or the team size, with the meet's rule. | `common.Output.team_roles` |
 | [3.6](#36-totals-and-penalties) Record where a team penalty was taken | Only the team's total penalty is stored. | `TeamResult` |
-| [4](#4-team-membership) Keep every member on the team | A member with no row in `SCORES` is on no team, because MAG and WAG entry lists give no `Team`. | `PARTICIPANTS` files |
+| [4](#4-team-membership) Keep every member on the team | A member with no row in `SCORES` is on no team, because MAG and WAG entry lists give no `Team`. The `DNS` rows of [section 4.1](#41-members-who-did-not-compete) avoid this only where the book names the member. | `PARTICIPANTS` files |
 | Rank age groups below junior | `AgeCategory` has no value for them, so their results are not imported. | `AgeCategory`, `EventDivision` |
 
 ## 9. Meets

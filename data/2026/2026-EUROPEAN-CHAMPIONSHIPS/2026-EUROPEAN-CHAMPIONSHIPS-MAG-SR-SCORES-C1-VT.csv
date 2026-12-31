@@ -1,5 +1,5 @@
 Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Apparatus,Rank,Bib,Name,NOC Code,Status1,D1,E1,B1,Penalty1,SJ Penalty1,Total1,Status2,D2,E2,B2,Penalty2,SJ Penalty2,Total2,Combined Bonus,Total,Qualification,Qualification Rank,Team Role
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,1,501,DAVTYAN Artur,ARM,COMPLETED,5.2,9.333,0.0,,,14.533,COMPLETED,5.2,9.600,0.1,,,14.900,,14.716,Q,1,
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,1,501,DAVTYAN Artur,ARM,COMPLETED,5.2,9.333,0.0,,,14.533,COMPLETED,5.2,9.600,0.1,,,14.900,,14.716,Q,1,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,2,567,HEPWORTH Harry,GBR,COMPLETED,5.6,9.033,0.0,-0.10,,14.533,COMPLETED,5.2,9.066,0.0,,,14.266,,14.399,Q,3,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,3,686,CHEPURNYI Nazar,UKR,COMPLETED,5.2,9.200,0.0,,,14.400,COMPLETED,5.2,9.333,0.0,,,14.533,,14.466,Q,2,INDIVIDUAL
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,4,653,IAKUBOV Mukhammadzhon,WG2,COMPLETED,5.2,9.066,0.0,,,14.266,COMPLETED,5.2,8.833,0.0,-0.10,,13.933,,14.099,NR,8,COUNTING
@@ -75,8 +75,8 @@ Event Name,Discipline,Age Category,Competition Start Date,Competition,Part,Appar
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,74,541,GAGAMOV Jack,CZE,COMPLETED,4.4,8.966,0.0,-0.10,,13.266,,,,,,,,,13.266,,,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,75,601,DAVIDSSON Agust Ingi,ISL,COMPLETED,4.4,8.866,0.0,,,13.266,,,,,,,,,13.266,,,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,75,537,GEORGIOU Marios,CYP,COMPLETED,4.4,8.866,0.0,,,13.266,,,,,,,,,13.266,,,DROPPED
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,75,504,KHACHIKYAN Gagik,ARM,COMPLETED,4.4,8.866,0.0,,,13.266,COMPLETED,2.8,9.200,0.0,,,12.000,,12.633,,27,
-37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,78,602,GUDMUNDSSON Martin,ISL,COMPLETED,4.4,8.933,0.0,-0.10,,13.233,,,,,,,,,13.233,,,COUNTING
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,75,504,KHACHIKYAN Gagik,ARM,COMPLETED,4.4,8.866,0.0,,,13.266,COMPLETED,2.8,9.200,0.0,,,12.000,,12.633,,27,COUNTING
+37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,78,602,GUDMUNDSSON Martin Bjarni,ISL,COMPLETED,4.4,8.933,0.0,-0.10,,13.233,,,,,,,,,13.233,,,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,79,641,LECHAUD Luis,POR,COMPLETED,4.4,8.833,0.0,,,13.233,,,,,,,,,13.233,,,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,79,682,MELNYKOV Mykyta,UKR,COMPLETED,4.4,8.833,0.0,,,13.233,,,,,,,,,13.233,,,COUNTING
 37th Senior European Championships,MAG,SR,2026-08-19,C1,,VT,79,604,REINHARDSSON Valgard,ISL,COMPLETED,4.4,8.833,0.0,,,13.233,,,,,,,,,13.233,,,COUNTING
