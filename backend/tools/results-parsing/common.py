@@ -9,7 +9,7 @@ Parsers run with `python3 -I`, which leaves the script's folder off sys.path, so
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import common
 """
-import collections, csv, json, os, re, subprocess, sys
+import collections, csv, html, json, os, re, subprocess, sys
 from decimal import Decimal
 
 # ---------------------------------------------------------------- sources
@@ -17,6 +17,67 @@ def pdf_pages(path):
     """`pdftotext -layout` output split into physical pages (index 0 = page 1)."""
     return subprocess.run(['pdftotext', '-layout', path, '-'], check=True, capture_output=True,
                           text=True).stdout.split('\f')
+
+def italic_words(path, pages):
+    """The words of `pages` (indexes into `pdf_pages`) in reading order, as (word, whether it is in italics)."""
+    found = []
+    for page in pages:
+        xml = subprocess.run(['pdftohtml', '-xml', '-i', '-hidden', '-stdout', '-f', str(page + 1), '-l', str(page + 1),
+                              path], check=True, capture_output=True, text=True).stdout
+        words = []
+        for top, left, text in re.findall(r'<text top="(-?\d+)" left="(-?\d+)"[^>]*>(.*?)</text>', xml):
+            italic = False
+            for part in re.split(r'(<[^>]+>)', text):
+                if part.startswith('<'):
+                    italic = {'<i>': True, '</i>': False}.get(part, italic)
+                else:
+                    words += [(int(top), int(left), w, italic) for w in html.unescape(part).split()]
+        found += reading_order(words, 3)
+    return found
+
+def struck_words(path, pages):
+    """The words of `pages` in reading order, as (word, whether a line is drawn through its middle)."""
+    found = []
+    for page in pages:
+        only = ['-f', str(page + 1), '-l', str(page + 1)]
+        svg = subprocess.run(['pdftocairo', '-svg', *only, path, '-'], check=True, capture_output=True, text=True).stdout
+        # A strike is a thin filled box: `M x y L x2 y L x2 y2 L x y2 Z`
+        boxes = [tuple(map(float, b)) for b in re.findall(
+            r'd="M ([\d.]+) ([\d.]+) L ([\d.]+) [\d.]+ L [\d.]+ ([\d.]+) L [\d.]+ [\d.]+ Z', svg)]
+        boxes = [(x, (y + y2) / 2, x2) for x, y, x2, y2 in boxes if abs(y2 - y) < 2]
+        bbox = subprocess.run(['pdftotext', '-bbox', *only, path, '-'], check=True, capture_output=True, text=True).stdout
+        words = []
+        for x, y, x2, y2, word in re.findall(
+                r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', bbox):
+            x, y, x2, y2 = map(float, (x, y, x2, y2))
+            quarter = (y2 - y) / 4
+            struck = any(b <= x + 1 and c >= x2 - 1 and y + quarter < mid < y2 - quarter for b, mid, c in boxes)
+            words.append((y, x, html.unescape(word), struck))
+        found += reading_order(words, 2)
+    return found
+
+def reading_order(words, tolerance):
+    """[(top, left, word, mark)] as [(word, mark)], line by line: tops within `tolerance` of a line's first are on it."""
+    lines, start = [], None
+    for w in sorted(words, key=lambda w: w[0]):
+        if start is None or w[0] - start > tolerance:
+            lines.append([])
+            start = w[0]
+        lines[-1].append(w)
+    return [(word, mark) for line in lines for _, _, word, mark in sorted(line, key=lambda w: w[1])]
+
+def counting_scores(words, routines):
+    """The scores a team report counts, {(apparatus, bib)}, for `Output.team_roles`'s `marked`. `words` are the report's,
+    each with whether it carries the mark of a discarded score (`italic_words`, `struck_words`); `routines` are its
+    members' scores in the order printed, [(apparatus, bib, score as printed)]."""
+    counting, words = set(), iter(words)
+    for apparatus, bib, score in routines:
+        discarded = next((mark for word, mark in words if word == score), None)
+        if discarded is None:
+            raise SystemExit(f'team report: {apparatus} {score} of bib {bib} not found in its place on the page')
+        if not discarded:
+            counting.add((apparatus, bib))
+    return counting
 
 def read_events(out_dir, event_prefix):
     """Rows of `<event_prefix>-EVENT.csv`, keyed by their Prefix column."""

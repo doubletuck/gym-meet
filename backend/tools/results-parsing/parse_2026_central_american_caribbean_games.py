@@ -1106,7 +1106,11 @@ for disc in ('MAG', 'WAG'):
     podiums[(disc, 'TEAM')] = {(m, n, None) for m, n, _ in podium(t_rows, name_key='-')}
     missing = set(NAMES[disc]) - COMPETED[disc]
     print(f'  {disc}: {len(COMPETED[disc])} of {len(NAMES[disc])} entries competed; none: {sorted(missing)}')
-    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams}, up=4, count=3)
+    # The team report prints the discarded scores in italics
+    marked = common.counting_scores(common.italic_words(PDF, find(f'GAR{G[disc]}TEAMFNL_73{"C" if disc == "MAG" else "D"}')), [
+        (app, x['Bib'], x['apps'][app]['Total']) for t in teams for x in t['members'] for app in APPS[disc]
+        if x['apps'].get(app) and x['apps'][app]['Total']])
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams}, up=4, count=3, marked=marked)
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 check_medallists(podiums)

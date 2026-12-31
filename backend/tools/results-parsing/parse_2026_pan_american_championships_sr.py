@@ -276,7 +276,8 @@ def summary_aa(disc, athletes, rnd):
 def team_report(disc, aa):
     """`T|rank|NOC|apparatus totals…|total[|penalty]`, then `M|bib|name|values…` per member: a score,
     `—` (no routine), `DNS`, or blank (a skipped apparatus). The penalty is a deduction from the team
-    total (CUB MAG, -1.000), written as the summary's SJ Penalty."""
+    total (CUB MAG, -1.000), written as the summary's SJ Penalty. `~` before a member's score marks it
+    struck through, so discarded."""
     name = f'{disc}-QUAL-TEAM.txt'
     n = len(APPS[disc])
     teams = []
@@ -285,12 +286,13 @@ def team_report(disc, aa):
             if len(f) not in (n + 4, n + 5):
                 err(f'{name}:{ln}: team line {f}'); continue
             teams.append(dict(Rank=f[1], NOC=f[2], totals=f[3:3 + n], Total=f[3 + n],
-                              Penalty=f[4 + n] if len(f) == n + 5 else '', athletes={}))
+                              Penalty=f[4 + n] if len(f) == n + 5 else '', athletes={}, struck=set()))
         elif f[0] == 'M' and teams:
             if len(f) != n + 3:
                 err(f'{name}:{ln}: member line {f}'); continue
             check_identity(f'{name}:{ln}', f[1], f[2])
-            teams[-1]['athletes'][f[1]] = dict(zip(APPS[disc], f[3:]))
+            teams[-1]['athletes'][f[1]] = dict(zip(APPS[disc], (v.removeprefix('~') for v in f[3:])))
+            teams[-1]['struck'] |= {(app, f[1]) for app, v in zip(APPS[disc], f[3:]) if v.startswith('~')}
         else:
             err(f'{name}:{ln}: line {f}')
     for t in teams:
@@ -516,7 +518,10 @@ for disc in ('MAG', 'WAG'):
         final(disc, app, marks)
     aa_final(disc, athletes)
     sporttech.crosscheck(OUT, PREFIX[disc], SPORTTECH, EXPORT_TITLE[disc], ROUND_OF_DATE, noc_of, err)
-    out.team_roles(PREFIX[disc], {t['NOC']: list(t['athletes']) for t in teams}, up=4, count=3)
+    # Every score the team report doesn't strike through counts (a zero vault it leaves blank too)
+    marked = {(app, bib) for t in teams for bib in t['athletes'] if bib in aa for app in APPS[disc]
+              if aa[bib]['apps'][app]['kind'] in ('routine', 'zero') and (app, bib) not in t['struck']}
+    out.team_roles(PREFIX[disc], {t['NOC']: list(t['athletes']) for t in teams}, up=4, count=3, marked=marked)
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 corrections.finish()

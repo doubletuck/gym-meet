@@ -687,8 +687,12 @@ for disc in ('MAG', 'WAG'):
     scores(disc, 'AA', aaf)
     summary_aa(disc, 'AA', aaf)
 
+    # The team report prints the discarded scores in italics
+    marked = common.counting_scores(common.italic_words(PDF, find(code(G[disc], 'TEAM', 'QUAL', '73C' if disc == 'MAG' else '73D'))), [
+        (app, x['Bib'], x['apps'][app]['Total']) for t in tq for x in t['athletes'] for app in APPS[disc]
+        if x['apps'].get(app) and x['apps'][app]['Total']])
     out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq},
-                   up=3, count=TEAM_COUNT)
+                   up=3, count=TEAM_COUNT, marked=marked)
     out.manifest(PREFIX[disc], event(disc))
 
 print('===== MIX')

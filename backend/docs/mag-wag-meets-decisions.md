@@ -332,6 +332,20 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Numbers up:** The largest line-ups in the results give five for the Luxembourg Open, and six for the Trofeo Città di
   Jesolo and the Senior Team International. Their directives were not read for this.
 
+### 6.9 Tied scores for the last counting place
+
+- **Decided:** 30 December 2026.
+- **Decision:** When two teammates tie for the last counting place, the score that the book marks as counting is
+  `COUNTING`. If the book marks neither, the first row of the scores file is.
+- **Reason:** The parsers took the first row at most meets, although most books show which score was discarded.
+- **Evidence:** Of the 41 ties in the 2026 books, 30 already agreed with the book and eight did not. The books discard the
+  higher E score in some ties and the lower in others, so a rule cannot replace the mark.
+- **Meets corrected:** Central American and Caribbean Games (MEX pommel horse; PAN bars), European Championships (ISR
+  junior vault), Pan American Championships (BRA junior floor; BRA senior pommel horse), World Championships (ESP pommel
+  horse; CAN rings) and Youth Olympic Games (RSA floor). No total or rank changed.
+- **Not known:** The Trofeo Città di Jesolo's book marks no scores. Its three ties are CHN senior floor (LI or CHU), ITA
+  junior beam (RINALDI or PICCARI) and FRA junior vault (CHAYANI or N'DIAYE).
+
 ## 7. Follow-ups
 
 These imported results or files do not follow the current rules yet. Remove a row when it is done.
