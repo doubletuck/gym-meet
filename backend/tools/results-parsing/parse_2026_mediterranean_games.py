@@ -756,7 +756,11 @@ for disc in ('MAG', 'WAG'):
     teams = team_report(disc)
     summary_team(disc, teams)
     check_tie_breaks(disc)
-    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams}, up=4, count=3)
+    # The team report prints the discarded scores in italics
+    marked = common.counting_scores(common.italic_words(PDF, find(disc, 'Team Results', 'QUAL')), [
+        (app, x['Bib'], x['apps'][app]['Total']) for t in teams for x in t['members'] for app in REPORT_APPS[disc]
+        if x['apps'].get(app) and x['apps'][app]['Total']])
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams}, up=4, count=3, marked=marked)
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 check_entry_counts()

@@ -24,4 +24,4 @@ unreviewed draft line and fails the parser.
   `R1`…`R3` as printed.
 - `<DISC>-QUAL-TEAM.txt`: `T|rank|NOC|apparatus totals…|total[|penalty]`, then
   `M|bib|SURNAME Given|values…` per member (a score, `—`, `DNS`, or blank for a skipped apparatus).
-  Struck-through member scores (not counting) are written as plain values.
+  A leading `~` marks a member score struck through on the page (not counting).

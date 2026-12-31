@@ -611,7 +611,11 @@ for disc in ('MAG', 'WAG'):
 
     NAMES.clear()
 
-    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq}, up=4, count=3)
+    # The team report prints the discarded scores in italics
+    marked = common.counting_scores(common.italic_words(PDF, find(code(G[disc], 'TEAM', 'QUAL', '73C' if disc == 'MAG' else '73D'))), [
+        (app, x['Bib'], x['apps'][app]['Total']) for t in tq for x in t['athletes'] for app in APPS[disc]
+        if x['apps'].get(app) and x['apps'][app]['Total']])
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['athletes']] for t in tq}, up=4, count=3, marked=marked)
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 out.corrections.finish()

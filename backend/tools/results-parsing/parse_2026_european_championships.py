@@ -81,19 +81,24 @@ REPORT = {'QUAL': 'Qualification', 'EVENT': 'Apparatus Final', 'AA': 'All-Around
 
 
 # ---------------------------------------------------------------- finding a report's pages
-def report(disc, age, rnd, title, footer=''):
-    """The lines of each page of a report: its title and round are lines of the heading (footer codes are reused
+def report_pages(disc, age, rnd, title, footer=''):
+    """Each page of a report, {index: lines}: its title and round are lines of the heading (footer codes are reused
     for different reports), and its footer code contains `footer`."""
-    found = []
-    for text in PAGES[disc]:
+    found = {}
+    for i, text in enumerate(PAGES[disc]):
         lines = [l for l in text.split('\n') if l.strip()]
         head = [re.sub(r'\s{2,}REVISED.*', '', l.strip()) for l in lines[:12]]
         code = next((l.split()[0] for l in reversed(lines) if re.search(r'Page \d+\s*/\s*\d+', l)), '')
         if title in head and AGES[age] in head and (not rnd or REPORT[rnd] in head) and footer in code:
-            found.append(lines)
+            found[i] = lines
     if not found:
         raise SystemExit(f'{disc} {age} {rnd}: no {title!r} pages {footer}')
     return found
+
+
+def report(*args):
+    """The lines of each page of a report."""
+    return list(report_pages(*args).values())
 
 
 # ---------------------------------------------------------------- entry lists
@@ -563,6 +568,7 @@ def check_all_around_ranks(prefix, competition, printed, written):
 # ---------------------------------------------------------------- entry lists, judges, scores and team rankings
 written = {}  # (prefix, round) -> {apparatus: {bib: row}}
 members = {}  # prefix -> {NOC: bibs}
+counting = {}  # prefix -> {(apparatus, bib)}, the Competition I scores that count for a team
 for division, dates in DATES.items():
     prefix = f'{EVENT}-{division}'
     disc, age = division.split('-')
@@ -598,6 +604,11 @@ for division, dates in DATES.items():
             check_teams(prefix, rnd, teams, written[prefix, rnd])
             if rnd == 'QUAL':
                 members[prefix] = {t['NOC Code']: list(t['members']) for t in teams}
+                # The report prints the discarded scores in italics
+                words = common.italic_words(BOOKS[disc], report_pages(disc, age, 'QUAL', 'Team Results'))
+                counting[prefix] = common.counting_scores(words, [
+                    (a, bib, routines[a][1]) for t in teams for bib, routines in t['members'].items()
+                    for a in APPARATUS[disc] if a in routines and routines[a][1]])
 
 ATHLETE = re.compile(r'^\s*(\d+)?\s+(\d{2,4})\s+(\S.*?\S)\s{2,}([A-Z][A-Z0-9]{2,3})\s*$')
 NUMBER = re.compile(r'^-?\d+\.\d+$')
@@ -803,7 +814,7 @@ for prefix, (title_rows, qualification_ranks) in {SENIORS: (senior_rows, senior_
 
 # ---------------------------------------------------------------- team members, from the Team Results pages
 for prefix, teams in members.items():
-    out.team_roles(prefix, teams, up=4, count=3)
+    out.team_roles(prefix, teams, up=4, count=3, marked=counting[prefix])
     out.manifest(prefix, events[prefix])
 
 corrections.finish()

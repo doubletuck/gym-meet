@@ -637,9 +637,26 @@ parser writes the roles in one of two ways:
   `INDIVIDUAL`. It fails when a ranked team has no members, has more than `up` scores on an apparatus, or has counting
   scores that do not make its printed total.
 
-If the book marks the counting scores and the parser reads the marks, pass them as `marked={(apparatus, bib)}` (the 2026
-African Championships print them in bold). They settle which of two tied scores counted. Without them, `out.team_roles`
-takes the first row and prints the tie, so check it against the page.
+Most books mark the discarded scores on the team report. Read the marks and pass the counting scores as
+`marked={(apparatus, bib)}`. They settle which of two tied scores counted, and the parser fails if any other score's mark
+disagrees with the rule. No rule predicts which tied score a book discards, so never infer it from D, E or the ranks.
+
+| Mark | How to read it | Meets |
+|---|---|---|
+| Italics | `common.italic_words`, then `common.counting_scores` | Central American and Caribbean Games, Commonwealth Games, European Championships, Mediterranean Games, World Championships, Youth Olympic Games |
+| Struck through, in a text PDF | `common.struck_words`, then `common.counting_scores` | Pan American Championships (juniors' book) |
+| Struck through or bold, on a page read by eye | A mark in the transcription (`~` struck through, `*` bold) | Pan American Championships (seniors' book), African Championships |
+
+For example, for a report that prints discarded scores in italics:
+
+```python
+marked = common.counting_scores(common.italic_words(PDF, find(TEAM_REPORT)), [
+    (app, x['Bib'], x['apps'][app]['Total']) for t in teams for x in t['members'] for app in APPS[disc]
+    if x['apps'].get(app) and x['apps'][app]['Total']])
+```
+
+Without `marked`, `out.team_roles` takes the first row and prints the tie, so check it against the page. The Trofeo Città di
+Jesolo marks nothing, so its three ties stay with the first row (`mag-wag-meets-decisions.md` §6.9).
 
 Without either source, leave the column out and give the apparatus totals the source prints.
 
@@ -963,7 +980,8 @@ all-around final, the top eight per apparatus to the finals (§4.9).
   no reserve markers; four MAG and one WAG qualifier didn't compete in the
   final and were replaced by lower-ranked athletes (§4.6).
 - The two-vault list's ranks skip the one-vault athletes (§4.6).
-- Team members' struck-through scores are the ones not counting; the strike
+- Team members' struck-through scores are the ones not counting, transcribed
+  with a leading `~` (§4.9, Team roles); the strike
   confuses OCR (`9.300` read as `2.300`), which the team cross-check catches.
 - MAG CUB's team score carries a `-1.000` team penalty (§4.3).
 - Bare zeros: MAG bib 309's qualification vault and WAG bib 143's all-around

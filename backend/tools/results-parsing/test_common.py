@@ -86,6 +86,20 @@ class TeamRolesTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'not the ones the book marks'):
             self.roles(scores, '12.332', up=4, count=3, marked={('UB', '1'), ('UB', '2')})
 
+    def test_the_marks_of_a_team_report_are_read_in_the_order_printed(self):
+        # The 2026 World Championships' Spain on pommel horse, whose 5.100 and 12.500 are printed more than once
+        words = [('5.100', True), ('11.433', True), ('4.700', False), ('12.500', False),
+                 ('5.100', False), ('13.433', False), ('4.200', True), ('12.500', True)]
+        routines = [('FX', '175', '11.433'), ('PH', '175', '12.500'), ('FX', '177', '13.433'), ('PH', '177', '12.500')]
+        self.assertEqual({('PH', '175'), ('FX', '177')}, common.counting_scores(words, routines))
+        with self.assertRaisesRegex(SystemExit, 'PH 12.600 of bib 177 not found'):
+            common.counting_scores(words, routines[:3] + [('PH', '177', '12.600')])
+
+    def test_words_are_read_line_by_line(self):
+        # An italic word sits a little higher or lower than the upright ones on its line
+        words = [(101, 300, 'c', False), (100, 200, 'b', True), (120, 100, 'd', False), (102, 100, 'a', False)]
+        self.assertEqual([('a', False), ('b', True), ('c', False), ('d', False)], common.reading_order(words, 3))
+
     def test_scores_that_do_not_fit_the_format_fail(self):
         scores = {'1': '9.000', '2': '8.000', '3': '7.000', '4': '6.000'}
         with self.assertRaisesRegex(SystemExit, 'has 4 team scores, but 3 may be up'):

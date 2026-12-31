@@ -327,6 +327,8 @@ Follow these rules:
 - **Work out what counted from the format.** If four are up and three count, the best three scores are `COUNTING` and
   the fourth is `DROPPED`. If a team has no more scores than count, all of them are `COUNTING`, including a `0.000`.
   A `DNS` is always `DROPPED`, because it has no score.
+- **Follow the book when two teammates tie for the last counting place.** Most books mark the discarded score. If the
+  book marks neither, count the first row of the scores file, and note the tie in the decisions document.
 - **Keep a member who did not compete on the team** through `DNS` rows, as [section 4.1](#41-members-who-did-not-compete)
   describes.
 - **Without a list of members, leave the roles out.** The importer then works them out from the totals. It cannot tell
