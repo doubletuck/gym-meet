@@ -58,6 +58,8 @@ out = common.Output(OUT, corrections)
 # From the FIG directives' provisional schedule (fidb_23257): qualification competitions 6 November,
 # apparatus finals 7 November. The book holds one competition, with no schedule of its own.
 COMPETITION_DATE = '2026-11-06'
+# The discipline whose all-around ranks have logged corrections; the other's are as printed (mag-wag-meets.md §3.3)
+AA_RANK_BASIS = {'MAG': 'ADJUSTED'}
 ATTIRE = Decimal('-0.3')
 DISCIPLINE = {"Women's Artistic Gymnastics (WAG)": 'WAG', "Men's Artistic Gymnastics (MAG)": 'MAG'}
 APPARATUS = {'FIG VAULT': 'VT', 'BARS': 'UB', 'BEAM': 'BB', 'FLOOR': 'FX', 'POMMEL HORSE': 'PH',
@@ -289,7 +291,7 @@ for disc in ('MAG', 'WAG'):
     out.ranking(prefix, 'AA',
                 ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank',
                  'Bib', 'Name', 'NOC Code'] + [f'{app} Total' for app in apps] + ['SJ Penalty', 'Total'],
-                aa_rows, ev)
+                aa_rows, ev, rank_basis=AA_RANK_BASIS.get(disc))
     check_noc_limit(f'{disc} JR all-around', (disc, 'AA'), expected, aa_rows)
     out.manifest(prefix, ev)
 
