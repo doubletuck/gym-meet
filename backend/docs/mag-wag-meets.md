@@ -221,6 +221,12 @@ A third compatriot can win a medal when no limit applies.
 meet's own rule: most meets count three, but some count two or four. Take it from the format sheet. Only the
 first vault counts for the team and the all-around (TR Art. 5.1.2).
 
+Most qualifications have four up and three counting. Most separate team finals have three up and three counting, so
+every score there counts.
+
+For example, four scores count at the South American Games. Bolivia had four gymnasts on bars, so ORTIZ's zero counted:
+8.534 + 9.567 + 6.167 + 0.000 = 24.268.
+
 **Team penalties.** Under the CoP, a wrong starting order comes off the team's total on that apparatus. Other team
 penalties come off an apparatus total or the overall total, depending on the
 [discipline](#39-what-differs-between-mag-and-wag). In every case, store the whole penalty in the team ranking's `SJ Penalty`, as a negative
@@ -316,8 +322,11 @@ Use these sources as evidence of who was on a team, best first:
 Follow these rules:
 
 - **State the roles whenever the book lists a team's members.** Write a `Team Role` for every Competition I score:
-  `COUNTING`, `DROPPED` or `INDIVIDUAL`. `common.Output.team_roles` works them out from the members and the
-  printed apparatus totals.
+  `COUNTING`, `DROPPED` or `INDIVIDUAL`. `common.Output.team_roles` works them out from the members and the numbers
+  up and counting, and checks them against the printed apparatus totals.
+- **Work out what counted from the format.** If four are up and three count, the best three scores are `COUNTING` and
+  the fourth is `DROPPED`. If a team has no more scores than count, all of them are `COUNTING`, including a `0.000`.
+  A `DNS` is always `DROPPED`, because it has no score.
 - **Keep a member who did not compete on the team** through `DNS` rows, as [section 4.1](#41-members-who-did-not-compete)
   describes.
 - **Without a list of members, leave the roles out.** The importer then works them out from the totals. It cannot tell
@@ -456,7 +465,7 @@ Remove a row from this table when the application meets the requirement.
 | Requirement | Current behavior | Where to change it |
 |---|---|---|
 | [6](#6-display) Say when ranks are not as printed | The all-around and apparatus views always say that ranks are as printed. The `ADJUSTED` note describes only a mixed team's matches. | `CompetitionResultsService`, `SourceNote` in `parts.tsx` |
-| [3.6](#36-totals-and-penalties) Count the meet's number of scores | Nothing compares the number of counting scores, or the team size, with the meet's rule. | `common.Output.team_roles` |
+| [4](#4-team-membership) Count a `0.000` | If a `SCORES` file states no `Team Role`, as in the team finals, the importer counts the fewest scores that make the total, so it would mark a counting zero as dropped. No stored team final has a zero. | `ResultReconciler.countedScores` |
 | [3.6](#36-totals-and-penalties) Record where a team penalty was taken | Only the team's total penalty is stored. | `TeamResult` |
 | [4](#4-team-membership) Keep every member on the team | A member with no row in `SCORES` is on no team, because MAG and WAG entry lists give no `Team`. The `DNS` rows of [section 4.1](#41-members-who-did-not-compete) avoid this only where the book names the member. | `PARTICIPANTS` files |
 | Rank age groups below junior | `AgeCategory` has no value for them, so their results are not imported. | `AgeCategory`, `EventDivision` |
@@ -464,31 +473,32 @@ Remove a row from this table when the application meets the requirement.
 ## 9. Meets
 
 The format column gives the team, all-around and apparatus formats in that order. "Limit" says whether at most two
-athletes per country are ranked in a title that Competition I decided. A dash means that the question does not apply.
+athletes per country are ranked in a title that Competition I decided. "Up / counting" gives how many of a team compete, and
+how many of their scores count, on each apparatus in Competition I. A dash means that the question does not apply.
 
-| 2026 meet | Divisions | Format | Scores counting | Limit |
+| 2026 meet | Divisions | Format | Up / counting | Limit |
 |---|---|---|---|---|
-| World Championships | MAG and WAG SR | `FINAL`, `FINAL`, `FINAL` | 3 | – |
-| [European Championships](#94-european-championships-2026) | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 3 | Yes |
-| European Championships | MAG JR | `C1`, `FINAL`, `FINAL` | 3 | – |
-| [European Championships](#94-european-championships-2026) | WAG JR | `C1`, `C1`, `FINAL` | 3 | Yes |
-| Asian Games | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 3 | Yes |
-| Pan American Championships | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 3 | – |
-| Pan American Championships | MAG and WAG JR | `C1`, `C1`, `FINAL` | 3 | No |
-| Commonwealth Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 3 | – |
-| Mediterranean Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 3 | – |
-| Central American and Caribbean Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 3 | – |
-| African Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 3 | No |
-| Asian Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 3 | Yes |
-| South American Games | MAG and WAG SR | `C1`, `C1`, `FINAL` | 4 | Yes |
-| South American Youth Games | MAG and WAG JR | `C1`, `C1`, `FINAL` | 4 | No |
-| International Gymnix | WAG SR and JR | `C1`, `C1`, `FINAL` | 3 | All-around: no. Senior apparatus finals: yes. |
-| Trofeo Città di Jesolo | WAG SR and JR | `C1`, `C1`, `FINAL` | 3 | No |
-| Luxembourg Open | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 3 | Yes |
-| Oceania Championships | MAG and WAG, SR and JR | `C1`, `C1`, `NONE` | 3 | No |
-| Senior Team International | MAG SR | `C1`, `NONE`, `NONE` | 4 | – |
-| Senior Team International | WAG SR | `C1`, `C1`, `NONE` | 3 | No |
-| [Youth Olympic Games](#91-youth-olympic-games-2026) | MAG and WAG JR | `FINAL`, `FINAL`, `NONE` | 2 | – |
+| World Championships | MAG and WAG SR | `FINAL`, `FINAL`, `FINAL` | 4 / 3 | – |
+| [European Championships](#94-european-championships-2026) | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 4 / 3 | Yes |
+| European Championships | MAG JR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
+| [European Championships](#94-european-championships-2026) | WAG JR | `C1`, `C1`, `FINAL` | 4 / 3 | Yes |
+| Asian Games | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 4 / 3 | Yes |
+| Pan American Championships | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
+| Pan American Championships | MAG and WAG JR | `C1`, `C1`, `FINAL` | 4 / 3 | No |
+| Commonwealth Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
+| Mediterranean Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
+| Central American and Caribbean Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
+| African Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | No |
+| Asian Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | Yes |
+| South American Games | MAG and WAG SR | `C1`, `C1`, `FINAL` | 5 / 4 | Yes |
+| South American Youth Games | MAG and WAG JR | `C1`, `C1`, `FINAL` | 5 / 4 | No |
+| International Gymnix | WAG SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | All-around: no. Senior apparatus finals: yes. |
+| Trofeo Città di Jesolo | WAG SR and JR | `C1`, `C1`, `FINAL` | 6 / 3 | No |
+| Luxembourg Open | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 5 / 3 | Yes |
+| Oceania Championships | MAG and WAG, SR and JR | `C1`, `C1`, `NONE` | 4 / 3 | No |
+| Senior Team International | MAG SR | `C1`, `NONE`, `NONE` | 6 / 4 | – |
+| Senior Team International | WAG SR | `C1`, `C1`, `NONE` | 6 / 3 | No |
+| [Youth Olympic Games](#91-youth-olympic-games-2026) | MAG and WAG JR | `FINAL`, `FINAL`, `NONE` | 3 / 2 | – |
 | [US Championships](#92-us-championships-2026) | MAG SR, JR16 and JR17; WAG SR and JR | `NONE`, `C1`, `C1` | – | – |
 | [West Asia Championships](#93-west-asia-championships-2026) | MAG and WAG JR | `NONE`, `C1`, `C1` | – | Yes |
 | Apparatus World Cups: Antalya, Baku, Cairo, Cottbus, Osijek | MAG and WAG SR | `NONE`, `NONE`, `FINAL` | – | – |

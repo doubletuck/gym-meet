@@ -41,7 +41,7 @@ class IdleTeamMemberTest(unittest.TestCase):
         team = {'Competition': 'C1', 'Part': '', 'NOC Code': 'ITA', 'UB Total': '36.000'}
         out.csv('E-WAG-JR-RANKING-FINAL-TEAM.csv', list(team), [team])
 
-        out.team_roles('E-WAG-JR', {'ITA': ['1', '2', '3', '4']})
+        out.team_roles('E-WAG-JR', {'ITA': ['1', '2', '3', '4']}, up=4, count=3)
         corrections.finish()
 
         with open(os.path.join(tmp.name, 'E-WAG-JR-SCORES-C1-UB.csv'), encoding='utf-8') as f:
@@ -51,6 +51,47 @@ class IdleTeamMemberTest(unittest.TestCase):
         self.assertEqual(('COMPLETED', 'DROPPED'), written['4'])
         self.assertEqual(('COMPLETED', 'INDIVIDUAL'), written['6'])
         self.assertEqual(3, sum(role == 'COUNTING' for _, role in written.values()))
+
+
+class TeamRolesTest(unittest.TestCase):
+    """The best `count` of a team's scores count, by the meet's format (mag-wag-meets.md §4)."""
+
+    def roles(self, scores, total, **format_):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = common.Output(tmp)
+            header = ['Apparatus', 'Bib', 'Name', 'NOC Code', 'Status', 'Total']
+            rows = [dict(zip(header, ('UB', bib, 'N', 'BOL', 'COMPLETED' if score else 'DNS', score)))
+                    for bib, score in scores.items()]
+            out.csv('E-WAG-SR-SCORES-C1-UB.csv', header, rows)
+            team = {'Competition': 'C1', 'Part': '', 'NOC Code': 'BOL', 'UB Total': total}
+            out.csv('E-WAG-SR-RANKING-FINAL-TEAM.csv', list(team), [team])
+            out.team_roles('E-WAG-SR', {'BOL': list(scores)}, **format_)
+            with open(os.path.join(tmp, 'E-WAG-SR-SCORES-C1-UB.csv'), encoding='utf-8') as f:
+                return {r['Bib']: r['Team Role'] for r in csv.DictReader(f)}
+
+    def test_a_zero_counts_where_the_team_has_no_more_scores_than_count(self):
+        # The 2026 South American Games: four up, four counting, one of them 0.000
+        roles = self.roles({'8': '9.567', '9': '8.534', '10': '0.000', '11': '6.167'}, '24.268', up=5, count=4)
+        self.assertEqual({'COUNTING'}, set(roles.values()))
+
+    def test_a_zero_is_dropped_where_enough_others_count(self):
+        roles = self.roles({'1': '9.000', '2': '8.000', '3': '7.000', '4': '0.000', '5': ''}, '24.000', up=4, count=3)
+        self.assertEqual(['COUNTING'] * 3 + ['DROPPED'] * 2, list(roles.values()))
+
+    def test_the_book_marks_which_tied_score_counted(self):
+        # The 2026 African Championships: Cameroon's two zeros on pommel horse, one of them in bold
+        scores = {'1': '9.466', '2': '2.866', '3': '0.000', '4': '0.000'}
+        roles = self.roles(scores, '12.332', up=4, count=3, marked={('UB', '1'), ('UB', '2'), ('UB', '4')})
+        self.assertEqual({'3': 'DROPPED', '4': 'COUNTING'}, {b: roles[b] for b in '34'})
+        with self.assertRaisesRegex(SystemExit, 'not the ones the book marks'):
+            self.roles(scores, '12.332', up=4, count=3, marked={('UB', '1'), ('UB', '2')})
+
+    def test_scores_that_do_not_fit_the_format_fail(self):
+        scores = {'1': '9.000', '2': '8.000', '3': '7.000', '4': '6.000'}
+        with self.assertRaisesRegex(SystemExit, 'has 4 team scores, but 3 may be up'):
+            self.roles(scores, '24.000', up=3, count=3)
+        with self.assertRaisesRegex(SystemExit, 'best 4 team scores make 30.000, not 24.000'):
+            self.roles(scores, '24.000', up=4, count=4)
 
 
 class RankBasisTest(unittest.TestCase):

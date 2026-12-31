@@ -804,7 +804,10 @@ for disc in ('MAG', 'WAG'):
         print(f'  {disc} {app}: {performed} routines in qualification')
 
 for disc in ('MAG', 'WAG'):
-    out.team_roles(PREFIX[disc], {t['NOC']: list(t['members']) for t in TEAMS[disc]})
+    # The team report prints the counting scores in bold, `*` in the transcription
+    out.team_roles(PREFIX[disc], {t['NOC']: list(t['members']) for t in TEAMS[disc]}, up=4, count=3,
+                   marked={(app, bib) for t in TEAMS[disc] for bib, vals in t['members'].items()
+                           for app, v in vals.items() if v.startswith('*')})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 corrections.finish()
 checks.finish()

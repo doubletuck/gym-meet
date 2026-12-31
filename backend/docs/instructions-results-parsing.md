@@ -630,10 +630,16 @@ parser writes the roles in one of two ways:
 - **From a line-up** (the 2026 Oceania Championships): write each score's `Team Role` directly, and the team ranking's
   apparatus totals as the sums of the `COUNTING` scores, checked against the printed team total.
 - **From a list of members** (a team results page naming them under the team's line, as FIG books do): call
-  `out.team_roles(prefix, {NOC: [bibs]})` after writing the C1 scores and team ranking, before the manifest. For each
-  `C1` team ranking's apparatus totals it marks the fewest of the members' best scores adding up to the total
-  `COUNTING`, the members' other scores `DROPPED` (a `DNS` too), and the NOC's other athletes `INDIVIDUAL`. It
-  fails when a ranked team has no members or no set of its members' scores makes its total.
+  `out.team_roles(prefix, {NOC: [bibs]}, up=4, count=3)` after writing the C1 scores and team ranking, before the
+  manifest. `up` and `count` are how many of a team compete and count on each apparatus, from the format sheet
+  ([mag-wag-meets.md](mag-wag-meets.md#9-meets) §9). For each team in the `C1` ranking it marks the members' best
+  `count` scores `COUNTING`, the members' other scores `DROPPED` (a `DNS` too), and the NOC's other athletes
+  `INDIVIDUAL`. It fails when a ranked team has no members, has more than `up` scores on an apparatus, or has counting
+  scores that do not make its printed total.
+
+If the book marks the counting scores and the parser reads the marks, pass them as `marked={(apparatus, bib)}` (the 2026
+African Championships print them in bold). They settle which of two tied scores counted. Without them, `out.team_roles`
+takes the first row and prints the tie, so check it against the page.
 
 Without either source, leave the column out and give the apparatus totals the source prints.
 
@@ -1975,7 +1981,7 @@ up to four, three counting; individuals from other NOCs.
 |---|---|
 | Entry List by NOC (`_32A`, men and women under one code) | the participants; Number of Entries by NOC (`_30`) counts them |
 | Apparatus results (`_73I`, vault `_73J`) | every qualification and apparatus final SCORES file; vault qualification lists only the two-vault athletes. Finals add the qualification rank and start order (cross-checked) |
-| Team results, qualification (`GARMTEAMQUAL_73C`/`GARWTEAMQUAL_73D`) | the team ranking, markers (`Q`, WAG KAZ `R1`) and penalty; each member's routines (cross-checked) and the first vaults of team members |
+| Team results, qualification (`GARMTEAMQUAL_73C`/`GARWTEAMQUAL_73D`) | the team ranking, markers (`Q`, WAG KAZ `R1`) and penalty; the members, for `Team Role` (§4.9); each member's routines (cross-checked) and the first vaults of team members |
 | Team results, final (`…TEAMFNL_73C`/`_73D`) | the team final's routines (SCORES-C4) and standings |
 | All-around results (`GARM1AAFNL_73G`/`GARW1AAFNL_73H`, titled Final, the qualification's routines) | RANKING-FINAL-AA; the first vaults of all-arounders and their whole-field rank; every routine cross-checked against the tables |
 | Qualification results by team (`_73A`/`_73B`) | scores only, every athlete, all-around rank (cross-checked) |
@@ -2015,6 +2021,10 @@ up to four, three counting; individuals from other NOCs.
   Asian Championships and D1 AMER Rima's (`JOR`) from the user (`NOC` corrections); `AL-BUAINAIN Abeer` and `ORTEGA Jasmin Amanda` are kept as
   printed (the Asian Championships print `AL BOUAINAIN Abeer`, written `AL-BUAINAIN` as here, and
   `ORTEGA Jasmin`).
+- **Discarded scores are in italics** on the qualification team results (pp. 32-34 and 106-108), which
+  `pdftotext` loses; `pdftohtml -xml -i -hidden` keeps them as `<i>`. The parser doesn't read them. They
+  were compared once with the computed `Team Role` of every member's score, and all agree. WAG NAKAMURA
+  Haruka (JPN, 512) and ANDREW Chiara Dawn (PHI, 537) are members with no counting score.
 - **WAG KAZ**, ninth and first reserve team, has `* Penalty -1.0` (a wrong start order) under its total
   (`130.796*`): `SJ Penalty` `-1.0`.
 - **Finals replacements**: MAG floor ZHANG (`Q`) out for KIM Jaeho (`R1`), OKA (`Q`) for HASHIMOTO
@@ -2053,7 +2063,7 @@ unranked.
 |---|---|
 | Entry List by NOC (`C32A`, printed twice: front matter and section) | under `ARG - Argentina (6)`, `SURNAME Given  Licence  Bib  Year`: the participants, with the results' bibs (below). Entries by NOC (`C30`) counts them |
 | Apparatus results (`C73x`) | every qualification and final routine but the first vaults of one-vault athletes. Vault qualification: the two-vault athletes only; WAG adds a First Vault list (every first vault, ranked) on the report's second page |
-| Team results (`C73C`/`C73D`, Final) | RANKING-FINAL-TEAM; MAG team members' first vaults; every other routine cross-checked |
+| Team results (`C73C`/`C73D`, Final) | RANKING-FINAL-TEAM; the members, for `Team Role` (§4.9); MAG team members' first vaults; every other routine cross-checked |
 | All-around results (`C73G`/`C73H`, Final) | RANKING-FINAL-AA; MAG individuals' first vaults; every other routine cross-checked |
 | Judges Assignments (`C57x`, qualification and finals) | JUDGES |
 | Lists of Qualifiers (`C53x`), start lists (`C51x`), Tie-Break Output (`C77x`), Medallists by Event (`C93`) | cross-checks only |
@@ -2083,6 +2093,11 @@ unranked.
   the name, and the `NOC - Country`, onto the lines below, so its values are read in order. Both
   are checked against the tables, and the vault `(rank)` against the two-vault table. The team
   report prints a bare `0` in BRAJAO's bonus line (no bonus), and no E for ORTIZ's 0.000 bars.
+- **Discarded scores are shaded red** on the team results (pp. 160-161 and 218-219), with no entry in the
+  legend and no trace in the text, so render the page to see them. The parser doesn't read the shading. It
+  was compared once with the computed `Team Role` of every member's score. It settles MAG Colombia's tie on
+  high bar: RAMOS's 11.400 counted, and ZABALA's 11.400 was dropped. WAG ORTIZ's 0.000
+  on bars (BOL) isn't shaded: Bolivia had four gymnasts and four scores count, so her zero counted.
 - **The WAG all-around final's ranks**: SAUCEDO (ARG), RODRIGUES Gabriela (BRA) and LIDE (PAN),
   each her NOC's third, print their whole-field rank (6, 7, 9; 6 and 9 also held by the final's
   GUTIERREZ and WORRING), where the other non-counting athletes print none. Written blank, as `RANK`

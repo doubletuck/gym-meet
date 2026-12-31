@@ -562,7 +562,7 @@ def write_teams(disc, age, teams, members):
     for r in rows:
         if sum(D(r[f'{a} Total']) for a in APPS[disc]) + D(r['SJ Penalty']) != D(r['Total']):
             err(f'team {disc} {age} {r["NOC Code"]}: apparatus totals and penalty against {r["Total"]}')
-    out.team_roles(prefix, members)
+    out.team_roles(prefix, members, up=5, count=3)
     # The scores marked COUNTING are the ones the page prints (but for COUNTED_BY_MISTAKE and
     # NOT_ON_TEAM_PAGE), gymnast by gymnast. Where two members tie for
     # the last counting place, team_roles takes either: the page says which (WAG JR beam, NED)

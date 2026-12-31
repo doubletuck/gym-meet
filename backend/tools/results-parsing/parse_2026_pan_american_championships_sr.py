@@ -516,7 +516,7 @@ for disc in ('MAG', 'WAG'):
         final(disc, app, marks)
     aa_final(disc, athletes)
     sporttech.crosscheck(OUT, PREFIX[disc], SPORTTECH, EXPORT_TITLE[disc], ROUND_OF_DATE, noc_of, err)
-    out.team_roles(PREFIX[disc], {t['NOC']: list(t['athletes']) for t in teams})
+    out.team_roles(PREFIX[disc], {t['NOC']: list(t['athletes']) for t in teams}, up=4, count=3)
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 corrections.finish()

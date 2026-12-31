@@ -894,7 +894,7 @@ for age in ('SR', 'JR'):
          **({'Team': '' if t['team'] == t['noc'] else t['team']} if named else {}),
          'SJ Penalty': '', 'Total': t['total'], **{f'{a} Total': num(t['totals'][a]) for a in APPS}}
         for t in teams], ev)
-    out.team_roles(prefix, {t['team']: sorted({b for a in APPS for b in t['routines'][a]}) for t in teams})
+    out.team_roles(prefix, {t['team']: sorted({b for a in APPS for b in t['routines'][a]}) for t in teams}, up=6, count=3)
     check_tie_breaks(age, qual, fin)
     if age == 'SR':
         check_aa_tie_break(AA[age])

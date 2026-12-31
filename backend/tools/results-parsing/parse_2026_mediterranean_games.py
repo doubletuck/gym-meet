@@ -756,7 +756,7 @@ for disc in ('MAG', 'WAG'):
     teams = team_report(disc)
     summary_team(disc, teams)
     check_tie_breaks(disc)
-    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams})
+    out.team_roles(PREFIX[disc], {t['NOC']: [x['Bib'] for x in t['members']] for t in teams}, up=4, count=3)
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 
 check_entry_counts()
