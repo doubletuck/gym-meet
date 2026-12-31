@@ -48,6 +48,8 @@ EVENT_START = EVENTS[PREFIX['MAG']]['Start Date']
 if any(EVENTS[p]['Title'] != EVENT_NAME or EVENTS[p]['Start Date'] != EVENT_START for p in PREFIX.values()):
     raise SystemExit('MAG and WAG rows in EVENT.csv are expected to share a title and start date')
 AGE = 'JR'
+# The discipline whose all-around ranks have logged corrections; the other's are as printed (mag-wag-meets.md §3.3)
+AA_RANK_BASIS = {'WAG': 'ADJUSTED'}
 # All-around report column order (legend), and the RANKING column order (import-file-model.md).
 APPS = {'MAG': ['FX', 'PH', 'SR', 'VT', 'PB', 'HB'], 'WAG': ['VT', 'UB', 'BB', 'FX']}
 SUMMARY_APPS = {'MAG': ['FX', 'PH', 'SR', 'VT', 'PB', 'HB'], 'WAG': ['FX', 'BB', 'UB', 'VT']}
@@ -363,7 +365,7 @@ def summary_aa(disc, athletes):
         for app in SUMMARY_APPS[disc]:
             r[f'{app} Total'] = a['apps'][app].get('Total', '')
         rows.append(r)
-    out.ranking(PREFIX[disc], 'AA', hdr, rows, EVENTS[PREFIX[disc]])
+    out.ranking(PREFIX[disc], 'AA', hdr, rows, EVENTS[PREFIX[disc]], rank_basis=AA_RANK_BASIS.get(disc))
 
 def team_report(disc, aa):
     first, last = REPORTS[disc]['team']

@@ -1,4 +1,4 @@
-import csv, os, sys, tempfile, unittest
+import csv, glob, os, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
@@ -51,6 +51,25 @@ class IdleTeamMemberTest(unittest.TestCase):
         self.assertEqual(('COMPLETED', 'DROPPED'), written['4'])
         self.assertEqual(('COMPLETED', 'INDIVIDUAL'), written['6'])
         self.assertEqual(3, sum(role == 'COUNTING' for _, role in written.values()))
+
+
+class RankBasisTest(unittest.TestCase):
+    """A ranking states `ADJUSTED` exactly where a logged correction changes one of its ranks (mag-wag-meets.md §3.3)."""
+
+    def test_adjusted_rankings_are_those_with_a_logged_rank(self):
+        data = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'data')
+        corrected, adjusted = set(), set()
+        for path in glob.glob(os.path.join(data, '*', '*', '*-CORRECTIONS.csv')):
+            event = os.path.basename(path).removesuffix('-CORRECTIONS.csv')
+            with open(path, encoding='utf-8') as f:
+                corrected |= {f'{event}-{r["File"]}' for r in csv.DictReader(f)
+                              if '-RANKING-' in r['File'] and r['Field'] == 'Rank'}
+        for path in glob.glob(os.path.join(data, '*', '*', '*-RANKING-*.csv')):
+            with open(path, encoding='utf-8') as f:
+                if any(r.get('Rank Basis') == 'ADJUSTED' for r in csv.DictReader(f)):
+                    adjusted.add(os.path.basename(path).removesuffix('.csv'))
+        self.assertTrue(corrected)
+        self.assertEqual(corrected, adjusted)
 
 
 if __name__ == '__main__':

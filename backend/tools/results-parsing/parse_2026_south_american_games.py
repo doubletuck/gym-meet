@@ -48,6 +48,8 @@ err = checks.err
 out = common.Output(OUT, common.Corrections(OUT, EVENT_PREFIX, ['MAG-SR', 'WAG-SR'], err))
 
 PREFIX = {d: f'{EVENT_PREFIX}-{d}-SR' for d in ('MAG', 'WAG')}
+# The discipline whose all-around ranks have logged corrections; the other's are as printed (mag-wag-meets.md §3.3)
+AA_RANK_BASIS = {'WAG': 'ADJUSTED'}
 G = {'MAG': 'M', 'WAG': 'W'}
 # The team and all-around reports' icon columns are in this order (legend), proven by the values
 APPS = {'MAG': ['FX', 'PH', 'SR', 'VT', 'PB', 'HB'], 'WAG': ['VT', 'UB', 'BB', 'FX']}
@@ -798,7 +800,7 @@ def summary_aa(disc, athletes):
              'NOC Code': a['NOC'], 'SJ Penalty': '', 'Total': a['Total']}
         r.update({f'{x} Total': a['apps'][x]['Total'] for x in SUMMARY_APPS[disc]})
         rows.append(r)
-    out.ranking(PREFIX[disc], 'AA', hdr, rows, EVENTS[PREFIX[disc]])
+    out.ranking(PREFIX[disc], 'AA', hdr, rows, EVENTS[PREFIX[disc]], rank_basis=AA_RANK_BASIS.get(disc))
     # As written (after corrections): two per NOC ranked, in order, 1..n with shared ranks only on
     # equal totals; the others unranked
     per_noc, n = Counter(), 0

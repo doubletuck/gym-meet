@@ -318,7 +318,6 @@ These imported results or files do not follow the current rules yet. Remove a ro
 
 | # | Meet | What to do | Rule |
 |---|---|---|---|
-| 3 | West Asia Championships (MAG JR), South American Games (WAG SR) and Junior Pan American Championships, all-around | Set `Rank Basis` to `ADJUSTED`. | [3.3](mag-wag-meets.md#33-ranks) |
 | 4 | Meets with changed apparatus ranks: International Gymnix, West Asia Championships, Mediterranean Games, Asian Championships, Trofeo Città di Jesolo, Junior Pan American Championships | State the rank basis once `SCORES` can hold it. | [Section 8](mag-wag-meets.md#8-gaps-in-the-application) |
 | 5 | Asian Games, South American Games | Add `Team Role` to the Competition I scores. | [Section 4](mag-wag-meets.md#4-team-membership) |
 | 6 | African and Oceania Championships, Junior Pan American Championships (WAG), South American Youth Games (WAG), International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
