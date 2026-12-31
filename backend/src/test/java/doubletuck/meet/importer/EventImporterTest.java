@@ -17,6 +17,7 @@ import doubletuck.meet.domain.Judge;
 import doubletuck.meet.domain.JudgeFunction;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -1021,6 +1022,55 @@ class EventImporterTest {
     }
 
     @Test
+    void testImport_RankBasisOnScores_IsTheApparatusRankings(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        addColumn(dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv"), "Rank Basis", "ADJUSTED");
+
+        eventImporter.importManifest(manifest, false);
+
+        assertEquals(RankBasis.ADJUSTED, apparatusRanking(Apparatus.FX, RankingPurpose.FINAL).getRankBasis());
+        assertTrue(rankingRepository.findAll().stream().filter(ranking -> ranking.getApparatus() != Apparatus.FX)
+                .allMatch(ranking -> ranking.getRankBasis() == RankBasis.PRINTED));
+    }
+
+    @Test
+    void testImport_QualificationVaultRankBases_AreKeptApart(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WORLDS_MAG, dir);
+        Path vault = dir.resolve("2026-WORLD-CHAMPIONSHIPS-MAG-SR-SCORES-C1-VT.csv");
+        addColumn(vault, "Qualification Rank Basis", "ADJUSTED");
+
+        eventImporter.importManifest(manifest, false);
+
+        assertEquals(RankBasis.ADJUSTED, apparatusRanking(Apparatus.VT, RankingPurpose.QUALIFYING).getRankBasis());
+        assertEquals(RankBasis.PRINTED, apparatusRanking(Apparatus.VT, RankingPurpose.INFORMATIONAL).getRankBasis());
+
+        replaceIn(vault, "Qualification Rank Basis", "Rank Basis");
+        eventImporter.importManifest(manifest, true);
+
+        assertEquals(RankBasis.PRINTED, apparatusRanking(Apparatus.VT, RankingPurpose.QUALIFYING).getRankBasis());
+        assertEquals(RankBasis.ADJUSTED, apparatusRanking(Apparatus.VT, RankingPurpose.INFORMATIONAL).getRankBasis());
+    }
+
+    @Test
+    void testImport_RankBasisDiffersWithinAnApparatusRanking_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
+        addColumn(floor, "Rank Basis", "ADJUSTED");
+        Files.writeString(floor, Files.readString(floor).replaceFirst(",ADJUSTED\n", ",\n"));
+
+        assertImportFails(manifest, "SCORES-C1-FX.csv line 3: Rank Basis ADJUSTED differs from PRINTED");
+    }
+
+    @Test
+    void testImport_QualificationRankBasisWhereThereIsOneRanking_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        addColumn(dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv"), "Qualification Rank Basis",
+                "ADJUSTED");
+
+        assertImportFails(manifest, "SCORES-C1-FX.csv line 2: 'Qualification Rank Basis' is filled");
+    }
+
+    @Test
     void testImport_RankStatusOnARankedScore_Fails(@TempDir Path dir) throws IOException {
         Path manifest = copyFixture(WEST_ASIA_MAG, dir);
         Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
@@ -1250,6 +1300,23 @@ class EventImporterTest {
         String text = Files.readString(file);
         assertTrue(text.contains(from), file.getFileName() + " has no " + from);
         Files.writeString(file, text.replace(from, to));
+    }
+
+    /** Adds a last column holding the same value on every row. */
+    private static void addColumn(Path file, String column, String value) throws IOException {
+        List<String> lines = Files.readAllLines(file);
+        Files.writeString(file, lines.getFirst() + "," + column + "\n" + lines.stream().skip(1)
+                .map(line -> line + "," + value + "\n").collect(Collectors.joining()));
+    }
+
+    /** Competition I's only ranking of an apparatus with this purpose. */
+    private Ranking apparatusRanking(Apparatus apparatus, RankingPurpose purpose) {
+        List<Ranking> rankings = rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getType() == RankingType.APPARATUS && ranking.getApparatus() == apparatus
+                        && ranking.getPurpose() == purpose && ranking.getCompetitions().stream()
+                                .allMatch(competition -> competition.getType() == CompetitionType.C1)).toList();
+        assertEquals(1, rankings.size());
+        return rankings.getFirst();
     }
 
     private ImportReport importFixture(String manifest) {

@@ -204,6 +204,7 @@ qualifies for apparatus finals.
 | Rotation | ✓ | ✓ | ✓ | ✓ | **Optional**, right after `Apparatus`: the rotation the routine was in, as a number, when the competition has several and the book prints them (2026 DTB Mixed Cup and Swiss Cup, `C1`). Applies to vault files too. Blank otherwise | `Score.rotation` |
 | Rank | ✓ | ✓ | ✓ | ✓ | Published apparatus placement. Duplicate values for ties are legitimate, copied as printed. Blank where the source prints no per-apparatus rank (e.g. the 2026 Worlds Team Final) | `ApparatusResult.rank` in the competition's apparatus ranking (data-model.md §5.1) |
 | Rank Status | ✓ | ✓ | ✓ | ✓ | **Optional**, right after `Rank`: why `Rank` is blank, as on the rankings ([RankStatus](../src/main/java/doubletuck/meet/domain/RankStatus.java)); blank where ranked (a status given with a rank fails the import). Written where a book ranks every athlete but the title is ranked with a per-country limit: the 2026 West Asia Championships MAG juniors, two per federation, a third compatriot `NOC_LIMIT` (a `RANK` correction); the 2026 International Gymnix senior apparatus finals (`C3`), two per country. A missing column or blank cell on an unranked row leaves the result's rank status empty | `ApparatusResult.rankStatus` in the competition's apparatus ranking |
+| Rank Basis | ✓ | ✓ | ✓ | ✓ | **Optional**, after `Rank` and `Rank Status`: how the ranks of the file's ranking were set, the same on every row: `PRINTED`, `ADJUSTED` or `CALCULATED`, by the rule in [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3. A missing column or blank cell means `PRINTED`. `common.py` writes `ADJUSTED` where `CORRECTIONS.csv` corrects a rank | `Ranking.rankBasis` of the competition's apparatus ranking |
 | Bib | ✓ | ✓ | ✓ | ✓ | Identifies the athlete, joins to `PARTICIPANTS.csv` | *(join key to `DivisionEntrant.bibNumber` — not re-stored on `Score`)* |
 | Name | ✓ | ✓ | ✓ | ✓ | As printed on this report — cross-check against `PARTICIPANTS.csv` by Bib rather than trusting a possibly-truncated column here | *(not stored — verification only)* |
 | NOC Code | ✓ | ✓ | ✓ | ✓ | | *(not stored — already on `DivisionEntrant.noc`)* |
@@ -236,6 +237,7 @@ result, which decides the Vault final.
 | Apparatus | ✓ | ✓ | | `Score.apparatus` |
 | Rank | ✓ | ✓ | `C1`: from the single-vault list (whole field, ranked on vault 1), or the all-around report's vault rank column where that is the only such ranking (2026 African Championships; at the 2026 Commonwealth Games it ranks only the all-arounders' first vaults against the field, and the other rows are blank); blank where the source has neither (2026 Junior Pan Americans, whose first vaults come from the all-around report; 2026 South American Games MAG, from the team and all-around reports). `C3`: the final's placement | `ApparatusResult.rank` in the competition's apparatus ranking (data-model.md §5.1) |
 | Rank Status | ✓ | ✓ | **Optional**, right after `Rank`: as on the non-vault apparatus | `ApparatusResult.rankStatus` |
+| Rank Basis | ✓ | ✓ | **Optional**, after `Rank` and `Rank Status`: as on the non-vault apparatus, for the ranking that `Rank` gives. In a `C1` that qualifies for the Vault final, that is the single-vault list | `Ranking.rankBasis` of that ranking |
 | Bib | ✓ | ✓ | | *(join key)* |
 | Name | ✓ | ✓ | | *(not stored — verification only)* |
 | NOC Code | ✓ | ✓ | | *(not stored)* |
@@ -258,6 +260,7 @@ result, which decides the Vault final.
 | Total | ✓ | ✓ | The result the Vault final is decided on — `Total1` alone for a single-vault athlete, the published average plus `Combined Bonus` (and `Combined SJ Penalty`) for a completed two-vault athlete, blank when there's no valid combined result | `Score.totalScore` |
 | Qualification | ✓ | | Only ever set from the double-vault list; blank for single-vault-only athletes | `ApparatusResult.qualificationResult` in the double-vault (`QUALIFYING`) ranking |
 | Qualification Rank | ✓ | | Rank **within the double-vault list** — distinct from `Rank`. Blank for single-vault-only athletes | `ApparatusResult.rank` in the qualification's `QUALIFYING` apparatus ranking |
+| Qualification Rank Basis | ✓ | | **Optional**, right after `Qualification Rank`: the basis of the double-vault list, which can differ from the single-vault list's (2026 Trofeo Città di Jesolo juniors). The import fails if it is filled in any other file, because only this vault has two rankings | `Ranking.rankBasis` of the `QUALIFYING` ranking |
 
 ### Vault, single-attempt shape (`C4` and `C2`)
 

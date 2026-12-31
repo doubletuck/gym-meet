@@ -11,6 +11,7 @@ import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -55,9 +56,11 @@ class ImportContext {
     /**
      * A score's placings as its SCORES row gives them, turned into apparatus rankings once all are read.
      * {@code rankStatus} is why {@code rank} is blank, where the row says (the optional {@code Rank Status}).
+     * The two bases are null where the row states none.
      */
-    record ScorePlacing(Score score, Integer rank, RankStatus rankStatus, Integer qualificationRank,
-            QualificationResult qualification, String location) {
+    record ScorePlacing(Score score, Integer rank, RankStatus rankStatus, RankBasis rankBasis,
+            Integer qualificationRank, RankBasis qualificationRankBasis, QualificationResult qualification,
+            String location) {
     }
 
     private record CompetitionKey(CompetitionType type, Apparatus apparatus, Integer round, Integer part,

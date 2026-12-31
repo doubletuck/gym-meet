@@ -102,6 +102,10 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Decided:** 29 December 2026.
 - **Decision:** MAG and WAG rankings state `ADJUSTED` or `CALCULATED` when their ranks are not all the book's.
 - **Reason:** Only mixed teams stated it, so re-ranked MAG and WAG meets were stored as `PRINTED`.
+- **Added on 30 December 2026:** `SCORES` files state the basis too, and a vault qualification states it for each of its two
+  rankings. A single value would be wrong for one of them wherever only one list has corrected ranks: the first-vault list
+  at the Mediterranean Games (WAG SR) and the European Championships (WAG JR), and the two-vault list at the Trofeo Città
+  di Jesolo (WAG JR).
 
 ## 3. Ties
 
@@ -318,7 +322,6 @@ These imported results or files do not follow the current rules yet. Remove a ro
 
 | # | Meet | What to do | Rule |
 |---|---|---|---|
-| 4 | Meets with changed apparatus ranks: International Gymnix, West Asia Championships, Mediterranean Games, Asian Championships, Trofeo Città di Jesolo, Junior Pan American Championships | State the rank basis once `SCORES` can hold it. | [Section 8](mag-wag-meets.md#8-gaps-in-the-application) |
 | 5 | Asian Games, South American Games | Add `Team Role` to the Competition I scores. | [Section 4](mag-wag-meets.md#4-team-membership) |
 | 6 | African and Oceania Championships, Junior Pan American Championships (WAG), South American Youth Games (WAG), International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 7 | African Championships | Find an official all-around podium. FIG's results page has none for either age category. | [3.5](mag-wag-meets.md#35-limits-per-country) |

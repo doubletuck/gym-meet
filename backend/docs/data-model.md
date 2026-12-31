@@ -647,8 +647,8 @@ How a ranking's ranks were set. It applies to the whole ranking.
 | CALCULATED | Calculated | No source prints the ranking, so the ranks were worked out from the meet's rules. |
 
 [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3 says when to use each value. Every
-ranking file whose ranks have corrections in `CORRECTIONS.csv` states `ADJUSTED`. An apparatus ranking made from `SCORES`
-is always stored as `PRINTED`, even if its ranks were corrected, because those files have no `Rank Basis` column.
+`RANKING` or `SCORES` file whose ranks have corrections in `CORRECTIONS.csv` states `ADJUSTED`. A qualification's two vault
+rankings each have a basis of their own.
 
 #### `RankStatus`
 

@@ -138,7 +138,8 @@ book. If there is none, rank everyone who competed on every apparatus by their
 total. Check that the medallists come out in the first three places, and break ties by the rule in
 [3.4](#34-ties).
 
-**Rank basis.** State how the ranks of each `RANKING` file were set, in `Rank Basis`:
+**Rank basis.** State how the ranks of each ranking were set, in the `Rank Basis` of its `RANKING` or `SCORES` file. In a
+vault qualification, `Rank Basis` is for the first-vault list, and `Qualification Rank Basis` for the two-vault list.
 
 | Value | When to use it |
 |---|---|
@@ -454,7 +455,6 @@ Remove a row from this table when the application meets the requirement.
 
 | Requirement | Current behavior | Where to change it |
 |---|---|---|
-| [3.3](#33-ranks) State the rank basis of every ranking | Apparatus placings come from `SCORES`, which has no `Rank Basis` column, so an adjusted apparatus ranking is stored as `PRINTED`. | `SCORES` files, `common.py`, `ScoreImporter` |
 | [6](#6-display) Say when ranks are not as printed | The all-around and apparatus views always say that ranks are as printed. The `ADJUSTED` note describes only a mixed team's matches. | `CompetitionResultsService`, `SourceNote` in `parts.tsx` |
 | [3.6](#36-totals-and-penalties) Count the meet's number of scores | Nothing compares the number of counting scores, or the team size, with the meet's rule. | `common.Output.team_roles` |
 | [3.6](#36-totals-and-penalties) Record where a team penalty was taken | Only the team's total penalty is stored. | `TeamResult` |

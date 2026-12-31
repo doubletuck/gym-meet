@@ -68,6 +68,8 @@ SCORE_META = ['Event Name', 'Discipline', 'Age Category', 'Competition Start Dat
 ROUTINE = ['Status', 'D', 'E', 'B', 'Penalty', 'SJ Penalty', 'Total']
 VAULT = [f'{c}{n}' for n in (1, 2) for c in ROUTINE] + ['Combined Bonus', 'Total']
 QUALIFICATION = ['Qualification', 'Qualification Rank']
+# A SCORES file's rank columns, each with the column that states the basis of the ranking it gives
+RANK_BASIS = {'Rank': 'Rank Basis', 'Qualification Rank': 'Qualification Rank Basis'}
 PARTICIPANTS = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Order', 'NOC Code', 'Bib Number',
                 'FIG License', 'Name', 'Surname', 'Given Name', 'Birth Year', 'Birth Date']
 JUDGES = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Apparatus', 'Function',
@@ -219,6 +221,11 @@ class Corrections:
                 else:
                     hit[c['Field']] = c['Corrected']
 
+    def fields(self, name):
+        """The columns of a file that have a correction."""
+        label = name.removeprefix(self.prefix + '-').removesuffix('.csv')
+        return {c['Field'] for c in self.rows if c['File'] == label}
+
     def finish(self):
         for c in self.rows:
             if not c['used']:
@@ -261,6 +268,24 @@ class Output:
         return [{**dict.fromkeys(header, ''), **{h: rows[0][h] for h in shared}, 'Bib': b,
                  'Name': entries[b]['Name'], 'NOC Code': entries[b]['NOC Code']} for b in bibs]
 
+    def with_rank_basis(self, name, header, rows):
+        """A SCORES header with `ADJUSTED` stated for each ranking that has a corrected rank (mag-wag-meets.md §3.3):
+        `Rank Basis` after `Rank` and `Rank Status`, and, on a two-attempt vault, `Qualification Rank Basis` after
+        `Qualification Rank`. Elsewhere the two rank columns give one ranking, so `Rank Basis` is enough.
+        A file read back and written again (`team_roles`) has the columns already."""
+        corrected = self.corrections.fields(name)
+        if 'Status1' not in header and 'Qualification Rank' in corrected:
+            corrected |= {'Rank'}
+        header = list(header)
+        for field, basis in RANK_BASIS.items():
+            if field not in corrected or basis in header or field == 'Qualification Rank' and 'Status1' not in header:
+                continue
+            after = 'Rank Status' if field == 'Rank' and 'Rank Status' in header else field
+            header.insert(header.index(after) + 1, basis)
+            for r in rows:
+                r[basis] = 'ADJUSTED'
+        return header
+
     def csv(self, name, header, rows, correct=True):
         if correct:
             idle = self.idle_rows(name, header, rows)
@@ -270,6 +295,9 @@ class Output:
             for r in idle:
                 if r['Status1' if 'Status1' in header else 'Status'] != 'DNS':
                     raise SystemExit(f'{name}: bib {r["Bib"]} is in no results, and no correction says DNS')
+        # Whoever applied the corrections: some parsers do it themselves, before their checks
+        if self.corrections and '-SCORES-' in name:
+            header = self.with_rank_basis(name, header, rows)
         if name.endswith('-PARTICIPANTS.csv'):
             self.participants[name.removesuffix('-PARTICIPANTS.csv')] = rows
         with open(os.path.join(self.dir, name), 'w', newline='', encoding='utf-8') as f:
