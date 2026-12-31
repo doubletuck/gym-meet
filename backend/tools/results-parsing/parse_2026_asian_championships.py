@@ -104,6 +104,9 @@ def book(path):
 MONTHS = {m: i + 1 for i, m in enumerate('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split())}
 NAMES = {}
 
+# Team medallists in no results (mag-wag-meets.md §4.1): the book has no start lists, so on every apparatus
+IDLE = {('MAG', 'SR'): ['121'], ('MAG', 'JR'): ['127'], ('WAG', 'SR'): ['506'], ('WAG', 'JR'): ['512']}
+
 def participants(disc, ev):
     rows, noc = [], None
     for l in lines(disc, find(disc, 'GA0000000_32A')):
@@ -129,6 +132,8 @@ def participants(disc, ev):
                      'Entry Status': 'HORS_CONCOURS' if noc in INVITED else ''})
     print(f'  {disc} participants: {len(rows)}')
     out.csv(f'{prefix(disc)}-PARTICIPANTS.csv', common.PARTICIPANTS + ['Entry Status'], rows)
+    out.idle_members(prefix(disc), dict.fromkeys(APPS[disc], IDLE[disc, AGE]),
+                     '\n'.join(p for p in PAGES[disc] if 'Medallists' in p))
     # Results rows carry the name as corrected
     for r in rows:
         NAMES[r['Bib Number']] = (r['Name'], r['NOC Code'])

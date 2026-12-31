@@ -146,7 +146,8 @@ tests, docs) only once the user agrees.
 
 Implement every check in parsing doc §3 that applies — arithmetic, aggregates, rank order,
 counts, cross-source agreement, identity against the entry list, finals vs qualifiers. Check the files
-against the confirmed format sheet too: team size, counting scores, finalists and limits per country. For a mixed
+against the confirmed format sheet too: team size, counting scores, finalists and limits per country. Account for every
+entrant who is in no results: a team member who did not compete needs `DNS` rows (`mag-wag-meets.md` §4.1). For a mixed
 team, also check the files against its format sheet and expected results (`mixed-teams.md` §8). The
 parser must exit non-zero on any failure. Then:
 

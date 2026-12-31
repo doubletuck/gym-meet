@@ -21,8 +21,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GENERATED = re.compile(r'-(PARTICIPANTS|JUDGES|SCORES-.*|RANKING-.*)\.csv$|-IMPORT\.json$')
 # Files that no parser can write from the book, which the meet's parser reads instead
 INPUTS = {
-    # Built by hand before the parsers existed (instructions-results-parsing.md §5.1)
-    '2026-EUROPEAN-CHAMPIONSHIPS': re.compile(r'-(PARTICIPANTS|JUDGES|SCORES-.*|RANKING-(QUAL|FINAL)-TEAM)\.csv$'),
     # The split of each name into surname and given name, and the clubs
     '2026-US-CHAMPIONSHIPS': re.compile(r'-PARTICIPANTS\.csv$'),
 }

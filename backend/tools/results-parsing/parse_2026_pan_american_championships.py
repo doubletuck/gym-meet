@@ -97,6 +97,9 @@ def entry_counts():
     m = re.search(r'TOTAL:\s+\d+\s+(\d+)\s+(\d+)\s+(\d+)', text(ENTRY_COUNTS))
     return {'MAG': int(m.group(1)), 'WAG': int(m.group(2))}
 
+# Team medallists in no results (mag-wag-meets.md §4.1): the book has no start lists, so on every apparatus
+IDLE = {'MAG': ['410', '445'], 'WAG': ['214', '254']}
+
 def participants(disc):
     first, last = REPORTS[disc]['entries']
     rows, noc = [], None
@@ -125,6 +128,8 @@ def participants(disc):
     if len(rows) != entry_counts()[disc]:
         err(f'participants {disc}: {len(rows)} entries, "Number of Entries" says {entry_counts()[disc]}')
     out.csv(f'{PREFIX[disc]}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    out.idle_members(PREFIX[disc], dict.fromkeys(APPS[disc], IDLE[disc]),
+                     '\n'.join(p for p in PAGES if 'MEDALLISTS' in p))
 
 def check_identity(ctx, bib, name, year, noc):
     """Results print `SURNAME Given`, often shortened or spelled differently from the entry list;
@@ -604,7 +609,7 @@ for disc in ('MAG', 'WAG'):
         check_qualifiers(disc, app, marks, fin)
         final(disc, app, fin)
     sporttech.crosscheck(OUT, PREFIX[disc], SPORTTECH, EXPORT_TITLE[disc], ROUND_OF_DATE,
-                         lambda bib: PEOPLE[bib]['noc'] if bib in PEOPLE else None, err)
+                         lambda bib: PEOPLE[bib]['noc'] if bib in PEOPLE else None, err, IDLE[disc])
     out.team_roles(PREFIX[disc], {t['NOC']: list(t['athletes']) for t in teams})
     out.manifest(PREFIX[disc], EVENTS[PREFIX[disc]])
 

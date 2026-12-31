@@ -90,6 +90,9 @@ COMPETED = defaultdict(set)   # disc -> bibs with at least one routine
 def entry_rows(idx, pattern):
     return [m.groups() for l in lines(idx) for m in [re.match(pattern, l)] if m]
 
+# Team medallists in no results (mag-wag-meets.md §4.1), on the start lists of every apparatus without an order number
+IDLE = {'MAG': ['22', '44', '61'], 'WAG': ['105', '113', '130']}
+
 def participants(disc):
     ctx = f'{disc} participants'
     ev = EVENTS[PREFIX[disc]]
@@ -127,6 +130,8 @@ def participants(disc):
             err(f'{ctx}: team composition bib {bib} {name} not on the entry list')
     print(f'  {ctx}: {len(rows)} entries, {len(teams)} in teams')
     out.csv(f'{PREFIX[disc]}-PARTICIPANTS.csv', common.PARTICIPANTS, rows)
+    out.idle_members(PREFIX[disc], dict.fromkeys(APPS[disc], IDLE[disc]),
+                     '\n'.join(p for p in PAGES if 'Team Medallists' in p))
 
 def check_name(disc, ctx, bib, name, noc):
     if bib not in NAMES[disc]:

@@ -28,8 +28,9 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Reason:** Every book so far has had flaws, most of them minor. Changes that live only in the import files would be
   lost when a meet is parsed again.
 - **Evidence:** On 30 December 2026 all 32 parsed meets were parsed again. Every file that a parser writes came out the
-  same, with every logged correction applied. Most European Championships files have no parser
-  ([follow-up 10](#7-follow-ups)). `check_rescrape.py` repeats this check.
+  same, with every logged correction applied. `check_rescrape.py` repeats this check. The European Championships' files
+  had been built by hand. When their parser was completed that day, it showed 85 changed ranks that were never logged,
+  two missing teams and two vaults with a wrong status.
 
 ### 1.3 FIG is the source of truth
 
@@ -126,7 +127,9 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Decision:** Write the rank from the book's own tie-break report when the results table differs.
 - **Evidence:** The Asian Championships' senior men's tables split two ties that are equal on E and D, and the report
   shares them. Jesolo's tables repeat the previous page's rank at the top of a page, and the report breaks the tie. One
-  of those is a junior rank. The rule still holds there, because the tie-break is the book's own.
+  of those is a junior rank. The rule still holds there, because the tie-break is the book's own. The European
+  Championships' junior women's first-vault table leaves out PILIAROVA (SVK). The later report lists them 22nd, and 84
+  other ranks move by one.
 
 ### 3.3 Shared senior ranks on secondary lists
 
@@ -258,10 +261,21 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 
 ### 6.2 Members who did not compete
 
-- **Recorded:** 6 December 2026 for the International Gymnix, and 29 December 2026 for the Luxembourg Open.
-- **Decision:** Keep them on the team through `DNS` rows.
+- **Recorded:** 6 December 2026 for the International Gymnix, and 29 December 2026 for the Luxembourg Open. The conditions
+  were added on 30 December 2026, for the European Championships.
+- **Decision:** Keep them on the team through `DNS` rows, under the conditions of
+  [rules 4.1](mag-wag-meets.md#41-members-who-did-not-compete).
+- **Reason:** A team at a bigger meet usually has five gymnasts. One of them may not compete at all, because the others
+  are expected to score higher or because of a slight injury. They are still a member and a medallist.
 - **Evidence:** KAWAKAMI and PACH were entered with their teams and then withdrew from the Gymnix. DESMET is on every
-  start list and on the Luxembourg medallists page, but in no results report.
+  start list and on the Luxembourg medallists page, but in no results report. D'ANIELLO is on every start list and on the
+  medallists page of the European Championships (WAG JR, silver), but in no results report.
+- **Also added:** 20 team medallists of four other meets, who are on the medallists pages and in no results. The start lists
+  of the Mediterranean Games have six of them. The books of the World Championships (6), the Asian Championships (4) and
+  the Junior Pan American Championships (4) have no Competition I start lists, so these 14 have a row on every apparatus.
+  The sporttech.io export of the Junior Pan American Championships has no routine for its four either.
+- **Not added:** Five other entrants of the European Championships are in no results either. The start lists have them, but
+  nothing in the book names them on a team.
 
 ### 6.3 Team roles wherever members are listed
 
@@ -311,7 +325,6 @@ These imported results or files do not follow the current rules yet. Remove a ro
 | 7 | African Championships | Find an official all-around podium. FIG's results page has none for either age category. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |
 | 9 | `parse_2026_youth_olympic_games.py` | Correct the comment that says three compete and two count in the team final. Two compete, and both count. | [9.1](mag-wag-meets.md#91-youth-olympic-games-2026) |
-| 10 | European Championships | Write a parser for the files that were built by hand: `PARTICIPANTS`, `JUDGES`, `SCORES` and the team rankings. Until then a new parse cannot rebuild them, and nothing shows whether they hold unlogged changes. | [3.1](mag-wag-meets.md#31-which-rules-apply) |
 
 ### 7.1 Evidence checked
 
