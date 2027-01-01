@@ -5,6 +5,7 @@ import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventLevel;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.dto.CompetitionResultsResponse.AthleteRef;
@@ -74,7 +75,7 @@ public record EventDetailResponse(
     }
 
     /**
-     * The top of one ranking: the top three of a final ranking, the leaders of a qualifying one. Tied
+     * The top of one ranking: the medallists of a final ranking, the leaders of a qualifying one. Tied
      * placings are all listed.
      *
      * @param apparatus set on an apparatus ranking
@@ -86,12 +87,14 @@ public record EventDetailResponse(
     /**
      * A team's or an athlete's placing.
      *
+     * @param medal   null in a qualifying ranking; not always the rank's, since a limit per country can give
+     *                the bronze to the athlete ranked fourth
      * @param athlete null for a team
      * @param team    the team's name; null for an athlete
      * @param noc     the athlete's NOC, or the NOC the team represents (null when it represents none)
      */
-    public record Placing(int rank, @Nullable AthleteRef athlete, @Nullable String team, @Nullable String noc,
-            @Nullable Double score) {
+    public record Placing(int rank, @Nullable Medal medal, @Nullable AthleteRef athlete, @Nullable String team,
+            @Nullable String noc, @Nullable Double score) {
     }
 
     public static EventDetailResponse from(Event event, List<DivisionCompetitions> divisions) {

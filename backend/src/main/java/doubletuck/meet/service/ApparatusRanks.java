@@ -3,6 +3,7 @@ package doubletuck.meet.service;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.CompetitionType;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankStatus;
@@ -59,6 +60,12 @@ public final class ApparatusRanks {
     public RankStatus rankStatus(Score score) {
         ApparatusResult result = placing(score);
         return result == null ? null : result.getRankStatus();
+    }
+
+    /** The medal the score won on its apparatus; null unless its {@link #rank} is in a final ranking. */
+    public Medal medal(Score score) {
+        ApparatusResult result = placing(score);
+        return result == null ? null : result.getMedal();
     }
 
     private ApparatusResult placing(Score score) {

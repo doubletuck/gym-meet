@@ -6,6 +6,7 @@ import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
@@ -99,6 +100,7 @@ class RankingImporter {
         result.setSjPenalty(row.decimal("SJ Penalty"));
         result.setRank(row.integer("Rank"));
         result.setRankStatus(rankStatus(row, result.getRank()));
+        result.setMedal(medal(row, ranking, result.getRank()));
         result.setQualificationResult(qualification(row, ranking));
         result.setNextCompetition(nextCompetition(context, row, result));
         context.getTeamResults().add(teamResultRepository.save(result));
@@ -158,6 +160,7 @@ class RankingImporter {
         result.setSjPenalty(row.decimal("SJ Penalty"));
         result.setRank(row.integer("Rank"));
         result.setRankStatus(rankStatus(row, result.getRank()));
+        result.setMedal(medal(row, ranking, result.getRank()));
         result.setQualificationResult(qualification(row, ranking));
         context.getAllAroundResults().add(allAroundResultRepository.save(result));
         context.getReport().count("all-around results");
@@ -170,6 +173,7 @@ class RankingImporter {
         result.setTotalScore(row.decimal("Total"));
         result.setRank(row.integer("Rank"));
         result.setRankStatus(rankStatus(row, result.getRank()));
+        result.setMedal(medal(row, ranking, result.getRank()));
         result.setQualificationResult(qualification(row, ranking));
         context.getApparatusResults().add(apparatusResultRepository.save(result));
         context.getReport().count("apparatus results");
@@ -198,6 +202,26 @@ class RankingImporter {
             throw row.error("'Rank Status' is required where 'Rank' is blank");
         }
         return status;
+    }
+
+    /**
+     * The medal the result won: the optional {@code Medal} column where the file has one (blank: none), otherwise
+     * the medal of its rank. Only a final ranking gives medals.
+     */
+    private static Medal medal(CsvRow row, Ranking ranking, Integer rank) {
+        boolean isFinal = ranking.getPurpose() == RankingPurpose.FINAL;
+        if (!row.hasColumn("Medal")) {
+            return isFinal ? Medal.ofRank(rank) : null;
+        }
+        Medal medal = row.code("Medal", Medal::find);
+        if (medal != null && !isFinal) {
+            throw row.error("Medal " + medal + " is on a " + ranking.getPurpose()
+                    + " ranking; only a final ranking gives medals");
+        }
+        if (medal != null && rank == null) {
+            throw row.error("Medal " + medal + " is given without a rank");
+        }
+        return medal;
     }
 
     /** Q/R/NR markers belong only to a ranking that qualifies for a later competition. */

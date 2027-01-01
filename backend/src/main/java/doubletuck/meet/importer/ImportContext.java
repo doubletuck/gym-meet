@@ -11,6 +11,7 @@ import doubletuck.meet.domain.Event;
 import doubletuck.meet.domain.EventDivision;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -58,7 +59,9 @@ class ImportContext {
      * {@code rankStatus} is why {@code rank} is blank, where the row says (the optional {@code Rank Status}).
      * The two bases are null where the row states none.
      */
+    /** @param medalsStated whether the file has a {@code Medal} column, so that a blank {@code medal} is none */
     record ScorePlacing(Score score, Integer rank, RankStatus rankStatus, RankBasis rankBasis,
+            boolean medalsStated, Medal medal,
             Integer qualificationRank, RankBasis qualificationRankBasis, QualificationResult qualification,
             String location) {
     }

@@ -136,6 +136,28 @@ class EventControllerTest {
     }
 
     @Test
+    void testFindEvent_AwardsLimitedPerCountry_PodiumAndMedalTableFollowTheMedals() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WEST_ASIA_MAG);
+        String event = "/api/events/2026-west-asia-championships-mag-jr";
+
+        // LBN 1st to 3rd, JOR 4th: the bronze is Jordan's
+        mockMvc.perform(get(event))
+                .andExpect(jsonPath("$.divisions[0].outcomes[0].standings[0].type").value("AA"))
+                .andExpect(jsonPath("$.divisions[0].outcomes[0].standings[0].placings[*].rank", contains(1, 2, 4)))
+                .andExpect(jsonPath("$.divisions[0].outcomes[0].standings[0].placings[*].medal",
+                        contains("GOLD", "SILVER", "BRONZE")))
+                .andExpect(jsonPath("$.divisions[0].outcomes[0].standings[0].placings[*].noc",
+                        contains("LBN", "LBN", "JOR")));
+        mockMvc.perform(get(event + "/highlights"))
+                .andExpect(jsonPath("$.divisions[0].medals[?(@.noc == 'LBN')].gold").value(4))
+                .andExpect(jsonPath("$.divisions[0].medals[?(@.noc == 'LBN')].silver").value(4))
+                .andExpect(jsonPath("$.divisions[0].medals[?(@.noc == 'LBN')].bronze").value(3))
+                .andExpect(jsonPath("$.divisions[0].medals[?(@.noc == 'JOR')].gold").value(3))
+                .andExpect(jsonPath("$.divisions[0].medals[?(@.noc == 'JOR')].silver").value(3))
+                .andExpect(jsonPath("$.divisions[0].medals[?(@.noc == 'JOR')].bronze").value(2));
+    }
+
+    @Test
     void testFindHighlights_MedalTable() throws Exception {
         mockMvc.perform(get("/api/events/2026-world-championships/highlights"))
                 .andExpect(status().isOk())

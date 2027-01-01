@@ -136,11 +136,12 @@ The qualification result printed beside a qualification score. The code is alway
 
 ### Placing
 
-A rank on a 26px medal disc for 1st, 2nd and 3rd in a final. Other ranks use the same box with no fill, so the digits line up.
+A rank on a 26px medal disc for a result that won a medal in a final. Other ranks use the same box with no fill, so the digits line up.
 
 - Fills and numbers come from `gold-*`, `silver-*` and `bronze-*`. These are the exact values from the current `app.css`, kept as they are.
-- The number is `body-sm` (12px), weight 700, with tabular figures. Ranks past 3rd are `ink-subtle`.
+- The number is `body-sm` (12px), weight 700, with tabular figures. Ranks without a medal are `ink-subtle`.
 - In a podium list (an event page's division cards), every place's line is set alike, `body` in `ink-muted` with the score in the same weight: no bold for 1st. The discs tell the places apart.
+- The disc's color is the medal and its number is the rank. They can differ: where medals are limited per country, the bronze disc can read 4, and the athlete ranked 3rd has a plain number. Take the color from the result's `medal`, not from its rank.
 - Use medal discs only where a medal was actually awarded (finals). In qualification, ranks are plain numbers.
 
 

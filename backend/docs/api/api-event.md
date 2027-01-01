@@ -260,7 +260,7 @@ only its own competitions'.
 |-------|------|-------------|
 | competitionId | Long | The competition, as listed in `competitions` |
 | participation | [Participation](#participation-object) | Who competed in it |
-| standings | List | [Standing](#standing-object)s: first the top three of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. A match placed by the ranking of its round's matches lists only its own teams: the DTB Mixed Cup's Bronze Final its bronze medallist (AUS 3), a Swiss Cup knockout match its best team as leader (GER). Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
+| standings | List | [Standing](#standing-object)s: first the medallists of each title it decided (its `FINAL` rankings: team, all-around, then apparatus in Olympic order); then, where it qualified to later competitions, the leaders of its qualifying team and all-around rankings. Only an apparatus-format meet's qualification (one competition per apparatus) also lists its apparatus leader: a championship's qualification ranks every apparatus at once. A match placed by the ranking of its round's matches lists only its own teams: the DTB Mixed Cup's Bronze Final its bronze medallist (AUS 3), a Swiss Cup knockout match its best team as leader (GER). Empty for a competition that decided nothing (a split competition's parts), or where no result was ranked high enough |
 
 ### RankingOutcome Object
 
@@ -276,14 +276,15 @@ only its own competitions'.
 |-------|------|-------------|
 | type | String | `TEAM`, `AA` or `APPARATUS` |
 | apparatus | String | The apparatus of an `APPARATUS` ranking, otherwise `null` |
-| purpose | String | `FINAL` (`placings` are its ranks 1–3) or `QUALIFYING` (its rank 1) |
+| purpose | String | `FINAL` (`placings` are its medallists) or `QUALIFYING` (its rank 1) |
 | placings | List | [Placing](#placing-object)s by rank, then score. Ties are all listed: two gold medallists, or a published tie-break between equal scores. Hors concours results are left out |
 
 ### Placing Object
 
 | Field | Type | Description |
 |-------|------|-------------|
-| rank | int | The published rank |
+| rank | int | The published rank. A medallist's can be 4 or lower where medals are limited per country ([mag-wag-meets.md](../mag-wag-meets.md#35-limits-per-country) §3.5) |
+| medal | String, nullable | `GOLD`, `SILVER` or `BRONZE` in a `FINAL` standing, `null` in a `QUALIFYING` one |
 | athlete | Object | `{id, surname, givenName}`; `null` for a team |
 | team | String | The team's name; `null` for an athlete |
 | noc | String | The athlete's NOC, or the NOC the team represents (`null` if it represents none) |
@@ -298,8 +299,8 @@ Returned by `GET /api/events/{slug}/highlights`.
 | divisions | List | `{discipline, ageCategory, medals, apparatus}` per discipline and age category, ordered as the event's divisions |
 
 `medals` lists `{noc, gold, silver, bronze}` for each NOC that won a medal,
-most golds first, then silvers, then bronzes. A medal is a top-three rank in a
-`FINAL` ranking; a team's medal counts once for its NOC (a team representing no
+most golds first, then silvers, then bronzes. Medals are those stored with
+the results of `FINAL` rankings, whatever the rank; a team's medal counts once for its NOC (a team representing no
 NOC is listed by its name), and hors concours results win nothing.
 
 `apparatus` lists [ApparatusHighlights](#apparatushighlights-object) in Olympic

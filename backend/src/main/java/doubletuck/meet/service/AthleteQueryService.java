@@ -305,7 +305,7 @@ public class AthleteQueryService {
 
     private static AthleteResponse.@Nullable AllAroundResult allAroundResult(@Nullable AllAroundResult result) {
         return result == null ? null : new AthleteResponse.AllAroundResult(result.getRank(), result.getRankStatus(),
-                result.getTotalScore(), result.getQualificationResult(), result.getRanking().getPurpose());
+                result.getMedal(), result.getTotalScore(), result.getQualificationResult(), result.getRanking().getPurpose());
     }
 
     /**
@@ -336,7 +336,8 @@ public class AthleteQueryService {
                             .sorted(Comparator.comparingInt(result -> order.indexOf(
                                     result.getRanking().getApparatus())))
                             .map(result -> new ApparatusStanding(result.getRanking().getApparatus(),
-                                    result.getRank(), result.getRankStatus(), result.getTotalScore()))
+                                    result.getRank(), result.getRankStatus(), result.getMedal(),
+                                    result.getTotalScore()))
                             .toList()));
         }
         return standings;
@@ -373,7 +374,7 @@ public class AthleteQueryService {
     }
 
     private static ApparatusScore apparatusScore(Score score, ApparatusRanks ranks, @Nullable Double doubledScore) {
-        return new ApparatusScore(score.getApparatus(), ranks.rank(score), ranks.rankStatus(score),
+        return new ApparatusScore(score.getApparatus(), ranks.rank(score), ranks.rankStatus(score), ranks.medal(score),
                 CompetitionResultsService.routine(score.getRoutine()),
                 CompetitionResultsService.routine(score.getSecondRoutine()), score.getCombinedBonus(),
                 score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score),
@@ -420,11 +421,12 @@ public class AthleteQueryService {
             name = page.name();
         }
         return new MixedTeamResult(slug, name, ranking.getDiscipline(), ranking.getAgeCategory(), result.getRank(),
-                result.getRankStatus(), result.getTotalScore(), result.getQualificationResult(), ranking.getPurpose());
+                result.getRankStatus(), result.getMedal(), result.getTotalScore(), result.getQualificationResult(),
+                ranking.getPurpose());
     }
 
     private static EntryTeam entryTeam(TeamResult result) {
-        return new EntryTeam(result.getTeam().getNoc(), result.getRank(), result.getRankStatus(),
+        return new EntryTeam(result.getTeam().getNoc(), result.getRank(), result.getRankStatus(), result.getMedal(),
                 result.getTotalScore(), result.getQualificationResult(), result.getRanking().getPurpose());
     }
 

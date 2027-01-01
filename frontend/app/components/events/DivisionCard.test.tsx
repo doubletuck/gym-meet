@@ -6,8 +6,17 @@ import type { CompetitionOutcome, Standing, StandingPlacing } from "~/api/types"
 import { competition, division, ranking } from "~/test/fixtures";
 import { DivisionCard, participationText } from "./DivisionCard";
 
-function athlete(rank: number, id: number, surname: string, noc: string, score: number): StandingPlacing {
-  return { rank, athlete: { id, surname, givenName: "A" }, team: null, noc, score };
+const MEDALS = ["GOLD", "SILVER", "BRONZE"] as const;
+
+function athlete(
+  rank: number,
+  id: number,
+  surname: string,
+  noc: string,
+  score: number,
+  medal: StandingPlacing["medal"] = MEDALS[rank - 1] ?? null,
+): StandingPlacing {
+  return { rank, medal, athlete: { id, surname, givenName: "A" }, team: null, noc, score };
 }
 
 function outcome(competitionId: number, standings: Standing[], athletes = 0): CompetitionOutcome {
@@ -28,9 +37,14 @@ const wag = division([qualification, teamFinal, beamFinal], [], {
           type: "TEAM",
           apparatus: null,
           purpose: "QUALIFYING",
-          placings: [{ rank: 1, athlete: null, team: "CHN", noc: "CHN", score: 164.996 }],
+          placings: [{ rank: 1, medal: null, athlete: null, team: "CHN", noc: "CHN", score: 164.996 }],
         },
-        { type: "AA", apparatus: null, purpose: "QUALIFYING", placings: [athlete(1, 5, "Nemour", "ALG", 55.999)] },
+        {
+          type: "AA",
+          apparatus: null,
+          purpose: "QUALIFYING",
+          placings: [athlete(1, 5, "Nemour", "ALG", 55.999, null)],
+        },
       ],
       199,
     ),
@@ -40,9 +54,9 @@ const wag = division([qualification, teamFinal, beamFinal], [], {
         apparatus: null,
         purpose: "FINAL",
         placings: [
-          { rank: 1, athlete: null, team: "CHN", noc: "CHN", score: 165.764 },
-          { rank: 2, athlete: null, team: "USA", noc: "USA", score: 165.531 },
-          { rank: 3, athlete: null, team: "JPN", noc: "JPN", score: 164.063 },
+          { rank: 1, medal: "GOLD", athlete: null, team: "CHN", noc: "CHN", score: 165.764 },
+          { rank: 2, medal: "SILVER", athlete: null, team: "USA", noc: "USA", score: 165.531 },
+          { rank: 3, medal: "BRONZE", athlete: null, team: "JPN", noc: "JPN", score: 164.063 },
         ],
       },
     ]),
@@ -102,6 +116,31 @@ describe("DivisionCard", () => {
     expect(row.getByRole("link", { name: "A Nemour" })).toHaveAttribute("href", "/athletes/5");
   });
 
+  it("gives the bronze to the athlete ranked fourth, where awards are limited per country", () => {
+    const podium: Standing = {
+      type: "AA",
+      apparatus: null,
+      purpose: "FINAL",
+      placings: [
+        athlete(1, 1, "Shaarawy", "EGY", 74.532),
+        athlete(2, 2, "Elsayed", "EGY", 71.797),
+        athlete(4, 3, "Davies Vaneetvelde", "RSA", 70.164, "BRONZE"),
+      ],
+    };
+    render(
+      <MemoryRouter>
+        <DivisionCard
+          eventSlug="e"
+          division={division([qualification], [], { outcomes: [outcome(qualification.id, [podium])] })}
+        />
+      </MemoryRouter>,
+    );
+
+    const medallists = within(rowOf("Qualification")).getAllByRole("listitem");
+    expect(medallists[2]).toHaveTextContent("4, bronze medal");
+    expect(medallists[2]).toHaveTextContent("Davies Vaneetvelde");
+  });
+
   it("shows a final's podium, marking a close win", () => {
     render(
       <MemoryRouter>
@@ -144,7 +183,7 @@ describe("DivisionCard", () => {
               type: "TEAM",
               apparatus: null,
               purpose: "FINAL",
-              placings: [{ rank: 1, athlete: null, team: "AUS", noc: "AUS", score: 156.497 }],
+              placings: [{ rank: 1, medal: "GOLD", athlete: null, team: "AUS", noc: "AUS", score: 156.497 }],
             },
             { type: "AA", apparatus: null, purpose: "FINAL", placings: [athlete(1, 9, "Whitehead", "AUS", 50.998)] },
           ],

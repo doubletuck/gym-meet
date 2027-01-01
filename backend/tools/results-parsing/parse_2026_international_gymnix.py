@@ -446,7 +446,8 @@ def aa_ranking(aa):
                      'Rank': tie_free(a['Rank']), 'Bib': p['Bib Number'], 'Name': p['Name'],
                      'NOC Code': p['NOC Code'], 'SJ Penalty': '', 'Total': a['Total'],
                      **{f'{x} Total': '' if a[x]['FS'] == '---' else a[x]['FS'] for x in APPS}})
-    out.ranking(PREFIX, 'AA', header, rows, EVENT)
+    out.ranking(PREFIX, 'AA', common.with_awards_limit(header, rows), rows, EVENT)
+    return rows
 
 
 # ---------------------------------------------------------------- team
@@ -515,7 +516,6 @@ def check_team_roles(bold):
 
 
 # ---------------------------------------------------------------- finals
-PRINTED_FINAL_RANKS = {}   # {app: {bib: rank as printed}}, before the two-per-country corrections
 
 
 def final(app):
@@ -557,26 +557,9 @@ def final(app):
         checks.check_rank_order(name, rows)
         if len({r['Rank'] for r in rows if r['Rank']}) != len([r for r in rows if r['Rank']]):
             err(f'{name}: a shared rank in a senior final')
-    PRINTED_FINAL_RANKS[app] = {r['Bib']: r['Rank'] for r in rows}
     for r in rows:
         del r['printed rank']
-        if AGE == 'SR':
-            r['Rank Status'] = ''
     return rows
-
-
-def check_noc_limit(app, expected, rows):
-    """Senior finals, after the corrections: the ranks are the printed order's with at most two per country
-    placed (the directives: "Maximum 2 per country for awards"; the medallists page gives the floor bronze
-    to Baumgartl, 4th in the table), a third or later compatriot unranked with `NOC_LIMIT` (agreed with
-    the user, the 2026 West Asia Championships' way, §4.2). The book ranks everyone."""
-    for r in rows:
-        want = expected.get(r['Bib'])
-        got = (r['Rank'], r['Rank Status'])
-        need = ('', '') if want is None else (want, '') if want else ('', 'NOC_LIMIT')
-        if got != need:
-            err(f'FINAL-{app} bib {r["Bib"]}: rank {got}, two per country gives {need}; check CORRECTIONS.csv')
-    checks.check_rank_order(f'FINAL-{app} (two per country)', rows)
 
 
 def check_finalists(app, qual, fin):
@@ -597,8 +580,7 @@ def check_tie_breaks(qual, finals):
         if r is None:
             err(f'tie break {app} {gymnast}: no row'); continue
         decided = max(D(r['Total1']), D(r['Total2'])) if app == 'VT' else D(r['E'])
-        # The finals report gives the places the table prints, before the two-per-country ranks
-        rank = r['Qualification Rank'] if comp == 'QUAL' else PRINTED_FINAL_RANKS[app][r['Bib']]
+        rank = r['Qualification Rank'] if comp == 'QUAL' else r['Rank']
         marker = r.get('Qualification', '')
         m = re.fullmatch(r'(Q|R)\d|(\d+)(th)?', placed)
         if D(value) != decided:
@@ -608,9 +590,8 @@ def check_tie_breaks(qual, finals):
 
 
 def check_medallists(finals, aa, teams):
-    """The medallists page (text) against the rankings written, the senior finals' after the two-per-country
-    corrections (`check_noc_limit`: without them the floor bronze would be Guerrier-Calixte's, 3rd in the
-    table; the page gives it to Baumgartl, 4th)."""
+    """The medallists page (text) against the medals written, at most two per country: the senior floor bronze is
+    Baumgartl's (GER), 4th in the table, not that of Guerrier-Calixte, 3rd and the third Canadian."""
     text = page_text('3.​ MEDALISTS BY EVENT', '4.​ MEDAL STANDINGS')
     medals, event = collections.defaultdict(list), None
     for l in text.splitlines():
@@ -619,12 +600,13 @@ def check_medallists(finals, aa, teams):
         if m:
             event = m[1] or event
             medals[event].append((m[2], m[3], m[4]))
-    places = {'Gold': '1', 'Silver': '2', 'Bronze': '3'}
+    places = {'Gold': '1', 'Silver': '2', 'Bronze': '3'}   # the team final, whose page names teams
     for event, apparatus in (('Vault final', 'VT'), ('Bars final', 'UB'), ('Beam final', 'BB'),
                              ('Floor final', 'FX'), ('All-Around final', 'AA')):
         rows = aa if apparatus == 'AA' else finals[apparatus]
-        got = sorted((r['Rank'], key(r['Name'])) for r in rows if r['Rank'] in ('1', '2', '3'))
-        want = sorted((places[medal], key(BY_NAME[key(n)]['Name'])) for medal, n, _ in medals[event])
+        won = common.medals_of(rows)
+        got = sorted((won[r['Bib']], key(r['Name'])) for r in rows if won[r['Bib']])
+        want = sorted((medal.upper(), key(BY_NAME[key(n)]['Name'])) for medal, n, _ in medals[event])
         if got != want:
             err(f'{event}: medallists page {want}, results {got}')
     want = [(places[medal], n.removeprefix('Team ')) for medal, n, _ in medals['Team final']]
@@ -682,17 +664,14 @@ for app in APPS:
 FINALS = {app: final(app) for app in APPS}
 for app in APPS:
     check_finalists(app, QUAL[app], FINALS[app])
-    expected = common.noc_limited_ranks(FINALS[app])
-    out.csv(f'{PREFIX}-SCORES-C3-{app}.csv', common.score_header(vault=app == 'VT', qual=False,
-                                                                   rank_status=AGE == 'SR'), FINALS[app])
-    if AGE == 'SR':
-        check_noc_limit(app, expected, FINALS[app])
-aa_ranking(AA)
+    # Everyone is ranked, but at most two per country get an award (the directives; mag-wag-meets.md §3.5)
+    header = common.with_awards_limit(common.score_header(vault=app == 'VT', qual=False), FINALS[app])
+    out.csv(f'{PREFIX}-SCORES-C3-{app}.csv', header, FINALS[app])
+AA_ROWS = aa_ranking(AA)
 members, bold = team(QUAL)
 out.team_roles(PREFIX, members, tolerance=TOLERANCE, up=4, count=3)
 check_team_roles(bold)
 check_tie_breaks(QUAL, FINALS)
-AA_ROWS = [{'Rank': tie_free(a['Rank']), 'Name': a['p']['Name']} for a in AA]
 TEAM_ROWS = []
 for t in transcription('QUAL-TEAM.txt'):
     if t[0] == 'T':

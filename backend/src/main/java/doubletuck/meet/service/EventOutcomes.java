@@ -6,6 +6,7 @@ import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.RankingPurpose;
@@ -68,11 +69,11 @@ public final class EventOutcomes {
                         teamResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
                                 result.getRankStatus(), () -> teamPlacing(result))),
                         allAroundResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
-                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getEntrant(),
-                                        result.getTotalScore()))),
+                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getMedal(),
+                                        result.getEntrant(), result.getTotalScore()))),
                         apparatusResults.stream().map(result -> placed(result.getRanking(), result.getRank(),
-                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getEntrant(),
-                                        result.getTotalScore()))))
+                                result.getRankStatus(), () -> athletePlacing(result.getRank(), result.getMedal(),
+                                        result.getEntrant(), result.getTotalScore()))))
                 .flatMap(stream -> stream)
                 .filter(Objects::nonNull)
                 .collect(Collectors.groupingBy(Placed::rankingId,
@@ -89,12 +90,13 @@ public final class EventOutcomes {
     }
 
     private static Placing teamPlacing(TeamResult result) {
-        return new Placing(result.getRank(), null, result.getTeam().getName(), result.getTeam().getNoc(),
+        return new Placing(result.getRank(), result.getMedal(), null, result.getTeam().getName(), result.getTeam().getNoc(),
                 result.getTotalScore());
     }
 
-    private static Placing athletePlacing(Integer rank, DivisionEntrant entrant, @Nullable Double total) {
-        return new Placing(rank, CompetitionResultsService.athlete(entrant), null, entrant.getNoc(), total);
+    private static Placing athletePlacing(Integer rank, @Nullable Medal medal, DivisionEntrant entrant,
+            @Nullable Double total) {
+        return new Placing(rank, medal, CompetitionResultsService.athlete(entrant), null, entrant.getNoc(), total);
     }
 
     public CompetitionOutcome of(Competition competition) {
@@ -185,7 +187,7 @@ public final class EventOutcomes {
         own.stream()
                 .filter(ranking -> ranking.getPurpose() == RankingPurpose.FINAL)
                 .sorted(byTypeAndApparatus(discipline))
-                .map(ranking -> standing(ranking, 3, shown))
+                .map(ranking -> podium(ranking, shown))
                 .forEach(standings::add);
         if (own.stream().anyMatch(ranking -> ranking.getPurpose() == RankingPurpose.QUALIFYING)) {
             List<Ranking> qualifying = own.stream()
@@ -194,13 +196,13 @@ public final class EventOutcomes {
             Stream.of(RankingType.TEAM, RankingType.AA)
                     .map(type -> CompetitionNaming.preferred(qualifying, type))
                     .flatMap(Optional::stream)
-                    .map(ranking -> standing(ranking, 1, shown))
+                    .map(ranking -> leaders(ranking, shown))
                     .forEach(standings::add);
             // A championship qualifies to every apparatus final at once; only an apparatus-format
             // meet's qualification, one competition per apparatus, has a single apparatus leader
             if (apparatus != null) {
                 CompetitionNaming.preferred(qualifying, RankingType.APPARATUS)
-                        .map(ranking -> standing(ranking, 1, shown))
+                        .map(ranking -> leaders(ranking, shown))
                         .ifPresent(standings::add);
             }
         }
@@ -214,19 +216,28 @@ public final class EventOutcomes {
                         : order.indexOf(ranking.getApparatus()));
     }
 
-    /** The placings in the top {@code places} among those shown; a match's leader is its best team. */
-    private Standing standing(Ranking ranking, int places, Predicate<Placing> shown) {
+    /** A final ranking's medallists among those shown, in the order of their medals. */
+    private Standing podium(Ranking ranking, Predicate<Placing> shown) {
+        return standing(ranking, placingsByRanking.getOrDefault(ranking.getId(), List.of()).stream()
+                .filter(shown).filter(placing -> placing.medal() != null));
+    }
+
+    /** The leaders of a qualifying ranking among those shown; a match's leader is its best team. */
+    private Standing leaders(Ranking ranking, Predicate<Placing> shown) {
         List<Placing> all = placingsByRanking.getOrDefault(ranking.getId(), List.of());
         List<Placing> candidates = all.stream().filter(shown).toList();
-        int limit = places == 1 && candidates.size() < all.size()
-                ? candidates.stream().mapToInt(Placing::rank).min().orElse(1) : places;
-        List<Placing> placings = candidates.stream()
-                .filter(placing -> placing.rank() <= limit)
+        int first = candidates.size() < all.size()
+                ? candidates.stream().mapToInt(Placing::rank).min().orElse(1) : 1;
+        return standing(ranking, candidates.stream().filter(placing -> placing.rank() <= first));
+    }
+
+    // Medals never go against the ranks, so the order of the ranks is the medals' too
+    private static Standing standing(Ranking ranking, Stream<Placing> placings) {
+        return new Standing(ranking.getType(), ranking.getApparatus(), ranking.getPurpose(), placings
                 .sorted(Comparator.comparingInt(Placing::rank)
                         .thenComparing(Placing::score, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(EventOutcomes::nameOf))
-                .toList();
-        return new Standing(ranking.getType(), ranking.getApparatus(), ranking.getPurpose(), placings);
+                .toList());
     }
 
     private static String nameOf(Placing placing) {

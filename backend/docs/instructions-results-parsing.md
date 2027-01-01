@@ -460,7 +460,8 @@ print them.
   athletes print no marker, so their `Qualification` stays blank rather than
   `NR`.
 - **A marker on an all-around ranking with no all-around final** (Junior Pan
-  Americans: `Q` beside the top eight, two per country) isn't written.
+  Americans: `Q` beside the top eight, two per country) isn't written. It qualifies no one, but it does agree with
+  the limit on medals (§5.4).
 - **A tie among the reserves** shares a number, and the reserves run past three
   to take in the whole tie: Osijek MAG pommel horse prints R1 and three R2s at
   =10 (equal E and D), Baku MAG floor two R3s.
@@ -623,6 +624,11 @@ qualifying rows as `left_out_from`, so that the final ranking keeps the whole fi
 **Rank basis.** Pass `rank_basis='ADJUSTED'` for every ranking whose `Rank` has a logged correction, by the rule in
 [mag-wag-meets.md](mag-wag-meets.md#33-ranks) §3.3. If one call writes several divisions, pass it only for those that need
 it. In `SCORES` files, `out.csv` states the basis itself, from the logged corrections. `test_common.py` fails if the `ADJUSTED` rankings and the logged corrections do not match.
+
+**Medals.** `out.ranking` and `out.csv` need no medals where the first three ranks receive them. Where medals are limited per
+country, keep the printed ranks and pass the header and rows through `common.with_awards_limit` before writing them. It adds
+a `Medal` column only if the medals differ from the first three ranks. Then compare the medallists with the source that shows
+the limit, with `common.medals_of`. The rule is in [mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5.
 
 **Team roles.** The rules for who is on a team are in [mag-wag-meets.md](mag-wag-meets.md#4-team-membership) §4. A
 parser writes the roles in one of two ways:
@@ -919,6 +925,11 @@ counting; a fifth member is entered and listed but competes on nothing.
   ranks, 2 all-around ranks, all `TIE_BREAK` corrections) and has MAG bib
   425's second vault as DNS.
 - The uneven bars final prints no overall `Total` column.
+- **The all-around medals are limited to two per country**
+  ([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). The WAG table ranks four Americans first to
+  fourth, and the Medallists by Event page (p. 88) gives the bronze to MACEY (CAN), who is 5th. The ranks stay as
+  printed, and the `Medal` column states the medals. The parser checks both disciplines' medals against the book's
+  Medallists by Event pages. The MAG medals go to the first three.
 - Judges: MAG prints `SURNAME, Given` and names its Superior Jury with no
   function; WAG prints `SURNAME Given` with Spanish functions (§4.7) and stray
   `#`/digits before names (stripped). Panels are icons — MAG FX/PH, SR/VT,
@@ -1569,6 +1580,12 @@ juniors' book is a separate scan (below).
   vault 2 line (`Combined Bonus`). MAG's vault bonus column is always empty. Athletes with one vault
   follow the ranking, unranked; `Rank` comes from the all-around report (§4.5). WAG ABDALLA: vault 2
   `DNS`, total `DNF`.
+- **The all-around medals are limited to two per federation**, in both age categories' directives
+  ([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). The books rank everyone and print no all-around
+  podium. Both junior all-arounds have a third Egyptian in 3rd, so the bronze goes to the gymnast in 4th: DAVIES
+  VANEETVELDE (MAG) and DU PLESSIS (WAG), both RSA. Their `Medal` column states it. The senior medals go to the first
+  three. The parser checks all four bronze medallists against the names published by Gymnastics South Africa (juniors) and
+  Radio Algérie (seniors).
 - **PEN is unsigned** (written negative), up to `10.000` (MAG high bar SAMB: D 0.000, E 6.500,
   total 0.000). Scores floor at zero (§4.3). Pommel horse and every WAG table have no BONUS column.
 - **Finals that changed** (each printed marker kept; the parser reports them): MAG pommel horse
@@ -2262,13 +2279,13 @@ provisional schedule (§4.4). The junior all-around counts vault 1, the vault ti
 Partial all-arounders are ranked as printed (WAG ISMAIL, beam and floor, 4th; MAG AL-AMAD, floor
 only, 7th).
 
-**Two per federation.** The book ranks every athlete; the titles are ranked two per federation
-([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). FIG's results (`/api/sportevents/18693/results/?ageCategory=&category=`, behind the event's
-results page: the top three per title, totals only) give the podiums so: five of seven MAG junior
-titles differ from the book's top three (all-around bronze AL-SQOUR, not AL-HARIRI; floor AL-HARIRI;
-vault EL-OMAR; rings and high bar, three Lebanese each, no bronze). MAG juniors were two countries,
-so at most four are ranked per title; WAG juniors are unchanged (no country had three). 30 `RANK`
-corrections.
+**Two medals per federation.** The book ranks every athlete, and the ranks are written as printed. The medals are limited to
+two per federation ([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). FIG's results (`/api/sportevents/18693/results/?ageCategory=&category=`, behind the event's
+results page: the top three per title, totals only) show this. In five of seven MAG junior titles the
+medals differ from the book's top three: the gymnast in 4th has the all-around bronze (AL-SQOUR), the floor
+bronze (AL-HARIRI) and the vault bronze (EL-OMAR), and rings and high bar, with three Lebanese each, have no bronze.
+Those five files have a `Medal` column, and the parser checks every title against FIG's podium. No country had three
+WAG juniors.
 
 **Groups below junior.** WAG Youth 12 and Youth 13 (each ranked on its own, with an `ALL-AROUND
 TEAM` ranking over both: best three per apparatus, the better vault, and no attire deduction), and
@@ -2390,17 +2407,15 @@ entry-list order, seniors 101–120, juniors 201–222 (§4.1).
     fourth floor gymnasts are through).
   - Juniors: by rank, at most two per NOC, reserves counting toward the limit (a third compatriot
     is left unmarked).
-- **The finals are ranked two per country.** The FIG directives say "Top 8 athletes, max 2 per
+- **The medals are limited to two per country.** The FIG directives say "Top 8 athletes, max 2 per
   country" for the finals and "Maximum 2 per country for awards", but the seniors' qualification took
   no limit, and the finals tables rank everyone: three Canadians first to third on floor. The
   medallists page gives that bronze to GER Baumgartl, 4th in the table. FIG publishes no results for
-  either event. The senior finals are therefore ranked with the
-  [limit per country](mag-wag-meets.md#35-limits-per-country). These are 15 `RANK` corrections, on
-  floor (three Canadians unranked, Baumgartl 3rd, Nishiyama 4th), beam (one Canadian, 5th) and bars
-  (one, 8th). The written finals carry a `Rank Status` column. The parser checks the ranks against the
-  rule and the medals against the medallists page. The finals tie-break report gives the places as
-  printed. No junior final has a third compatriot. The all-around rankings stay as printed: their
-  medals agree with the page.
+  either event. The ranks are therefore written as printed, and the
+  [limit per country](mag-wag-meets.md#35-limits-per-country) decides only the medals. Senior floor is the one title
+  where they differ from the first three ranks, so its file has a `Medal` column: the third Canadian is 3rd without a
+  medal, and Baumgartl is 4th with the bronze. The parser checks the medals of the finals and the all-arounds against the
+  medallists page.
 - **Teams are printed in French** (`ALLEMAGNE`, `ÉTATS-UNIS`, `CANADA INDIV.`), and Canada entered two
   senior teams, `CANADA 1` and `CANADA 2`, ranked apart: a `Team` column (§4.9, A NOC's second team).
 - **`---` rows.** A `---` row is a DNS where the gymnast is on that apparatus's start list. It is also

@@ -32,6 +32,7 @@ The book is the primary source of truth, but books often have small flaws. Look 
 to, whenever its numbers, ranks, bibs or names do not add up, or it is ambiguous, contradicts itself or seems to break
 a rule: the format, ties, limits per country, who was on a team, a score, a name or a date. Follow the steps in
 `mag-wag-meets.md` §3.1, and never make a failed check pass by loosening it or by editing an import file.
+A limit per country never changes a printed rank. Where it limits medals, state them in the `Medal` column (`mag-wag-meets.md` §3.5).
 
 | Question | Where to look, best first |
 |---|---|

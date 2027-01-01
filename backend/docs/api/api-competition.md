@@ -115,7 +115,8 @@ One athlete's result on one apparatus.
 | Field | Type | Description |
 |-------|------|-------------|
 | rank | Integer, nullable | Placement as published. In a championship qualification, vault is ranked on the first vault |
-| rankStatus | String, nullable | Why `rank` is there or missing, from the same ranking, as on [AllAroundRow](#allaroundrow-object) (`NOC_LIMIT`: a third compatriot left out of a title decided two per country, 2026 West Asia Championships); `null` where the results don't say. `qualificationRank` has none: the limit per country leaves it, marking `qualification` `NR` |
+| rankStatus | String, nullable | Why `rank` is there or missing, from the same ranking, as on [AllAroundRow](#allaroundrow-object) (`NOC_LIMIT`: a third compatriot left out of the published ranking); `null` where the results don't say. `qualificationRank` has none: the limit per country leaves it, marking `qualification` `NR` |
+| medal | String, nullable | As on [AllAroundRow](#allaroundrow-object), from the same ranking as `rank` |
 | bib | String, nullable | Bib number |
 | athlete | Object | `{id, surname, givenName}`; names in written form ("Blakely", "McDonald") |
 | noc | String | The country the athlete competed for (IOC code) |
@@ -148,7 +149,8 @@ One athlete's result on one apparatus.
 | Field | Type | Description |
 |-------|------|-------------|
 | rank | Integer, nullable | Placement as published |
-| rankStatus | String | Why the result has a rank, or why it has none: `RANKED`, `INCOMPLETE` (a partial all-around, or a team short of an apparatus total), `NOC_LIMIT` (left out under the limit per country), `HORS_CONCOURS`, `DID_NOT_FINISH` or `UNPLACED` (no place published) |
+| rankStatus | String | Why the result has a rank, or why it has none: `RANKED`, `INCOMPLETE` (a partial all-around, or a team short of an apparatus total), `NOC_LIMIT` (left out of the published ranking under the limit per country), `HORS_CONCOURS`, `DID_NOT_FINISH` or `UNPLACED` (no place published) |
+| medal | String, nullable | `GOLD`, `SILVER` or `BRONZE`, where the result won a medal in a `FINAL` ranking. It can differ from `rank`: where medals are limited per country, an athlete ranked third can have none and the athlete ranked fourth the bronze ([mag-wag-meets.md](../mag-wag-meets.md#35-limits-per-country) §3.5) |
 | bib | String, nullable | Bib number |
 | athlete | Object | `{id, surname, givenName}` |
 | noc | String | IOC code |
@@ -165,6 +167,7 @@ One athlete's result on one apparatus.
 |-------|------|-------------|
 | rank | Integer, nullable | Placement as published |
 | rankStatus | String | As on [AllAroundRow](#allaroundrow-object) |
+| medal | String, nullable | As on [AllAroundRow](#allaroundrow-object) |
 | noc | String | IOC code |
 | team | String | The team's name: its NOC for a country's team, the organiser's for one of a NOC's several teams (`CAN 1`, `CAN 2` at the 2026 International Gymnix). Each is a row of its own |
 | total | Double, nullable | Team total as published |

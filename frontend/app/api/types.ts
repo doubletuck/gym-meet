@@ -46,6 +46,7 @@ export type AgeCategory = CompetitionSummary["ageCategory"];
 export type CompetitionType = CompetitionSummary["type"];
 export type RankingPurpose = NonNullable<CompetitionSummary["purposes"]["team"]>;
 export type RankStatus = AllAroundRow["rankStatus"];
+export type Medal = NonNullable<AllAroundRow["medal"]>;
 export type Apparatus = NonNullable<CompetitionSummary["apparatus"]>;
 export type EventLevel = EventSummary["level"];
 export type QualificationResult = NonNullable<ScoreRow["qualification"]>;

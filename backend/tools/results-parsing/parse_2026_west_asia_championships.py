@@ -28,14 +28,10 @@ all-around counting the first. Its date is the FIG directives' provisional sched
   `SJ Penalty` -0.3 (agreed with the user).
 - Lebanon and Palestine print as `LEB` and `PAL`; written as their IOC codes `LBN` and `PLE`, and each
   junior's FIG licence added (the book prints none), as `NOC` and `LICENCE` corrections.
-- The book ranks every athlete; the titles are ranked with at most two athletes per federation
-  (agreed with the user): the directives' "Maximum of 2 gymnasts per federation may qualify to each
-  apparatus final" for both junior categories, and FIG Technical Regulations 2026 Section 2 Art. 5.3.3
-  (all-around and apparatus finals, max. two per NF), which the directives adopt. FIG's results for the
-  event (`/api/sportevents/18693/results/`) give the podiums so (FIG_PODIUMS). Applied all the way down
-  as `RANK` corrections: a third compatriot unranked with Rank Status `NOC_LIMIT`, the others ranked on.
-  Only MAG juniors are affected (two countries, more than two athletes each); the parser checks every
-  ranking against the rule and the podiums against FIG's.
+- The book ranks every athlete, and the ranks are written as printed. The medals go to at most two
+  athletes per federation: FIG's results for the event (`/api/sportevents/18693/results/`) give the
+  podiums so (FIG_PODIUMS). Where that isn't the first three ranks (five of the junior men's titles), the
+  file has a `Medal` column (mag-wag-meets.md §3.5); the parser checks every title's medals against FIG's.
 - A tie broken on E is explained in a note naming each athlete's E score; those E scores are written.
 """
 import collections, os, re, sys
@@ -58,8 +54,6 @@ out = common.Output(OUT, corrections)
 # From the FIG directives' provisional schedule (fidb_23257): qualification competitions 6 November,
 # apparatus finals 7 November. The book holds one competition, with no schedule of its own.
 COMPETITION_DATE = '2026-11-06'
-# The discipline whose all-around ranks have logged corrections; the other's are as printed (mag-wag-meets.md §3.3)
-AA_RANK_BASIS = {'MAG': 'ADJUSTED'}
 ATTIRE = Decimal('-0.3')
 DISCIPLINE = {"Women's Artistic Gymnastics (WAG)": 'WAG', "Men's Artistic Gymnastics (MAG)": 'MAG'}
 APPARATUS = {'FIG VAULT': 'VT', 'BARS': 'UB', 'BEAM': 'BB', 'FLOOR': 'FX', 'POMMEL HORSE': 'PH',
@@ -130,20 +124,14 @@ def sections():
                 current = None
     return found
 
-def check_noc_limit(ctx, key, expected, rows):
-    """After the corrections: the ranks are the printed order's with two per federation, and the podium is
-    FIG's."""
-    for r in rows:
-        want = expected[r['Bib']]
-        got = (r['Rank'], r['Rank Status'])
-        if got != ((want, '') if want else ('', 'NOC_LIMIT')):
-            err(f'{ctx} bib {r["Bib"]}: rank {got}, two per federation gives {want or "NOC_LIMIT"}; '
-                'check CORRECTIONS.csv')
-    podium = sorted((int(r['Rank']), r['NOC Code'], D(r['Total'])) for r in rows if r['Rank'] and int(r['Rank']) <= 3)
+def check_medals(ctx, key, rows):
+    """After the corrections (FIG's podiums have the IOC codes): the medals are those of FIG's podium."""
+    places = {medal: int(rank) for rank, medal in common.MEDALS.items()}
+    medals = common.medals_of(rows)
+    podium = sorted((places[medals[r['Bib']]], r['NOC Code'], D(r['Total'])) for r in rows if medals[r['Bib']])
     fig = [(rank, noc, D(total)) for rank, noc, total in FIG_PODIUMS[key]]
     if podium != fig:
-        err(f'{ctx}: podium {podium}, FIG has {fig}')
-    checks.check_rank_order(f'{ctx} (two per federation)', rows)
+        err(f'{ctx}: medals {podium}, FIG has {fig}')
 
 def note_names(sec, text):
     """Names a note lists: 'for A.' or 'for A and B.'"""
@@ -238,7 +226,7 @@ for disc in ('MAG', 'WAG'):
             if r['star'] != (name in attire):
                 err(f'{ctx}: {name} starred here but not in the all-around, or the other way round')
             sj = str(ATTIRE) if r['star'] else ''
-            row = {**meta, 'Apparatus': app, 'Rank': r['rank'], 'Rank Status': '', 'Bib': bib_of[name],
+            row = {**meta, 'Apparatus': app, 'Rank': r['rank'], 'Bib': bib_of[name],
                    'Name': name, 'NOC Code': r['noc']}
             if app == 'VT':
                 if len(r['values']) != 3 or not all(SCORE.fullmatch(v) for v in r['values'][:2]) \
@@ -266,11 +254,9 @@ for disc in ('MAG', 'WAG'):
         if e_scores:
             err(f'{ctx}: tie note names {sorted(e_scores)}, not in the table')
         checks.check_rank_order(ctx, rows)
-        expected = common.noc_limited_ranks(rows)
-        out.csv(f'{prefix}-SCORES-C1-{app}.csv', common.score_header(vault=app == 'VT', qual=False,
-                                                                       combined_sj_penalty=app == 'VT',
-                                                                       rank_status=True), rows)
-        check_noc_limit(ctx, (disc, app), expected, rows)
+        header = common.score_header(vault=app == 'VT', qual=False, combined_sj_penalty=app == 'VT')
+        out.csv(f'{prefix}-SCORES-C1-{app}.csv', common.with_awards_limit(header, rows), rows)
+        check_medals(ctx, (disc, app), rows)
 
     # All-around: the sum of the apparatus scores before the deduction (vault 1), less it once
     aa_rows = []
@@ -287,12 +273,10 @@ for disc in ('MAG', 'WAG'):
                         **{f'{app} Total': '' for app in apps},
                         'SJ Penalty': str(ATTIRE) if r['star'] else '', 'Total': r['values'][0]})
     checks.check_rank_order(f'{disc} JR all-around', aa_rows)
-    expected = common.noc_limited_ranks(aa_rows)
-    out.ranking(prefix, 'AA',
-                ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank',
-                 'Bib', 'Name', 'NOC Code'] + [f'{app} Total' for app in apps] + ['SJ Penalty', 'Total'],
-                aa_rows, ev, rank_basis=AA_RANK_BASIS.get(disc))
-    check_noc_limit(f'{disc} JR all-around', (disc, 'AA'), expected, aa_rows)
+    header = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank',
+              'Bib', 'Name', 'NOC Code'] + [f'{app} Total' for app in apps] + ['SJ Penalty', 'Total']
+    out.ranking(prefix, 'AA', common.with_awards_limit(header, aa_rows), aa_rows, ev)
+    check_medals(f'{disc} JR all-around', (disc, 'AA'), aa_rows)
     out.manifest(prefix, ev)
 
 corrections.finish()

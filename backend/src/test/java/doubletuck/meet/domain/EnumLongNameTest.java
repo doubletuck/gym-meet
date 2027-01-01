@@ -46,6 +46,17 @@ class EnumLongNameTest {
     }
 
     @Test
+    void testMedal() {
+        assertEquals(Medal.BRONZE, Medal.find("bronze"));
+        assertNull(Medal.find(""));
+        assertNull(Medal.find("3"));
+        assertEquals(Medal.GOLD, Medal.ofRank(1));
+        assertEquals(Medal.BRONZE, Medal.ofRank(3));
+        assertNull(Medal.ofRank(4));
+        assertNull(Medal.ofRank(null));
+    }
+
+    @Test
     void testEventLevel() {
         assertEquals(EventLevel.WORLD_CHAMPIONSHIPS, EventLevel.find("WORLD_CHAMPIONSHIPS"));
         assertEquals(EventLevel.WORLD_CHAMPIONSHIPS, EventLevel.find("World Championships"));

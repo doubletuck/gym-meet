@@ -41,6 +41,7 @@ meets, the athletes entered in them, the competitions held, their scores, rankin
 - [5. Rankings and results](#5-rankings-and-results)
   - [5.1 `Ranking`](#51-ranking)
     - [`RankStatus`](#rankstatus)
+    - [`Medal`](#medal)
   - [5.2 Why results are stored](#52-why-results-are-stored)
   - [5.3 `Team`](#53-team)
   - [5.4 Results](#54-results)
@@ -660,7 +661,7 @@ Why a result has a rank, or why it has none. The rank is the published one, exce
 |---|---|---|
 | RANKED | Ranked | Has a rank. |
 | INCOMPLETE | Incomplete | A partial all-around, or a team with no score at all on an apparatus. |
-| NOC_LIMIT | NOC Limit | Missed out under two-per-country, or a final's per-country limit. |
+| NOC_LIMIT | NOC Limit | The published ranking leaves the athlete out under its limit per country. An athlete who is ranked but misses a medal under the limit is `RANKED`, without a `medal`. |
 | HORS_CONCOURS | Hors Concours | A guest or out-of-competition entry. |
 | DID_NOT_FINISH | Did Not Finish | Withdrew partway. |
 | UNPLACED | Unplaced | The source prints no place for this ranking. |
@@ -668,6 +669,32 @@ Why a result has a rank, or why it has none. The rank is the published one, exce
 The ranking files state it (`Rank Status`) for every row without a rank. Apparatus
 results worked out from the placings printed with the scores are `RANKED` where ranked and
 otherwise null ("not stated"): the score's own status explains a DNS.
+
+#### `Medal`
+
+The medal that a result won in a `FINAL` ranking.
+
+| Value | Long Name | Meaning |
+|---|---|---|
+| GOLD | Gold | The title. |
+| SILVER | Silver | Second among those who can receive a medal. |
+| BRONZE | Bronze | Third among those who can receive a medal. |
+
+The medal is stored apart from the rank because they can differ. Some meets rank everyone but give medals to at most two
+athletes per country ([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). For example, in the junior women's
+all-around at the 2026 Pan American Championships:
+
+| rank | athlete | noc | medal |
+|---|---|---|---|
+| 1 | PUGH BANKS | USA | `GOLD` |
+| 2 | CRAIN | USA | `SILVER` |
+| 3 | VANGRINSVEN | USA | null |
+| 4 | WILLIAMS | USA | null |
+| 5 | MACEY | CAN | `BRONZE` |
+
+Read medals from this field, and never work them out from the rank. The `V3__result_medal.sql` migration added the field,
+and gave ranks 1–3 of the `FINAL` rankings already stored their medals, except hors concours results. Importing a meet
+again applies the medals that its files state.
 
 ### 5.2 Why results are stored
 
@@ -715,7 +742,8 @@ One row per team or gymnast in a ranking. All three carry:
 | rankingId | Long, FK → `Ranking` | No | The ranking it's a line of. |
 | totalScore | Double | Yes | The published total. |
 | rank | Integer | Yes | The published placement, tie-breaks included. |
-| rankStatus | RankStatus | Yes | Why it has a rank or none. `RANKED` with a rank, the stated reason without one (`NOC_LIMIT`: a third compatriot left out of a final ranking, 2026 West Asia Championships), otherwise null. |
+| rankStatus | RankStatus | Yes | Why it has a rank or none. `RANKED` with a rank, the stated reason without one (`NOC_LIMIT`: a third compatriot left out of the published final list, 2026 European Championships), otherwise null. |
+| medal | Medal | Yes | The medal won, on a `FINAL` ranking only. Null for everyone else, including an athlete ranked third who misses the medal under a limit per country ([`Medal`](#medal)). |
 | qualificationResult | QualificationResult | Yes | Q/R/NR, on a `QUALIFYING` ranking only. The limit per country shows up here as `NR`, and never changes a qualifying rank. |
 
 **`TeamResult`** adds `teamId` (FK → `Team`) and `sjPenalty` (a penalty on the team as a whole,

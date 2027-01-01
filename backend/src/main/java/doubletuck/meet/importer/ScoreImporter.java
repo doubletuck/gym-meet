@@ -7,6 +7,7 @@ import doubletuck.meet.domain.Competition;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
@@ -111,7 +112,8 @@ class ScoreImporter {
             context.getScores().add(score);
             Integer rank = row.integer("Rank");
             context.getScorePlacings().add(new ImportContext.ScorePlacing(score, rank, rankStatus(row, rank),
-                    row.code("Rank Basis", RankBasis::find), row.integer("Qualification Rank"),
+                    row.code("Rank Basis", RankBasis::find), row.hasColumn("Medal"), medal(row, rank),
+                    row.integer("Qualification Rank"),
                     row.code("Qualification Rank Basis", RankBasis::find), row.code("Qualification", QualificationResult::find),
                     row.location()));
             // Optional: where the file states each score's team role, it isn't worked out from the totals
@@ -184,6 +186,12 @@ class ScoreImporter {
                                     + ")");
                         });
             }
+            if (purpose != RankingPurpose.FINAL) {
+                group.stream().filter(placing -> placing.medal() != null).findFirst().ifPresent(placing -> {
+                    throw new ImportException(placing.location() + ": 'Medal' is filled, but this competition "
+                            + "doesn't decide the apparatus title");
+                });
+            }
             RankBasis basis = rankBasis(group, "Rank Basis", ImportContext.ScorePlacing::rankBasis);
             if (qualifiesForFinals && apparatus == Apparatus.VT) {
                 rank(context, group, competition, apparatus, purpose, basis, placing -> true,
@@ -254,6 +262,9 @@ class ScoreImporter {
             result.setRank(rank.apply(placing));
             result.setRankStatus(result.getRank() != null ? RankStatus.RANKED
                     : rankStatus.apply(placing));
+            if (purpose == RankingPurpose.FINAL) {
+                result.setMedal(placing.medalsStated() ? placing.medal() : Medal.ofRank(result.getRank()));
+            }
             result.setQualificationResult(purpose == RankingPurpose.QUALIFYING ? qualification.apply(placing) : null);
             apparatusResultRepository.save(result);
         }
@@ -284,6 +295,15 @@ class ScoreImporter {
             throw row.error("Rank Status " + status + " is given with rank " + rank);
         }
         return rank != null || status == RankStatus.RANKED ? null : status;
+    }
+
+    /** The optional {@code Medal}: the medal the score won on its apparatus, where that isn't its rank's. */
+    private static Medal medal(CsvRow row, Integer rank) {
+        Medal medal = row.code("Medal", Medal::find);
+        if (medal != null && rank == null) {
+            throw row.error("Medal " + medal + " is given without a rank");
+        }
+        return medal;
     }
 
     private Routine routine(CsvRow row, String attempt) {

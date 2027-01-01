@@ -190,8 +190,8 @@ public class CompetitionResultsService {
     static ScoreRow scoreRow(Score score, ApparatusRanks ranks, TeamScoreRole teamRole,
             @Nullable TeamResultScore link) {
         DivisionEntrant entrant = score.getEntrant();
-        return new ScoreRow(ranks.rank(score), ranks.rankStatus(score), entrant.getBibNumber(), athlete(entrant), entrant.getNoc(),
-                club(entrant), routine(score.getRoutine()), routine(score.getSecondRoutine()), score.getCombinedBonus(),
+        return new ScoreRow(ranks.rank(score), ranks.rankStatus(score), ranks.medal(score), entrant.getBibNumber(),
+                athlete(entrant), entrant.getNoc(), club(entrant), routine(score.getRoutine()), routine(score.getSecondRoutine()), score.getCombinedBonus(),
                 score.getTotalScore(), ranks.qualificationRank(score), ranks.qualification(score), teamRole,
                 link != null && countedTwice(link) ? link.getCountedScore() : null);
     }
@@ -249,8 +249,8 @@ public class CompetitionResultsService {
                 }
             }
         }
-        return new AllAroundRow(result.getRank(), result.getRankStatus(), entrant.getBibNumber(), athlete(entrant),
-                entrant.getNoc(), club(entrant), result.getTotalScore(), result.getSjPenalty(),
+        return new AllAroundRow(result.getRank(), result.getRankStatus(), result.getMedal(), entrant.getBibNumber(),
+                athlete(entrant), entrant.getNoc(), club(entrant), result.getTotalScore(), result.getSjPenalty(),
                 result.getQualificationResult(), apparatusScores, partResults);
     }
 
@@ -280,8 +280,8 @@ public class CompetitionResultsService {
                         .findFirst().stream()
                         .map(score -> new PartScore(part.number(), score.getTotalScore())))
                 .toList();
-        return new ApparatusStandingRow(result.getRank(), result.getRankStatus(), entrant.getBibNumber(), athlete(entrant),
-                entrant.getNoc(), club(entrant), result.getTotalScore(), partScores);
+        return new ApparatusStandingRow(result.getRank(), result.getRankStatus(), result.getMedal(),
+                entrant.getBibNumber(), athlete(entrant), entrant.getNoc(), club(entrant), result.getTotalScore(), partScores);
     }
 
     /**
@@ -337,7 +337,7 @@ public class CompetitionResultsService {
 
     /** The row without its rank, which was its place in one match and not in the round. */
     private static TeamRow unplaced(TeamRow row) {
-        return new TeamRow(null, RankStatus.UNPLACED, row.noc(), row.team(), row.total(), row.sjPenalty(),
+        return new TeamRow(null, RankStatus.UNPLACED, null, row.noc(), row.team(), row.total(), row.sjPenalty(),
                 row.qualification(), row.nextCompetition(), row.apparatusTotals(), row.round(), row.stage(),
                 row.members());
     }
@@ -391,8 +391,8 @@ public class CompetitionResultsService {
                                     .findFirst().orElse(null)));
                 }
             }
-            return new TeamRow(result.getRank(), result.getRankStatus(), result.getTeam().getNoc(),
-                    result.getTeam().getName(), result.getTotalScore(),
+            return new TeamRow(result.getRank(), result.getRankStatus(), result.getMedal(),
+                    result.getTeam().getNoc(), result.getTeam().getName(), result.getTotalScore(),
                     result.getSjPenalty(), result.getQualificationResult(), next(result.getNextCompetition()),
                     apparatusTotals, round, stage, members(result, contributions));
         }

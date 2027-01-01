@@ -40,6 +40,7 @@ function routine(overrides: Partial<Routine>): Routine {
 const yeo: ScoreRow = {
   rank: 1,
   rankStatus: "RANKED",
+  medal: null,
   bib: "525",
   athlete: { id: 1, surname: "Yeo", givenName: "Seojeong" },
   noc: "KOR",
@@ -367,6 +368,7 @@ describe("AllAroundTable", () => {
     return {
       rank,
       rankStatus: rank == null ? "INCOMPLETE" : "RANKED",
+      medal: null,
       bib: surname,
       athlete: { id: rank ?? 0, surname, givenName: "A" },
       noc: "USA",
@@ -462,6 +464,7 @@ describe("StandingsTable", () => {
     const row: ApparatusStandingRow = {
       rank: 1,
       rankStatus: "RANKED",
+      medal: null,
       bib: "12",
       athlete: { id: 1, surname: "Hoopes", givenName: "Patrick" },
       noc: "USA",
@@ -487,6 +490,7 @@ function mixedTeam(noc: string, fields: Partial<TeamRow>): TeamRow {
   return {
     rank: 1,
     rankStatus: "RANKED",
+    medal: null,
     noc,
     team: noc,
     total: 53.05,
@@ -506,6 +510,7 @@ describe("TeamTable", () => {
     const team: TeamRow = {
       rank: 1,
       rankStatus: "RANKED",
+      medal: null,
       noc: "CHN",
       team: "CHN",
       total: 164.996,
@@ -580,6 +585,7 @@ describe("TeamTable", () => {
     const team: TeamRow = {
       rank: 1,
       rankStatus: "RANKED",
+      medal: null,
       noc: "SUI",
       team: "SUI",
       total: 91.15,
@@ -732,6 +738,7 @@ describe("TeamTable", () => {
     const usa = mixedTeam("USA", {
       rank: null,
       rankStatus: "UNPLACED",
+      medal: null,
       round: 1,
       stage: "Knockout Round",
       members: [{ athlete: { id: 8, surname: "Moldauer", givenName: "Yul" }, noc: "USA", scores: [] }],
@@ -747,6 +754,7 @@ describe("TeamTable", () => {
     const team = (name: string, rank: number): TeamRow => ({
       rank,
       rankStatus: "RANKED",
+      medal: null,
       noc: "CAN",
       team: name,
       total: 160.1,
@@ -774,6 +782,7 @@ describe("TeamTable", () => {
     const team: TeamRow = {
       rank: 1,
       rankStatus: "RANKED",
+      medal: null,
       noc: "JPN",
       team: "JPN",
       total: 252.0,
@@ -806,6 +815,7 @@ describe("TeamTable", () => {
     const team = (noc: string, total: number, sjPenalty: number | null): TeamRow => ({
       rank: null,
       rankStatus: "UNPLACED",
+      medal: null,
       noc,
       team: noc,
       total,
@@ -844,6 +854,7 @@ describe("TeamTable", () => {
     const team = (noc: string, rank: number, round: number | null): TeamRow => ({
       rank,
       rankStatus: "RANKED",
+      medal: null,
       noc,
       team: noc,
       total: 27.832,
@@ -942,6 +953,7 @@ describe("standingsApparatus", () => {
     const row: AllAroundRow = {
       rank: 1,
       rankStatus: "RANKED",
+      medal: null,
       bib: "502",
       athlete: { id: 1, surname: "Ke", givenName: "Qinqin" },
       noc: "CHN",
