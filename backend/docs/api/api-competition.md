@@ -66,10 +66,11 @@ The competition's `purposes` say which it is.
 |-------|------|-------------|
 | event | Object | `{slug, title}` of the competition's event |
 | competition | [CompetitionSummaryResponse](#competitionsummaryresponse-object) | The competition itself |
-| apparatus | List | `{discipline, apparatus, scores}` for each apparatus with scores, in Olympic order (MAG: FX, PH, SR, VT, PB, HB; WAG: VT, UB, BB, FX; a mixed competition: the men's, then the women's, since both have floor); `discipline` is the gymnasts'; `scores` is a list of [ScoreRow](#scorerow-object) ranked as published, unranked rows (e.g. did not start) last |
+| apparatus | List | `{discipline, apparatus, scores, rankBasis, qualificationRankBasis}` for each apparatus with scores, in Olympic order (MAG: FX, PH, SR, VT, PB, HB; WAG: VT, UB, BB, FX; a mixed competition: the men's, then the women's, since both have floor); `discipline` is the gymnasts'; `scores` is a list of [ScoreRow](#scorerow-object) ranked as published, unranked rows (e.g. did not start) last. `rankBasis` says how each score's `rank` was set, with the values of `teamRankBasis`, and is `null` where the scores have no ranking, as on a first vault whose list the book doesn't print. `qualificationRankBasis` says the same of `qualificationRank`, and is `null` where no ranking decides an apparatus final. The two can differ on vault, which a qualification ranks twice |
 | allAround | List | [AllAroundRow](#allaroundrow-object) objects ranked as published |
 | teams | List | [TeamRow](#teamrow-object) objects ranked as stored. A match lists only its own teams. Where one ranking places all of a round's matches, their ranks are the places there: the DTB Mixed Cup's Bronze Final lists AUS 3 and CAN 4. Where each match has a ranking of its own, they are the match's: the Swiss Cup's "Knockout Round 2 vs 5" lists FRA 1 and CHN 2 |
-| teamRankBasis | String, nullable | How the ranks of `teams` were set: `PRINTED`, `ADJUSTED` (final places replace the printed ranks, as at the DTB Mixed Cup's finals) or `CALCULATED` (the source prints no ranking); `null` where there are no teams |
+| teamRankBasis | String, nullable | How the ranks of `teams` were set: `PRINTED`, `ADJUSTED` (at least one rank comes from another official source or replaces a printed one, such as the final places at the DTB Mixed Cup's finals) or `CALCULATED` (the source prints no ranking); `null` where there are no teams |
+| allAroundRankBasis | String, nullable | How the ranks of `allAround` were set, with the same values; `null` where there is no all-around |
 
 ### CompetitionSummaryResponse Object
 

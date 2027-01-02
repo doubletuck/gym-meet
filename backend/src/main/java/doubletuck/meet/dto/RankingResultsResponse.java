@@ -21,6 +21,7 @@ import java.util.List;
  *                           competitions the ranking ranks; otherwise empty
  * @param allAround          combined standings: the combined all-around, each row with the athlete's result in
  *                           each part; otherwise empty
+ * @param allAroundRankBasis how the ranks of {@code allAround} were set; null where it has none
  * @param apparatusStandings combined standings: the combined standings on each apparatus; otherwise empty
  */
 public record RankingResultsResponse(
@@ -30,5 +31,6 @@ public record RankingResultsResponse(
         @Nullable RankBasis teamRankBasis,
         List<ApparatusScores> apparatus,
         List<AllAroundRow> allAround,
+        @Nullable RankBasis allAroundRankBasis,
         List<ApparatusStandings> apparatusStandings) {
 }

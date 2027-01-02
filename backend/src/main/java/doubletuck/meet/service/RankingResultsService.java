@@ -98,11 +98,12 @@ public class RankingResultsService {
                                 null))
                         .sorted(Comparator.comparing(ScoreRow::total, Comparator.nullsLast(Comparator.reverseOrder()))
                                 .thenComparing(row -> row.athlete().surname()))
-                        .toList()))
+                        .toList(), null, null))
                 .filter(list -> !list.scores().isEmpty())
                 .toList();
         return new RankingResultsResponse(eventRef(ranking), RankingSummaries.of(ranking, division),
-                teams(ranking, links, columns, division), ranking.getRankBasis(), apparatus, List.of(), List.of());
+                teams(ranking, links, columns, division), ranking.getRankBasis(), apparatus, List.of(), null,
+                List.of());
     }
 
     private RankingResultsResponse combined(Ranking lead, List<Ranking> division) {
@@ -118,7 +119,8 @@ public class RankingResultsService {
         List<TeamRow> teams = teamRanking
                 .map(team -> teams(team, links(List.of(team)), columns, division))
                 .orElse(List.of());
-        List<AllAroundRow> allAround = CompetitionNaming.preferred(together, RankingType.AA)
+        Optional<Ranking> allAroundRanking = CompetitionNaming.preferred(together, RankingType.AA);
+        List<AllAroundRow> allAround = allAroundRanking
                 .map(allAroundResultRepository::findResultsByRanking).orElse(List.of()).stream()
                 .sorted(CompetitionResultsService.byRank(AllAroundResult::getRank, AllAroundResult::getTotalScore,
                         result -> CompetitionResultsService.athlete(result.getEntrant())))
@@ -135,12 +137,14 @@ public class RankingResultsService {
                                 ApparatusResult::getTotalScore,
                                 result -> CompetitionResultsService.athlete(result.getEntrant())))
                         .map(result -> CompetitionResultsService.standingRow(result, app, parts))
-                        .toList()))
+                        .toList(), apparatusRankings.stream()
+                        .filter(ranking -> ranking.getApparatus() == app)
+                        .map(Ranking::getRankBasis).findFirst().orElse(null)))
                 .filter(list -> !list.rows().isEmpty())
                 .toList();
         return new RankingResultsResponse(eventRef(lead), RankingSummaries.of(lead, division), teams,
                 teamRanking.map(Ranking::getRankBasis).orElse(null), List.of(),
-                allAround, apparatusStandings);
+                allAround, allAroundRanking.map(Ranking::getRankBasis).orElse(null), apparatusStandings);
     }
 
     // A part's own all-around standings: that day's

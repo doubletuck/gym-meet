@@ -16,6 +16,7 @@ import {
   TeamTable,
   VaultTable,
   vaultFinalQualifying,
+  viewRankBasis,
 } from "./tables";
 
 // Gymnast names link to their athlete pages, so the tables render inside a router
@@ -915,37 +916,141 @@ describe("teamApparatus", () => {
   });
 });
 
-describe("standingsApparatus", () => {
-  const results = (overrides: Partial<CompetitionResults>): CompetitionResults => ({
-    event: { slug: "2026-asian-championships-wag-sr", title: "13th Senior Asian Championships" },
-    competition: {
-      id: 1,
-      slug: "qualification",
-      name: "Team and All-Around Final · Apparatus Qualification",
-      shortName: "Qualification",
-      discipline: "WAG",
-      ageCategory: "SR",
-      type: "C1",
-      apparatus: null,
-      round: null,
-      part: null,
-      match: null,
-      stage: null,
-      matchName: null,
-      purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
-      startDate: "2026-06-25",
-      endDate: null,
-    },
-    apparatus: [],
-    allAround: [],
-    teams: [],
-    teamRankBasis: null,
-    ...overrides,
+const results = (overrides: Partial<CompetitionResults>): CompetitionResults => ({
+  event: { slug: "2026-asian-championships-wag-sr", title: "13th Senior Asian Championships" },
+  competition: {
+    id: 1,
+    slug: "qualification",
+    name: "Team and All-Around Final · Apparatus Qualification",
+    shortName: "Qualification",
+    discipline: "WAG",
+    ageCategory: "SR",
+    type: "C1",
+    apparatus: null,
+    round: null,
+    part: null,
+    match: null,
+    stage: null,
+    matchName: null,
+    purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
+    startDate: "2026-06-25",
+    endDate: null,
+  },
+  apparatus: [],
+  allAround: [],
+  teams: [],
+  teamRankBasis: null,
+  allAroundRankBasis: null,
+  ...overrides,
+});
+
+const noBasis = { rankBasis: null, qualificationRankBasis: null };
+
+describe("medals", () => {
+  const medallists: ScoreRow[] = (["GOLD", "SILVER", null, "BRONZE"] as const).map((medal, i) => ({
+    ...yeo,
+    rank: i + 1,
+    medal,
+    bib: String(i),
+    athlete: { id: i, surname: `Gymnast${i + 1}`, givenName: "A" },
+  }));
+  const medalOf = (name: string) => {
+    const rank = within(screen.getByText(name).closest("tr")!).getAllByRole("cell")[0];
+    return rank.textContent;
+  };
+
+  it.each([
+    ["ScoreTable", <ScoreTable apparatus="FX" scores={medallists} qualification={false} />],
+    ["VaultTable", <VaultTable scores={medallists} qualification={false} />],
+    [
+      "AllAroundTable",
+      <AllAroundTable
+        rows={medallists.map((row) => ({
+          ...row,
+          rankStatus: "RANKED",
+          sjPenalty: null,
+          qualification: null,
+          apparatusScores: {},
+          parts: [],
+        }))}
+        apparatus={["FX"]}
+        qualification={false}
+      />,
+    ],
+    ["StandingsTable", <StandingsTable apparatus="FX" rows={medallists.map((row) => ({ ...row, parts: [] }))} />],
+  ])("%s gives the stored medal, not the rank's, and says medals were limited", (_, table) => {
+    render(table);
+
+    expect(medalOf("A Gymnast1")).toBe("1, gold medal");
+    expect(medalOf("A Gymnast3")).toBe("3");
+    expect(medalOf("A Gymnast4")).toBe("4, bronze medal");
+    expect(screen.getByText(/Medals were limited to two per country/)).toBeInTheDocument();
   });
 
+  it("gives a team's medal", () => {
+    render(
+      <TeamTable rows={[{ ...mixedTeam("FRA", {}), rank: 1, medal: "GOLD" }]} apparatus={[]} qualification={false} />,
+    );
+    expect(screen.getByTitle("Gold medal")).toHaveTextContent("1");
+  });
+
+  it("shows none in a qualification", () => {
+    render(<ScoreTable apparatus="FX" scores={medallists.map((row) => ({ ...row, medal: null }))} qualification />);
+
+    expect(screen.queryByTitle(/medal/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Medals were limited/)).not.toBeInTheDocument();
+  });
+});
+
+describe("viewRankBasis", () => {
+  it("is the basis of the ranking on screen, each vault list's its own", () => {
+    const page = results({
+      teamRankBasis: "PRINTED",
+      allAroundRankBasis: "ADJUSTED",
+      apparatus: [
+        { discipline: "WAG", apparatus: "VT", scores: [], rankBasis: null, qualificationRankBasis: "ADJUSTED" },
+        {
+          discipline: "WAG",
+          apparatus: "UB",
+          scores: [],
+          rankBasis: "CALCULATED",
+          qualificationRankBasis: "CALCULATED",
+        },
+      ],
+    });
+
+    expect(viewRankBasis(page, "teams")).toBe("PRINTED");
+    expect(viewRankBasis(page, "all-around")).toBe("ADJUSTED");
+    expect(viewRankBasis(page, "VT")).toBeNull();
+    expect(viewRankBasis(page, "VT-final")).toBe("ADJUSTED");
+    expect(viewRankBasis(page, "UB")).toBe("CALCULATED");
+  });
+
+  it("finds a mixed team's floor by discipline, and combined standings by apparatus", () => {
+    const mixed = results({
+      apparatus: [
+        { discipline: "MAG", apparatus: "FX", scores: [], ...noBasis },
+        { discipline: "WAG", apparatus: "FX", scores: [], ...noBasis, rankBasis: "PRINTED" },
+      ],
+    });
+    expect(viewRankBasis(mixed, "MAG-FX")).toBeNull();
+    expect(viewRankBasis(mixed, "WAG-FX")).toBe("PRINTED");
+
+    const combined = {
+      ...results({}),
+      apparatusStandings: [{ apparatus: "PH" as const, rows: [], rankBasis: "ADJUSTED" as const }],
+    };
+    expect(viewRankBasis(combined, "PH")).toBe("ADJUSTED");
+  });
+});
+
+describe("standingsApparatus", () => {
   it("takes the score tables' apparatus", () => {
     expect(
-      standingsApparatus("WAG", results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [] }] })),
+      standingsApparatus(
+        "WAG",
+        results({ apparatus: [{ discipline: "WAG", apparatus: "BB", scores: [], ...noBasis }] }),
+      ),
     ).toEqual([{ discipline: "WAG", apparatus: "BB" }]);
   });
 
@@ -973,7 +1078,7 @@ describe("standingsApparatus", () => {
   });
 
   it("without score tables, takes a split competition's combined apparatus standings", () => {
-    const combined = { ...results({}), apparatusStandings: [{ apparatus: "FX" as const, rows: [] }] };
+    const combined = { ...results({}), apparatusStandings: [{ apparatus: "FX" as const, rows: [], rankBasis: null }] };
     expect(standingsApparatus("MAG", combined)).toEqual([{ discipline: "MAG", apparatus: "FX" }]);
   });
 });

@@ -3,8 +3,12 @@ package doubletuck.meet.controller;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.RankBasis;
+import doubletuck.meet.domain.Ranking;
+import doubletuck.meet.domain.RankingPurpose;
 import doubletuck.meet.domain.RankingType;
 import doubletuck.meet.importer.EventImporter;
+import doubletuck.meet.repository.ApparatusResultRepository;
 import doubletuck.meet.repository.ScoreRepository;
 import doubletuck.meet.repository.CompetitionRepository;
 import doubletuck.meet.repository.RankingRepository;
@@ -15,6 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -49,6 +55,9 @@ class CompetitionControllerTest {
 
     @Autowired
     private RankingRepository rankingRepository;
+
+    @Autowired
+    private ApparatusResultRepository apparatusResultRepository;
 
     @Test
     void testFindResults_ApparatusFinalRankedAsPublished() throws Exception {
@@ -306,6 +315,52 @@ class CompetitionControllerTest {
     }
 
     @Test
+    void testFindResults_RankBases_AreEachRankingsOwn() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_MAG);
+        setRankBasis(RankingType.AA, null, RankingPurpose.QUALIFYING, RankBasis.ADJUSTED);
+        setRankBasis(RankingType.APPARATUS, Apparatus.FX, RankingPurpose.QUALIFYING, RankBasis.CALCULATED);
+        setRankBasis(RankingType.APPARATUS, Apparatus.VT, RankingPurpose.QUALIFYING, RankBasis.ADJUSTED);
+
+        mockMvc.perform(get("/api/competitions/{id}/results", id(Discipline.MAG, CompetitionType.C1, null, null)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.teamRankBasis").value("PRINTED"))
+                .andExpect(jsonPath("$.allAroundRankBasis").value("ADJUSTED"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].rankBasis").value("CALCULATED"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'PH')].rankBasis").value("PRINTED"))
+                // Vault's first-vault list, then the two-vault list that decides its final
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].rankBasis").value("PRINTED"))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].qualificationRankBasis").value("ADJUSTED"));
+    }
+
+    @Test
+    void testFindResults_VaultWithNoFirstVaultRanking_HasOnlyTheQualificationsBasis() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.WORLDS_MAG);
+        Ranking firstVault = ranking(RankingType.APPARATUS, Apparatus.VT, RankingPurpose.INFORMATIONAL);
+        apparatusResultRepository.deleteAll(apparatusResultRepository.findResultsByRankingIn(List.of(firstVault)));
+
+        mockMvc.perform(get("/api/competitions/{id}/results", id(Discipline.MAG, CompetitionType.C1, null, null)))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].rankBasis", contains(nullValue())))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].qualificationRankBasis").value("PRINTED"));
+    }
+
+    @Test
+    void testFindRankingResults_SplitCompetitionCombinedStandings_RankBases() throws Exception {
+        ApiTestFixtures.load(eventImporter, ApiTestFixtures.US_MAG);
+        Long combined = combinedAllAround();
+        rankingRepository.findById(combined).orElseThrow().setRankBasis(RankBasis.ADJUSTED);
+        rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getApparatus() == Apparatus.PH && ranking.getCompetitions().size() > 1)
+                .forEach(ranking -> ranking.setRankBasis(RankBasis.CALCULATED));
+        rankingRepository.flush();
+
+        mockMvc.perform(get("/api/rankings/{id}/results", combined))
+                .andExpect(jsonPath("$.teamRankBasis").value(nullValue()))
+                .andExpect(jsonPath("$.allAroundRankBasis").value("ADJUSTED"))
+                .andExpect(jsonPath("$.apparatusStandings[?(@.apparatus == 'PH')].rankBasis").value("CALCULATED"))
+                .andExpect(jsonPath("$.apparatusStandings[?(@.apparatus == 'FX')].rankBasis").value("PRINTED"));
+    }
+
+    @Test
     void testFindResults_Unknown_NotFound() throws Exception {
         mockMvc.perform(get("/api/competitions/{id}/results", -1)).andExpect(status().isNotFound());
     }
@@ -319,5 +374,18 @@ class CompetitionControllerTest {
 
     private Long id(Discipline discipline, CompetitionType type, Apparatus apparatus, Integer part) {
         return ApiTestFixtures.competitionId(competitionRepository, discipline, type, apparatus, part);
+    }
+
+    private Ranking ranking(RankingType type, Apparatus apparatus, RankingPurpose purpose) {
+        return rankingRepository.findAll().stream()
+                .filter(ranking -> ranking.getType() == type && ranking.getApparatus() == apparatus
+                        && ranking.getPurpose() == purpose
+                        && ranking.getCompetitions().stream().allMatch(c -> c.getType() == CompetitionType.C1))
+                .findFirst().orElseThrow(() -> new AssertionError("no " + purpose + " " + type + " ranking"));
+    }
+
+    private void setRankBasis(RankingType type, Apparatus apparatus, RankingPurpose purpose, RankBasis basis) {
+        ranking(type, apparatus, purpose).setRankBasis(basis);
+        rankingRepository.flush();
     }
 }

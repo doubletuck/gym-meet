@@ -232,6 +232,10 @@ export interface components {
             /** @enum {string} */
             apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
             scores: components["schemas"]["ScoreRow"][];
+            /** @enum {string|null} */
+            rankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
+            /** @enum {string|null} */
+            qualificationRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
         };
         ApparatusStandingRow: {
             /** Format: int32 */
@@ -252,6 +256,8 @@ export interface components {
             /** @enum {string} */
             apparatus: "VT" | "UB" | "BB" | "FX" | "PH" | "SR" | "PB" | "HB";
             rows: components["schemas"]["ApparatusStandingRow"][];
+            /** @enum {string|null} */
+            rankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
         };
         ApparatusTotal: {
             /** @enum {string} */
@@ -323,6 +329,8 @@ export interface components {
             teamRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
             apparatus: components["schemas"]["ApparatusScores"][];
             allAround: components["schemas"]["AllAroundRow"][];
+            /** @enum {string|null} */
+            allAroundRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
             apparatusStandings: components["schemas"]["ApparatusStandings"][];
         };
         RankingSummaryResponse: {
@@ -603,6 +611,8 @@ export interface components {
             teams: components["schemas"]["TeamRow"][];
             /** @enum {string|null} */
             teamRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
+            /** @enum {string|null} */
+            allAroundRankBasis: "PRINTED" | "ADJUSTED" | "CALCULATED" | null;
         };
         AthleteSummaryResponse: {
             /** Format: int64 */

@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import { Country, Gymnast, SourceNote, TeamName } from "./parts";
+import type { Medal } from "~/api/types";
+import { Country, Gymnast, MedalLimitNote, SourceNote, TeamName } from "./parts";
 
 describe("Gymnast", () => {
   it("links the name to the athlete's page", () => {
@@ -61,14 +62,54 @@ describe("TeamName", () => {
 
 describe("SourceNote", () => {
   it("says the ranks are as printed only when they are", () => {
-    const { rerender, container } = render(<SourceNote eventTitle="DTB Cup" />);
-    expect(container).toHaveTextContent("shown as printed, not recalculated");
+    const { rerender, container } = render(<SourceNote eventTitle="DTB Cup" rankBasis="PRINTED" />);
+    expect(container).toHaveTextContent("Ranks, ties and totals are shown as printed, not recalculated");
 
     rerender(<SourceNote eventTitle="DTB Cup" rankBasis="ADJUSTED" />);
-    expect(container).toHaveTextContent("the ranks here are the final places those matches decided");
+    expect(container).toHaveTextContent("Not every rank is as printed");
 
     rerender(<SourceNote eventTitle="DTB Cup" rankBasis="CALCULATED" />);
-    expect(container).toHaveTextContent("were calculated from the printed scores");
+    expect(container).toHaveTextContent("the ranks were calculated from the printed scores");
     expect(container).not.toHaveTextContent("as printed");
+  });
+
+  it("says nothing of ranks where the view has none", () => {
+    const { container } = render(<SourceNote eventTitle="DTB Cup" rankBasis={null} />);
+    expect(container).toHaveTextContent("Scores are shown as printed, not recalculated.");
+    expect(container).not.toHaveTextContent(/ranks/i);
+  });
+});
+
+describe("MedalLimitNote", () => {
+  const text = /Medals were limited to two per country/;
+  const placed = (...medals: (Medal | null)[]) => medals.map((medal, i) => ({ rank: i + 1, medal }));
+
+  it("shows where the bronze went to a lower rank, or to no one", () => {
+    const { rerender } = render(<MedalLimitNote rows={placed("GOLD", "SILVER", null, "BRONZE")} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+
+    rerender(<MedalLimitNote rows={placed("GOLD", "SILVER", null)} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it("is left out where the first three ranks won the medals, tied or not, and where there are none", () => {
+    const { rerender } = render(<MedalLimitNote rows={placed("GOLD", "SILVER", "BRONZE", null)} />);
+    expect(screen.queryByText(text)).not.toBeInTheDocument();
+
+    rerender(
+      <MedalLimitNote
+        rows={[
+          { rank: 1, medal: "GOLD" },
+          { rank: 2, medal: "SILVER" },
+          { rank: 2, medal: "SILVER" },
+          { rank: 4, medal: null },
+          { rank: null, medal: null },
+        ]}
+      />,
+    );
+    expect(screen.queryByText(text)).not.toBeInTheDocument();
+
+    rerender(<MedalLimitNote rows={placed(null, null, null)} />);
+    expect(screen.queryByText(text)).not.toBeInTheDocument();
   });
 });

@@ -169,7 +169,7 @@ class ResultReconciler {
      * apparatus, the NOC's best score, which is the published total. In qualification that is
      * the best of its gymnasts' Competition I scores, ranked in the MAG and WAG competitions; in
      * a final round, its gymnast's one routine there. Only counting scores are linked, since a
-     * mixed team's members are the gymnasts whose scores counted (competition-models.md §8.4).
+     * mixed team's members are the gymnasts whose scores counted (mixed-teams.md §4.3).
      * Where two of its gymnasts tie for the best, both count (2026 Youth Olympic Games, GER men's
      * floor). Each is recorded as on the team, through their entrant of the mixed division.
      *

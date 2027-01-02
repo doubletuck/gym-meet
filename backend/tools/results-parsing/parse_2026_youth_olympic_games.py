@@ -44,7 +44,8 @@ SUMMARY_APPS = {'MAG': ['FX', 'PH', 'SR', 'VT', 'PB', 'HB'], 'WAG': ['FX', 'BB',
 COMPETITION_DATE = {'MAG': {'QUAL': '2026-11-07', 'TEAM': '2026-11-09', 'AA': '2026-11-10'},
                     'WAG': {'QUAL': '2026-11-08', 'TEAM': '2026-11-09', 'AA': '2026-11-10'},
                     'MIX': {'TEAM': '2026-11-11'}}
-# Scores counting toward a team's apparatus total: three up, two count, in qualification and final
+# Scores counting toward a team's apparatus total: three compete and two count in qualification; in the team
+# final two compete and both count
 TEAM_COUNT = 2
 # Finalists who didn't come from the qualification's Q rows: (out, in)
 FINAL_CHANGES = {
