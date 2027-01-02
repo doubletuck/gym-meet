@@ -83,6 +83,7 @@ If changes to the code changes, then any documentation that refers to the change
 
 | document | description |
 | --- | --- |
+| TODO.md | The one list of open work: meets to import, data rules to settle, gaps and planned features. Add an item when work is put off, and remove it when it is done. |
 | backend/docs/data-model.md | The data model: events and their divisions, entrants, competitions, scores, rankings, teams and judges, as the schema, importer, services and front end implement it; what changed from v1, and what the import files don't fill yet. |
 | backend/docs/mag-wag-meets.md | The requirements and rules for MAG and WAG meets: the format sheet to complete before parsing, the rules for ranks, ties, limits per country, penalties, vault and team membership, how to store and display each format, the gaps in the application, and each meet's format. |
 | backend/docs/mag-wag-meets-decisions.md | The decisions behind those rules, with their reasons and evidence, and the follow-ups for meets that do not follow them yet. |
