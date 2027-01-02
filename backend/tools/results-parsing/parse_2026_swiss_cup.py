@@ -11,7 +11,7 @@ PDF, reading event metadata from the EVENT.csv already there. Exits non-zero if 
 (docs/instructions-results-parsing.md §3; this source format is §5.31).
 
 The organizer's (GymScore by Faxe) media book, every page with text. Five NOCs' mixed teams of two men and
-two women (competition-models.md §8.8; the meet's competition rules, FIG event 18601):
+two women (mixed-teams.md §8.4; the meet's competition rules, FIG event 18601):
 
 - Preliminary rounds 1-3 (C1, one competition: its rounds are rotations, summed, in one session). One or
   two gymnasts a team per round, each on an apparatus of their choice; one score a team counts twice

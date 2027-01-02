@@ -24,6 +24,7 @@ import java.util.Map;
  * @param allAround  all-around standings
  * @param teams      team standings
  * @param teamRankBasis how the ranks of {@code teams} were set; null where it has none
+ * @param allAroundRankBasis how the ranks of {@code allAround} were set; null where it has none
  */
 public record CompetitionResultsResponse(
         EventRef event,
@@ -31,7 +32,8 @@ public record CompetitionResultsResponse(
         List<ApparatusScores> apparatus,
         List<AllAroundRow> allAround,
         List<TeamRow> teams,
-        @Nullable RankBasis teamRankBasis) {
+        @Nullable RankBasis teamRankBasis,
+        @Nullable RankBasis allAroundRankBasis) {
 
     public record EventRef(String slug, String title) {
     }
@@ -39,8 +41,14 @@ public record CompetitionResultsResponse(
     public record AthleteRef(Long id, String surname, String givenName) {
     }
 
-    /** @param discipline the gymnasts' discipline: a mixed competition has a men's and a women's floor */
-    public record ApparatusScores(Discipline discipline, Apparatus apparatus, List<ScoreRow> scores) {
+    /**
+     * @param discipline             the gymnasts' discipline: a mixed competition has a men's and a women's floor
+     * @param rankBasis              how each score's {@code rank} was set; null where the scores have no ranking
+     * @param qualificationRankBasis how each score's {@code qualificationRank} was set, which on vault can differ
+     *                               from {@code rankBasis}; null where no ranking decides an apparatus final
+     */
+    public record ApparatusScores(Discipline discipline, Apparatus apparatus, List<ScoreRow> scores,
+            @Nullable RankBasis rankBasis, @Nullable RankBasis qualificationRankBasis) {
     }
 
     /**
@@ -192,7 +200,9 @@ public record CompetitionResultsResponse(
             @Nullable Integer rotation) {
     }
 
-    public record ApparatusStandings(Apparatus apparatus, List<ApparatusStandingRow> rows) {
+    /** @param rankBasis how the ranks of {@code rows} were set */
+    public record ApparatusStandings(Apparatus apparatus, List<ApparatusStandingRow> rows,
+            @Nullable RankBasis rankBasis) {
     }
 
     /**

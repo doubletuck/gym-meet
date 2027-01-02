@@ -478,7 +478,11 @@ all-around and apparatus finals (format `C1`, `FINAL`, `FINAL`):
   and received the bronze shows "4" on a bronze disc. An athlete who was third without a medal shows a plain "3". An hors
   concours athlete never wins a medal.
 - **Penalties.** Show a team penalty beside the team's total, because the apparatus totals do not include it.
-- **Notes.** Say that ranks are as printed only when they are. Calculated and adjusted rankings need their own note.
+- **Medal limit.** Where the medals do not go to the first three ranks, say under the table that medals were limited to two
+  per country.
+- **Notes.** Say that ranks are as printed only when they are. Calculated and adjusted rankings have their own notes, and a
+  view without ranks says only that its scores are as printed. Take the note from the ranking on screen: the two vault
+  lists of a qualification can differ.
 
 ## 7. Supported formats
 
@@ -504,7 +508,6 @@ Remove a row from this table when the application meets the requirement.
 
 | Requirement | Current behavior | Where to change it |
 |---|---|---|
-| [6](#6-display) Say when ranks are not as printed | The all-around and apparatus views always say that ranks are as printed. The `ADJUSTED` note describes only a mixed team's matches. | `CompetitionResultsService`, `SourceNote` in `parts.tsx` |
 | [4](#4-team-membership) Count a `0.000` | If a `SCORES` file states no `Team Role`, as in the team finals, the importer counts the fewest scores that make the total, so it would mark a counting zero as dropped. No stored team final has a zero. | `ResultReconciler.countedScores` |
 | [3.6](#36-totals-and-penalties) Record where a team penalty was taken | Only the team's total penalty is stored. | `TeamResult` |
 | [4](#4-team-membership) Keep every member on the team | A member with no row in `SCORES` is on no team, because MAG and WAG entry lists give no `Team`. The `DNS` rows of [section 4.1](#41-members-who-did-not-compete) avoid this only where the book names the member. | `PARTICIPANTS` files |

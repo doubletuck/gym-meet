@@ -589,7 +589,7 @@ def team_rows(disc, teams):
 def summary_team(disc, final, qualifying):
     """Competition I decided the team title, and the book prints its routines ranked twice: the team
     qualification and the team final (the qualifiers re-ranked). Only the final ranking is written,
-    with the teams it leaves out added from the qualification, unranked (competition-models.md §7.6)."""
+    with the teams it leaves out added from the qualification, unranked (mag-wag-meets-decisions.md §2.2)."""
     hdr = SUMMARY_HEAD + ['Rank', 'NOC Code'] + [f'{a} Total' for a in SUMMARY_APPS[disc]] + ['SJ Penalty', 'Total']
     out.ranking(prefix(disc), 'TEAM', hdr, team_rows(disc, final), EVENTS[prefix(disc)],
                 left_out_from=team_rows(disc, qualifying))

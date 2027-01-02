@@ -147,11 +147,13 @@ public class CompetitionResultsService {
                                 teamRole(linkByScore.get(score.getId()), teamRanking.isPresent()),
                                 linkByScore.get(score.getId())))
                         .sorted(byRank(ScoreRow::rank, ScoreRow::total, ScoreRow::athlete))
-                        .toList()))
+                        .toList(), ranks.rankBasis(column.apparatus()),
+                        ranks.qualificationRankBasis(column.apparatus())))
                 .filter(list -> !list.scores().isEmpty())
                 .toList();
 
-        List<AllAroundRow> allAround = CompetitionNaming.preferred(rankings, RankingType.AA)
+        Optional<Ranking> allAroundRanking = CompetitionNaming.preferred(rankings, RankingType.AA);
+        List<AllAroundRow> allAround = allAroundRanking
                 .map(allAroundResultRepository::findResultsByRanking).orElse(List.of()).stream()
                 .sorted(byRank(AllAroundResult::getRank, AllAroundResult::getTotalScore,
                         result -> athlete(result.getEntrant())))
@@ -171,7 +173,8 @@ public class CompetitionResultsService {
                 new CompetitionResultsResponse.EventRef(competition.getEvent().getSlug(),
                         competition.getEvent().getTitle()),
                 summaries.of(competition), apparatus, allAround, teams,
-                teamRanking.map(Ranking::getRankBasis).orElse(null));
+                teamRanking.map(Ranking::getRankBasis).orElse(null),
+                allAroundRanking.map(Ranking::getRankBasis).orElse(null));
     }
 
     /**
@@ -286,7 +289,7 @@ public class CompetitionResultsService {
 
     /**
      * The teams a final round's earlier rounds eliminated, at the places those rounds printed: the
-     * round before's, then the one before that (competition-models.md §8.4). Nothing is computed. A round
+     * round before's, then the one before that (mixed-teams.md §5.3). Nothing is computed. A round
      * whose matches are each ranked apart (the 2026 Swiss Cup's knockout) gives its losers no place: they
      * are listed unranked, the highest total first.
      */

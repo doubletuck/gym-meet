@@ -11,6 +11,7 @@ import type {
   CompetitionResults,
   Discipline,
   MemberScore,
+  RankBasis,
   RankingResults,
   TeamMember,
   TeamRow,
@@ -20,6 +21,7 @@ import {
   APPARATUS_LABELS,
   APPARATUS_ORDER,
   columnKey,
+  VAULT_FINAL_QUALIFYING,
   DISCIPLINE_OWNER,
   isMixed,
   type ApparatusColumn,
@@ -31,6 +33,8 @@ import {
   difficultyText,
   DoubledMark,
   Gymnast,
+  MedalLimitNote,
+  Placing,
   QualificationBadge,
   Rank,
   RoutineScore,
@@ -84,6 +88,24 @@ function PhoneLine({
         </span>
       ))}
       {children}
+    </span>
+  );
+}
+
+type PlacedRow = Pick<ScoreRow, "rank" | "rankStatus" | "medal">;
+
+/**
+ * A row's rank, on a disc where it won a medal. Only a final ranking has medals: in any other
+ * table the ranks are plain.
+ */
+function TableRank({ row, rows }: { row: PlacedRow; rows: PlacedRow[] }) {
+  if (!rows.some(({ medal }) => medal) || (row.rank == null && !row.rankStatus)) {
+    return <Rank rank={row.rank} status={row.rankStatus} />;
+  }
+  return (
+    // The disc is taller than a line of text: without this, medal rows would be too
+    <span className="-my-[3px] inline-flex align-top">
+      <Placing rank={row.rank} status={row.rankStatus} medal={row.medal} />
     </span>
   );
 }
@@ -185,7 +207,7 @@ export function ScoreTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
+      cell: (row) => <TableRank row={row} rows={scores} />,
     },
     {
       header: "Gymnast",
@@ -268,15 +290,18 @@ export function ScoreTable({
   }
 
   return (
-    <ExpandableTable
-      caption={`${discipline ? `${DISCIPLINE_OWNER[discipline]} ` : ""}${APPARATUS_LABELS[apparatus]} results`}
-      columns={columns}
-      defaultSort="#"
-      rows={scores}
-      rowKey={(row) => `${row.bib}-${row.athlete.id}`}
-      highlight={athleteRow(athleteId)}
-      detail={(row) => hasMoreDetail(row) && <ScoreDetail row={row} />}
-    />
+    <>
+      <ExpandableTable
+        caption={`${discipline ? `${DISCIPLINE_OWNER[discipline]} ` : ""}${APPARATUS_LABELS[apparatus]} results`}
+        columns={columns}
+        defaultSort="#"
+        rows={scores}
+        rowKey={(row) => `${row.bib}-${row.athlete.id}`}
+        highlight={athleteRow(athleteId)}
+        detail={(row) => hasMoreDetail(row) && <ScoreDetail row={row} />}
+      />
+      <MedalLimitNote rows={scores} />
+    </>
   );
 }
 
@@ -323,7 +348,7 @@ export function VaultTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
+      cell: (row) => <TableRank row={row} rows={scores} />,
     },
     {
       header: "Gymnast",
@@ -434,15 +459,18 @@ export function VaultTable({
   }
 
   return (
-    <ExpandableTable
-      caption={caption}
-      columns={columns}
-      defaultSort="#"
-      rows={scores}
-      rowKey={(row) => `${row.bib}-${row.athlete.id}`}
-      highlight={athleteRow(athleteId)}
-      detail={(row) => hasMoreDetail(row) && <ScoreDetail row={row} />}
-    />
+    <>
+      <ExpandableTable
+        caption={caption}
+        columns={columns}
+        defaultSort="#"
+        rows={scores}
+        rowKey={(row) => `${row.bib}-${row.athlete.id}`}
+        highlight={athleteRow(athleteId)}
+        detail={(row) => hasMoreDetail(row) && <ScoreDetail row={row} />}
+      />
+      <MedalLimitNote rows={scores} />
+    </>
   );
 }
 
@@ -526,7 +554,7 @@ export function AllAroundTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
+      cell: (row) => <TableRank row={row} rows={rows} />,
     },
     {
       header: "Gymnast",
@@ -573,14 +601,17 @@ export function AllAroundTable({
   }
 
   return (
-    <ExpandableTable
-      caption="All-Around results"
-      columns={columns}
-      defaultSort="#"
-      rows={rows}
-      rowKey={(row) => `${row.bib}-${row.athlete.id}`}
-      highlight={athleteRow(athleteId)}
-    />
+    <>
+      <ExpandableTable
+        caption="All-Around results"
+        columns={columns}
+        defaultSort="#"
+        rows={rows}
+        rowKey={(row) => `${row.bib}-${row.athlete.id}`}
+        highlight={athleteRow(athleteId)}
+      />
+      <MedalLimitNote rows={rows} />
+    </>
   );
 }
 
@@ -741,7 +772,7 @@ export function TeamTable({
       label: "Rank",
       sortValue: (row) => row.rank,
       sortFirst: "ascending",
-      cell: (row) => <Rank rank={row.rank} status={row.rankStatus} />,
+      cell: (row) => <TableRank row={row} rows={rows} />,
     },
     {
       header: "Team",
@@ -851,23 +882,26 @@ export function StandingsTable({
   athleteId?: number;
 }) {
   return (
-    <ExpandableTable
-      caption={`${APPARATUS_LABELS[apparatus]} combined standings`}
-      columns={[
-        { header: "#", label: "Rank", cell: (row) => <Rank rank={row.rank} status={row.rankStatus} /> },
-        { header: "Gymnast", cell: (row) => <Gymnast athlete={row.athlete} noc={row.noc} club={row.club} /> },
-        {
-          header: "Total",
-          align: "right",
-          cell: (row) => (
-            <WithParts score={<span className="font-semibold">{formatScore(row.total)}</span>} parts={row.parts} />
-          ),
-        },
-      ]}
-      rows={rows}
-      rowKey={(row) => `${row.bib}-${row.athlete.id}`}
-      highlight={athleteRow(athleteId)}
-    />
+    <>
+      <ExpandableTable
+        caption={`${APPARATUS_LABELS[apparatus]} combined standings`}
+        columns={[
+          { header: "#", label: "Rank", cell: (row) => <TableRank row={row} rows={rows} /> },
+          { header: "Gymnast", cell: (row) => <Gymnast athlete={row.athlete} noc={row.noc} club={row.club} /> },
+          {
+            header: "Total",
+            align: "right",
+            cell: (row) => (
+              <WithParts score={<span className="font-semibold">{formatScore(row.total)}</span>} parts={row.parts} />
+            ),
+          },
+        ]}
+        rows={rows}
+        rowKey={(row) => `${row.bib}-${row.athlete.id}`}
+        highlight={athleteRow(athleteId)}
+      />
+      <MedalLimitNote rows={rows} />
+    </>
   );
 }
 
@@ -900,4 +934,24 @@ export function standingsApparatus(discipline: Discipline, results: StandingsRes
   return APPARATUS_ORDER[discipline]
     .filter((apparatus) => scored.has(apparatus))
     .map((apparatus) => ({ discipline, apparatus }));
+}
+
+/**
+ * How the ranks of a page's view were set; null where the view has no ranks, such as the scores behind
+ * a mixed team's qualification, or a first vault whose ranking isn't printed.
+ */
+export function viewRankBasis(
+  results: StandingsResults & Pick<CompetitionResults, "teamRankBasis" | "allAroundRankBasis">,
+  view: string | undefined,
+): RankBasis | null {
+  if (view === "teams") return results.teamRankBasis;
+  if (view === "all-around") return results.allAroundRankBasis;
+  if (view === VAULT_FINAL_QUALIFYING) {
+    return results.apparatus.find(({ apparatus }) => apparatus === "VT")?.qualificationRankBasis ?? null;
+  }
+  const mixed = isMixed(results.apparatus);
+  const list =
+    results.apparatus.find((column) => columnKey(column, mixed) === view) ??
+    results.apparatusStandings?.find(({ apparatus }) => apparatus === view);
+  return list?.rankBasis ?? null;
 }

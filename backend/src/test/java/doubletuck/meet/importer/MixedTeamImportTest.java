@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The 2026 Youth Olympic Games' mixed team (competition-models.md §8), from the real files cut down to
+ * The 2026 Youth Olympic Games' mixed team (mixed-teams.md §8.1), from the real files cut down to
  * three NOCs: a ranking over the MAG and WAG Competition I, elimination rounds, gymnasts entered by the
  * MAG and WAG manifests, and a men's and a women's floor.
  */

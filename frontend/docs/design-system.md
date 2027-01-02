@@ -143,6 +143,7 @@ A rank on a 26px medal disc for a result that won a medal in a final. Other rank
 - In a podium list (an event page's division cards), every place's line is set alike, `body` in `ink-muted` with the score in the same weight: no bold for 1st. The discs tell the places apart.
 - The disc's color is the medal and its number is the rank. They can differ: where medals are limited per country, the bronze disc can read 4, and the athlete ranked 3rd has a plain number. Take the color from the result's `medal`, not from its rank.
 - Use medal discs only where a medal was actually awarded (finals). In qualification, ranks are plain numbers.
+- In a results table, the disc sits in the rank column and doesn't make its row taller. In a final, every rank uses this box. Where medals were limited per country, a `body-sm` line in `ink-muted` under the table says so.
 
 
 ### ApparatusTag

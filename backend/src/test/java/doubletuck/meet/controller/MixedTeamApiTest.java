@@ -184,6 +184,8 @@ class MixedTeamApiTest {
     void testFindRankingResults_MixedQualification_NextCompetitionAndRankBasis() throws Exception {
         mockMvc.perform(get("/api/rankings/{id}/results", mixedQualification().getId()))
                 .andExpect(jsonPath("$.teamRankBasis").value("PRINTED"))
+                .andExpect(jsonPath("$.allAroundRankBasis").value(nullValue()))
+                .andExpect(jsonPath("$.apparatus[0].rankBasis").value(nullValue()))
                 .andExpect(jsonPath("$.teams[0].nextCompetition.slug").value("team-final-round-1"))
                 .andExpect(jsonPath("$.teams[?(@.noc == 'GER')].nextCompetition", contains(nullValue())));
     }

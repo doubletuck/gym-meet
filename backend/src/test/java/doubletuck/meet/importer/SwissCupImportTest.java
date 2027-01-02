@@ -44,7 +44,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The 2026 Swiss Cup Zürich (competition-models.md §8.8), from the real files: preliminary rounds summed into
+ * The 2026 Swiss Cup Zürich (mixed-teams.md §8.4), from the real files: preliminary rounds summed into
  * one Competition I with one score a team counted twice, then a knockout of two matches, a semi-final and a
  * final, scores reset each round. Every vault is two averaged, and the team counts the average.
  */

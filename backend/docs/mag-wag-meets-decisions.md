@@ -363,12 +363,8 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 
 ## 7. Follow-ups
 
-These imported results or files do not follow the current rules yet. Remove a row when it is done.
-
-| # | Meet | What to do | Rule |
-|---|---|---|---|
-| 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |
-| 9 | `parse_2026_youth_olympic_games.py` | Correct the comment that says three compete and two count in the team final. Two compete, and both count. | [9.1](mag-wag-meets.md#91-youth-olympic-games-2026) |
+There are no open follow-ups. When an imported result or file does not follow the current rules, list the meet, what to do
+and the rule here, and remove it when it is done.
 
 ### 7.1 Evidence checked
 

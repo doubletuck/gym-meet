@@ -238,20 +238,39 @@ export function DetailList({ items }: { items: [string, string][] }) {
 const RANK_NOTES: Record<RankBasis, string> = {
   PRINTED: "Ranks, ties and totals are shown as printed, not recalculated.",
   ADJUSTED:
-    "Totals are shown as printed. The official results rank each match on its own; the ranks here are the final places those matches decided.",
-  CALCULATED:
-    "The official results print no team ranking for this stage; its ranks and totals were calculated from the printed scores and the meet's rules.",
+    "Not every rank is as printed: some come from another official source or replace a printed one, for example to break a tie or give a final place.",
+  CALCULATED: "The official results print no ranking here, so the ranks were calculated from the printed scores.",
 };
 
 /**
  * Where a page's results come from, and whether its ranks are the printed ones.
  *
- * @param rankBasis how the ranks shown were set, where the page shows a team ranking
+ * @param rankBasis how the ranks of the view shown were set; null where it has none
  */
-export function SourceNote({ eventTitle, rankBasis }: { eventTitle: string; rankBasis?: RankBasis | null }) {
+export function SourceNote({ eventTitle, rankBasis }: { eventTitle: string; rankBasis: RankBasis | null }) {
   return (
     <p className="mt-6 text-body-sm text-ink-subtle">
-      Results as published in the official results of the {eventTitle}. {RANK_NOTES[rankBasis ?? "PRINTED"]}
+      Results as published in the official results of the {eventTitle}.{" "}
+      {rankBasis ? RANK_NOTES[rankBasis] : "Scores are shown as printed, not recalculated."}
+    </p>
+  );
+}
+
+type Placed = { rank: number | null; medal: Medal | null };
+
+/**
+ * Under a final's table whose medals aren't those of its first three ranks, why: a limit per
+ * country, the only reason the results have for it.
+ */
+export function MedalLimitNote({ rows }: { rows: Placed[] }) {
+  const awarded = rows.some((row) => row.medal);
+  if (!awarded || rows.every((row) => (row.rank != null && row.rank <= 3) === (row.medal != null))) {
+    return null;
+  }
+  return (
+    <p className="mt-2 text-body-sm text-ink-muted">
+      Medals were limited to two per country. A third gymnast from the same country keeps the rank but receives no
+      medal.
     </p>
   );
 }

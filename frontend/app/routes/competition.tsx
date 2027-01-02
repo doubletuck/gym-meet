@@ -15,6 +15,7 @@ import {
   standingsApparatus,
   teamApparatus,
   vaultFinalQualifying,
+  viewRankBasis,
 } from "~/components/results/tables";
 import { formatCompetitionDate } from "~/lib/format";
 import { columnKey, isMixed, ranksFirstVault, VAULT_FINAL_QUALIFYING, type ApparatusColumn } from "~/lib/labels";
@@ -270,10 +271,7 @@ function Ranking({ id, title, eventSlug }: { id: number; title: string; eventSlu
             <StandingsTable key={apparatus} apparatus={apparatus} rows={rows} athleteId={athleteId} />
           ))}
       </div>
-      <SourceNote
-        eventTitle={results.event.title}
-        rankBasis={current?.key === "teams" ? results.teamRankBasis : null}
-      />
+      <SourceNote eventTitle={results.event.title} rankBasis={viewRankBasis(results, current?.key)} />
     </>
   );
 }
@@ -366,10 +364,7 @@ function Competition({ id, title, eventSlug }: { id: number; title: string; even
             ))}
       </div>
 
-      <SourceNote
-        eventTitle={results.event.title}
-        rankBasis={current?.key === "teams" ? results.teamRankBasis : null}
-      />
+      <SourceNote eventTitle={results.event.title} rankBasis={viewRankBasis(results, current?.key)} />
     </>
   );
 }
