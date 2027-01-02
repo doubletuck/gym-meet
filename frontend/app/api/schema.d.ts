@@ -209,6 +209,8 @@ export interface components {
             rank: number | null;
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             bib: string | null;
             athlete: components["schemas"]["AthleteRef"];
             noc: string;
@@ -236,6 +238,8 @@ export interface components {
             rank: number | null;
             /** @enum {string|null} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             bib: string | null;
             athlete: components["schemas"]["AthleteRef"];
             noc: string;
@@ -362,6 +366,8 @@ export interface components {
             rank: number | null;
             /** @enum {string|null} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             bib: string | null;
             athlete: components["schemas"]["AthleteRef"];
             noc: string;
@@ -391,6 +397,8 @@ export interface components {
             rank: number | null;
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             noc: string;
             team: string;
             /** Format: double */
@@ -503,6 +511,8 @@ export interface components {
         Placing: {
             /** Format: int32 */
             rank: number;
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             athlete: components["schemas"]["AthleteRef"] | null;
             team: string | null;
             noc: string | null;
@@ -627,6 +637,8 @@ export interface components {
             rank: number | null;
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             /** Format: double */
             total: number | null;
             /** @enum {string|null} */
@@ -641,6 +653,8 @@ export interface components {
             rank: number | null;
             /** @enum {string|null} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             routine: components["schemas"]["Routine"];
             secondRoutine: components["schemas"]["Routine"] | null;
             /** Format: double */
@@ -661,6 +675,8 @@ export interface components {
             rank: number | null;
             /** @enum {string|null} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED" | null;
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             /** Format: double */
             total: number | null;
         };
@@ -711,6 +727,8 @@ export interface components {
             rank: number | null;
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             /** Format: double */
             total: number | null;
             /** @enum {string|null} */
@@ -729,6 +747,8 @@ export interface components {
             rank: number | null;
             /** @enum {string} */
             rankStatus: "RANKED" | "INCOMPLETE" | "NOC_LIMIT" | "HORS_CONCOURS" | "DID_NOT_FINISH" | "UNPLACED";
+            /** @enum {string|null} */
+            medal: "GOLD" | "SILVER" | "BRONZE" | null;
             /** Format: double */
             total: number | null;
             /** @enum {string|null} */

@@ -164,7 +164,8 @@ class RankBasisTest(unittest.TestCase):
                 return reader.fieldnames, list(reader)
 
     def test_scores_state_the_basis_beside_the_corrected_rank(self):
-        plain, vault = common.score_header(False, True, rank_status=True), common.score_header(True, True)
+        plain, vault = common.score_header(False, True), common.score_header(True, True)
+        plain.insert(plain.index('Rank') + 1, 'Rank Status')
         for name, header, field, basis, after in (
                 ('SCORES-C1-UB', plain, 'Rank', 'Rank Basis', 'Rank Status'),
                 ('SCORES-C1-UB', plain, 'Qualification Rank', 'Rank Basis', 'Rank Status'),
@@ -175,6 +176,42 @@ class RankBasisTest(unittest.TestCase):
                 written, rows = self.written(name, header, field)
                 self.assertEqual(header[:i] + [basis] + header[i:], written)
                 self.assertEqual(['ADJUSTED', 'ADJUSTED'], [r[basis] for r in rows])
+
+
+class AwardsLimitTest(unittest.TestCase):
+    """At most two athletes per country get a medal, and every rank stays as printed (mag-wag-meets.md §3.5)."""
+
+    HEADER = ['Rank', 'Bib', 'NOC Code']
+
+    def medals(self, *placed, header=HEADER):
+        rows = [{'Rank': rank, 'Rank Status': '', 'Bib': str(i), 'NOC Code': noc} for i, (rank, noc) in enumerate(placed)]
+        header = common.with_awards_limit(header, rows)
+        self.assertEqual([rank for rank, _ in placed], [r['Rank'] for r in rows])
+        return header, [r.get('Medal') for r in rows], list(common.medals_of(rows).values())
+
+    def test_the_bronze_goes_past_a_third_compatriot(self):
+        # The 2026 African Championships' junior men: EGY 1st to 3rd, RSA 4th
+        header, column, medals = self.medals(('1', 'EGY'), ('2', 'EGY'), ('3', 'EGY'), ('4', 'RSA'), ('', 'MAR'))
+        self.assertEqual(['Rank', 'Medal', 'Bib', 'NOC Code'], header)
+        self.assertEqual(['GOLD', 'SILVER', '', 'BRONZE', ''], column)
+        self.assertEqual(column, medals)
+
+    def test_no_column_where_the_medals_are_the_first_three_ranks(self):
+        header, column, medals = self.medals(('1', 'EGY'), ('2', 'EGY'), ('3', 'ALG'), ('4', 'EGY'))
+        self.assertEqual(self.HEADER, header)
+        self.assertEqual([None] * 4, column)
+        self.assertEqual(['GOLD', 'SILVER', 'BRONZE', ''], medals)
+
+    def test_no_bronze_where_no_other_country_competed(self):
+        self.assertEqual(['GOLD', 'SILVER', ''], self.medals(('1', 'LBN'), ('2', 'LBN'), ('3', 'LBN'))[1])
+
+    def test_a_tie_shares_the_medal(self):
+        self.assertEqual(['GOLD', 'GOLD', '', 'BRONZE', 'BRONZE'],
+                         self.medals(('1', 'USA'), ('1', 'USA'), ('3', 'USA'), ('4', 'CAN'), ('4', 'BRA'))[1])
+
+    def test_the_column_follows_the_rank_status(self):
+        header = self.medals(('1', 'EGY'), ('2', 'EGY'), ('3', 'EGY'), header=['Rank', 'Rank Status', 'Bib'])[0]
+        self.assertEqual(['Rank', 'Rank Status', 'Medal', 'Bib'], header)
 
 
 if __name__ == '__main__':

@@ -4,6 +4,7 @@ import doubletuck.meet.domain.AgeCategory;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.EntryStatus;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.RankingPurpose;
@@ -84,10 +85,10 @@ public record AthleteResponse(
      * A mixed team's place in one of its rankings.
      *
      * @param slug    the results page's address within the mixed division, with its {@code name}
-     * @param purpose a top-three place in a {@code FINAL} ranking is a medal: the team's members all share it
+     * @param medal   the medal the team won, which its members all share; null unless in a final ranking
      */
     public record MixedTeamResult(String slug, String name, Discipline discipline, AgeCategory ageCategory,
-            @Nullable Integer rank, RankStatus rankStatus, @Nullable Double total,
+            @Nullable Integer rank, RankStatus rankStatus, @Nullable Medal medal, @Nullable Double total,
             @Nullable QualificationResult qualification, RankingPurpose purpose) {
     }
 
@@ -103,14 +104,16 @@ public record AthleteResponse(
     /**
      * As in {@link CompetitionResultsResponse.TeamRow}, without the apparatus totals.
      *
-     * @param purpose what the ranking it's from is for: a medal is a top-three rank in a final ranking
+     * @param medal   the medal won, only in a final ranking; not always the rank's, since a limit per country
+     *                can give it to the next athlete
+     * @param purpose what the ranking it's from is for
      */
-    public record EntryTeam(String noc, @Nullable Integer rank, RankStatus rankStatus, @Nullable Double total,
+    public record EntryTeam(String noc, @Nullable Integer rank, RankStatus rankStatus, @Nullable Medal medal, @Nullable Double total,
             @Nullable QualificationResult qualification, RankingPurpose purpose) {
     }
 
-    /** @param purpose as on {@link EntryTeam} */
-    public record AllAroundResult(@Nullable Integer rank, RankStatus rankStatus, @Nullable Double total,
+    /** @param medal as on {@link EntryTeam} */
+    public record AllAroundResult(@Nullable Integer rank, RankStatus rankStatus, @Nullable Medal medal, @Nullable Double total,
             @Nullable QualificationResult qualification, RankingPurpose purpose) {
     }
 
@@ -119,6 +122,7 @@ public record AthleteResponse(
             Apparatus apparatus,
             @Nullable Integer rank,
             @Nullable RankStatus rankStatus,
+            @Nullable Medal medal,
             Routine routine,
             @Nullable Routine secondRoutine,
             @Nullable Double combinedBonus,
@@ -129,6 +133,7 @@ public record AthleteResponse(
     }
 
     public record ApparatusStanding(Apparatus apparatus, @Nullable Integer rank, @Nullable RankStatus rankStatus,
+            @Nullable Medal medal,
             @Nullable Double total) {
     }
 }

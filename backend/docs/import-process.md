@@ -182,6 +182,22 @@ name exactly one other competition, or if the team isn't marked `Q`, and reports
 there. Results worked out from scores are `RANKED`
 where ranked and otherwise unstated (the score's own status explains a DNS).
 
+### Medals
+
+Each result of a `FINAL` ranking stores its medal apart from its rank, because a limit per country can give the bronze
+to an athlete who was fourth ([mag-wag-meets.md](mag-wag-meets.md#35-limits-per-country) §3.5). The importer sets the medal
+in one of two ways:
+
+| The file | Medals |
+|---|---|
+| Has no `Medal` column | Ranks 1, 2 and 3 receive gold, silver and bronze. Tied athletes share a medal. |
+| Has a `Medal` column | Exactly as the column states. A blank means no medal, whatever the rank. |
+
+Results of `QUALIFYING` and `INFORMATIONAL` rankings have no medal. The import fails if the `Medal` column states a medal:
+
+- on a ranking that is not `FINAL`, or on the scores of a competition that does not decide the apparatus title;
+- on a row without a rank.
+
 ### Matching athletes
 
 1. A **FIG license** identifies an athlete outright. If the license is already

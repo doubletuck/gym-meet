@@ -17,6 +17,7 @@ import doubletuck.meet.domain.Judge;
 import doubletuck.meet.domain.JudgeFunction;
 import doubletuck.meet.domain.DivisionEntrant;
 import doubletuck.meet.domain.QualificationResult;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
 import doubletuck.meet.domain.Ranking;
@@ -58,7 +59,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -627,17 +630,36 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_FinalRankedTwoPerCountry_MedalsAsAwarded() {
+    void testImport_AwardsLimitedPerCountry_RanksAsPrintedAndMedalsAsAwarded() {
         // The book ranks three Canadians 1-3 on floor; the directives limit awards to two per country, and the
         // bronze went to Baumgartl, 4th in the table
         importFixture(GYMNIX_WAG);
 
         ApparatusResult guerrierCalixte = floorFinal("Guerrier-Calixte");
-        assertNull(guerrierCalixte.getRank());
-        assertEquals(RankStatus.NOC_LIMIT, guerrierCalixte.getRankStatus());
-        assertEquals(3, floorFinal("Baumgartl").getRank());
-        assertEquals(RankStatus.RANKED, floorFinal("Baumgartl").getRankStatus());
-        assertEquals(4, floorFinal("Nishiyama").getRank());
+        assertEquals(3, guerrierCalixte.getRank());
+        assertEquals(RankStatus.RANKED, guerrierCalixte.getRankStatus());
+        assertNull(guerrierCalixte.getMedal());
+        assertEquals(4, floorFinal("Baumgartl").getRank());
+        assertEquals(Medal.BRONZE, floorFinal("Baumgartl").getMedal());
+        assertEquals(Medal.GOLD, floorFinal("Fontaine").getMedal());
+        assertNull(floorFinal("Nishiyama").getMedal());
+    }
+
+    @Test
+    void testImport_NoMedalColumn_FinalRanksGiveTheMedalsAndQualifyingRanksNone() {
+        importFixture(GYMNIX_WAG);
+
+        List<ApparatusResult> beam = apparatusResultRepository.findAll().stream()
+                .filter(result -> result.getRanking().getApparatus() == Apparatus.BB)
+                .toList();
+        assertEquals(List.of(Medal.GOLD, Medal.SILVER, Medal.BRONZE), beam.stream()
+                .filter(result -> result.getRanking().getPurpose() == RankingPurpose.FINAL)
+                .sorted(Comparator.comparing(ApparatusResult::getRank))
+                .map(ApparatusResult::getMedal).filter(Objects::nonNull).toList());
+        assertTrue(beam.stream().filter(result -> result.getRanking().getPurpose() == RankingPurpose.QUALIFYING)
+                .allMatch(result -> result.getMedal() == null));
+        assertEquals(Set.of(Medal.values()), teamResultRepository.findAll().stream()
+                .map(TeamResult::getMedal).filter(Objects::nonNull).collect(Collectors.toSet()));
     }
 
     private ApparatusResult floorFinal(String surname) {
@@ -1004,21 +1026,63 @@ class EventImporterTest {
     }
 
     @Test
-    void testImport_RankStatusOnAScore_LeavesItUnrankedForThatReason() {
-        // As at the 2026 West Asia Championships: Competition I decides the apparatus titles, two per country,
-        // and the book ranks everyone, so a third compatriot's score states why it has no rank
+    void testImport_MedalsOfCompetitionI_AreTheFilesWhereItHasTheColumn() {
+        // As at the 2026 West Asia Championships: Competition I decides the titles, the book ranks everyone,
+        // and the medals go to two per country
         ImportReport report = importFixture(WEST_ASIA_MAG);
 
         assertEquals(List.of(), report.getWarnings());
         ApparatusResult alSqour = apparatusResult("Al-Sqour", Apparatus.FX);
-        assertNull(alSqour.getRank());
-        assertEquals(RankStatus.NOC_LIMIT, alSqour.getRankStatus());
-        assertEquals(RankingPurpose.FINAL, alSqour.getRanking().getPurpose());
+        assertEquals(3, alSqour.getRank());
+        assertNull(alSqour.getMedal());
         ApparatusResult alHariri = apparatusResult("Al-Hariri", Apparatus.FX);
-        assertEquals(3, alHariri.getRank());
-        assertEquals(RankStatus.RANKED, alHariri.getRankStatus());
-        assertEquals(RankStatus.NOC_LIMIT, allAround("Al-Hariri", RankingPurpose.FINAL).getRankStatus());
-        assertEquals(3, allAround("Al-Sqour", RankingPurpose.FINAL).getRank());
+        assertEquals(4, alHariri.getRank());
+        assertEquals(Medal.BRONZE, alHariri.getMedal());
+        assertEquals(3, allAround("Al-Hariri", RankingPurpose.FINAL).getRank());
+        assertNull(allAround("Al-Hariri", RankingPurpose.FINAL).getMedal());
+        assertEquals(4, allAround("Al-Sqour", RankingPurpose.FINAL).getRank());
+        assertEquals(Medal.BRONZE, allAround("Al-Sqour", RankingPurpose.FINAL).getMedal());
+    }
+
+    @Test
+    void testImport_RankStatusOnAScore_LeavesItUnrankedForThatReason(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
+        Files.writeString(floor, Files.readString(floor).replace(",Rank,Medal,", ",Rank,Rank Status,Medal,")
+                .replaceAll(",FX,(\\d),", ",FX,$1,,").replace(",FX,5,,,105,", ",FX,,NOC_LIMIT,,105,"));
+
+        eventImporter.importManifest(manifest, false);
+
+        assertNull(apparatusResult("Salameh", Apparatus.FX).getRank());
+        assertEquals(RankStatus.NOC_LIMIT, apparatusResult("Salameh", Apparatus.FX).getRankStatus());
+        assertEquals(RankStatus.RANKED, apparatusResult("Al-Hariri", Apparatus.FX).getRankStatus());
+    }
+
+    @Test
+    void testImport_MedalWithoutARank_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WEST_ASIA_MAG, dir);
+        Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
+        Files.writeString(floor, Files.readString(floor).replace(",FX,4,BRONZE,", ",FX,,BRONZE,"));
+
+        assertImportFails(manifest, "Medal BRONZE is given without a rank");
+    }
+
+    @Test
+    void testImport_MedalOnAScoreThatDecidesNoTitle_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(GYMNIX_WAG, dir);
+        Path bars = dir.resolve("2026-INTERNATIONAL-GYMNIX-WAG-SR-SCORES-C1-UB.csv");
+        addColumn(bars, "Medal", "");
+        Files.writeString(bars, Files.readString(bars).replaceFirst("COUNTING,\n", "COUNTING,GOLD\n"));
+
+        assertImportFails(manifest, "'Medal' is filled, but this competition doesn't decide the apparatus title");
+    }
+
+    @Test
+    void testImport_MedalOnAQualifyingRanking_Fails(@TempDir Path dir) throws IOException {
+        Path manifest = copyFixture(WORLDS_WAG, dir);
+        addColumn(dir.resolve("2026-WORLD-CHAMPIONSHIPS-WAG-SR-RANKING-QUAL-AA.csv"), "Medal", "GOLD");
+
+        assertImportFails(manifest, "only a final ranking gives medals");
     }
 
     @Test
@@ -1074,7 +1138,8 @@ class EventImporterTest {
     void testImport_RankStatusOnARankedScore_Fails(@TempDir Path dir) throws IOException {
         Path manifest = copyFixture(WEST_ASIA_MAG, dir);
         Path floor = dir.resolve("2026-WEST-ASIA-CHAMPIONSHIPS-MAG-JR-SCORES-C1-FX.csv");
-        Files.writeString(floor, Files.readString(floor).replace(",FX,3,,103,", ",FX,3,NOC_LIMIT,103,"));
+        Files.writeString(floor, Files.readString(floor).replace(",Rank,Medal,", ",Rank,Rank Status,Medal,")
+                .replaceAll(",FX,(\\d),", ",FX,$1,,").replace(",FX,3,,,104,", ",FX,3,NOC_LIMIT,,104,"));
 
         ImportException e = assertThrows(ImportException.class, () -> eventImporter.importManifest(manifest, false));
         assertTrue(e.getMessage().contains("Rank Status NOC_LIMIT is given with rank 3"), e.getMessage());

@@ -39,7 +39,9 @@ The rules cite these FIG documents, all published at <https://www.gymnastics.spo
 | Counting score | A score that contributes to a team's total. |
 | Dropped score | A team member's score that does not contribute to the total. |
 | Individual | An athlete whose scores belong to no team. |
-| Limit per country | The most athletes from one country that a final or a ranking can place. |
+| Limit per country | The most athletes from one country that can take part in a final, be placed in a ranking, or receive a medal. Usually two. |
+| Rank | An athlete's or team's place in a ranking. |
+| Medal | The gold, silver or bronze that a `FINAL` ranking gives. It usually follows the rank, but a limit on medals can separate them ([3.5](#35-limits-per-country)). |
 | Compatriot | Another athlete from the same country. |
 | Directives | The organizer's rules for one meet, usually linked from its FIG event page. |
 | Book | The published results book. |
@@ -69,7 +71,7 @@ Complete a format sheet for each meet before you write its parser:
 | Can a country enter several teams, or individuals beside its team? | Yes or no, and how the book names them |
 | Where are each team's members listed? | Team report, entry list, start lists, medallists page, or not printed |
 | How many go through to each final? | Number of finalists and reserves |
-| What is the limit per country? | Answer for each final, and for each title that Competition I decided |
+| What is the limit per country? | Answer for each final, and for each title that Competition I decided. Say whether it limits who takes part, who is placed or who receives a medal. |
 | How are ties broken? | The published rule, for seniors and for juniors |
 | How is vault scored? | One vault or two in each competition, how the average is worked out, and any bonus |
 | Can a vaulter's two vaults come from the same group? | Yes or no |
@@ -112,13 +114,14 @@ Change a printed value only in these cases:
 
 | Case | What to write | Category |
 |---|---|---|
-| A final ranking ignores the limit per country, and the directives or the published podium show that the limit applied | The ranks with the limit applied ([3.5](#35-limits-per-country)) | `RANK` |
 | The book gives a title's medallists but no ranking | Ranks calculated from the scores ([3.3](#33-ranks)) | `TIE_BREAK` for each tie broken |
 | The organizer publishes a title's final ranking apart from the book | The ranks of that ranking | `RANK` |
 | The book's own tie-break report disagrees with its results table | The rank in the tie-break report | `TIE_BREAK` |
 | The book shares a rank, and the meet's official results published elsewhere break the tie ([3.4](#34-ties)) | The rank in those results | `TIE_BREAK` |
 | A team total counts a gymnast who was not on the team | The total without them ([section 4](#4-team-membership)) | `SCORE` |
 | Another source, or the book's own arithmetic, proves a misprint | The proven value | `SCORE`, `STATUS`, `ROW`, `RANK`, `BIB`, `NAME` or `NOC` |
+
+A limit on medals is not one of these cases. It changes who receives a medal, and never a rank ([3.5](#35-limits-per-country)).
 
 ### 3.2 Formats
 
@@ -153,7 +156,7 @@ vault qualification, `Rank Basis` is for the first-vault list, and `Qualificatio
 |---|---|
 | `HORS_CONCOURS` | The athlete, or everyone on the team, competed out of competition. |
 | `INCOMPLETE` | An all-arounder missed at least one apparatus, or a team has no score at all on one. |
-| `NOC_LIMIT` | The limit per country cost the athlete a place. |
+| `NOC_LIMIT` | The published ranking leaves the athlete out because of the limit per country. Never use it for an athlete who is placed in that ranking. |
 | `UNPLACED` | The book prints no place, as on one part of a competition or below a printed top 24. |
 
 - **An athlete who missed an apparatus** is `DNF` and has no all-around rank under the CoP Appendix. Some books
@@ -197,23 +200,57 @@ nine athletes.
 FIG finals take at most two athletes from one country (TR Art. 5.1.4, 5.1.5 and 5.3.3). The TR does not say
 what happens when Competition I itself decides the title, and meets differ.
 
+**The limit never removes or changes a printed rank.** An athlete who finished third is stored as third, even if two
+compatriots finished ahead. The limit can do three other things:
+
+| What the limit restricts | The third compatriot | What to store |
+|---|---|---|
+| Who qualifies for a final | Keeps the rank, but does not go to the final | The printed rank, and `NR` as the `Qualification` |
+| Who receives a medal | Keeps the rank, but receives no medal | The printed rank, and the medals in the `Medal` column |
+| Who is placed in the published ranking | Has no rank in that ranking, because the organizer left the athlete out | No rank, and `NOC_LIMIT` as the `Rank Status` |
+
 **When Competition I qualifies athletes for a final:**
 
 - The limit never changes a qualifying rank. An athlete left out keeps the rank and is marked `NR`.
 - Some books print no marker for these athletes. Leave `Qualification` blank for them.
 
-**When a ranking decides a title**, use the first of these that answers whether the limit applies:
+**When a ranking decides a title**, use the first of these that answers whether medals are limited:
 
 1. The meet's directives.
-2. The podium published by the organizer or FIG.
-3. The printed ranking.
+2. The podium published by the organizer, FIG or a federation.
+3. The printed ranking. If nothing else shows a limit, the first three ranks receive the medals, and a third compatriot
+   can win one.
 
-Never apply the limit by default. If it applies and the book ranks everyone, leave the third and later
-compatriots without a rank, with `NOC_LIMIT`, and move the others up. A printed tie stays a tie. Apply the limit
-to the whole ranking, not only to the podium. Use `common.noc_limited_ranks`, and check the podium against
-the source that showed the limit.
+Never apply the limit by default.
 
-A third compatriot can win a medal when no limit applies.
+**When medals are limited**, go down the ranking and skip every athlete who already has two compatriots with a better
+rank. The first three athletes who are left receive gold, silver and bronze. The athletes who were skipped keep their
+ranks.
+
+For example, this is the junior men's all-around at the African Championships, where "only 2 gymnasts per federation will
+be awarded":
+
+| Rank | Athlete | Country | Total | Medal |
+|---|---|---|---|---|
+| 1 | SHAARAWY | EGY | 74.532 | Gold |
+| 2 | ELSAYED | EGY | 71.797 | Silver |
+| 3 | ELGAZZAR | EGY | 71.398 | None, as the third Egyptian |
+| 4 | DAVIES VANEETVELDE | RSA | 70.164 | Bronze |
+
+- More than one athlete can be skipped. In the junior women's all-around at the Pan American Championships, two Americans
+  are 3rd and 4th without a medal, and MACEY (CAN) is 5th with the bronze.
+- Tied athletes within the limit share a medal.
+- If the limit leaves fewer than three athletes, the remaining medals are not given. The junior men's rings at the
+  West Asia Championships had only three gymnasts, all from Lebanon, so there is no bronze.
+
+In a parser, pass the finished rows through `common.with_awards_limit`. It adds the `Medal` column only where the medals
+differ from the first three ranks. Then check the medallists against the source that showed the limit. A medal is not a
+correction, because it replaces nothing that the book prints, so do not log it in `CORRECTIONS.csv`.
+
+**When the published ranking itself leaves athletes out**, as in a final list of 24 with two per country, store that
+ranking as it is. The athletes whom it leaves out have a total, no rank, and the status given in [3.3](#33-ranks). Some books
+still print a left-out athlete's rank from the whole field beside them, as at the South American Games. That number is
+not a place in the final list, so leave the rank blank and log it as a `RANK` correction.
 
 ### 3.6 Totals and penalties
 
@@ -437,8 +474,9 @@ all-around and apparatus finals (format `C1`, `FINAL`, `FINAL`):
   | `UNPLACED` | – |
 
 - **Order.** List athletes and teams without a rank after the ranked ones, with the highest total first.
-- **Medals.** Give medals to the first three places of a `FINAL` ranking. Tied athletes share a medal. An hors concours
-  athlete never wins one.
+- **Medals.** Show the stored medal, and never work it out from the rank. Show the rank beside it: an athlete who was fourth
+  and received the bronze shows "4" on a bronze disc. An athlete who was third without a medal shows a plain "3". An hors
+  concours athlete never wins a medal.
 - **Penalties.** Show a team penalty beside the team's total, because the apparatus totals do not include it.
 - **Notes.** Say that ranks are as printed only when they are. Calculated and adjusted rankings need their own note.
 
@@ -474,35 +512,37 @@ Remove a row from this table when the application meets the requirement.
 
 ## 9. Meets
 
-The format column gives the team, all-around and apparatus formats in that order. "Limit" says whether at most two
-athletes per country are ranked in a title that Competition I decided. "Up / counting" gives how many of a team compete, and
+The format column gives the team, all-around and apparatus formats in that order. "Limit" says what a limit of two athletes
+per country restricts in a title that Competition I decided ([3.5](#35-limits-per-country)). "Medals" means that everyone is
+ranked, and at most two per country receive a medal. "Places" means that the published ranking places at most two per
+country. "No" means that no source states a limit. "Up / counting" gives how many of a team compete, and
 how many of their scores count, on each apparatus in Competition I. A dash means that the question does not apply.
 
 | 2026 meet | Divisions | Format | Up / counting | Limit |
 |---|---|---|---|---|
 | World Championships | MAG and WAG SR | `FINAL`, `FINAL`, `FINAL` | 4 / 3 | – |
-| [European Championships](#94-european-championships-2026) | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 4 / 3 | Yes |
+| [European Championships](#94-european-championships-2026) | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 4 / 3 | Places |
 | European Championships | MAG JR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
-| [European Championships](#94-european-championships-2026) | WAG JR | `C1`, `C1`, `FINAL` | 4 / 3 | Yes |
-| Asian Games | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 4 / 3 | Yes |
+| [European Championships](#94-european-championships-2026) | WAG JR | `C1`, `C1`, `FINAL` | 4 / 3 | Places |
+| Asian Games | MAG and WAG SR | `FINAL`, `C1`, `FINAL` | 4 / 3 | Places |
 | Pan American Championships | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
-| Pan American Championships | MAG and WAG JR | `C1`, `C1`, `FINAL` | 4 / 3 | No |
+| Pan American Championships | MAG and WAG JR | `C1`, `C1`, `FINAL` | 4 / 3 | Medals |
 | Commonwealth Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
 | Mediterranean Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
 | Central American and Caribbean Games | MAG and WAG SR | `C1`, `FINAL`, `FINAL` | 4 / 3 | – |
-| African Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | No |
-| Asian Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | Yes |
-| South American Games | MAG and WAG SR | `C1`, `C1`, `FINAL` | 5 / 4 | Yes |
+| African Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | Medals |
+| Asian Championships | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | Places |
+| South American Games | MAG and WAG SR | `C1`, `C1`, `FINAL` | 5 / 4 | Places |
 | South American Youth Games | MAG and WAG JR | `C1`, `C1`, `FINAL` | 5 / 4 | No |
-| International Gymnix | WAG SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | All-around: no. Senior apparatus finals: yes. |
+| International Gymnix | WAG SR and JR | `C1`, `C1`, `FINAL` | 4 / 3 | Medals, also in the senior apparatus finals |
 | Trofeo Città di Jesolo | WAG SR and JR | `C1`, `C1`, `FINAL` | 6 / 3 | No |
-| Luxembourg Open | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 5 / 3 | Yes |
+| Luxembourg Open | MAG and WAG, SR and JR | `C1`, `C1`, `FINAL` | 5 / 3 | Places |
 | Oceania Championships | MAG and WAG, SR and JR | `C1`, `C1`, `NONE` | 4 / 3 | No |
 | Senior Team International | MAG SR | `C1`, `NONE`, `NONE` | 6 / 4 | – |
 | Senior Team International | WAG SR | `C1`, `C1`, `NONE` | 6 / 3 | No |
 | [Youth Olympic Games](#91-youth-olympic-games-2026) | MAG and WAG JR | `FINAL`, `FINAL`, `NONE` | 3 / 2 | – |
 | [US Championships](#92-us-championships-2026) | MAG SR, JR16 and JR17; WAG SR and JR | `NONE`, `C1`, `C1` | – | – |
-| [West Asia Championships](#93-west-asia-championships-2026) | MAG and WAG JR | `NONE`, `C1`, `C1` | – | Yes |
+| [West Asia Championships](#93-west-asia-championships-2026) | MAG and WAG JR | `NONE`, `C1`, `C1` | – | Medals |
 | Apparatus World Cups: Antalya, Baku, Cairo, Cottbus, Osijek | MAG and WAG SR | `NONE`, `NONE`, `FINAL` | – | – |
 | World Challenge Cups: Koper, Paris, Szombathely, Tashkent, Varna | MAG and WAG SR | `NONE`, `NONE`, `FINAL` | – | – |
 
@@ -541,7 +581,7 @@ The [mixed team](mixed-teams.md#81-youth-olympic-games-2026) has its own sheet.
 | Sources | The FIG directives; the podiums on FIG's results page |
 | Format | One competition decides the all-around and apparatus titles |
 | Team title | Not held for juniors |
-| Limit per country | Two in every title. The book ranks everyone, so the ranks are adjusted. |
+| Limit per country | Two medals in every title. The book ranks everyone, and FIG's podiums leave out the third compatriot, so the ranks are as printed and the medals are stated. |
 | Vault | The first vault counts for the all-around, and the average decides the vault title |
 | Divisions left out | Youth and pre-junior age groups ([section 8](#8-gaps-in-the-application)) |
 
@@ -553,5 +593,5 @@ This sheet covers the all-around title that Competition I decided for MAG SR, WA
 |---|---|
 | Sources | The directives; European Gymnastics' "All-Around Results - Top 24" lists, which the books leave out |
 | All-around title | A separate final list of the best 24 gymnasts in Competition I. Everyone else keeps a total without a rank. |
-| Limit per country | Two on that list |
+| Limit per country | Two places on that list |
 | Rank basis | `ADJUSTED`, because the ranks are the list's and not the book's |

@@ -286,22 +286,23 @@ class CompetitionControllerTest {
     }
 
     @Test
-    void testFindResults_ApparatusRankedTwoPerCountry_ThirdCompatriotHasRankStatus() throws Exception {
+    void testFindResults_AwardsLimitedPerCountry_ThirdCompatriotHasTheRankAndNoMedal() throws Exception {
         ApiTestFixtures.load(eventImporter, ApiTestFixtures.WEST_ASIA_MAG);
         Long competition = id(Discipline.MAG, CompetitionType.C1, null, null);
 
         mockMvc.perform(get("/api/competitions/{id}/results", competition))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rank")
-                        .value(3))
-                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rankStatus")
-                        .value("RANKED"))
                 .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].rank")
+                        .value(3))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].medal")
                         .value(contains(nullValue())))
-                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Sqour')].rankStatus")
-                        .value("NOC_LIMIT"))
-                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'VT')].scores[?(@.athlete.surname == 'Al-Sqour')].rankStatus")
-                        .value("NOC_LIMIT"));
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].rank")
+                        .value(4))
+                .andExpect(jsonPath("$.apparatus[?(@.apparatus == 'FX')].scores[?(@.athlete.surname == 'Al-Hariri')].medal")
+                        .value("BRONZE"))
+                .andExpect(jsonPath("$.allAround[*].rank", contains(1, 2, 3, 4, 5, 6, 7)))
+                .andExpect(jsonPath("$.allAround[*].medal",
+                        contains("GOLD", "SILVER", null, "BRONZE", null, null, null)));
     }
 
     @Test

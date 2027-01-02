@@ -17,8 +17,9 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
   [rules 3.1](mag-wag-meets.md#31-which-rules-apply).
 - **Reason:** The documents said that ranks and totals are always as published, but several meets already had agreed
   exceptions. Listing them keeps the general rule honest.
-- **Evidence:** The European Championships' all-around ranks come from a list published apart from the books. The West
-  Asia Championships and the International Gymnix senior finals are re-ranked. The Luxembourg Open's Australian men's total is corrected.
+- **Evidence:** The European Championships' all-around ranks come from a list published apart from the books. The
+  Luxembourg Open's Australian men's total is corrected. Re-ranking for the limit per country was also an exception until
+  1 January 2027 ([4.2](#42-a-limit-on-medals-moves-the-medal-not-the-rank)).
 
 ### 1.2 Investigate a book that does not add up
 
@@ -151,27 +152,39 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
   default.
 - **Reason:** The TR limits the all-around and apparatus *finals* (Art. 5.1.4, 5.1.5 and 5.3.3). It does not cover a title
   that Competition I decides, and meets differ.
-- **Evidence:** The Asian and European Championships, Asian Games, South American Games, Luxembourg Open and West Asia
-  Championships apply the limit. The African, Oceania and Junior Pan American Championships, the South American Youth Games,
-  the International Gymnix all-around, the Trofeo Città di Jesolo and the Senior Team International do not. In six
-  rankings a third compatriot is 3rd: the African junior men and women, the Oceania senior men, junior men and junior
-  women, and the Junior Pan American women. The Oceania medallists pages give all three of theirs the bronze.
+- **Evidence:** The Asian and European Championships, Asian Games, South American Games and Luxembourg Open publish
+  rankings that place two per country. The African and Junior Pan American Championships, the West Asia Championships and
+  the International Gymnix rank everyone and limit the medals. The sources of the Oceania Championships, the South American
+  Youth Games, the Trofeo Città di Jesolo and the Senior Team International state no limit.
+- **Why there is no default:** In six all-around rankings a third compatriot is 3rd. Three of them won the bronze: MALIK,
+  NEUMANN and MEANEY (AUS), on the Oceania medallists pages. The other three did not: the African junior men and women,
+  and the Junior Pan American women.
 
-### 4.2 Re-ranking a book that ranks everyone
+### 4.2 A limit on medals moves the medal, not the rank
 
-- **Recorded:** 1 December 2026 for the West Asia Championships, and 6 December 2026 for the International Gymnix.
-- **Decision:** Leave the third and later compatriots without a rank and move the others up, through the whole ranking.
-- **Evidence for West Asia:** The directives allow "Maximum of 2 gymnasts per federation" in each apparatus final and
-  adopt the TR. FIG's podiums skip the third compatriot in five of seven junior men's titles.
-- **Evidence for Gymnix:** The directives say "Top 8 athletes, max 2 per country" and "Maximum 2 per country for awards".
-  The book ranks three Canadians first to third on floor, but its medallists page gives the bronze to the German
-  gymnast who was fourth.
+- **Decided:** 1 January 2027.
+- **Decision:** Keep every rank that the book prints, and store the medal apart from it. Where medals are limited per
+  country, they go to the first three athletes within the limit. The CSV files state them in the optional `Medal` column,
+  and the results store them as `medal`.
+- **What it replaces:** Since December 2026, the West Asia Championships and the International Gymnix senior finals had
+  been re-ranked: a third compatriot lost the rank, and everyone below moved up. That lost the real placing. The 45 `RANK`
+  corrections that did it are removed, and the printed ranks are back.
+- **Reason:** The sources limit who is awarded. None of them takes a rank away. The TR limits who takes part in a final
+  (Art. 5.1.4, 5.1.5 and 5.3.3), and does not cover a title that Competition I decides.
+
+| Meet | What the sources say | Medals that differ from the first three ranks |
+|---|---|---|
+| African Championships | The directives of both age categories, [18377](https://www.gymnastics.sport/asset.php?id=fidb_21764) and [18378](https://www.gymnastics.sport/asset.php?id=fidb_21765) (p. 3): "For the All-Around ranking only 2 gymnasts per federation will be awarded." [Gymnastics South Africa](https://gymnasticssa.co.za/news-article/south-africa-shined-at-the-19th-african-artistic-gymnastics-championships/) reports the bronze of both its juniors. | All-around bronze: DAVIES VANEETVELDE (RSA, MAG JR) and DU PLESSIS (RSA, WAG JR), both 4th |
+| Junior Pan American Championships | The book's medallists page (p. 88) gives the women's bronze to MACEY. [USA Gymnastics](https://usagym.org/juniors-win-four-medals-three-gold-on-day-2-of-artistic-pan-ams/) says that its gymnasts in 3rd and 4th "were not medal-eligible due to the two-per-country limitation", and still counts them as 3rd and 4th. | All-around bronze: MACEY (CAN, WAG JR), 5th |
+| International Gymnix | [Directives](https://www.gymnastics.sport/asset.php?id=fidb_21128) (p. 4): "Maximum 2 per country for awards (TBC by February 13)". The book ranks three Canadians first to third on senior floor, and its medallists page gives the bronze to BAUMGARTL. | Senior floor bronze: BAUMGARTL (GER), 4th |
+| West Asia Championships | [Directives](https://www.gymnastics.sport/asset.php?id=fidb_23257): "Maximum of 2 gymnasts per federation may qualify to each apparatus final". FIG's podiums leave out the third compatriot. | Five of the seven junior men's titles: all-around, floor, rings, vault and high bar. Rings and high bar have no bronze. |
 
 ### 4.3 The limit never changes a qualifying rank
 
 - **Decided:** 29 December 2026.
-- **Decision:** In qualification the limit shows only as `NR`. In a final ranking it can change ranks.
-- **Reason:** The parsing instructions said that the limit never changes a rank, and then described two meets where it did.
+- **Decision:** In qualification the limit shows only as `NR`.
+- **Changed on 1 January 2027:** The decision also said that the limit could change the ranks of a final ranking. It no
+  longer does ([4.2](#42-a-limit-on-medals-moves-the-medal-not-the-rank)).
 
 ### 4.4 Ranks printed by mistake for a third compatriot
 
@@ -179,12 +192,14 @@ repository. All meets are from 2026. "TR" is FIG's Technical Regulations 2026, S
 - **Decision:** Leave the rank blank and log it.
 - **Evidence:** The South American Games' women's all-around final ranks two per country. Three athletes who were third for
   their country still print their rank in the whole field, and two of those ranks are also held by other finalists.
+- **Still holds after [4.2](#42-a-limit-on-medals-moves-the-medal-not-the-rank):** This list places two per country, so the
+  printed number is not a place in it.
 
 ### 4.5 Gymnix senior qualification
 
 - **Decided:** 29 December 2026.
 - **Decision:** Keep the printed `Q` markers, although more than two Canadians have one on bars, beam and floor.
-- **Reason:** The markers show who competed in the finals. The limit was applied only to the finals' ranks.
+- **Reason:** The markers show who competed in the finals. The limit was applied only to the finals' medals.
 
 ### 4.6 The European Championships' final list
 
@@ -352,14 +367,13 @@ These imported results or files do not follow the current rules yet. Remove a ro
 
 | # | Meet | What to do | Rule |
 |---|---|---|---|
-| 6 | African and Oceania Championships, Junior Pan American Championships (WAG), South American Youth Games (WAG), International Gymnix (all-around), Trofeo Città di Jesolo, Senior Team International (WAG) | Read the directives, and confirm that no limit per country applied to the all-around. | [3.5](mag-wag-meets.md#35-limits-per-country) |
-| 7 | African Championships | Find an official all-around podium. FIG's results page has none for either age category. | [3.5](mag-wag-meets.md#35-limits-per-country) |
 | 8 | Code comments | Six files cite the archived `competition-models.md`: `ResultReconciler`, `CompetitionResultsService`, `MixedTeamImportTest`, `SwissCupImportTest`, `parse_2026_asian_championships.py` and `parse_2026_swiss_cup.py`. | – |
 | 9 | `parse_2026_youth_olympic_games.py` | Correct the comment that says three compete and two count in the team final. Two compete, and both count. | [9.1](mag-wag-meets.md#91-youth-olympic-games-2026) |
 
 ### 7.1 Evidence checked
 
-These sources were compared with the files on 29 December 2026.
+These sources were compared with the files on 29 December 2026, and those on medals and the limit per country on 1 January
+2027.
 
 - **European Championships, MAG SR.** European Gymnastics' [results page](https://www.europeangymnastics.com/event/2026-european-championships-mens-artistic-gymnastics-zagreb-cro/results)
   has the "All-Around Results" that the book leaves out. It matches the calculated ranking except for one tie: SPONEVIK is
@@ -373,5 +387,18 @@ These sources were compared with the files on 29 December 2026.
   [women](https://static.usagym.org/PDFs/Results/2026/w_26jrpanamchamps_eventqual.pdf) break all 50 in the same way. FIG's
   men's results give only the leading places. They break the tie for 6th on floor, but share 4th on the high bar.
 - **Third compatriots.** FIG's results rank a third compatriot in the all-around of the Junior Pan American Championships
-  (MAG) and the South American Youth Games (MAG), so no limit applied there.
-- **West Asia Championships, MAG JR.** FIG's podiums match the adjusted ranks in every title.
+  (MAG) and the South American Youth Games (MAG). This shows that they kept their ranks. It does not show whether medals
+  were limited.
+- **West Asia Championships, MAG JR.** FIG's podiums match the stored medals in every title.
+- **African Championships, seniors.** [Radio Algérie](https://news.radioalgerie.dz/en/node/84673) reports the bronzes of
+  COGAT and LAROUI (ALG). The senior podiums are the same with and without the limit. No document of the Union Africaine de
+  Gymnastique could be read, and FIG's results page has no all-around podium.
+- **Junior Pan American Championships, limit per country.** The [directives](https://www.gymnastics.sport/asset.php?id=fidb_21451)
+  (p. 3) state no limit, and adopt "the FIG rules for Junior category". The men's medals are the same either way.
+- **International Gymnix, all-around.** The limit on awards covers it, and the medals are the same either way.
+- **Meets that state no limit.** These directives or books state none for the all-around, so the printed ranking gives the
+  medals: Oceania Championships ([18530](https://www.gymnastics.sport/asset.php?id=fidb_22255) and
+  [18531](https://www.gymnastics.sport/asset.php?id=fidb_21327)), South American Youth Games
+  ([pp. 10-11](https://www.gymnastics.sport/asset.php?id=fidb_22019)), Trofeo Città di Jesolo
+  ([p. 2](https://www.gymnastics.sport/asset.php?id=fidb_21382)) and Senior Team International, WAG
+  ([p. 2](https://www.gymnastics.sport/asset.php?id=fidb_23147)).

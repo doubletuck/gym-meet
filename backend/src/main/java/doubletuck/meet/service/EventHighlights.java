@@ -7,7 +7,7 @@ import doubletuck.meet.domain.ApparatusResult;
 import doubletuck.meet.domain.CompetitionType;
 import doubletuck.meet.domain.Discipline;
 import doubletuck.meet.domain.DivisionEntrant;
-import doubletuck.meet.domain.RankStatus;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.Ranking;
 import doubletuck.meet.domain.Routine;
 import doubletuck.meet.domain.Score;
@@ -62,12 +62,12 @@ public final class EventHighlights {
     public static EventHighlightsResponse of(Collection<Score> scores, Collection<TeamResult> teamResults,
             Collection<AllAroundResult> allAroundResults, Collection<ApparatusResult> apparatusResults) {
         Map<DivisionKey, Map<String, int[]>> medals = new LinkedHashMap<>();
-        teamResults.forEach(result -> medal(medals, result.getRanking(), result.getRank(), result.getRankStatus(),
+        teamResults.forEach(result -> medal(medals, result.getRanking(), result.getMedal(),
                 Objects.requireNonNullElse(result.getTeam().getNoc(), result.getTeam().getName())));
-        allAroundResults.forEach(result -> medal(medals, result.getRanking(), result.getRank(),
-                result.getRankStatus(), result.getEntrant().getNoc()));
-        apparatusResults.forEach(result -> medal(medals, result.getRanking(), result.getRank(),
-                result.getRankStatus(), result.getEntrant().getNoc()));
+        allAroundResults.forEach(result -> medal(medals, result.getRanking(), result.getMedal(),
+                result.getEntrant().getNoc()));
+        apparatusResults.forEach(result -> medal(medals, result.getRanking(), result.getMedal(),
+                result.getEntrant().getNoc()));
 
         // A mixed competition's routines count toward their gymnasts' own discipline
         Map<DivisionKey, List<Performed>> routines = scores.stream()
@@ -98,15 +98,14 @@ public final class EventHighlights {
                 .toList());
     }
 
-    // A medal is a top-three place in a final ranking; hors concours results win nothing
-    private static void medal(Map<DivisionKey, Map<String, int[]>> medals, Ranking ranking, @Nullable Integer rank,
-            @Nullable RankStatus status, String noc) {
-        if (rank == null || rank < 1 || rank > 3 || status == RankStatus.HORS_CONCOURS) {
+    private static void medal(Map<DivisionKey, Map<String, int[]>> medals, Ranking ranking, @Nullable Medal medal,
+            String noc) {
+        if (medal == null) {
             return;
         }
         medals.computeIfAbsent(new DivisionKey(ranking.getDiscipline(), ranking.getAgeCategory()),
                         key -> new LinkedHashMap<>())
-                .computeIfAbsent(noc, key -> new int[3])[rank - 1]++;
+                .computeIfAbsent(noc, key -> new int[3])[medal.ordinal()]++;
     }
 
     private static List<MedalCount> medalTable(Map<String, int[]> counts) {

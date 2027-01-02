@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-import type { Athlete, QualificationResult, RankBasis, RankStatus, Routine } from "~/api/types";
+import type { Athlete, Medal, QualificationResult, RankBasis, RankStatus, Routine } from "~/api/types";
 import { Abbreviation } from "~/components/Abbreviation";
 import { countryName, flagUrl } from "~/lib/countries";
 import { athleteName, formatScore, formatValue } from "~/lib/format";
@@ -178,10 +178,10 @@ export function Rank({ rank, status }: { rank: number | null; status?: RankStatu
   );
 }
 
-const MEDALS: Record<number, [name: string, colors: string]> = {
-  1: ["Gold", "bg-gold-fill text-gold-text"],
-  2: ["Silver", "bg-silver-fill text-silver-text"],
-  3: ["Bronze", "bg-bronze-fill text-bronze-text"],
+const MEDALS: Record<Medal, [name: string, colors: string]> = {
+  GOLD: ["Gold", "bg-gold-fill text-gold-text"],
+  SILVER: ["Silver", "bg-silver-fill text-silver-text"],
+  BRONZE: ["Bronze", "bg-bronze-fill text-bronze-text"],
 };
 
 /** The box every placing sits in, so ranks line up whether or not they're on a medal disc. */
@@ -189,17 +189,17 @@ const PLACE =
   "inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full text-body-sm font-bold tabular-nums";
 
 /**
- * A placing, on a disc in its medal's colour for the top three where `medal`
- * says the result wins one.
+ * A placing, on a disc in the colour of the medal it won. The medal isn't always the
+ * rank's: where awards are limited per country, the athlete ranked 4th can have the bronze.
  */
 export function Placing({
   rank,
   status,
-  medal: awarded,
+  medal,
 }: {
   rank: number | null | undefined;
   status?: RankStatus | null;
-  medal: boolean;
+  medal?: Medal | null;
 }) {
   if (rank == null) {
     return status && status !== "RANKED" ? (
@@ -208,11 +208,10 @@ export function Placing({
       </span>
     ) : null;
   }
-  const medal = awarded ? MEDALS[rank] : undefined;
   if (!medal) {
     return <span className={`${PLACE} text-ink-subtle`}>{rank}</span>;
   }
-  const [name, colors] = medal;
+  const [name, colors] = MEDALS[medal];
   return (
     <span title={`${name} medal`} className={`${PLACE} ${colors}`}>
       {rank}

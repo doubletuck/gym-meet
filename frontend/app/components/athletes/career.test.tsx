@@ -206,6 +206,7 @@ describe("CareerResults", () => {
       apparatus,
       rank: null,
       rankStatus: null,
+      medal: null,
       routine: routine(5.4, 8.5, 13.9),
       secondRoutine: null,
       combinedBonus: null,
@@ -245,7 +246,14 @@ describe("CareerResults", () => {
           entry([
             {
               competition: competition("qualification", "C1"),
-              allAround: { rank: 3, rankStatus: "RANKED", total: 55.1, qualification: "Q", purpose: "QUALIFYING" },
+              allAround: {
+                rank: 3,
+                rankStatus: "RANKED",
+                medal: null,
+                total: 55.1,
+                qualification: "Q",
+                purpose: "QUALIFYING",
+              },
               team: null,
               scores: [
                 score("VT", {
@@ -311,7 +319,7 @@ describe("CareerResults", () => {
                 competition: competition("uneven-bars-final", "C3", "UB"),
                 allAround: null,
                 team: null,
-                scores: [score("UB", { rank: 1 })],
+                scores: [score("UB", { rank: 1, medal: "GOLD" })],
               },
             ],
             { event: cup },
@@ -335,11 +343,19 @@ describe("CareerResults", () => {
           entry([
             {
               competition: competition("qualification", "C1"),
-              allAround: { rank: 2, rankStatus: "RANKED", total: 84.632, qualification: "Q", purpose: "QUALIFYING" },
+              allAround: {
+                rank: 2,
+                rankStatus: "RANKED",
+                medal: null,
+                total: 84.632,
+                qualification: "Q",
+                purpose: "QUALIFYING",
+              },
               team: {
                 noc: "JPN",
                 rank: 1,
                 rankStatus: "RANKED",
+                medal: null,
                 total: 254.529,
                 qualification: "Q",
                 purpose: "QUALIFYING",
@@ -353,6 +369,7 @@ describe("CareerResults", () => {
                 noc: "JPN",
                 rank: 1,
                 rankStatus: "RANKED",
+                medal: "GOLD",
                 total: 251.928,
                 qualification: null,
                 purpose: "FINAL",
@@ -361,7 +378,14 @@ describe("CareerResults", () => {
             },
             {
               competition: competition("all-around-final", "C2"),
-              allAround: { rank: 1, rankStatus: "RANKED", total: 85.998, qualification: null, purpose: "FINAL" },
+              allAround: {
+                rank: 1,
+                rankStatus: "RANKED",
+                medal: "GOLD",
+                total: 85.998,
+                qualification: null,
+                purpose: "FINAL",
+              },
               team: null,
               scores: [sixth("UB", 1), sixth("BB", 3)],
             },
@@ -472,7 +496,14 @@ describe("CareerResults", () => {
         purposes: { team: null, allAround: "INFORMATIONAL", apparatus: "INFORMATIONAL" },
         startDate,
       }),
-      allAround: { rank: 4, rankStatus: "RANKED", total: 82.0, qualification: null, purpose: "INFORMATIONAL" },
+      allAround: {
+        rank: 4,
+        rankStatus: "RANKED",
+        medal: null,
+        total: 82.0,
+        qualification: null,
+        purpose: "INFORMATIONAL",
+      },
       team: null,
       scores: [score("VT", { rank: 10, total: 13.2 })],
     });
@@ -496,8 +527,15 @@ describe("CareerResults", () => {
                   startDate: "2026-08-06",
                   endDate: "2026-08-08",
                 },
-                allAround: { rank: 3, rankStatus: "RANKED", total: 163.896, qualification: null, purpose: "FINAL" },
-                apparatusStandings: [{ apparatus: "VT", rank: 12, rankStatus: "RANKED", total: 26.35 }],
+                allAround: {
+                  rank: 3,
+                  rankStatus: "RANKED",
+                  medal: "BRONZE",
+                  total: 163.896,
+                  qualification: null,
+                  purpose: "FINAL",
+                },
+                apparatusStandings: [{ apparatus: "VT", rank: 12, rankStatus: "RANKED", medal: null, total: 26.35 }],
               },
             ],
           }),
@@ -532,8 +570,23 @@ describe("CareerResults", () => {
                 name: "Team and All-Around Final · Apparatus Qualification",
                 purposes: { team: "FINAL", allAround: "FINAL", apparatus: "QUALIFYING" },
               }),
-              allAround: { rank: null, rankStatus: "NOC_LIMIT", total: 52.1, qualification: null, purpose: "FINAL" },
-              team: { noc: "ALG", rank: 2, rankStatus: "RANKED", total: 150.2, qualification: null, purpose: "FINAL" },
+              allAround: {
+                rank: null,
+                rankStatus: "NOC_LIMIT",
+                medal: null,
+                total: 52.1,
+                qualification: null,
+                purpose: "FINAL",
+              },
+              team: {
+                noc: "ALG",
+                rank: 2,
+                rankStatus: "RANKED",
+                medal: "SILVER",
+                total: 150.2,
+                qualification: null,
+                purpose: "FINAL",
+              },
               scores: [
                 score("UB", { rank: 1, rankStatus: "RANKED", qualification: "Q" }),
                 score("BB", { rankStatus: "NOC_LIMIT" }),
@@ -554,6 +607,37 @@ describe("CareerResults", () => {
     expect(within(row(/Balance Beam/)).getByTitle(/over the limit per country/)).toHaveTextContent("NR");
   });
 
+  it("gives the medal apart from the rank, where awards are limited per country", () => {
+    render(
+      <CareerResults
+        athlete={athlete([
+          entry([
+            {
+              competition: competition("qualification", "C1", null, {
+                purposes: { team: null, allAround: "FINAL", apparatus: "FINAL" },
+              }),
+              allAround: {
+                rank: 4,
+                rankStatus: "RANKED",
+                medal: "BRONZE",
+                total: 43.63,
+                qualification: null,
+                purpose: "FINAL",
+              },
+              team: null,
+              scores: [score("FX", { rank: 3, rankStatus: "RANKED", medal: null })],
+            },
+          ]),
+        ])}
+      />,
+    );
+
+    expect(within(row(/^All-Around/)).getByTitle("Bronze medal")).toHaveTextContent("4, bronze medal");
+    // Third of the country: third, without the medal
+    expect(row(/^Floor/)).toHaveTextContent(/3$/);
+    expect(within(row(/^Floor/)).queryByTitle(/medal/)).not.toBeInTheDocument();
+  });
+
   it("shows the mixed team a member counted for, with its medal, though they competed in no final round", () => {
     const yog = { ...worlds, slug: "2026-youth-olympic-games", title: "Youth Olympic Games" };
     const result = (slug: string, name: string, rank: number, purpose: "QUALIFYING" | "FINAL") => ({
@@ -563,6 +647,7 @@ describe("CareerResults", () => {
       ageCategory: "JR" as const,
       rank,
       rankStatus: "RANKED" as const,
+      medal: purpose === "FINAL" ? ("GOLD" as const) : null,
       total: 81.898,
       qualification: purpose === "QUALIFYING" ? ("Q" as const) : null,
       purpose,

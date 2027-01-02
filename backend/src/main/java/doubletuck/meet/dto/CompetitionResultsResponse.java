@@ -3,6 +3,7 @@ package doubletuck.meet.dto;
 import doubletuck.meet.domain.Apparatus;
 import doubletuck.meet.domain.BonusDetail;
 import doubletuck.meet.domain.Discipline;
+import doubletuck.meet.domain.Medal;
 import doubletuck.meet.domain.QualificationResult;
 import doubletuck.meet.domain.RankBasis;
 import doubletuck.meet.domain.RankStatus;
@@ -57,6 +58,8 @@ public record CompetitionResultsResponse(
      *                           qualification, on the first vault
      * @param rankStatus         why the rank is there or missing (NOC_LIMIT: over the limit per
      *                           country); null where the source doesn't say
+     * @param medal              the medal won, only where the rank is in a final ranking; not always
+     *                           the rank's, since a limit per country can give it to the next athlete
      * @param club               the club the athlete entered for, where the entry list names one
      *                           (national meets)
      * @param secondRoutine      vault's second attempt, or null when only one was expected
@@ -71,6 +74,7 @@ public record CompetitionResultsResponse(
     public record ScoreRow(
             @Nullable Integer rank,
             @Nullable RankStatus rankStatus,
+            @Nullable Medal medal,
             @Nullable String bib,
             AthleteRef athlete,
             String noc,
@@ -102,6 +106,7 @@ public record CompetitionResultsResponse(
      * @param club            as on {@link ScoreRow}
      * @param sjPenalty       a penalty on the result as a whole (negative), already deducted from the total
      * @param rankStatus      why the result has a rank, or why it has none
+     * @param medal           as on {@link ScoreRow}
      * @param apparatusScores each apparatus's score in this competition, for those the athlete scored on; in
      *                        combined standings, the sum of the parts' scores, where the athlete competed in
      *                        every part
@@ -110,6 +115,7 @@ public record CompetitionResultsResponse(
     public record AllAroundRow(
             @Nullable Integer rank,
             RankStatus rankStatus,
+            @Nullable Medal medal,
             @Nullable String bib,
             AthleteRef athlete,
             String noc,
@@ -129,6 +135,7 @@ public record CompetitionResultsResponse(
      *                        NOC's several teams ({@code CAN 1}, {@code CAN 2} at the 2026 International Gymnix)
      * @param sjPenalty       a penalty on the team as a whole (negative), already deducted from the total
      * @param rankStatus      as on {@link AllAroundRow}
+     * @param medal           the medal the team won, only in a final ranking
      * @param apparatusTotals each apparatus's total in Olympic order (a mixed team's: the men's, then the
      *                        women's): the sum of what its counting scores added to the team's total; for a
      *                        mixed team's qualification over the men's and women's Competition I, which counts
@@ -147,6 +154,7 @@ public record CompetitionResultsResponse(
     public record TeamRow(
             @Nullable Integer rank,
             RankStatus rankStatus,
+            @Nullable Medal medal,
             String noc,
             String team,
             @Nullable Double total,
@@ -189,10 +197,11 @@ public record CompetitionResultsResponse(
 
     /**
      * @param rankStatus as on {@link ScoreRow}
+     * @param medal      as on {@link ScoreRow}
      * @param parts      the athlete's result on the apparatus in each part of the split competition: for two
      *                   vaults, their combination
      */
-    public record ApparatusStandingRow(@Nullable Integer rank, @Nullable RankStatus rankStatus, @Nullable String bib,
+    public record ApparatusStandingRow(@Nullable Integer rank, @Nullable RankStatus rankStatus, @Nullable Medal medal, @Nullable String bib,
             AthleteRef athlete, String noc, @Nullable String club, @Nullable Double total, List<PartScore> parts) {
     }
 

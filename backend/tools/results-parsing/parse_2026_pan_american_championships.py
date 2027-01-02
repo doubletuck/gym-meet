@@ -352,6 +352,14 @@ def aa_report(disc):
     checks.check_rank_order(ctx, [dict(Rank=a['Rank'], Total=a['Total'], Bib=a['Bib']) for a in athletes])
     return athletes
 
+def medallists(disc):
+    """{medal: name} of the all-around, from the book's first Medallists by Event page. The title can wrap to a
+    second line ("Women's All-" / "Around")."""
+    page = next(p for p in PAGES if 'Medallists by Event' in p and "Women's All-" in p)
+    lines = page.split("Men's All-Around")[1] if disc == 'MAG' else page.split("Women's All-")[1]
+    found = re.findall(r'(GOLD|SILVER|BRONZE) +([A-Z]{3}) - .*? {2,}(\S.*?) *\n', lines)[:3]
+    return {medal: name for medal, _, name in found}
+
 def summary_aa(disc, athletes):
     hdr = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank', 'Bib', 'Name',
            'NOC Code'] + [f'{a} Total' for a in SUMMARY_APPS[disc]] + ['SJ Penalty', 'Total', 'Qualification']
@@ -365,6 +373,12 @@ def summary_aa(disc, athletes):
         for app in SUMMARY_APPS[disc]:
             r[f'{app} Total'] = a['apps'][app].get('Total', '')
         rows.append(r)
+    # Everyone is ranked, but the medals go to at most two gymnasts per country (mag-wag-meets.md §3.5)
+    hdr = common.with_awards_limit(hdr, rows)
+    names = {r['Bib']: r['Name'] for r in rows}
+    medals = {medal: names[b] for b, medal in common.medals_of(rows).items() if medal}
+    if medals != medallists(disc):
+        err(f'{disc} all-around: medals {medals}, the medallists page has {medallists(disc)}')
     out.ranking(PREFIX[disc], 'AA', hdr, rows, EVENTS[PREFIX[disc]], rank_basis=AA_RANK_BASIS.get(disc))
 
 def team_report(disc, aa):

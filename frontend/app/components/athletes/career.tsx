@@ -9,6 +9,7 @@ import type {
   EntryCompetition,
   EntryMixedTeam,
   EntryRanking,
+  Medal,
   QualificationResult,
   RankStatus,
   Routine,
@@ -323,7 +324,7 @@ function MixedTeamResults({
             score: formatScore(result.total),
             rank: result.rank,
             rankStatus: result.rankStatus,
-            medal: result.purpose === "FINAL",
+            medal: result.medal,
             qualification: result.qualification,
           }}
         />
@@ -414,8 +415,8 @@ type Line = {
   rank?: number | null;
   /** Why there's no rank, where the results say */
   rankStatus?: RankStatus | null;
-  /** Whether the rank is a medal placing: the result the final awards medals for */
-  medal?: boolean;
+  /** The medal won, where the rank is in the final ranking of a title */
+  medal?: Medal | null;
   qualification?: QualificationResult | null;
 };
 
@@ -428,10 +429,6 @@ type Block = { apparatus?: Apparatus; lines: Line[] };
 function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteId: number): Block[] {
   const { competition, scores, allAround, team } = entryCompetition;
   const to = (view: string) => resultsPath(eventSlug, competition, view, athleteId);
-  // Medals are awarded for a final ranking's places: the apparatus, all-around or team where its ranking is
-  // the final one (so not each apparatus in an all-around final). A split competition awards them on its
-  // combined standings, not a part's.
-  const apparatusFinal = competition.purposes.apparatus === "FINAL";
   // A championship qualification ranks vault on the first vault, and the vault final on both
   const championshipQualification = ranksFirstVault(competition);
   const blocks: Block[] = scores.map((score) => {
@@ -462,7 +459,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
             ),
             rank: score.rank,
             rankStatus: score.rankStatus,
-            medal: apparatusFinal,
+            medal: score.medal,
             qualification: score.qualification,
           },
         ],
@@ -498,7 +495,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           rank: championshipQualification ? score.qualificationRank : score.rank,
           // The qualifying rank has no status: its qualification mark says who went through
           rankStatus: championshipQualification ? null : score.rankStatus,
-          medal: apparatusFinal,
+          medal: score.medal,
           qualification: score.qualification,
         },
         vault(1, routine),
@@ -517,7 +514,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           score: formatScore(allAround.total),
           rank: allAround.rank,
           rankStatus: allAround.rankStatus,
-          medal: allAround.purpose === "FINAL",
+          medal: allAround.medal,
           qualification: allAround.qualification,
         },
       ],
@@ -534,7 +531,7 @@ function linesOf(eventSlug: string, entryCompetition: EntryCompetition, athleteI
           score: formatScore(team.total),
           rank: team.rank,
           rankStatus: team.rankStatus,
-          medal: team.purpose === "FINAL",
+          medal: team.medal,
           qualification: team.qualification,
         },
       ],
@@ -558,8 +555,7 @@ function combinedLinesOf(eventSlug: string, entryRanking: EntryRanking, athleteI
         score: formatScore(standing.total),
         rank: standing.rank,
         rankStatus: standing.rankStatus,
-        // A national championship's apparatus titles are decided on the combined results
-        medal: ranking.purpose === "FINAL",
+        medal: standing.medal,
       },
     ],
   }));
@@ -574,7 +570,7 @@ function combinedLinesOf(eventSlug: string, entryRanking: EntryRanking, athleteI
           score: formatScore(allAround.total),
           rank: allAround.rank,
           rankStatus: allAround.rankStatus,
-          medal: allAround.purpose === "FINAL",
+          medal: allAround.medal,
           qualification: allAround.qualification,
         },
       ],
@@ -645,7 +641,7 @@ function ResultLine({ line, columns }: { line: Line; columns: Columns }) {
       )}
       <td className={`px-2 text-right ${vault ? "" : "font-semibold"} ${styles.cell}`}>{line.score}</td>
       <td className={`pl-2 text-right text-ink-subtle ${styles.cell}`}>
-        <Placing rank={line.rank} status={line.rankStatus} medal={line.medal ?? false} />
+        <Placing rank={line.rank} status={line.rankStatus} medal={line.medal} />
       </td>
       {columns.qualification && (
         <td className={`pl-2 text-left ${styles.cell}`}>

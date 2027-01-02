@@ -58,6 +58,11 @@ public class AllAroundResult extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private RankStatus rankStatus;
 
+    // Only on a FINAL ranking. Not always the first three ranks': see Medal
+    @Column(name = "medal_code", length = 10)
+    @Enumerated(EnumType.STRING)
+    private Medal medal;
+
     // Only on a QUALIFYING ranking
     @Column(name = "qualification_result_code", length = 10)
     @Enumerated(EnumType.STRING)

@@ -175,29 +175,26 @@ def mixed_judges_header():
     header = with_round(JUDGES)
     return header[:header.index('Apparatus')] + ['Panel'] + header[header.index('Apparatus'):]
 
-def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False, rank_status=False,
+def score_header(vault, qual, combined_sj_penalty=False, team_role=False, rounds=False,
                  counted_score=False):
     """SCORES-* header: single-routine or two-attempt vault shape, with or without qualification columns.
     The vault shape's optional `Combined SJ Penalty` follows `Combined Bonus`; the optional `Team Role`
     comes next to last, and `counted_score` adds `Counted Score` after it (what a counting score added to
     its team's total where that isn't its routine score: the 2026 Swiss Cup's doubled score and two-vault
-    averages); `rounds` adds `Round`; `rank_status` adds `Rank Status` after `Rank` (why a score's rank
-    is blank: a third compatriot left out of a final ranking the book prints in full)."""
+    averages); `rounds` adds `Round`."""
     cols = VAULT if vault else ROUTINE
     if vault and combined_sj_penalty:
         cols = VAULT[:-1] + ['Combined SJ Penalty', 'Total']
-    meta = SCORE_META
-    if rank_status:
-        meta = meta[:meta.index('Rank') + 1] + ['Rank Status'] + meta[meta.index('Rank') + 1:]
-    header = meta + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else []) + \
+    header = SCORE_META + cols + (QUALIFICATION if qual else []) + (['Team Role'] if team_role else []) + \
         (['Counted Score'] if counted_score else [])
     return with_round(header) if rounds else header
 
 
 def noc_limited_ranks(rows, limit=2):
-    """The ranks a final ranking gives when at most `limit` athletes per country are placed, from the
-    printed order of a book that ranks everyone: {bib: rank, or '' for an athlete left out}. Ranks run on
-    among those placed; a printed tie stays a tie."""
+    """The places when at most `limit` athletes per country count, from the printed order of a list that ranks
+    everyone. Use it to check a published final ranking that leaves the others out, and to find the medallists
+    (`with_awards_limit`); never to replace printed ranks (mag-wag-meets.md §3.5). Returns {bib: rank, or '' for an athlete left out}. Places run on
+    among those counted; a printed tie stays a tie."""
     ordered = sorted((r for r in rows if r['Rank']), key=lambda r: int(r['Rank']))
     placed, per_noc, ranks = [], collections.Counter(), {}
     for r in ordered:
@@ -208,6 +205,29 @@ def noc_limited_ranks(rows, limit=2):
         placed.append(r)
         ranks[r['Bib']] = str(1 + sum(1 for p in placed if int(p['Rank']) < int(r['Rank'])))
     return ranks
+
+MEDALS = {'1': 'GOLD', '2': 'SILVER', '3': 'BRONZE'}
+
+def medals_of(rows):
+    """The medals of a final ranking's rows, {bib: 'GOLD', 'SILVER', 'BRONZE' or ''}: the `Medal` column where the
+    rows have one, otherwise the first three ranks, as the importer gives them."""
+    return {r['Bib']: r['Medal'] if 'Medal' in r else MEDALS.get(r['Rank'], '') for r in rows}
+
+def with_awards_limit(header, rows, limit=2):
+    """A final ranking whose awards, not its ranks, are limited to `limit` athletes per country (mag-wag-meets.md
+    §3.5): every rank stays as printed, and the medals go to the first three athletes within the limit, so a third
+    compatriot ranked 3rd has none and the next athlete takes the bronze. Returns the header, with `Medal` after
+    `Rank` (and `Rank Status`) and filled on every row where the medals aren't simply the first three ranks';
+    elsewhere the header as it is, since the importer gives those medals itself. Call it on the ranks as written:
+    a correction that moves a rank among the medals has to be applied first."""
+    limited = noc_limited_ranks(rows, limit)
+    medals = {r['Bib']: MEDALS.get(limited.get(r['Bib'], ''), '') for r in rows}
+    if medals == medals_of(rows):
+        return list(header)
+    for r in rows:
+        r['Medal'] = medals[r['Bib']]
+    i = header.index('Rank Status' if 'Rank Status' in header else 'Rank') + 1
+    return list(header[:i]) + ['Medal'] + list(header[i:])
 
 # ---------------------------------------------------------------- corrections
 CORRECTIONS = ['File', 'Key', 'Field', 'Printed', 'Corrected', 'Category', 'Source', 'Note']

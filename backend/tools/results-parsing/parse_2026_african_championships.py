@@ -109,6 +109,11 @@ QUAL_DATE = BOOK['qual_date']
 FINAL_DATE = {'MAG': {'FX': '2026-04-25', 'PH': '2026-04-25', 'SR': '2026-04-25',
                       'VT': '2026-04-26', 'PB': '2026-04-26', 'HB': '2026-04-26'},
               'WAG': {'VT': '2026-04-25', 'UB': '2026-04-25', 'BB': '2026-04-26', 'FX': '2026-04-26'}}
+# The all-around bronze medallists, by surname, which the books don't print (they have no medallists page).
+# Juniors: Gymnastics South Africa, "South Africa shined at the 19th African Artistic Gymnastics Championships";
+# seniors: Radio Algerie (node 84673).
+AA_BRONZE = {('MAG', 'JR'): 'DAVIES VANEETVELDE', ('WAG', 'JR'): 'DU PLESSIS',
+             ('MAG', 'SR'): 'COGAT', ('WAG', 'SR'): 'LAROUI'}
 # The team reports print the country's name.
 COUNTRY = {'Algeria': 'ALG', 'Cameroon': 'CMR', 'Egypt': 'EGY', 'Namibia': 'NAM', 'Senegal': 'SEN',
            'South Africa': 'RSA', 'Tunisia': 'TUN'}
@@ -387,7 +392,8 @@ def aa_report(disc):
 
 def summary_aa(disc, aa):
     """All-around decided in qualification (no final). An incomplete all-around keeps its row with
-    Rank and Total blank (§4.3)."""
+    Rank and Total blank (§4.3). The ranks are as printed, everyone ranked; the medals go to at most two
+    gymnasts per federation (the directives, p. 3)."""
     hdr = ['Event Name', 'Discipline', 'Age Category', 'Event Start Date', 'Competition', 'Part', 'Rank', 'Bib', 'Name',
            'NOC Code'] + [f'{a} Total' for a in SUMMARY_APPS[disc]] + ['SJ Penalty', 'Total', 'Qualification']
     rows = []
@@ -398,6 +404,11 @@ def summary_aa(disc, aa):
         for app in SUMMARY_APPS[disc]:
             r[f'{app} Total'] = a['apps'].get(app, {}).get('Total', '')
         rows.append(r)
+    hdr = common.with_awards_limit(hdr, rows)
+    bronze = [split_surname_first(PEOPLE[b]['name'])[0] for b, medal in common.medals_of(rows).items()
+              if medal == 'BRONZE']
+    if bronze != [AA_BRONZE[disc, AGE]]:
+        err(f'{disc} {AGE} all-around: bronze {bronze}, published {AA_BRONZE[disc, AGE]}')
     out.ranking(PREFIX[disc], 'AA', hdr, rows, EVENTS[PREFIX[disc]])
 
 def same_as_aa(ctx, aa, bib, app, g):

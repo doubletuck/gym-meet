@@ -4,7 +4,7 @@ import type { Standing, StandingPlacing } from "~/api/types";
 import { finishOf } from "./finish";
 
 function placing(rank: number, score: number): StandingPlacing {
-  return { rank, athlete: null, team: `T${rank}`, noc: null, score };
+  return { rank, medal: null, athlete: null, team: `T${rank}`, noc: null, score };
 }
 
 function standing(

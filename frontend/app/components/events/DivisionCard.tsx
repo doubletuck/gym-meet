@@ -170,7 +170,7 @@ function CompetitionRow({
                 <StandingLabel standing={standing} />
               </span>
               {standing.placings
-                .filter((placing) => placing.rank === 1)
+                .filter((placing) => placing.medal === "GOLD")
                 .map((placing) => (
                   <Placed key={placingKey(placing)} placing={placing} />
                 ))}
@@ -219,7 +219,7 @@ function Podium({ standing }: { standing: Standing }) {
     <ol className="mt-2 space-y-1 text-body text-ink-muted">
       {standing.placings.map((placing) => (
         <li key={placingKey(placing)} className="flex items-center gap-2">
-          <Placing rank={placing.rank} medal />
+          <Placing rank={placing.rank} medal={placing.medal} />
           <Name placing={placing} />
           <span className="ml-auto pl-2 tabular-nums">{formatScore(placing.score)}</span>
         </li>
@@ -232,7 +232,7 @@ function Podium({ standing }: { standing: Standing }) {
 function Placed({ placing, plain = false }: { placing: StandingPlacing; plain?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      {!plain && <Placing rank={placing.rank} medal />}
+      {!plain && <Placing rank={placing.rank} medal={placing.medal} />}
       <Name placing={placing} className="font-medium text-ink" />
       <span className="tabular-nums">{formatScore(placing.score)}</span>
     </span>
